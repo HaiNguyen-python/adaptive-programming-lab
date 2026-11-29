@@ -235,9 +235,9 @@ export default {
           id: 'x1',
           kind: 'predict',
           prompt: 'What does this program print? Type the output.',
-          code: ['for (int i = 1; i <= 9; i += 3) {', '    System.out.print(i + " ");', '}'],
-          answer: '1 4 7',
-          explain: 'The counter starts at 1 and grows by 3: 1, 4, 7. The next value is 10, and `10 <= 9` is `false`, so the loop stops.',
+          code: ['for (int i = 2; i <= 12; i += 4) {', '    System.out.print(i + " ");', '}'],
+          answer: '2 6 10',
+          explain: 'The counter starts at 2 and grows by 4: 2, 6, 10. The next value is 14, and `14 <= 12` is `false`, so the loop stops.',
         },
         {
           kind: 'teach',
@@ -653,7 +653,7 @@ export default {
           mono: true,
           options: [
             { t: 'n % 4 == 0', ok: true },
-            { t: 'n / 4 == 0', why: 'Integer division gives 0 only for numbers smaller than 4, so this does not check for a remainder.' },
+            { t: 'n / 4 == 0', why: 'Integer division gives 0 for small numbers like 1, 2 and 3. It does not check for a remainder.' },
             { t: 'n % 4 == 1', why: 'This is `true` when 1 is left over, so `n` cannot be divided by 4.' },
             { t: 'n * 4 == 0', why: 'This is `true` only when `n` is 0.' },
           ],

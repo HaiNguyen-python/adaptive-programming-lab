@@ -319,6 +319,74 @@ mcq. Every lesson still needs `predict` and `fill` items, and an `order` or `spo
 - Teach the language as it is, for beginners: types matter (`int` division, `double`), every statement ends with
   `;`, blocks use `{ }`, and in C text is an array of `char` ending in `'\0'`.
 
+### TypeScript
+
+TypeScript 6 in strict mode. Code is type-checked with the real compiler, then runs exactly like JavaScript (strict
+mode, no DOM, `console.log`, Node-style printing of arrays and objects: see the JavaScript notes). Follow the
+JavaScript style rules.
+
+- Code with a type error does not run. Teach and spot items that show one use `error: 'CompileError'`. A predict
+  item always shows code that runs; ask "does this compile?" with an `mcq` instead, and run its code yourself
+  (tools/tsrun.mjs) before you trust the answer, because the checker does not run mcq code.
+  Name the problem in plain words ("a string cannot go where a number is expected"); never quote the compiler's
+  message, which changes between versions.
+- `write` tasks are allowed: the learner's code must type-check and print `expectOutput`. Use `mustUse` to require
+  the type annotations the task is about (for example `{ re: ':\s*number', msg: 'Give the parameter a type.' }`).
+- No `any` unless the lesson is about it. No trace steps. No `enum`, namespaces, decorators or `declare`.
+- Prefer letting TypeScript infer types where a real programmer would, and say so: annotate parameters and
+  return types, not every variable.
+
+### React
+
+React 18 with plain JavaScript and JSX (no TypeScript). Every snippet is a component file that defines a component
+named `App`. It may start with `import { useState } from "react";` and use `export default function App()`. Other
+components in the same snippet are fine. No other imports, no `fetch`, timers, random numbers or dates.
+
+The app renders `App` in a page. **Output** is the text the page shows: one line for each element that holds text
+directly (a paragraph, heading, button, list item...), in page order, spaces squashed; an input shows its value.
+Two optional fields change what is read:
+
+- `actions`: clicks and typing done first, for example `[{ click: 'button' }, { click: 'button', nth: 1 },
+  { type: 'input', text: 'Mia' }]`. `click` and `type` are CSS selectors; `nth` picks the nth match (from 0).
+- `show`: a CSS selector; only the matching elements are read, one line each (for example `show: 'p'`).
+
+Use them on predict, fill, order, spot and write items and on worked examples. Say the actions in the prompt
+("You click the button twice. What does the paragraph show?").
+
+- `teach` cards may add `preview: true` to show the live page, which the learner can click. `output` is optional;
+  when given, it is checked.
+- `predict`: the default prompt is "What does the page show?". `answer` is the output as above.
+- `write`: `expectOutput` (with `actions` and `show` when needed) plus `mustUse` / `mustNotUse`. No `checks`.
+- Snippets may have up to 16 lines. Two-space indentation, double quotes, semicolons, `camelCase`, components in
+  `PascalCase`, one component per idea.
+- Keep `key` props on list items. Never mutate state; teach the updater form (`setCount((c) => c + 1)`) when a
+  new value depends on the old one.
+
+### Go, Rust, Kotlin, C# and Swift
+
+Like Java and C, these are checked with the real compilers (`tools/native-run.mjs`) and cannot run in the browser,
+so their lessons have **no `write` tasks**. Every lesson still needs `predict` and `fill` items, and an `order` or
+`spot` item. Results are cached by source, so re-checking unchanged lessons is fast.
+
+- **Snippets are the inside of the entry point** unless the lesson needs functions, types or methods:
+  - Go: code without `package main` is placed in `func main()`, and the standard packages it uses (`fmt`,
+    `strings`, `strconv`, `sort`, `math`, `errors`) are imported automatically. Complete programs must import what
+    they use (Go refuses unused imports).
+  - Rust: code without `fn main` is placed in `fn main()`. Edition 2021. Unused variables and dead code are allowed
+    silently; other warnings are reported.
+  - Kotlin: code without `fun main` is placed in `fun main()`.
+  - C#: top-level statements (C# 9 and later) need no wrapper; `using System;` and other common namespaces are
+    implicit. Classes go below the top-level statements.
+  - Swift: top-level code runs as it is.
+- Errors: `error: 'CompileError'` for code that does not compile. A program that stops: Go and Rust `'panic'`,
+  Kotlin the exception class (for example `'ArithmeticException'`), C# the exception type (for example
+  `'DivideByZeroException'`), Swift `'FatalError'`. Never rely on a crash message's text.
+- Avoid anything that differs between machines: map/dictionary iteration order (Go maps, Swift dictionaries, Rust
+  `HashMap`: sort keys first or use a list), floating point printing beyond what you round, addresses, threads,
+  time, randomness.
+- Print with the language's normal tool: Go `fmt.Println`, Rust `println!`, Kotlin `println`, C#
+  `Console.WriteLine`, Swift `print`.
+
 ## 8. Checking your work
 
 ```

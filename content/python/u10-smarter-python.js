@@ -93,7 +93,7 @@ export default {
         {
           kind: 'teach',
           title: 'Use them together',
-          text: 'You can put `zip()` inside `enumerate()`. Then each turn gives an index and a pair. Put brackets around the two names for the pair: `i, (n, p)`.\n\nThis prints a numbered list made from two lists.',
+          text: 'You can put `zip()` inside `enumerate()`. Then each turn gives an index and a pair. Put parentheses around the two names for the pair: `i, (n, p)`.\n\nThis prints a numbered list made from two lists.',
           code: ['names = ["Ana", "Ben"]', 'pts = [12, 8]', 'pairs = zip(names, pts)', 'for i, (n, p) in enumerate(pairs, start=1):', '    print(f"{i}. {n} has {p}")'],
           output: ['1. Ana has 12', '2. Ben has 8'],
         },
@@ -133,7 +133,7 @@ export default {
         steps: [
           { label: 'Start with the data', code: ['books = ["Owls", "Ships"]', 'pages = [40, 64]'] },
           { label: 'Pair the lists', text: '`zip()` matches each book with its page count.', code: 'pairs = zip(books, pages)' },
-          { label: 'Add the numbers', text: '`enumerate()` with `start=1` counts the pairs. Brackets unpack each pair.', code: 'for i, (b, p) in enumerate(pairs, start=1):' },
+          { label: 'Add the numbers', text: '`enumerate()` with `start=1` counts the pairs. The parentheses around `b, p` unpack each pair.', code: 'for i, (b, p) in enumerate(pairs, start=1):' },
           { label: 'Print each line', code: '    print(f"{i}. {b} ({p} pages)")' },
         ],
         code: ['books = ["Owls", "Ships"]', 'pages = [40, 64]', 'pairs = zip(books, pages)', 'for i, (b, p) in enumerate(pairs, start=1):', '    print(f"{i}. {b} ({p} pages)")'],

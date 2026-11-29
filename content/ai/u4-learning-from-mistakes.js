@@ -38,7 +38,7 @@ export default {
         {
           kind: 'teach',
           title: 'One number for many predictions',
-          text: 'To judge a model we test it on many examples and turn all the errors into one number. This number is called the **loss**. A smaller loss means a better model.\n\nOne common loss is the **mean absolute error**: the average of the absolute errors.',
+          text: 'To judge a model we test it on many examples and turn all the errors into one number. This number is called the **loss**. A smaller loss means the predictions are closer to the true values.\n\nOne common loss is the **mean absolute error**: the average of the absolute errors.',
           code: ['preds = [10, 8, 6]', 'actual = [12, 8, 2]', 'total = 0', 'for i in range(len(preds)):', '    total = total + abs(preds[i] - actual[i])', 'print(total / len(preds))'],
           output: '2.0',
         },
@@ -183,7 +183,7 @@ export default {
         {
           kind: 'teach',
           title: 'A rule with two knobs',
-          text: 'A **model** turns an input `x` into a prediction `y`. A very simple model is `y = w * x + b`.\n\n`w` is the **weight**: how much `y` grows when `x` grows by 1. `b` is the **bias**: the prediction when `x` is 0. Learning means finding good values for `w` and `b`.',
+          text: 'Remember: a model turns an input `x` into a prediction `y`. A very simple model is `y = w * x + b`.\n\n`w` is the **weight**: how much `y` grows when `x` grows by 1. `b` is the **bias**: the prediction when `x` is 0. Learning means finding good values for `w` and `b`.',
           code: ['w = 2', 'b = 1', 'x = 3', 'y = w * x + b', 'print(y)'],
           output: '7',
         },
@@ -411,7 +411,7 @@ export default {
         {
           kind: 'teach',
           title: 'Repeat in a loop',
-          text: 'One nudge is not enough. A loop repeats it: each round, try going up, else try going down, and keep a change only when the loss drops.\n\nReal AI systems use math to find the downhill direction directly, but the idea is the same: many small steps that lower the loss.',
+          text: 'One nudge is not enough. A loop repeats it: each round, try going up, else try going down, and keep a change only when the loss drops.\n\nReal AI systems usually use math to work out which direction lowers the loss, instead of trying both ways. But the idea is the same: many small steps that lower the loss.',
           code: ['def loss(w):', '    return abs(w * 2 - 6)', 'w = 0', 'step = 1', 'for r in range(5):', '    if loss(w + step) < loss(w):', '        w = w + step', '    elif loss(w - step) < loss(w):', '        w = w - step', '    print(w)'],
           output: ['1', '2', '3', '3', '3'],
         },
@@ -431,7 +431,7 @@ export default {
         {
           kind: 'teach',
           title: 'Step size: the learning rate',
-          text: 'The size of each nudge matters. In AI it is called the **learning rate**.\n\nWith step 4 the model jumps past the best value 3 and gets stuck at 4. With step 0.25 it is still far away after 6 rounds. Step 1 lands on 3. Too big is jumpy, too small is slow.',
+          text: 'The size of each nudge matters. In AI, the setting that controls the step size is called the **learning rate**.\n\nWith step 4 the model jumps past the best value 3 and gets stuck at 4. With step 0.25 it is still far away after 6 rounds. Step 1 lands on 3. Too big is jumpy, too small is slow.',
           code: ['def loss(w):', '    return abs(w * 2 - 6)', 'def learn(step):', '    w = 0', '    for r in range(6):', '        if loss(w + step) < loss(w):', '            w = w + step', '    return w', 'print(learn(4))', 'print(learn(1))', 'print(learn(0.25))'],
           output: ['4', '3', '1.5'],
         },
@@ -598,7 +598,7 @@ export default {
         {
           kind: 'teach',
           title: 'Why test on new data?',
-          text: 'This model just memorises the training data in a dictionary. On the training data it is always right, but on a new day it can only guess.\n\nDoing very well on training data and badly on new data is called **overfitting**. Testing on training data is like a quiz with the exact questions you already practised: it says nothing about new questions.',
+          text: 'This model just memorises the training data in a dictionary. On the training data it is always right, but on a new day it can only guess.\n\nDoing very well on training data and badly on new data is called **overfitting**. Testing on training data is like a quiz with the exact questions you already practised: it tells you little about new questions.',
           code: ['train = {2: False, 5: True, 7: True}', 'def predict(days):', '    if days in train:', '        return train[days]', '    return False', 'print(predict(5))', 'print(predict(6))'],
           output: ['True', 'False'],
         },

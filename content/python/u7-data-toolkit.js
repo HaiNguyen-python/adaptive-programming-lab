@@ -67,7 +67,7 @@ export default {
         {
           kind: 'teach',
           title: 'Add to a set and ask with in',
-          text: 'You can write a set with curly brackets. `add()` puts in a value. Adding a value that is already there changes nothing.\n\n`in` asks if a value is in the set and gives `True` or `False`. `not in` asks the opposite question. An empty set is made with `set()`, because `{}` makes an empty dictionary.',
+          text: 'You can write a set with curly braces. `add()` puts in a value. Adding a value that is already there changes nothing.\n\n`in` asks if a value is in the set and gives `True` or `False`. `not in` asks the opposite question. An empty set is made with `set()`, because `{}` makes an empty dictionary.',
           code: ['seen = {1, 2}', 'seen.add(3)', 'seen.add(2)', 'print(len(seen))', 'print(3 in seen)', 'print(9 in seen)'],
           output: ['3', 'True', 'False'],
         },
@@ -682,7 +682,7 @@ export default {
         problem: 'The list `runners` holds a dictionary for each runner, with a `name` and a number of `laps`. Write `fast_names(crew, need)` that returns the names of the runners with at least `need` laps. Print `fast_names(runners, 10)`.',
         steps: [
           { label: 'Name the data', code: ['runners = [', '    {"name": "Rex", "laps": 12},', '    {"name": "Pip", "laps": 7},', '    {"name": "Dot", "laps": 15},', ']'] },
-          { label: 'Plan the function', text: 'It takes the list and a number. A comprehension keeps the name of each runner whose laps pass the test, and `return` gives the list back.' },
+          { label: 'Plan the function', text: 'It takes the list and a number. A first comprehension keeps the runners whose laps pass the test. A second one takes their names, and `return` gives that list back.' },
           { label: 'Write the function', code: ['def fast_names(crew, need):', '    ok = [r for r in crew if r["laps"] >= need]', '    return [r["name"] for r in ok]'] },
           { label: 'Call it and print', code: 'print(fast_names(runners, 10))' },
         ],

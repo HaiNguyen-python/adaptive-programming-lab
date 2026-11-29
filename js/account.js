@@ -85,6 +85,70 @@ export async function signIn(email, password) {
   changed();
 }
 
+// ---------------------------------------------------------------- sign in with Google, Facebook or Apple
+//
+// OAuth with PKCE: the browser goes to Supabase, then to the provider, and comes back to the app with `?code=...`
+// in the address (not in the #hash, which the app uses for its screens). The code is then swapped for a session.
+// Only providers switched on in the Supabase dashboard are offered (see docs/SETUP.md).
+
+export const PROVIDERS = [
+  { id: 'google', label: 'Continue with Google' },
+  { id: 'apple', label: 'Continue with Apple' },
+  { id: 'facebook', label: 'Continue with Facebook' },
+];
+const OAUTH_KEY = 'hcl.oauth';
+let providerCache = null;
+
+/** The sign-in providers switched on for this app, for example ['google', 'apple']. Empty when offline. */
+export async function enabledProviders() {
+  if (providerCache) return providerCache;
+  try {
+    const res = await fetch(`${RESEARCH_DB.url}/auth/v1/settings`, { headers: { apikey: RESEARCH_DB.key } });
+    const j = await res.json();
+    providerCache = PROVIDERS.map((p) => p.id).filter((id) => j && j.external && j.external[id]);
+  } catch {
+    return [];
+  }
+  return providerCache;
+}
+
+const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+/** Leave the app to sign in with a provider. The app comes back to the same screen afterwards. */
+export async function signInWithProvider(provider) {
+  if (!PROVIDERS.some((p) => p.id === provider)) throw new Error('Unknown sign-in provider.');
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
+  const challenge = b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
+  sessionStorage.setItem(OAUTH_KEY, JSON.stringify({ verifier, provider, search: location.search, hash: location.hash, t: Date.now() }));
+  const back = location.origin + location.pathname;
+  location.assign(`${RESEARCH_DB.url}/auth/v1/authorize?provider=${provider}&redirect_to=${encodeURIComponent(back)}&code_challenge=${challenge}&code_challenge_method=s256`);
+}
+
+/**
+ * Call once at start-up, before anything reads the address. If the app is coming back from a provider, finish
+ * signing in and restore the address the learner left from. Returns { provider } on success, { error } on failure,
+ * or null when there was nothing to finish.
+ */
+export async function finishProviderSignIn() {
+  const q = new URLSearchParams(location.search);
+  const code = q.get('code');
+  const failed = q.get('error_description') || q.get('error');
+  if (!code && !failed) return null;
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(OAUTH_KEY) || 'null'); } catch { /* ignore */ }
+  sessionStorage.removeItem(OAUTH_KEY);
+  history.replaceState(null, '', location.pathname + ((saved && saved.search) || '') + ((saved && saved.hash) || location.hash));
+  if (!saved) return null; // not our sign-in (for example an old bookmark)
+  if (failed) return { error: /cancel|denied/i.test(failed) ? 'Sign-in was cancelled.' : 'Sign-in did not work. Try again, or use email and password.' };
+  try {
+    keep(fromAuth(await auth('token?grant_type=pkce', { auth_code: code, code_verifier: saved.verifier })));
+    changed();
+    return { provider: saved.provider };
+  } catch (e) {
+    return { error: e.message };
+  }
+}
+
 export async function signOut() {
   const s = load();
   if (s) {

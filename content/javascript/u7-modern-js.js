@@ -363,7 +363,7 @@ export default {
         {
           kind: 'teach',
           title: 'Data as text',
-          text: '**JSON** is a way to write data as plain text. Text can be saved in a file or sent to another computer.\n\n`JSON.stringify()` turns an object or an array into JSON text. In JSON, property names and text values are in double quotes. `JSON.stringify()` adds no spaces.',
+          text: '**JSON** is a way to write data as plain text. Text can be saved in a file or sent to another computer.\n\n`JSON.stringify()` turns an object or an array into JSON text. In JSON, property names and text values are in double quotes. By default, `JSON.stringify()` adds no spaces.',
           code: ['const pet = { name: "Kit", age: 3 };', 'const text = JSON.stringify(pet);', 'console.log(text);'],
           output: '{"name":"Kit","age":3}',
         },
@@ -675,8 +675,8 @@ export default {
           prompt: 'Which line adds a new to-do to the array `list`?',
           mono: true,
           options: [
-            { t: 'list.push({ id: 4, text: "Nap", done: false });', ok: true },
-            { t: 'list.find({ id: 4, text: "Nap", done: false });', why: '`find()` looks for an item that passes a test. It never adds anything to the array.' },
+            { t: 'list.push({ id: 4, text: "Swim", done: false });', ok: true },
+            { t: 'list.find({ id: 4, text: "Swim", done: false });', why: '`find()` looks for an item that passes a test. It never adds anything to the array.' },
             { t: 'list.done = true;', why: 'This sets a property on the array itself. It does not add an item, and the array is not a to-do.' },
           ],
           explain: '`push()` adds an item at the end of the array. Here the item is an object that describes the new to-do.',

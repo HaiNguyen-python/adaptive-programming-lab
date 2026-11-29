@@ -23,6 +23,7 @@ import { warmUp, run } from '../run/runners.js';
 import { aiActive, aiModel, generateHelp, feedbackOnExplanation } from '../ai.js';
 import { isTestRole, learningGain } from '../engine/unit-tests.js';
 import { openSheet, confirmSheet, toast, codeBlock, resultTable, previewFrame, flamesEl } from './common.js';
+import { reactPreview } from '../run/runners.js';
 import { teachView, traceView, itemView } from './items.js';
 
 const ROLE = {
@@ -460,6 +461,7 @@ export function openPlayer({ session, course, onClose }) {
     const final = h('div.stack', h('h4', 'The finished solution'));
     if (lang === 'sql') { final.append(codeBlock(w.code, 'sql')); if (w.result) final.append(resultTable(w.result)); }
     else if (lang === 'web') { final.append(codeBlock(w.code, 'web'), previewFrame(w.code, 170)); }
+    else if (lang === 'react') { final.append(codeBlock(w.code, 'react', { output: w.output, outLabel: 'The page shows' }), reactPreview(w.code, 170)); }
     else final.append(codeBlock(w.code, lang, { output: w.output }));
     const list = h('div.stack-l');
     const box = h('div.stack-l', h('div.problem', md(w.problem)), list);

@@ -2,6 +2,8 @@
 export const LAB_LANGS = [
   { id: 'python', title: 'Python', glyph: 'Py', accent: 'sky' },
   { id: 'javascript', title: 'JavaScript', glyph: 'JS', accent: 'flame' },
+  { id: 'typescript', title: 'TypeScript', glyph: 'TS', accent: 'ts' },
+  { id: 'react', title: 'React', glyph: 'Re', accent: 'react' },
   { id: 'sql', title: 'SQL', glyph: 'SQL', accent: 'aurora' },
   { id: 'web', title: 'HTML & CSS', glyph: '</>', accent: 'lingon' },
 ];
@@ -18,6 +20,14 @@ export const SAMPLES = {
     { name: 'Times table', code: ['const n = 7;', 'for (let i = 1; i <= 10; i++) {', '  console.log(`${n} x ${i} = ${n * i}`);', '}'] },
     { name: 'Shopping total', code: ['const prices = [4, 3, 12, 25];', 'let total = 0;', 'for (const price of prices) {', '  total += price;', '}', 'console.log(`Items: ${prices.length}`);', 'console.log(`Total: ${total}`);'] },
     { name: 'An object', code: ['const pet = { name: "Bolt", age: 4 };', 'pet.age += 1;', 'console.log(pet);', 'console.log(`${pet.name} is ${pet.age} years old`);'] },
+  ],
+  typescript: [
+    { name: 'Typed function', code: ['// Change this code, then press Run', 'function area(width: number, height: number): number {', '  return width * height;', '}', '', 'console.log(area(3, 4));', '// Try: area("3", 4) and read the error'] },
+    { name: 'An interface', code: ['interface Pet {', '  name: string;', '  age: number;', '}', '', 'const pets: Pet[] = [', '  { name: "Bolt", age: 4 },', '  { name: "Mia", age: 2 },', '];', 'for (const p of pets) {', '  console.log(`${p.name} is ${p.age}`);', '}'] },
+  ],
+  react: [
+    { name: 'Counter', code: ['import { useState } from "react";', '', 'export default function App() {', '  const [count, setCount] = useState(0);', '  return (', '    <div>', '      <h1>Clicks: {count}</h1>', '      <button onClick={() => setCount(count + 1)}>', '        Click me', '      </button>', '    </div>', '  );', '}'] },
+    { name: 'A list', code: ['const snacks = ["Apple", "Nuts", "Popcorn"];', '', 'export default function App() {', '  return (', '    <ul>', '      {snacks.map((s) => (', '        <li key={s}>{s}</li>', '      ))}', '    </ul>', '  );', '}'] },
   ],
   sql: [
     { name: 'Cheap products', code: ['-- The camp shop has three tables:', '-- products, campers and orders', 'SELECT name, price', 'FROM products', 'WHERE price < 20', 'ORDER BY price;'] },

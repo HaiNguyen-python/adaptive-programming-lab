@@ -70,7 +70,9 @@ export function openWelcome({ onDone, onCancel }) {
     }
     if (which === 'hero') {
       const names = list.map((c) => c.title);
-      const langs = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0] || 'code';
+      // With many courses, name the best-known few and count the rest.
+      const shown = names.length > 6 ? [...names.slice(0, 5), `${names.length - 5} more`] : names;
+      const langs = shown.length > 1 ? `${shown.slice(0, -1).join(', ')} and ${shown[shown.length - 1]}` : shown[0] || 'code';
       return h('div.welcome-body',
         svgEl(novaSvg('cheer', data.color)),
         h('h1.hero-title', 'Learn to code.', h('br'), 'Make it stick.'),

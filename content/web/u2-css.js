@@ -628,7 +628,7 @@ export default {
         {
           kind: 'teach',
           title: 'Width and margin',
-          text: 'Headings and paragraphs normally stretch across the whole page. `width` sets how wide the content of a box is, like `width: 150px;`. Padding and border are added on top of that width.\n\n`margin` pushes boxes away from each other. The background color does not fill the margin.',
+          text: 'Headings and paragraphs normally stretch across the whole page. `width` sets how wide the content of a box is, like `width: 150px;`. By default, padding and border are added on top of that width.\n\n`margin` pushes boxes away from each other. The background color does not fill the margin.',
           code: ['<style>', '  .card {', '    width: 150px;', '    background-color: orange;', '    padding: 10px;', '    margin: 20px;', '  }', '</style>', '<p class="card">Mango</p>', '<p class="card">Peach</p>'],
           preview: true,
           previewHeight: 200,

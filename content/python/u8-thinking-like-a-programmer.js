@@ -335,14 +335,14 @@ export default {
         },
       ],
       worked: {
-        title: 'Worked example: the fastest runners',
-        problem: 'The list `times` holds race times: `[14, 9, 12, 7, 11]`. Print the two fastest times, the smallest first. Then print how many times there are.',
+        title: 'Worked example: the cheapest snacks',
+        problem: 'The list `prices` holds snack prices: `[14, 9, 12, 7, 11]`. Print the two lowest prices, the smallest first. Then print how many prices there are.',
         steps: [
-          { label: 'Plan', text: 'A smaller time is a faster time. Sort the times from the smallest, and take the first two with a slice. The count of times is `len(times)`.' },
-          { label: 'Make a sorted copy', code: ['times = [14, 9, 12, 7, 11]', 'ordered = sorted(times)'] },
-          { label: 'Take two and count', text: 'The slice `[:2]` takes the first two items.', code: ['print(ordered[:2])', 'print(len(times))'] },
+          { label: 'Plan', text: 'Sort the prices from the smallest, and take the first two with a slice. The count of prices is `len(prices)`.' },
+          { label: 'Make a sorted copy', code: ['prices = [14, 9, 12, 7, 11]', 'ordered = sorted(prices)'] },
+          { label: 'Take two and count', text: 'The slice `[:2]` takes the first two items.', code: ['print(ordered[:2])', 'print(len(prices))'] },
         ],
-        code: ['times = [14, 9, 12, 7, 11]', 'ordered = sorted(times)', 'print(ordered[:2])', 'print(len(times))'],
+        code: ['prices = [14, 9, 12, 7, 11]', 'ordered = sorted(prices)', 'print(ordered[:2])', 'print(len(prices))'],
         output: ['[7, 9]', '5'],
       },
       pool: [
@@ -401,7 +401,7 @@ export default {
         {
           kind: 'teach',
           title: 'Calling yourself',
-          text: 'A function can call itself. This is **recursion**. Each call solves a smaller piece of the problem.\n\nThe **base case** is the simple case where the function stops and does not call itself again. Without a base case, the calls never end.',
+          text: 'A function can call itself. This is **recursion**. Each call solves a smaller piece of the problem.\n\nThe **base case** is the simple case where the function stops and does not call itself again. Without a base case, the calls go on and on until Python stops the program with an error.',
           code: ['def countdown(n):', '    if n == 0:', '        print("Go!")', '    else:', '        print(n)', '        countdown(n - 1)', '', 'countdown(3)'],
           output: ['3', '2', '1', 'Go!'],
         },
@@ -609,7 +609,7 @@ export default {
         {
           kind: 'teach',
           title: 'Four types to know',
-          text: '`NameError`: a name that does not exist, often a typing mistake.\n\n`TypeError`: a value of the wrong kind, such as adding text and a number.\n\n`IndexError`: a position that is too big for the list.\n\n`ValueError`: the right kind of value but a bad one, such as `int("x")`.\n\nThe type tells you what kind of mistake to look for.',
+          text: '`NameError`: a name that does not exist, often a typing mistake.\n\n`TypeError`: a value of the wrong kind, such as adding text and a number.\n\n`IndexError`: a position that the list does not have, such as one that is too big.\n\n`ValueError`: the right kind of value but a bad one, such as `int("x")`.\n\nThe type tells you what kind of mistake to look for.',
           code: ['print("Age: " + 5)'],
           error: 'TypeError',
         },

@@ -38,7 +38,7 @@ export function normalizeStep(raw, id, lesson, course, inPool) {
   const s = normBlocks({ ...raw, id, lessonId: lesson.id, lang: raw.lang || course.lang, pool: !!inPool });
   if (s.kind === 'predict') {
     s.mode = Array.isArray(s.options) && s.options.length ? 'choose' : 'type';
-    if (!s.prompt) s.prompt = s.lang === 'sql' ? 'What does this query return?' : 'What does this code print?';
+    if (!s.prompt) s.prompt = s.lang === 'sql' ? 'What does this query return?' : s.lang === 'react' ? 'What does the page show?' : 'What does this code print?';
   }
   if (s.kind === 'fill') s.blanks = (s.blanks || []).map((b) => (Array.isArray(b) ? b : [b]));
   if (s.kind === 'order') s.lines = [...(s.lines || [])];

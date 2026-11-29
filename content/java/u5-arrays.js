@@ -336,7 +336,7 @@ export default {
         {
           kind: 'teach',
           title: 'A list that can grow',
-          text: 'An array has a fixed length. An **ArrayList** is a list that grows when you add to it. `ArrayList<String>` is a list of Strings. `add` puts an element at the end, `size()` counts the elements, and `get(0)` reads the element at index 0.\n\nA full program needs `import java.util.ArrayList;` at the top. In our snippets, this line is already there.',
+          text: 'An array has a fixed length. An **ArrayList** is a list that grows when you add to it. `ArrayList<String>` is a list of Strings. `add` puts an element at the end, `size()` counts the elements, and `get(0)` reads the element at index 0.\n\nA full program needs `import java.util.ArrayList;` (or `import java.util.*;`) at the top. In our snippets, the import is already there.',
           code: ['ArrayList<String> pets = new ArrayList<>();', 'pets.add("cat");', 'pets.add("dog");', 'System.out.println(pets.size());', 'System.out.println(pets.get(0));'],
           output: ['2', 'cat'],
         },

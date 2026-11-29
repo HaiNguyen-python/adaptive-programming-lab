@@ -378,7 +378,7 @@ export default {
         {
           kind: 'teach',
           title: 'A button',
-          text: '`<button>` makes a **button** that the reader can click. The text between the tags is shown on the button.\n\nOn its own, a button does nothing when it is clicked. Making it do something needs JavaScript, a programming language for web pages. Here you learn how to add buttons and make them look good.',
+          text: '`<button>` makes a **button** that the reader can click. The text between the tags is shown on the button.\n\nA button on its own, outside a form, does nothing when it is clicked. Making it do something needs JavaScript, a programming language for web pages. Here you learn how to add buttons and make them look good.',
           code: '<button>Start game</button>',
           preview: true,
           previewHeight: 70,
@@ -426,7 +426,7 @@ export default {
         {
           kind: 'teach',
           title: 'Labels',
-          text: 'A **label** says what a text box is for. Connect the two: give the input an `id`, and give the `<label>` a `for` attribute with the same name.\n\nNow screen readers read the label out when the box is chosen, and clicking the label puts the cursor in the box. Remember that an id must be unique on the page.',
+          text: 'A **label** says what a text box is for. Connect the two: give the input an `id`, and give the `<label>` a `for` attribute with the same name.\n\nNow screen readers read the label out when the box is chosen, and clicking the label puts the cursor in the box. Remember that an id must be unique on the page.\n\nA placeholder is not a label: it disappears when the reader types. Always add a label too.',
           code: ['<label for="nick">Nickname</label>', '<input type="text" id="nick">'],
           preview: true,
           previewHeight: 70,

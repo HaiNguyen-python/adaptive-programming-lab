@@ -70,7 +70,7 @@ export default {
         {
           kind: 'teach',
           title: 'More parameters, and where to define',
-          text: 'A function can have several parameters, with commas between them. The arguments are matched by position: the first argument goes to the first parameter, and the second to the second.\n\nPython reads your program from top to bottom, so a function must be defined **before** the line that calls it. A call that comes too early stops with a NameError.',
+          text: 'A function can have several parameters, with commas between them. The arguments are matched by position: the first argument goes to the first parameter, and the second to the second.\n\nPython runs your program from top to bottom, so a function must be defined **before** a call to it runs. A call that comes too early stops with a NameError.',
           code: ['def area(width, height):', '    print(width * height)', '', 'area(3, 5)', 'area(2, 10)'],
           output: ['15', '20'],
         },

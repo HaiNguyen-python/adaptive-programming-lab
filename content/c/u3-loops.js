@@ -535,7 +535,7 @@ export default {
           bank: ['n * i', 'n + i', 'n * n', 'i * i'],
           output: ['7 x 1 = 7', '7 x 2 = 14', '7 x 3 = 21'],
           hints: [
-            'The last `%d` is the answer of the sum shown in the line.',
+            'The last `%d` is the answer of the calculation shown in the line.',
             'The answer uses both the table number and the loop variable, joined by the operator that multiplies.',
           ],
           explain: 'Each line shows `n` times `i`, so the answer is `n * i`: 7, 14 and 21.',

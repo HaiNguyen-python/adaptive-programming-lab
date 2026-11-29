@@ -182,7 +182,7 @@ export default {
         {
           kind: 'teach',
           title: 'A plan for objects',
-          text: 'A **class** is a plan for a kind of thing, like a pet. Its **fields** are the variables each thing has: here `name` and `age`. Writing `class Pet` makes `Pet` a new type, like `String`.\n\n`new Pet()` makes an **object** from the plan. A dot reaches its fields: `p.name`. The class `Pet` is written below `Main`, because Java runs the first class in the file.',
+          text: 'A **class** is a plan for a kind of thing, like a pet. Its **fields** are the variables each thing has: here `name` and `age`. Writing `class Pet` makes `Pet` a new type, like `String`.\n\n`new Pet()` makes an **object** from the plan. A dot reaches its fields: `p.name`. Here the class `Pet` is written in the same file, below `Main`. The program still starts at `main`.',
           code: ['public class Main {', '    public static void main(String[] args) {', '        Pet p = new Pet();', '        p.name = "Milo";', '        p.age = 3;', '        System.out.println(p.name);', '        System.out.println(p.age);', '    }', '}', '', 'class Pet {', '    String name;', '    int age;', '}'],
           output: ['Milo', '3'],
         },

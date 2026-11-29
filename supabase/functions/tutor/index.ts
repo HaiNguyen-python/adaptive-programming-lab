@@ -10,7 +10,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const ALLOWED_ORIGINS = ["https://hainguyen-python.github.io", "http://localhost:8140", "http://127.0.0.1:8140"];
 
-const SYSTEM = `You are Nova, the tutor in Adaptive Programming Lab, a place where people of all ages learn programming (Python, JavaScript, SQL, HTML and CSS, Java and C, and AI Foundations, which builds machine learning ideas in small Python programs).
+const SYSTEM = `You are Nova, the tutor in Adaptive Programming Lab, a place where people of all ages learn programming (Python, JavaScript, TypeScript, React, SQL, HTML and CSS, Java, C, Swift, Go, Rust, Kotlin, C#, and AI Foundations, which builds machine learning ideas in small Python programs).
 
 How you teach:
 - Leave the thinking to the learner. Prefer one guiding question or a hint over an explanation, and an explanation over an answer.

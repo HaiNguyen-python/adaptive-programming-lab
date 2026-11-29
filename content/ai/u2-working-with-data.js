@@ -449,7 +449,7 @@ export default {
           prompt: 'Why can messy data lead to a bad model?',
           options: [
             { t: 'A model learns from its examples, so wrong examples teach it wrong patterns.', ok: true },
-            { t: 'A model can always tell which examples are wrong and ignore them.', why: 'A model has no way to know that a value was typed wrong. It treats every example as true.' },
+            { t: 'A model can always tell which examples are wrong and ignore them.', why: 'A model usually cannot tell that a value was typed wrong. It learns from every example as if it were true.' },
             { t: 'Messy data only makes the program slower.', why: 'The bigger problem is the result: wrong values lead to wrong patterns and wrong predictions.' },
           ],
           explain: 'A model learns only from the data it gets. If `"Cat"` and `"cat"` count as two labels, or a weight of -5 counts as real, the model learns patterns that are not true.',
@@ -709,7 +709,7 @@ export default {
             { t: 'A report makes the model more accurate all by itself.', why: 'A report changes nothing in the data. It helps a person see problems and fix them.' },
             { t: 'Models cannot use data that has no report.', why: 'A model learns from any data, even bad data. That is exactly why a person should check it first.' },
           ],
-          explain: 'A model cannot tell good data from bad data. A short report lets a person find and fix problems first.',
+          explain: 'A model usually cannot tell good data from bad data. A short report lets a person find and fix problems first.',
         },
         {
           kind: 'spot',

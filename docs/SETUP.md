@@ -1,7 +1,7 @@
 # Setting up accounts and the tutor
 
 The app runs as static files (GitHub Pages). Accounts, cloud progress, study data and the chatbot tutor use the
-Supabase project `adaptive-programming-lab` (region eu-north-1, Stockholm, free plan). Three settings live in the
+Supabase project `adaptive-programming-lab` (region eu-north-1, Stockholm, free plan). The settings below live in the
 Supabase dashboard and must be made there by the project owner.
 
 ## 1. Sign-up emails come back to the app
@@ -37,6 +37,41 @@ Usage per learner and day (messages and tokens) is in the table `public.tutor_us
 On the Researcher dashboard (`#/researcher`), create an account, confirm the email, sign in, and enter the
 one-time **researcher code** you were given. Student accounts cannot read any research data. To add a colleague
 later, add their account id to `public.researchers` (SQL editor).
+
+## 4. Sign in with Google, Apple or Facebook (optional)
+
+The sign-in sheet shows a "Continue with ..." button for each provider that is switched on in Supabase, and no
+button for the others. Nothing changes in the app's code when you switch one on.
+
+For every provider, the address the provider sends people back to (the **callback URL**) is:
+`https://bvnufhwtwhozcbrpdxdf.supabase.co/auth/v1/callback`. Section 1 (Site URL and Redirect URLs) must be done
+first, or people land on the wrong page after signing in.
+
+**Google** (free):
+1. In Google Cloud Console, create a project, then **APIs & Services > OAuth consent screen**: app name
+   "Adaptive Programming Lab", your support email, and the app's address. Publish it.
+2. **Credentials > Create credentials > OAuth client ID**, type **Web application**. Authorized JavaScript origin:
+   `https://hainguyen-python.github.io`. Authorized redirect URI: the callback URL above.
+3. Supabase dashboard > **Authentication > Sign In / Providers > Google**: switch it on and paste the client ID and
+   client secret.
+
+**Facebook** (free, needs a Meta developer account):
+1. developers.facebook.com > **My Apps > Create app**, use case "Authenticate and request data from users with
+   Facebook Login".
+2. **Facebook Login > Settings**: add the callback URL above to **Valid OAuth Redirect URIs**. Under
+   **App settings > Basic**, add a privacy policy address and switch the app to **Live**.
+3. Supabase > **Sign In / Providers > Facebook**: paste the App ID and App Secret.
+
+**Apple** (needs a paid Apple Developer Program membership):
+1. developer.apple.com > **Certificates, Identifiers & Profiles**: create an **App ID** with "Sign in with Apple",
+   then a **Services ID** (this is the client ID). Configure it with the domain `bvnufhwtwhozcbrpdxdf.supabase.co`
+   and the callback URL above.
+2. Create a **Key** with "Sign in with Apple" and download the .p8 file. Supabase needs a client secret made from
+   this key (its Apple provider page explains how); Apple secrets expire after at most 6 months, so set a reminder.
+3. Supabase > **Sign In / Providers > Apple**: switch it on, enter the Services ID and the secret.
+
+Learners who sign in with a provider get the same account features as email accounts. Apple may give the app a
+private relay email address instead of the learner's real one; that is fine, the app only shows it.
 
 ## What each table holds
 

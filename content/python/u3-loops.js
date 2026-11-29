@@ -597,7 +597,7 @@ export default {
         {
           kind: 'teach',
           title: 'The game',
-          text: 'FizzBuzz is a counting game. You count from 1 to 15, but three rules change what you say.\n\nFor a number that can be divided by 3 with nothing left over, say `Fizz`. For 5, say `Buzz`. For a number that can be divided by both 3 and 5, say `FizzBuzz`.\n\nSo the game starts: 1, 2, Fizz, 4, Buzz, Fizz, 7.\n\nYou will build the program piece by piece. Nothing here is new: you already know every piece.',
+          text: 'FizzBuzz is a counting game. You count from 1 to 15, but three rules change what you say.\n\nFor a number that can be divided by 3 with nothing left over, say `Fizz`. For a number that can be divided by 5, say `Buzz`. For a number that can be divided by both 3 and 5, say `FizzBuzz`.\n\nSo the game starts: 1, 2, Fizz, 4, Buzz, Fizz, 7.\n\nYou will build the program piece by piece. Nothing here is new: you already know every piece.',
         },
         {
           kind: 'mcq',

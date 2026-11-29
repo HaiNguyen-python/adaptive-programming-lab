@@ -13,7 +13,7 @@ export default {
         {
           kind: 'teach',
           title: 'Tools that belong to text',
-          text: 'A **method** is a tool that belongs to a value. You write the value, a dot, the method name and parentheses.\n\n`upper()` gives the text in capital letters. `lower()` gives it in small letters.\n\nThese methods give back a new string. The old string does not change.',
+          text: 'Strings have methods too, like lists. A method is a tool that belongs to a value. You write the value, a dot, the method name and parentheses.\n\n`upper()` gives the text in capital letters. `lower()` gives it in small letters.\n\nThese methods give back a new string. The old string does not change.',
           code: ['word = "Hello"', 'print(word.upper())', 'print(word.lower())', 'print(word)'],
           output: ['HELLO', 'hello', 'Hello'],
         },

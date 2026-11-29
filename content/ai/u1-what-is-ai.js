@@ -27,7 +27,7 @@ export default {
         {
           kind: 'teach',
           title: 'Learning from examples',
-          text: 'Some tasks are very hard to write rules for. Try to write exact rules that tell a cat from a dog in a photo: ears, fur, colors and poses vary too much.\n\n**Artificial intelligence (AI)** is about making computers do tasks like this. Often nobody writes the rules. Instead, a program finds a pattern in many **examples**, each with the right answer. This is called **machine learning**.',
+          text: 'Some tasks are very hard to write rules for. Try to write exact rules that tell a cat from a dog in a photo: ears, fur, colors and poses vary too much.\n\n**Artificial intelligence (AI)** is about making computers do tasks like this. Often nobody writes the rules. Instead, a program finds a pattern in many **examples**. This is called **machine learning**. In this course, each example usually comes with the right answer.',
         },
         {
           kind: 'mcq',
@@ -130,11 +130,11 @@ export default {
           kind: 'mcq',
           prompt: 'Which sentence describes machine learning?',
           options: [
-            { t: 'A program finds a pattern in many examples that come with the right answers.', ok: true },
+            { t: 'A program finds a pattern in many examples, instead of following rules a person wrote.', ok: true },
             { t: 'A person writes every rule by hand, step by step.', why: 'That describes a normal program with written rules. In machine learning the pattern comes from examples.' },
             { t: 'The computer thinks in exactly the same way as a human brain.', why: 'Machine learning finds patterns in data. It does not copy the way a human brain thinks.' },
           ],
-          explain: 'In machine learning, the rules are not written by hand. A program finds them in examples that have the right answers.',
+          explain: 'In machine learning, the rules are not written by hand. A program finds a pattern in examples, often examples that come with the right answers.',
         },
         {
           kind: 'predict',
@@ -359,7 +359,7 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: 'This dataset is used to predict if a person will like a song. Which key holds the label?',
+          prompt: 'This example comes from a dataset used to predict if a person will like a song. Which key holds the label?',
           code: ['song = {', '    "length": 210,', '    "tempo": 120,', '    "liked": True,', '}'],
           mono: true,
           options: [

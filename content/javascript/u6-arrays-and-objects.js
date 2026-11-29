@@ -489,14 +489,14 @@ export default {
           expectOutput: ['6', 'cake'],
           mustUse: [
             { re: '\\.reduce\\(', msg: 'Add up the quantities with `reduce()`.' },
-            { re: '\\.find\\(', msg: 'Get the first matching order with `find()`.' },
+            { re: '\\.find\\(', msg: 'Get the first matching purchase with `find()`.' },
           ],
           mustNotUse: [{ re: 'console\\.log\\(\\s*(6|["\']cake["\'])\\s*\\)', msg: 'Print what the methods give back instead of typing the answer.' }],
           hints: [
-            'Two separate jobs. One job combines all the orders into a number. The other job picks a single order.',
-            '`find()` gives back the whole order object, so read its `item` property with a dot. For `reduce()`, add `o.qty` and start at 0.',
+            'Two separate jobs. One job combines all the purchases into a number. The other job picks a single purchase.',
+            '`find()` gives back the whole purchase object, so read its `item` property with a dot. For `reduce()`, add `o.qty` and start at 0.',
           ],
-          explain: '`reduce()` adds 3, 1 and 2 to make 6. The first order with a price of 4 or more is the cake, so `find()` gives that object, and `.item` is `cake`.',
+          explain: '`reduce()` adds 3, 1 and 2 to make 6. The first purchase with a price of 4 or more is the cake, so `find()` gives that object, and `.item` is `cake`.',
         },
       ],
       worked: {

@@ -13,7 +13,7 @@ export default {
         {
           kind: 'teach',
           title: 'A blueprint for objects',
-          text: 'You already know objects such as `{ name: "Kit", age: 3 }`. When you need many objects of the same shape, write a **class**. A class is a blueprint: it says which properties every object gets.\n\nThe keyword `new` builds an object from the class. Without `new`, the program stops with a **TypeError**. Class names start with a capital letter.',
+          text: 'You already know objects such as `{ name: "Kit", age: 3 }`. When you need many objects of the same shape, write a **class**. A class is a blueprint: it says which properties every object gets.\n\nThe keyword `new` builds an object from the class. Without `new`, the program stops with a **TypeError**. Programmers usually start class names with a capital letter.',
           code: ['class Robot {', '  color = "grey";', '  battery = 100;', '}', 'const bot = new Robot();', 'console.log(bot.color);', 'console.log(bot.battery);'],
           output: ['grey', '100'],
         },
@@ -125,15 +125,15 @@ export default {
         },
       ],
       worked: {
-        title: 'Worked example: two lamps',
-        problem: 'A class `Lamp` has a property `watts` set to `40`. Build two lamps. Change the second lamp to `60` watts. Print the total watts of both lamps.',
+        title: 'Worked example: two fans',
+        problem: 'A class `Fan` has a property `watts` set to `40`. Build two fans. Change the second fan to `60` watts. Print the total watts of both fans.',
         steps: [
-          { label: 'Write the blueprint', text: 'The class lists the property that every lamp gets.', code: ['class Lamp {', '  watts = 40;', '}'] },
-          { label: 'Build the instances', text: 'Each `new` builds a separate lamp.', code: ['const one = new Lamp();', 'const two = new Lamp();'] },
-          { label: 'Change one instance', text: 'Only the second lamp changes. The first one keeps 40.', code: 'two.watts = 60;' },
+          { label: 'Write the blueprint', text: 'The class lists the property that every fan gets.', code: ['class Fan {', '  watts = 40;', '}'] },
+          { label: 'Build the instances', text: 'Each `new` builds a separate fan.', code: ['const one = new Fan();', 'const two = new Fan();'] },
+          { label: 'Change one instance', text: 'Only the second fan changes. The first one keeps 40.', code: 'two.watts = 60;' },
           { label: 'Show the result', code: 'console.log(one.watts + two.watts);' },
         ],
-        code: ['class Lamp {', '  watts = 40;', '}', 'const one = new Lamp();', 'const two = new Lamp();', 'two.watts = 60;', 'console.log(one.watts + two.watts);'],
+        code: ['class Fan {', '  watts = 40;', '}', 'const one = new Fan();', 'const two = new Fan();', 'two.watts = 60;', 'console.log(one.watts + two.watts);'],
         output: '100',
       },
       pool: [
@@ -423,7 +423,7 @@ export default {
           mono: true,
           options: [
             { t: 'console.log(box.isEmpty);', ok: true },
-            { t: 'console.log(box.isEmpty());', why: 'A getter is read like a property. With parentheses, JavaScript tries to call the answer `true` or `false`, which causes a TypeError.' },
+            { t: 'console.log(box.isEmpty());', why: 'A getter is read like a property. With parentheses, JavaScript tries to call the value that the getter returns, which is not a function. That causes a TypeError.' },
             { t: 'console.log(Box.isEmpty);', why: 'The getter belongs to each instance. Read it from an object built with `new`, not from the class.' },
           ],
           explain: 'A getter is read without parentheses. Its code runs and the answer is printed.',
@@ -577,7 +577,7 @@ export default {
         {
           kind: 'teach',
           title: 'Step 3: the total',
-          text: 'A method `total()` adds up all rounds with `reduce()`, which you know from the unit on arrays. The small function `add` adds two numbers. The method returns the sum.\n\nHere the class has no constructor. `rounds = [];` gives each instance its own empty array.',
+          text: 'A method `total()` adds up all rounds with `reduce()`, which you know from an earlier unit. The small function `add` adds two numbers. The method returns the sum.\n\nHere the class has no constructor. `rounds = [];` gives each instance its own empty array.',
           code: ['class Player {', '  rounds = [];', '  total() {', '    const add = (s, p) => s + p;', '    return this.rounds.reduce(add, 0);', '  }', '}', 'const kim = new Player();', 'kim.rounds.push(3);', 'kim.rounds.push(6);', 'console.log(kim.total());'],
           output: '9',
         },
@@ -705,9 +705,9 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['class Player {', '  rounds = [];', '  add(p) {', '    this.rounds.push(p);', '  }', '}', 'const zoe = new Player();', 'zoe.add(7);', 'zoe.add(2);', 'zoe.add(7);', 'console.log(zoe.rounds.length);'],
+          code: ['class Album {', '  photos = [];', '  snap(p) {', '    this.photos.push(p);', '  }', '}', 'const trip = new Album();', 'trip.snap("lake");', 'trip.snap("hill");', 'trip.snap("lake");', 'console.log(trip.photos.length);'],
           answer: '3',
-          explain: 'Each call to `add` pushes one more item into the array of `zoe`. The value 7 is pushed two times, and both count, so there are 3 rounds.',
+          explain: 'Each call to `snap` pushes one more item into the array of `trip`. The value `"lake"` is pushed two times, and both count, so there are 3 photos.',
         },
       ],
     },

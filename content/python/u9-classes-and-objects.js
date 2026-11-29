@@ -13,7 +13,7 @@ export default {
         {
           kind: 'teach',
           title: 'A blueprint for objects',
-          text: 'A **class** is a blueprint: a plan for making things. An **object** is one thing made from that plan. Start a class with the word `class`, a name and a colon. Class names start with a capital letter. Here the body is `pass`, which means "nothing here yet".\n\nCall the class like a function to make an object. Then give the object an **attribute**, a variable that belongs to it, with a dot: `bolt.name`.',
+          text: 'A **class** is a blueprint: a plan for making things. An **object** is one thing made from that plan. Start a class with the word `class`, a name and a colon. Class names usually start with a capital letter. Here the body is `pass`, which means "nothing here yet".\n\nCall the class like a function to make an object. Then give the object an **attribute**, a variable that belongs to it, with a dot: `bolt.name`.',
           code: ['class Robot:', '    pass', '', 'bolt = Robot()', 'bolt.name = "Bolt"', 'print(bolt.name)'],
           output: 'Bolt',
         },
@@ -138,7 +138,7 @@ export default {
       pool: [
         {
           kind: 'predict',
-          code: ['class Fish:', '    pass', '', 'nemo = Fish()', 'nemo.fins = 4', 'nemo.fins = nemo.fins + 2', 'print(nemo.fins)'],
+          code: ['class Fish:', '    pass', '', 'goldie = Fish()', 'goldie.fins = 4', 'goldie.fins = goldie.fins + 2', 'print(goldie.fins)'],
           answer: '6',
           explain: 'The attribute starts at 4. Line 6 reads it, adds 2 and stores the new value, 6.',
         },
@@ -227,7 +227,7 @@ export default {
         {
           kind: 'teach',
           title: 'What self means',
-          text: 'You never pass `self` yourself. When you write `Pet("Kiki", "tweet")`, Python makes a new object and passes it as `self`. You give only the other arguments, so a call has one argument less than `__init__` has parameters.\n\n`__init__` can also set attributes that do not come from parameters, such as a starting score of `0`.',
+          text: 'You never pass `self` yourself. When you write `Pet("Kiki", "tweet")`, Python makes a new object and passes it as `self`. You give only the other arguments, so a call has one argument fewer than `__init__` has parameters.\n\n`__init__` can also set attributes that do not come from parameters, such as a starting score of `0`.',
           code: ['class Player:', '    def __init__(self, name):', '        self.name = name', '        self.score = 0', '', 'p = Player("Noor")', 'print(f"{p.name}: {p.score}")'],
           output: 'Noor: 0',
         },
@@ -380,7 +380,7 @@ export default {
         {
           kind: 'teach',
           title: 'Methods: actions for objects',
-          text: 'A **method** is a function that belongs to a class. You write it inside the class with `def`, and its first parameter is `self`, like `__init__`.\n\nCall a method with a dot: `jar.add(3)`. Python passes the object as `self`. Inside the method, `self.cookies` is the attribute of that object, so the method can read it and change it.',
+          text: 'You have used methods such as `append()`. Now you write your own: a method is a function that belongs to a class. You write it inside the class with `def`, and its first parameter is `self`, like `__init__`.\n\nCall a method with a dot: `jar.add(3)`. Python passes the object as `self`. Inside the method, `self.cookies` is the attribute of that object, so the method can read it and change it.',
           code: ['class Jar:', '    def __init__(self):', '        self.cookies = 0', '', '    def add(self, n):', '        self.cookies += n', '', 'jar = Jar()', 'jar.add(3)', 'jar.add(2)', 'print(jar.cookies)'],
           output: '5',
         },

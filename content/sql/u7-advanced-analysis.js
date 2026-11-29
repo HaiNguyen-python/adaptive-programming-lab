@@ -28,7 +28,7 @@ export default {
         {
           kind: 'teach',
           title: 'A question about totals',
-          text: 'Named steps shine when one answer needs another answer first. How much does a camper spend on average? First you need the total of each camper. Then you take the average of those totals.\n\nStep one groups the orders. The main query works on the result of step one.',
+          text: 'Named steps are most useful when one answer needs another answer first. How much does a camper spend on average? First you need the total of each camper. Then you take the average of those totals.\n\nStep one groups the orders. The main query works on the result of step one.',
           code: ['WITH spent AS (', '  SELECT o.camper_id,', '    SUM(o.quantity * p.price) AS total', '  FROM orders AS o', '  JOIN products AS p ON o.product_id = p.id', '  GROUP BY o.camper_id', ')', 'SELECT ROUND(AVG(total), 1)', 'FROM spent;'],
           result: {"columns":["ROUND(AVG(total), 1)"],"rows":[[71.9]]},
         },
@@ -250,10 +250,10 @@ export default {
         },
         {
           kind: 'predict',
-          prompt: 'Among all products, the Rope is the 10th most expensive. What does this query return?',
+          prompt: 'Among all products, the Rope is the 9th most expensive. What does this query return?',
           code: ['SELECT ROW_NUMBER() OVER (', '  ORDER BY price DESC) AS pos', 'FROM products', "WHERE name = 'Rope';"],
           answer: '1',
-          options: ['10', '12'],
+          options: ['9', '12'],
           explain: '`WHERE` runs before the window function. Only the Rope is left, so it is the first and only row, with the number 1.',
         },
         {
@@ -340,7 +340,7 @@ export default {
         {
           kind: 'teach',
           title: 'A running total',
-          text: 'A **running total** adds up the values so far: the first value, then the first two, then the first three, and so on.\n\n`SUM(items) OVER (ORDER BY order_date)` does that. For each row it adds up `items` of this row and of every row before it. Here a `WITH` step first makes one row per day.',
+          text: 'A **running total** adds up the values so far: the first value, then the first two, then the first three, and so on.\n\n`SUM(items) OVER (ORDER BY order_date)` does that. For each row it adds up `items` of this row and of every row before it. Here a `WITH` step first makes one row per day.\n\nRows with the same `order_date` would be added at the same time, so sort by a column with no repeats.',
           code: ['WITH daily AS (', '  SELECT order_date, SUM(quantity) AS items', '  FROM orders GROUP BY order_date', ')', 'SELECT order_date, items,', '  SUM(items) OVER (', '    ORDER BY order_date) AS so_far', 'FROM daily', 'ORDER BY order_date;'],
           result: {"columns":["order_date","items","so_far"],"rows":[["2026-06-01",6,6],["2026-06-03",3,9],["2026-06-04",7,16],["2026-06-05",1,17],["2026-06-07",2,19],["2026-06-08",5,24],["2026-06-10",1,25],["2026-06-12",5,30]]},
         },

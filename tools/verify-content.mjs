@@ -11,7 +11,7 @@
  *   node tools/verify-content.mjs --strict        warnings fail the run too
  */
 import { spawnSync } from 'node:child_process';
-import { runNativeBatch } from './native-run.mjs';
+import { runNativeBatch, NATIVE_LANGS } from './native-run.mjs';
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -21,6 +21,7 @@ import { normalizeCourse, fillCode, countBlanks, isItem, POOL_KINDS } from '../j
 import { gradeFill, gradeOrder, normOut, gradeWriteRun, sameResult, sourceProblems } from '../js/engine/grade.js';
 import { runJs } from './jsrun.mjs';
 import { runSql } from './sqlrun.mjs';
+import { runTs, runReact } from './tsrun.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const argv = process.argv.slice(2);
@@ -29,9 +30,11 @@ const flag = (name) => argv.includes(`--${name}`);
 const only = { course: opt('course'), unit: opt('unit'), lesson: opt('lesson') };
 const EMIT = flag('emit');
 const STRICT = flag('strict');
-const RUNNABLE = ['python', 'javascript', 'sql', 'java', 'c'];
-// Java and C lessons use tasks that need no live runtime in the browser (no free "write" tasks yet).
-const NO_WRITE = ['java', 'c'];
+const RUNNABLE = ['python', 'javascript', 'sql', 'typescript', 'react', ...NATIVE_LANGS];
+// These languages cannot run in the browser, so their lessons have no free "write" tasks: they are checked with
+// the real compilers here instead (tools/native-run.mjs).
+const NO_WRITE = NATIVE_LANGS;
+const LANG_NAME = { java: 'Java', c: 'C', go: 'Go', rust: 'Rust', kotlin: 'Kotlin', csharp: 'C#', swift: 'Swift' };
 
 const problems = [];
 const emitted = [];
@@ -39,9 +42,14 @@ const error = (where, msg) => problems.push({ level: 'error', where, msg });
 const warn = (where, msg) => problems.push({ level: 'warn', where, msg });
 
 const jobs = [];
+// React items say which clicks or typing happen before the output is read (`actions`) and which elements to read
+// (`show`). The item being checked is remembered here so every run of it uses them.
+let currentItem = null;
 function exec(course, code, opts, cb) {
   if (!RUNNABLE.includes(course.lang)) return;
-  jobs.push({ lang: course.lang, code, opts: opts || {}, cb, seed: course.db });
+  const o = { ...(opts || {}) };
+  if (course.lang === 'react' && currentItem) { o.actions = currentItem.actions || []; o.show = currentItem.show || null; }
+  jobs.push({ lang: course.lang, code, opts: o, cb, seed: course.db });
 }
 
 const LIMITS = { title: 52, concept: 64, goal: 90, teach: 520, prompt: 300, explain: 340, hint: 230, why: 220, label: 64, problem: 300 };
@@ -64,11 +72,14 @@ function checkText(where, name, value, max, required = true) {
   if (/\s{2,}$|^\s/.test(value)) warn(where, `"${name}" starts or ends with spaces`);
 }
 
+// React components need a few more lines than a script (imports, return, closing tags).
+let MAX_LINES = 14;
+
 function checkCode(where, name, code, { allowEmpty = false } = {}) {
   if (typeof code !== 'string') { error(where, `"${name}" must be a string or an array of lines`); return false; }
   if (!code.trim()) { if (!allowEmpty) error(where, `"${name}" is empty`); return allowEmpty; }
   const lines = code.split('\n');
-  if (lines.length > 14) warn(where, `"${name}" has ${lines.length} lines (keep to 12 or fewer)`);
+  if (lines.length > MAX_LINES) warn(where, `"${name}" has ${lines.length} lines (keep to ${MAX_LINES - 2} or fewer)`);
   lines.forEach((l, i) => {
     if (l.length > 64) error(where, `"${name}" line ${i + 1} is ${l.length} characters wide (max 64)`);
     else if (l.length > 48) warn(where, `"${name}" line ${i + 1} is ${l.length} characters wide (aim for 40 or fewer)`);
@@ -237,7 +248,7 @@ function verifyFill(course, s, where) {
   for (const combo of permutations(bank.length, n, 800)) {
     const toks = combo.map((i) => bank[i]);
     if (gradeFill(s, toks).correct) continue;
-    exec(course, fillCode(s.code, toks), {}, (r) => {
+    exec(course, fillCode(s.code, toks), { wrong: true }, (r) => {
       if (!r.err && normOut(r.out) === normOut(s.output)) {
         error(where, `ambiguous: the chips ${JSON.stringify(toks)} also give the expected output. Change a distractor or accept it in "blanks".`);
       }
@@ -274,7 +285,7 @@ function verifyOrder(course, s, where) {
   for (const perm of permutations(lines.length, lines.length, 800)) {
     const attempt = perm.map((i) => lines[i]);
     if (gradeOrder(s, attempt).correct) continue;
-    exec(course, attempt.join('\n'), {}, (r) => {
+    exec(course, attempt.join('\n'), { wrong: true }, (r) => {
       if (!r.err && normOut(r.out) === normOut(s.output)) {
         error(where, `ambiguous: the order ${JSON.stringify(perm)} also gives the expected output. Add it to "alt" or change the lines.`);
       }
@@ -292,7 +303,7 @@ function verifySpot(course, s, where) {
   if (lines[s.bugLine - 1] === s.fix) error(where, '"fix" is the same as the buggy line');
   if (!RUNNABLE.includes(course.lang)) return;
   if (s.expect === undefined) { error(where, 'spot needs "expect": the output of the fixed code'); return; }
-  exec(course, s.code, {}, (r) => {
+  exec(course, s.code, { wrong: true }, (r) => {
     if (s.error) {
       if (!r.err) error(where, `buggy code should raise ${s.error} but ran without error`);
       else if (course.lang !== 'sql' && r.err !== s.error) error(where, `buggy code raises ${r.err}, not ${s.error}`);
@@ -321,6 +332,7 @@ function verifyWrite(course, s, where) {
     const own = sourceProblems(s, s.solution);
     if (own.length) error(where, `the solution breaks its own mustUse / mustNotUse rules: ${own.join(' | ')}`);
   } catch { /* bad pattern already reported */ }
+  if (course.lang === 'react' && s.checks && s.checks.length) error(where, 'React write items are checked by their output (expectOutput, with actions and show), not "checks"');
   if (course.lang === 'web') {
     if (!Array.isArray(s.checks) || !s.checks.length) { error(where, 'web write items need "checks"'); return; }
     s.checks.forEach((c, i) => {
@@ -349,7 +361,7 @@ function verifyWrite(course, s, where) {
     const g = gradeWriteRun(s, s.solution, { ...r, err: r.err ? { name: r.err, message: r.msg } : null });
     if (!g.passed) error(where, `the solution does not pass its own tests: ${JSON.stringify(g.failures)}`);
   });
-  exec(course, starter, { checks: calls }, (r) => {
+  exec(course, starter, { checks: calls, wrong: true }, (r) => {
     const g = gradeWriteRun(s, starter, { ...r, err: r.err ? { name: r.err, message: r.msg } : null });
     if (g.passed) error(where, 'the starter code already passes the tests');
   });
@@ -415,6 +427,7 @@ function verifyLesson(course, lesson) {
   if (!kinds.has('order') && !kinds.has('spot')) warn(where, 'lesson has neither an "order" nor a "spot" item');
   steps.forEach((s, i) => {
     const w = `${lesson.id} step ${i + 1} (${s.kind})`;
+    currentItem = s;
     if (s.kind === 'teach') verifyTeach(course, s, w);
     else if (s.kind === 'trace') verifyTrace(course, s, w);
     else if (isItem(s)) verifyItem(course, s, w, false);
@@ -425,10 +438,13 @@ function verifyLesson(course, lesson) {
   if (lesson.pool.length >= 5 && production < 2) warn(where, 'pool should have at least 2 items where the learner types or fills in');
   lesson.pool.forEach((s, i) => {
     const w = `${lesson.id} pool ${i + 1} (${s.kind})`;
+    currentItem = s;
     if (!isItem(s)) error(w, 'pool entries must be practice items');
     else verifyItem(course, s, w, true);
   });
+  currentItem = lesson.worked || null;
   verifyWorked(course, lesson);
+  currentItem = null;
 }
 
 // ---------------------------------------------------------------- run jobs
@@ -486,6 +502,7 @@ for (const meta of COURSES) {
   let raw;
   try { raw = await loadCourse(meta); } catch (e) { error(meta.id, `could not load course: ${e.message}`); continue; }
   const course = normalizeCourse(meta, raw);
+  MAX_LINES = course.lang === 'react' ? 18 : 14;
   const stat = { course: meta.id, units: 0, lessons: 0, steps: 0, items: 0, pool: 0 };
   if (course.lang === 'sql' && typeof course.db !== 'string') error(meta.id, 'SQL course needs "db": the SQL that creates the database');
   for (const unit of course.units) {
@@ -512,15 +529,18 @@ const pyResults = runPythonBatch(pyJobs);
 pyJobs.forEach((j, i) => { j.result = pyResults[i]; });
 for (const j of jobs) {
   if (j.lang === 'javascript') j.result = runJs(j.code, { checks: j.opts.checks || [], trace: j.opts.trace || null });
+  else if (j.lang === 'typescript') j.result = runTs(j.code, { checks: j.opts.checks || [] });
+  else if (j.lang === 'react') j.result = await runReact(j.code, { actions: j.opts.actions, show: j.opts.show });
   else if (j.lang === 'sql') j.result = runSql(j.seed || '', j.code, { verify: j.opts.verify });
 }
-const nativeJobs = jobs.filter((j) => j.lang === 'java' || j.lang === 'c');
+const nativeJobs = jobs.filter((j) => NATIVE_LANGS.includes(j.lang));
 let nativeTools = null;
 if (nativeJobs.length) {
   nativeTools = await runNativeBatch(nativeJobs);
   for (const j of nativeJobs) {
     if (j.result && j.result.err === 'ToolMissing') { error('setup', j.result.msg); break; }
-    if (j.result && j.result.warning) warn(`${j.lang} snippet "${j.code.split(String.fromCharCode(10))[0].slice(0, 60)}"`, `GCC warning: ${j.result.warning}`);
+    // Compiler warnings matter for the code learners are shown as correct, not for deliberately wrong attempts.
+    if (j.result && j.result.warning && !j.opts.wrong) warn(`${j.lang} snippet "${j.code.split(String.fromCharCode(10))[0].slice(0, 60)}"`, `${LANG_NAME[j.lang]} compiler warning: ${j.result.warning}`);
   }
 }
 for (const j of jobs) j.cb(j.result);
@@ -529,7 +549,7 @@ const errors = problems.filter((p) => p.level === 'error');
 const warnings = problems.filter((p) => p.level === 'warn');
 console.log('Adaptive Programming Lab content check');
 for (const s of stats) console.log(`  ${s.course.padEnd(11)} ${String(s.units).padStart(2)} units  ${String(s.lessons).padStart(3)} lessons  ${String(s.steps).padStart(4)} steps  ${String(s.items).padStart(4)} practice items  ${String(s.pool).padStart(4)} check items`);
-console.log(`  ${jobs.length} code runs${pythonVersion ? ` (Python ${pythonVersion}, Node ${process.versions.node})` : ` (Node ${process.versions.node})`}${nativeTools ? `, Java and GCC: ${nativeJobs.length} runs` : ''}`);
+console.log(`  ${jobs.length} code runs${pythonVersion ? ` (Python ${pythonVersion}, Node ${process.versions.node})` : ` (Node ${process.versions.node})`}${nativeTools ? `, real compilers (${[...new Set(nativeJobs.map((j) => LANG_NAME[j.lang]))].join(', ')}): ${nativeJobs.length} runs` : ''}`);
 for (const p of problems) console.log(`\n${p.level === 'error' ? 'ERROR' : 'warn '}  ${p.where}\n      ${p.msg}`);
 if (EMIT && emitted.length) {
   console.log('\n--- real values to paste in ---');

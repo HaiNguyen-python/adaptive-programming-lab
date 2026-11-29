@@ -377,7 +377,7 @@ export default {
         {
           kind: 'teach',
           title: 'Who is in the data?',
-          text: 'A model learns only from its examples. If one **group** has far fewer examples, the model may learn that group badly. Data like this is **unbalanced**, and the unfair results are called **bias**.\n\nImagine a pet-photo model trained mostly on day photos. First, count the groups.',
+          text: 'A model learns only from its examples. If one **group** has far fewer examples, the model may learn that group badly. Data like this is **unbalanced**. When a model works clearly worse for some groups, we say it has a **bias**. This is a second meaning of the word: it is not the bias number in a neuron.\n\nImagine a pet-photo model trained mostly on day photos. First, count the groups.',
           code: ['groups = ["day", "day", "night", "day", "day"]', 'counts = {}', 'for g in groups:', '    if g in counts:', '        counts[g] = counts[g] + 1', '    else:', '        counts[g] = 1', 'print(counts)'],
           output: "{'day': 4, 'night': 1}",
         },
@@ -566,7 +566,7 @@ export default {
           prompt: 'Which sentence best describes how a chatbot makes its answers?',
           options: [
             { t: 'It predicts likely words from patterns in the text it learned from, so it can be wrong', ok: true },
-            { t: 'It looks up every answer in a checked book of facts', why: 'A language model writes by predicting words. It does not check each sentence against a book of facts.' },
+            { t: 'It looks up every answer in a checked book of facts', why: 'A language model writes by predicting words. Some chatbots can also search for sources, but they still write by predicting words and can still be wrong.' },
             { t: 'It understands everything like a person, so it is always right', why: 'It does not understand like a person, and it is not always right. Fluent text can still contain mistakes.' },
           ],
           explain: 'A chatbot is a next-word predictor trained on lots of text. That makes it useful, but not a reliable source of facts by itself.',

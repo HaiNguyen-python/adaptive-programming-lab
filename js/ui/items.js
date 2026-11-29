@@ -15,7 +15,7 @@ import { createEditor } from '../lib/editor.js';
 import { shuffle, shuffleChanged } from '../engine/rng.js';
 import { fillCode } from '../engine/content.js';
 import { gradeMcq, gradePredict, gradeFill, gradeOrder, gradeSpot, gradeWriteRun, sourceProblems, sameResult, normOut } from '../engine/grade.js';
-import { run, checkWeb, previewDoc, runtimeStatus } from '../run/runners.js';
+import { run, checkWeb, previewDoc, runtimeStatus, reactPreview, updateReactPreview, NATIVE_LANGS } from '../run/runners.js';
 import { codeBlock, outputPanel, resultTable, previewFrame, errorHelp } from './common.js';
 
 const pretty = (s) => (s === '' ? '(nothing)' : s);
@@ -33,12 +33,15 @@ export function teachView(step, course) {
     } else if (step.lang === 'web') {
       el.append(codeBlock(step.code, 'web'));
       if (step.preview) el.append(h('div', h('div.preview-label', 'This is how the browser shows it'), previewFrame(step.code, step.previewHeight || 180)));
+    } else if (step.lang === 'react') {
+      el.append(codeBlock(step.code, 'react', step.output !== undefined || step.error ? { output: step.error || step.output, error: !!step.error, outLabel: step.error ? (step.error === 'CompileError' ? 'This does not compile' : 'The page stops with an error') : 'The page shows' } : {}));
+      if (step.preview) el.append(h('div', h('div.preview-label', 'Live preview: try it'), reactPreview(step.code, step.previewHeight || 180)));
     } else {
       const out = step.error ? `${step.output ? `${step.output}\n` : ''}${step.error}` : step.output;
       el.append(codeBlock(step.code, step.lang, { output: out, error: !!step.error, outLabel: step.error ? 'Python stops with an error' : 'Output' }));
       if (step.error && step.lang === 'javascript') el.querySelector('.out').dataset.label = 'JavaScript stops with an error';
-      if (step.error && (step.lang === 'java' || step.lang === 'c')) {
-        el.querySelector('.out').dataset.label = step.error === 'CompileError' ? 'This does not compile' : step.lang === 'java' ? 'Java stops with an error' : 'The program stops with an error';
+      if (step.error && (step.lang === 'typescript' || NATIVE_LANGS.includes(step.lang))) {
+        el.querySelector('.out').dataset.label = step.error === 'CompileError' ? 'This does not compile' : 'The program stops with an error';
       }
     }
   }
@@ -409,7 +412,8 @@ function writeView(item, { onChange, course }) {
     label: 'Your code',
     onChange: () => {
       onChange();
-      if (frame) { clearTimeout(previewTimer); previewTimer = setTimeout(() => { frame.srcdoc = previewDoc(editor.getValue()); }, 350); }
+      if (frame && lang === 'web') { clearTimeout(previewTimer); previewTimer = setTimeout(() => { frame.srcdoc = previewDoc(editor.getValue()); }, 350); }
+      if (frame && lang === 'react') { clearTimeout(previewTimer); previewTimer = setTimeout(() => { updateReactPreview(frame, editor.getValue()); }, 700); }
     },
   });
   const runBtn = h('button.btn.btn--ghost.btn--sm', { type: 'button', html: iconSvg('play') }, 'Run');
@@ -420,6 +424,7 @@ function writeView(item, { onChange, course }) {
   function waitingText() {
     const st = runtimeStatus(lang);
     if (st === 'ready') return 'Running…';
+    if (lang === 'typescript' || lang === 'react') return 'Getting the TypeScript compiler ready. The first time takes a few seconds…';
     return lang === 'python' ? 'Getting Python ready. The first time takes a few seconds…' : 'Opening the database…';
   }
   function showRun(res) {
@@ -429,13 +434,13 @@ function writeView(item, { onChange, course }) {
       else if (res.result) outBox.append(resultTable(res.result));
       else outBox.append(h('div.small.muted', 'Done. This statement does not return rows.'));
     } else if (res.err) outBox.append(outputPanel(`${res.out || ''}${res.err.text}`, { error: true, label: 'Output' }), errorHelp(lang, res.err) || '');
-    else outBox.append(outputPanel(res.out.replace(/\n$/, '')));
+    else outBox.append(outputPanel(res.out.replace(/\n$/, ''), lang === 'react' ? { label: 'The page shows' } : {}));
   }
   async function doRun() {
     if (locked) return null;
     runBtn.disabled = true;
     status.textContent = waitingText();
-    const res = await run(lang, editor.getValue(), lang === 'sql' ? { seed: course.db } : {});
+    const res = await run(lang, editor.getValue(), lang === 'sql' ? { seed: course.db } : lang === 'react' ? { actions: item.actions, show: item.show } : {});
     runBtn.disabled = false;
     status.textContent = '';
     showRun(res);
@@ -448,6 +453,11 @@ function writeView(item, { onChange, course }) {
     frame = previewFrame(item.starter || '', 190);
     parts.push(h('div', h('div.preview-label', 'Live preview'), frame));
     parts.push(h('div.run-row', resetBtn));
+  } else if (lang === 'react') {
+    frame = reactPreview(item.starter || '', 190);
+    parts.push(h('div', h('div.preview-label', 'Live preview: try it'), frame));
+    if (item.actions && item.actions.length) parts.push(md('**Run** does the clicks and typing from the task and shows what the page says afterwards.', 'small.muted'));
+    parts.push(h('div.run-row', runBtn, resetBtn, status));
   } else parts.push(h('div.run-row', runBtn, resetBtn, status));
   parts.push(outBox);
 
@@ -489,7 +499,7 @@ ${editor.getValue()}`,
           if (mine.err) result.why = 'The database could not run your query. Read the error message above your answer, then check your spelling and the order of the clauses.';
         }
       } else {
-        const res = await run(lang, source, { checks: (item.checks || []).map((c) => c.call) });
+        const res = await run(lang, source, lang === 'react' ? { actions: item.actions, show: item.show } : { checks: (item.checks || []).map((c) => c.call) });
         if (res.unavailable) result = { correct: false, unavailable: true, detail: failureList([{ type: 'error', msg: res.err.text }]) };
         else {
           showRun(res);

@@ -197,7 +197,7 @@ export default {
         {
           kind: 'teach',
           title: 'Alt text',
-          text: 'A page is **accessible** when everyone can use it, including people who cannot see the screen or cannot use a mouse.\n\nThe `alt` attribute of an `<img>` is a short description of the picture. A screen reader reads it aloud. It also shows if the picture does not load. Say what the picture shows, not the file name.',
+          text: 'A page is **accessible** when everyone can use it, including people who cannot see the screen or cannot use a mouse.\n\nThe `alt` attribute of an `<img>` is a short description of the picture. A screen reader reads it aloud. It also shows if the picture does not load. Say what the picture shows, not the file name.\n\nA picture that is only decoration gets an empty `alt=""`, so a screen reader skips it.',
           code: ['<img src="assets/img/campfire.svg"', '     alt="A small campfire">'],
           preview: true,
           previewHeight: 120,
@@ -227,7 +227,7 @@ export default {
         {
           kind: 'teach',
           title: 'Labels for every box',
-          text: 'Every `<input>` needs a `<label>`. The label `for` value must match the `id` of the box. A screen reader then says what the box is for, and a click on the label also selects the box.\n\nA `placeholder` is not enough: it disappears when the reader starts to type.',
+          text: 'Every box the reader fills in needs a `<label>`. The label `for` value must match the `id` of the box. A screen reader then says what the box is for, and a click on the label also selects the box.\n\nA `placeholder` is not enough: it disappears when the reader starts to type.',
           code: ['<label for="city">City</label>', '<input type="text" id="city">'],
           preview: true,
           previewHeight: 100,
@@ -598,7 +598,7 @@ export default {
         {
           kind: 'teach',
           title: 'A picture for everyone',
-          text: 'Every picture needs `alt` text that says what it shows. A reader who cannot see the picture still learns what is there.\n\nThe `<img>` tag has no closing tag. Its `src` names the file and its `alt` describes it.',
+          text: 'Every picture that shows something useful needs `alt` text that says what it shows. A reader who cannot see the picture still learns what is there.\n\nThe `<img>` tag has no closing tag. Its `src` names the file and its `alt` describes it.',
           code: ['<img src="assets/img/campfire.svg"', '     alt="A campfire at night">'],
           preview: true,
           previewHeight: 120,

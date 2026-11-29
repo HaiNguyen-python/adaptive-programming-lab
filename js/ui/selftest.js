@@ -8,7 +8,7 @@ import { h } from '../lib/dom.js';
 import * as catalog from '../catalog.js';
 import { isItem, fillCode } from '../engine/content.js';
 import { normOut, gradeWriteRun, sameResult } from '../engine/grade.js';
-import { run, checkWeb } from '../run/runners.js';
+import { run, checkWeb, NATIVE_LANGS } from '../run/runners.js';
 import { SAMPLES } from './lab-samples.js';
 import { DB_SQL } from '../../content/sql/db.js';
 
@@ -35,13 +35,15 @@ export async function selftestPage(root) {
 
   for (const course of catalog.courses()) {
     const lang = course.lang;
-    if (lang === 'java' || lang === 'c') continue; // checked with the real JDK and GCC by tools/verify-content.mjs
+    if (NATIVE_LANGS.includes(lang)) continue; // checked with the real compilers by tools/verify-content.mjs
     const opts = lang === 'sql' ? { seed: course.db } : {};
     for (const lesson of course.lessons) {
       status.textContent = `Checking ${course.title}: ${lesson.title}`;
       const all = [...lesson.steps, ...lesson.pool];
       for (const s of all) {
         const where = `${s.id} (${s.kind})`;
+        // React items read the page after their clicks and typing.
+        const o = lang === 'react' ? { actions: s.actions || [], show: s.show || null } : opts;
         if (lang === 'web') {
           if (s.kind !== 'write') continue;
           report.total += 2;
@@ -55,18 +57,18 @@ export async function selftestPage(root) {
           if (lang === 'sql') {
             if (!s.result) continue;
             report.total++;
-            const r = await run('sql', s.code, opts);
+            const r = await run('sql', s.code, o);
             const want = s.result.rows.map((row) => row.map((c) => (c === null ? 'NULL' : String(c))));
             if (r.err || !r.result || JSON.stringify(r.result.cells) !== JSON.stringify(want)) fail(where, r.err ? r.err.text : `result differs: ${JSON.stringify(r.result && r.result.cells)}`);
             else report.passed++;
-          } else if (s.output !== undefined) await expectOut(where, lang, s.code, s.output, opts);
-        } else if (s.kind === 'predict') await expectOut(where, lang, s.code, s.answer, opts);
-        else if (s.kind === 'fill' && s.output !== undefined && !s.norun) await expectOut(where, lang, fillCode(s.code, s.blanks.map((b) => b[0])), s.output, opts);
-        else if (s.kind === 'order' && s.output !== undefined && !s.norun) await expectOut(where, lang, s.lines.join('\n'), s.output, opts);
+          } else if (s.output !== undefined) await expectOut(where, lang, s.code, s.output, o);
+        } else if (s.kind === 'predict') await expectOut(where, lang, s.code, s.answer, o);
+        else if (s.kind === 'fill' && s.output !== undefined && !s.norun) await expectOut(where, lang, fillCode(s.code, s.blanks.map((b) => b[0])), s.output, o);
+        else if (s.kind === 'order' && s.output !== undefined && !s.norun) await expectOut(where, lang, s.lines.join('\n'), s.output, o);
         else if (s.kind === 'spot' && s.expect !== undefined) {
           const lines = s.code.split('\n');
           lines[s.bugLine - 1] = s.fix;
-          await expectOut(where, lang, lines.join('\n'), s.expect, opts);
+          await expectOut(where, lang, lines.join('\n'), s.expect, o);
         } else if (s.kind === 'write') {
           report.total += 2;
           if (lang === 'sql') {
@@ -76,10 +78,10 @@ export async function selftestPage(root) {
             if (!start.err && sameResult(start.result, sol.result, !!s.ordered)) fail(where, 'starter already matches'); else report.passed++;
           } else {
             const calls = (s.checks || []).map((c) => c.call);
-            const sol = await run(lang, s.solution, { checks: calls });
+            const sol = await run(lang, s.solution, lang === 'react' ? o : { checks: calls });
             const g = gradeWriteRun(s, s.solution, sol);
             if (g.passed) report.passed++; else fail(where, `solution fails: ${JSON.stringify(g.failures)}`);
-            const start = await run(lang, s.starter || '', { checks: calls });
+            const start = await run(lang, s.starter || '', lang === 'react' ? o : { checks: calls });
             if (!gradeWriteRun(s, s.starter || '', start).passed) report.passed++; else fail(where, 'starter already passes');
           }
         }
@@ -93,7 +95,7 @@ export async function selftestPage(root) {
             const want = w.result.rows.map((row) => row.map((c) => (c === null ? 'NULL' : String(c))));
             if (r.err || !r.result || JSON.stringify(r.result.cells) !== JSON.stringify(want)) fail(`${lesson.id} worked`, r.err ? r.err.text : 'result differs'); else report.passed++;
           }
-        } else await expectOut(`${lesson.id} worked`, lang, w.code, w.output, opts);
+        } else await expectOut(`${lesson.id} worked`, lang, w.code, w.output, lang === 'react' ? { actions: w.actions || [], show: w.show || null } : opts);
       }
     }
   }

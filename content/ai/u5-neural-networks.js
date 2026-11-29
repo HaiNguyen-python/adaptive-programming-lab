@@ -14,7 +14,7 @@ export default {
         {
           kind: 'teach',
           title: 'A tiny number machine',
-          text: 'An artificial **neuron** takes some input numbers. It multiplies each input by its own **weight**, adds the results, and then adds a **bias**. The result is called the **weighted sum**.\n\nThe idea was inspired by brain cells, but an artificial neuron is just simple arithmetic.',
+          text: 'An artificial **neuron** takes some input numbers. It multiplies each input by its own weight and adds the results: this is the **weighted sum**. Then it adds a bias. The weights and the bias do the same jobs as `w` and `b` in the line model.\n\nThe idea was inspired by brain cells, but an artificial neuron is just simple arithmetic.',
           code: ['x1 = 2', 'x2 = 3', 'w1 = 0.5', 'w2 = 1', 'bias = 1', 'total = x1 * w1 + x2 * w2 + bias', 'print(total)'],
           output: '5.0',
         },
@@ -38,7 +38,7 @@ export default {
         {
           kind: 'teach',
           title: 'Inputs and weights in lists',
-          text: 'Real neurons can have many inputs, so we keep the inputs and the weights in two lists. A loop multiplies each input by the weight at the same position.\n\nA **negative weight** pushes the sum down when its input is big.',
+          text: 'A neuron can have many inputs, so we keep the inputs and the weights in two lists. A loop multiplies each input by the weight at the same position.\n\nA **negative weight** pushes the sum down when its input is big.',
           code: ['inputs = [1, 0, 2]', 'weights = [0.5, 3, -1]', 'bias = 2', 'total = bias', 'for i in range(len(inputs)):', '    total = total + inputs[i] * weights[i]', 'print(total)'],
           output: '0.5',
         },
@@ -71,7 +71,7 @@ export default {
           bank: ['bias', '*', '0', '+'],
           output: '17',
           hints: [
-            'The weighted sum includes the bias. Where can the sum start so that the bias is part of it?',
+            'The total must include the bias. Where can the total start so that the bias is part of it?',
             'Each input is not added to its weight. Think about what a weight does to its input.',
           ],
           explain: 'Starting at the bias puts it in the sum: 1 + 3 * 2 + 2 * 5 is 17.',
@@ -79,7 +79,7 @@ export default {
         {
           kind: 'teach',
           title: 'A neuron as a function',
-          text: 'A function makes the neuron easy to reuse. It takes the inputs, the weights and the bias, and returns the weighted sum.',
+          text: 'A function makes the neuron easy to reuse. It takes the inputs, the weights and the bias, and returns the weighted sum plus the bias.',
           code: ['def neuron(inputs, weights, bias):', '    total = bias', '    for i in range(len(inputs)):', '        total = total + inputs[i] * weights[i]', '    return total', '', 'print(neuron([1, 2], [3, 4], 0))', 'print(neuron([1, 2], [3, 4], -5))'],
           output: ['11', '6'],
         },
@@ -115,7 +115,7 @@ export default {
           options: [
             { t: 'They are learned from data, by small steps that lower the loss', ok: true },
             { t: 'A person types in every weight by hand', why: 'Real networks can have millions of weights or more. Nobody could choose them all by hand.' },
-            { t: 'They are always 1', why: 'If every weight were 1, every input would count the same and the neuron could not learn anything.' },
+            { t: 'They are always 1', why: 'If every weight were 1, every input would count the same, and the neuron could not tell important inputs from unimportant ones.' },
           ],
           explain: 'Like `w` and `b` in the last unit, weights start as guesses and are nudged during learning.',
         },
@@ -136,7 +136,7 @@ export default {
       ],
       worked: {
         title: 'Worked example: a reading neuron',
-        problem: 'A neuron scores a book for a reader. The inputs are `funny = 1`, `long = 1`, `scary = 0`, with weights `2`, `-1` and `-3`, and the bias is `1`. Print the weighted sum.',
+        problem: 'A neuron scores a book for a reader. The inputs are `funny = 1`, `long = 1`, `scary = 0`, with weights `2`, `-1` and `-3`, and the bias is `1`. Print the weighted sum plus the bias.',
         steps: [
           { label: 'Put the numbers in lists', text: 'Inputs and weights must be in the same order.', code: ['inputs = [1, 1, 0]', 'weights = [2, -1, -3]', 'bias = 1'] },
           { label: 'Start at the bias', code: 'total = bias' },
@@ -196,12 +196,12 @@ export default {
       id: 'ai-activation',
       title: 'Activation: step and ReLU',
       concept: 'activation functions that shape a neuron output',
-      goals: ['Turn a sum into 0 or 1 with a step function', 'Use ReLU to keep positive values and turn negative values into 0', 'Apply an activation to the weighted sum of a neuron'],
+      goals: ['Turn a sum into 0 or 1 with a step function', 'Use ReLU to keep positive values and turn negative values into 0', 'Apply an activation to the weighted sum plus bias of a neuron'],
       steps: [
         {
           kind: 'teach',
           title: 'Yes or no: the step function',
-          text: 'After the weighted sum, a neuron uses an **activation function** to decide its output.\n\nThe **step function** gives `1` when the sum is 0 or more, and `0` when it is below 0. It turns any number into a yes (1) or a no (0).',
+          text: 'After it adds the bias to the weighted sum, a neuron uses an **activation function** on the result to decide its output.\n\nThe **step function** gives `1` when the sum is 0 or more, and `0` when it is below 0. It turns any number into a yes (1) or a no (0).',
           code: ['def step(x):', '    if x >= 0:', '        return 1', '    return 0', '', 'print(step(2.5))', 'print(step(-1))', 'print(step(0))'],
           output: ['1', '0', '1'],
         },
@@ -214,18 +214,18 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: 'Why would you put a step function after the weighted sum?',
+          prompt: 'Why would you put a step function after the weighted sum and the bias?',
           options: [
             { t: 'To turn the sum into a clear yes or no answer', ok: true },
             { t: 'To make the sum more exact', why: 'The step throws away detail: 0.1 and 100 both become 1.' },
-            { t: 'To add the bias', why: 'The bias is added in the weighted sum, before the activation.' },
+            { t: 'To add the bias', why: 'The bias is added to the weighted sum, before the activation.' },
           ],
           explain: 'The step function answers a yes or no question, like "is this a cat?", with 1 or 0.',
         },
         {
           kind: 'teach',
           title: 'ReLU: keep the positive part',
-          text: 'Another activation is **ReLU**. It keeps a positive number as it is, and turns a negative number into 0.\n\nMany modern networks use ReLU in their hidden neurons, because it is simple and works well for learning.',
+          text: 'Another activation is **ReLU**. It keeps a positive number as it is, and turns a negative number into 0.\n\nMany modern networks use ReLU in most of their neurons, because it is simple and works well for learning.',
           code: ['def relu(x):', '    if x > 0:', '        return x', '    return 0', '', 'for v in [3, -2, 0.5]:', '    print(relu(v))'],
           output: ['3', '0', '0.5'],
         },
@@ -251,13 +251,13 @@ export default {
         {
           kind: 'teach',
           title: 'Sum first, then activate',
-          text: 'A full neuron does two things: first the weighted sum, then the activation function on that sum.\n\nHere the sum is -2, so the step function gives 0: this neuron says no.',
+          text: 'A full neuron does two things: first the weighted sum plus the bias, then the activation function on that total.\n\nHere the sum is -2, so the step function gives 0: this neuron says no.',
           code: ['def step(x):', '    if x >= 0:', '        return 1', '    return 0', 'inputs = [0, 1]', 'weights = [2, -3]', 'total = 1', 'for i in range(2):', '    total = total + inputs[i] * weights[i]', 'print(total, step(total))'],
           output: '-2 0',
         },
         {
           kind: 'order',
-          prompt: 'Put the lines in order so the program applies ReLU to a weighted sum and prints `5`.',
+          prompt: 'Put the lines in order so the program applies ReLU to a weighted sum plus bias and prints `5`.',
           lines: ['def relu(x):', '    if x > 0:', '        return x', '    return 0', 'total = 2 * 3 - 1', 'print(relu(total))'],
           alt: [[4, 0, 1, 2, 3, 5]],
           output: '5',
@@ -420,7 +420,7 @@ export default {
         {
           kind: 'teach',
           title: 'Bigger networks',
-          text: 'Here we chose every weight by hand. Real neural networks have many layers and can have millions of weights or more, so the weights are learned from data instead.\n\nThe numbers flow forward: inputs go into the first layer, its outputs go into the next layer, and the last layer gives the answer.',
+          text: 'Here we chose every weight by hand. Real neural networks often have many layers and can have millions of weights or more, so the weights are learned from data instead.\n\nThe numbers flow forward: inputs go into the first layer, its outputs go into the next layer, and the last layer gives the answer.',
           code: ['def neuron(a, b, w1, w2, bias):', '    return a * w1 + b * w2 + bias', 'h1 = neuron(2, 1, 1, 1, 0)', 'h2 = neuron(2, 1, 1, -1, 0)', 'print(h1, h2)', 'print(neuron(h1, h2, 1, 1, -1))'],
           output: ['3 1', '3'],
         },
@@ -550,7 +550,7 @@ export default {
         {
           kind: 'teach',
           title: 'The learning rule',
-          text: 'After each guess, the perceptron finds the **error**: label minus guess. Then it changes every weight by error times its input, and the bias by the error.\n\nIf the guess was right, the error is 0 and nothing changes. If the guess was too low, the error is 1 and weights go up. If it was too high, the error is -1 and they go down.',
+          text: 'After each guess, the perceptron finds the error: label minus guess. This is the opposite order from unit 4, so a guess that is too low gives a positive error. Then it changes every weight by error times its input, and the bias by the error.\n\nIf the guess was right, the error is 0 and nothing changes. If the guess was too low, the error is 1 and weights go up. If it was too high, the error is -1 and they go down.',
           code: ['w1 = 0', 'w2 = 0', 'bias = 0', 'a = 0', 'b = 1', 'label = 1', 'guess = 0', 'err = label - guess', 'w1 = w1 + err * a', 'w2 = w2 + err * b', 'bias = bias + err', 'print(w1, w2, bias)'],
           output: '0 1 1',
         },

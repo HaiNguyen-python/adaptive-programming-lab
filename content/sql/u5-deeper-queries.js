@@ -266,7 +266,7 @@ export default {
           bugLine: 3,
           fix: 'WHERE id IN (SELECT camper_id',
           expect: ['Aino', 'Yuki'],
-          explain: '`=` compares with one value, but this subquery gives two ids. This database then uses only the first one, and many other databases stop with an error. `IN` compares with the whole list.',
+          explain: '`=` compares with one value, but this subquery gives two ids. This database then uses only the first id it finds, and many other databases stop with an error. `IN` compares with the whole list.',
         },
         {
           kind: 'order',
@@ -413,7 +413,7 @@ export default {
         {
           kind: 'teach',
           title: 'Say where a row came from',
-          text: 'When two lists are stacked, you may want to know which part a row came from. Add a fixed text value as a column in each part. Here `\'camper\'` is not a column of a table. It is the same word for every row of that part.\n\nGive it a name with `AS` in the first part.',
+          text: 'When two lists are stacked, you may want to know which part a row came from. Add a fixed text value as a column in each part. Here `\'camper\'` is not a column of a table. It is the same word for every row of that part.\n\nGive it a name with `AS` in the first part. The stacked result takes its column names from the first part.',
           code: ["SELECT name, 'camper' AS kind", 'FROM campers', 'WHERE age > 40', 'UNION ALL', "SELECT name, 'product'", 'FROM products', 'WHERE price > 50', 'ORDER BY name;'],
           result: { columns: ['name', 'kind'], rows: [['Elsa', 'camper'], ['Sleeping bag', 'product'], ['Tent', 'product'], ['Zara', 'camper']] },
         },
@@ -463,12 +463,12 @@ export default {
         {
           id: 'x3',
           kind: 'spot',
-          prompt: 'This query should list each town only once: the towns of campers under 20 and of campers over 40. Helsinki appears three times. Tap the line with the bug.',
-          code: ['SELECT town FROM campers', 'WHERE age < 20', 'UNION ALL', 'SELECT town FROM campers', 'WHERE age > 40', 'ORDER BY town;'],
+          prompt: 'This query should list each category only once: the categories of products that cost less than 5 and of products with a rating above 4.6. Food appears four times. Tap the line with the bug.',
+          code: ['SELECT category FROM products', 'WHERE price < 5', 'UNION ALL', 'SELECT category FROM products', 'WHERE rating > 4.6', 'ORDER BY category;'],
           bugLine: 3,
           fix: 'UNION',
-          expect: ['Helsinki', 'Oulu', 'Turku'],
-          explain: '`UNION ALL` keeps every row, so Helsinki comes once for Aino, once for Noah and once for Elsa. `UNION` removes the repeated rows.',
+          expect: ['Food', 'Light'],
+          explain: '`UNION ALL` keeps every row, so Food comes twice from each part: once for the Hot chocolate and once for the Marshmallows. `UNION` removes the repeated rows.',
         },
         {
           kind: 'write',

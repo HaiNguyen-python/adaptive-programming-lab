@@ -7,7 +7,7 @@ import { store, save } from '../store.js';
 import { now, log } from '../app.js';
 import * as catalog from '../catalog.js';
 import { DB_SQL, DB_TABLES } from '../../content/sql/db.js';
-import { run, previewDoc, runtimeStatus, warmUp } from '../run/runners.js';
+import { run, previewDoc, runtimeStatus, warmUp, reactPreview, updateReactPreview } from '../run/runners.js';
 import { checkBadges } from '../engine/rewards.js';
 import { outputPanel, resultTable, previewFrame, toast, errorHelp } from './common.js';
 import { aiActive, aiModel, playgroundHint } from '../ai.js';
@@ -57,7 +57,8 @@ export function labPage(root) {
       onChange: (v) => {
         state.lab.code[lang] = v;
         save();
-        if (frame) { clearTimeout(timer); timer = setTimeout(() => { frame.srcdoc = previewDoc(v); }, 300); }
+        if (frame && lang === 'web') { clearTimeout(timer); timer = setTimeout(() => { frame.srcdoc = previewDoc(v); }, 300); }
+        if (frame && lang === 'react') { clearTimeout(timer); timer = setTimeout(() => { updateReactPreview(frame, v); }, 700); }
       },
     });
     const stdin = h('textarea.input', { rows: '2', 'aria-label': 'Answers for input()', placeholder: 'One answer per line', style: { padding: '10px 14px', fontFamily: 'var(--font-code)' } });
@@ -92,7 +93,7 @@ export function labPage(root) {
 
     async function doRun() {
       runBtn.disabled = true;
-      status.textContent = runtimeStatus(lang) === 'ready' ? 'Running…' : lang === 'python' ? 'Getting Python ready. The first time takes a few seconds…' : 'Opening the database…';
+      status.textContent = runtimeStatus(lang) === 'ready' ? 'Running…' : lang === 'python' ? 'Getting Python ready. The first time takes a few seconds…' : lang === 'typescript' ? 'Getting the TypeScript compiler ready. The first time takes a few seconds…' : 'Opening the database…';
       const res = await run(lang, editor.getValue(), lang === 'sql' ? { seed: DB_SQL } : { stdin: stdin.value });
       lastRun = res;
       runBtn.disabled = false;
@@ -113,13 +114,17 @@ export function labPage(root) {
       }
     }
     runBtn.addEventListener('click', doRun);
-    editor.textarea.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (lang !== 'web') doRun(); } });
+    editor.textarea.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (lang !== 'web' && lang !== 'react') doRun(); } });
 
     const left = h('div.stack', editor.el);
     const right = h('div.stack');
     if (lang === 'web') {
       frame = previewFrame(editor.getValue(), 360);
       left.append(h('div.run-row', samples));
+      right.append(h('div', h('div.preview-label', 'Live preview'), frame));
+    } else if (lang === 'react') {
+      frame = reactPreview(editor.getValue(), 360);
+      left.append(h('div.run-row', samples), md('The preview updates as you type. Click it to try your component.', 'small.muted'));
       right.append(h('div', h('div.preview-label', 'Live preview'), frame));
     } else {
       left.append(h('div.run-row', runBtn, aiActive(state) ? askBtn : null, samples, status));

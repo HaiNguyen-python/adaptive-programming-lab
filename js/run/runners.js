@@ -11,6 +11,7 @@
  * Python runs on Pyodide in a worker, JavaScript in a fresh worker per run, SQL on sql.js (SQLite).
  * Python and SQL runtimes are fetched the first time they are needed.
  */
+import { pageLines, RENDER_GUARD } from './ts-compile.js';
 import { RUNTIME } from '../config.js';
 import { makeInspect } from './jsfmt.js';
 import { flattenCells, sqlCell } from '../engine/content.js';
@@ -284,14 +285,177 @@ export function checkWeb(code, checks) {
   });
 }
 
+// ---------------------------------------------------------------- TypeScript and React
+
+const tsc = { worker: null, next: 1, waiting: new Map(), status: 'idle' };
+
+/** Compile TypeScript or React code in the TypeScript worker. Resolves { js, errors } or { failed }. */
+function compileInWorker(code, react) {
+  if (!tsc.worker) {
+    try {
+      tsc.worker = new Worker(new URL('./ts-worker.js', import.meta.url), { type: 'module' });
+    } catch {
+      return Promise.resolve({ failed: 'no worker' });
+    }
+    tsc.status = 'loading';
+    tsc.worker.onmessage = (e) => {
+      const done = tsc.waiting.get(e.data.id);
+      tsc.waiting.delete(e.data.id);
+      tsc.status = e.data.failed ? 'idle' : 'ready';
+      if (done) done(e.data);
+    };
+    tsc.worker.onerror = () => {
+      for (const done of tsc.waiting.values()) done({ failed: 'worker error' });
+      tsc.waiting.clear();
+      tsc.worker = null;
+      tsc.status = 'idle';
+    };
+  }
+  const id = tsc.next++;
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => { if (tsc.waiting.has(id)) { tsc.waiting.delete(id); resolve({ failed: 'timeout' }); } }, 45000);
+    tsc.waiting.set(id, (r) => { clearTimeout(timer); resolve(r); });
+    tsc.worker.postMessage({ id, code, react });
+  });
+}
+
+function compileErrorResult(errors) {
+  const e = errors[0];
+  const where = e.line ? ` (line ${e.line})` : '';
+  const more = errors.length > 1 ? `\n(${errors.length - 1} more problem${errors.length > 2 ? 's' : ''} after this one)` : '';
+  const text = `This code does not compile${where}:\n${e.message}${more}`;
+  return { out: '', results: [], err: { name: 'CompileError', message: e.message, line: e.line, text } };
+}
+
+async function runTypeScript(code, options = {}) {
+  const c = await compileInWorker(code, false);
+  if (c.failed) return unavailable('TypeScript');
+  if (c.errors.length) return compileErrorResult(c.errors);
+  return runJavaScript(c.js, options);
+}
+
+const REACT_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/';
+const REACT_SCRIPTS = `<script src="${REACT_BASE}react/18.3.1/umd/react.production.min.js"></script><script src="${REACT_BASE}react-dom/18.3.1/umd/react-dom.production.min.js"></script>`;
+const REACT_STYLE = '<style>body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:12px;color:#1b1b1b;background:#fff;line-height:1.5}button{font:inherit;padding:4px 12px;margin:2px}input{font:inherit;padding:4px 8px}</style>';
+
+/**
+ * A page that renders the compiled component `App`. With `probe`, it then does the actions, reads the page text
+ * (the same rule as the checker: pageLines) and sends it to the parent window.
+ *
+ * Three scripts: (1) the page's own setup, which catches every error; (2) the learner's code, alone, so its
+ * top-level names (even `root` or `finish`) cannot clash with the page's; (3) rendering and reading, inside a
+ * function with private names.
+ */
+function reactDoc(js, probe = null) {
+  const token = probe ? JSON.stringify(probe.token) : 'null';
+  const setup = probe
+    ? `window.__send = function (msg) { if (window.__sent) return; window.__sent = true; parent.postMessage(Object.assign({ reactProbe: ${token} }, msg), '*'); };
+    window.addEventListener('error', function (e) { e.preventDefault(); window.__send({ err: { name: (e.error && e.error.name) || 'Error', message: (e.error && e.error.message) || e.message } }); });`
+    : `window.addEventListener('error', function (e) { document.body.insertAdjacentHTML('beforeend', '<pre style="color:#b00020;white-space:pre-wrap">' + String((e.error && e.error.name) || 'Error').replace(/</g, '&lt;') + ': ' + String((e.error && e.error.message) || e.message).replace(/</g, '&lt;') + '</pre>'); });`;
+  const run = probe ? `(function () {
+    var __lines = (${pageLines.toString()});
+    try {
+      if (typeof App !== 'function') throw new Error('The code needs a component named App.');
+      var __root = ReactDOM.createRoot(document.getElementById('root'));
+      ReactDOM.flushSync(function () { __root.render(React.createElement(App)); });
+      var __actions = ${JSON.stringify(probe.actions || [])};
+      for (var i = 0; i < __actions.length; i++) {
+        var a = __actions[i];
+        var el = document.querySelectorAll(a.click || a.type)[a.nth || 0];
+        if (!el) throw new Error('Nothing on the page matches ' + (a.click || a.type));
+        ReactDOM.flushSync(function () {
+          if (a.click) el.click();
+          else {
+            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, a.text);
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        });
+      }
+      var __show = ${JSON.stringify(probe.show || null)};
+      var __out = __show ? Array.prototype.map.call(document.querySelectorAll(__show), function (n) { return n.textContent.replace(/\\s+/g, ' ').trim(); }) : __lines(document.getElementById('root'));
+      window.__send({ out: __out.join('\\n') });
+    } catch (e) { window.__send({ err: { name: e.name || 'Error', message: e.message || String(e) } }); }
+  })();` : `(function () {
+    if (typeof App !== 'function') throw new Error('The code needs a component named App.');
+    ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+  })();`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">${REACT_STYLE}${REACT_SCRIPTS}</head><body><div id="root"></div>
+  <script>${setup}
+    ${RENDER_GUARD}</script>
+  <script>"use strict";
+${js.replace(/<\/script/gi, '<\\/script')}</script>
+  <script>${run}</script>
+  </body></html>`;
+}
+
+let probeCount = 0;
+/** Render a React component off screen, do the actions and read the page text. Same result shape as other runners. */
+async function runReactCode(code, { actions = [], show = null, timeoutMs = 8000 } = {}) {
+  const c = await compileInWorker(code, true);
+  if (c.failed) return unavailable('React');
+  if (c.errors.length) return compileErrorResult(c.errors);
+  return new Promise((resolve) => {
+    const token = `p${Date.now()}${probeCount++}`;
+    const frame = document.createElement('iframe');
+    frame.setAttribute('sandbox', 'allow-scripts');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.tabIndex = -1;
+    frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:800px;height:600px;border:0;visibility:hidden';
+    const done = (res) => { window.removeEventListener('message', onMsg); clearTimeout(timer); frame.remove(); resolve(res); };
+    const onMsg = (e) => {
+      if (e.source !== frame.contentWindow || !e.data || e.data.reactProbe !== token) return;
+      if (e.data.err) {
+        const { name, message } = e.data.err;
+        done({ out: '', results: [], err: { name, message, line: null, text: `${name}: ${message}` } });
+      } else done({ out: e.data.out ? `${e.data.out}\n` : '', err: null, results: [] });
+    };
+    window.addEventListener('message', onMsg);
+    const timer = setTimeout(() => {
+      // The React files may still be loading on a slow connection, or the code may loop forever.
+      done(navigator.onLine === false ? unavailable('React') : { out: '', results: [], err: { name: 'Timeout', message: 'The page took too long.', text: 'The page took too long to show. Check for a loop that never ends.' } });
+    }, timeoutMs);
+    frame.srcdoc = reactDoc(c.js, { token, actions, show });
+    document.body.append(frame);
+  });
+}
+
+/** A live, clickable preview of a React component (for teach cards, write tasks and worked examples). */
+export function reactPreview(code, height = 200) {
+  const frame = document.createElement('iframe');
+  frame.className = 'preview-frame';
+  frame.setAttribute('sandbox', 'allow-scripts');
+  frame.title = 'Live preview of the component';
+  frame.style.height = `${height}px`;
+  frame.srcdoc = '<!doctype html><body style="font-family:system-ui;margin:12px;color:#666">Loading the preview…</body>';
+  updateReactPreview(frame, code);
+  return frame;
+}
+
+/** Show new code in a preview frame (compile errors are shown in the frame). */
+export async function updateReactPreview(frame, code) {
+  const c = await compileInWorker(code, true);
+  if (c.failed) { frame.srcdoc = '<!doctype html><body style="font-family:system-ui;margin:12px;color:#666">The preview needs an internet connection the first time.</body>'; return; }
+  if (c.errors.length) {
+    const e = c.errors[0];
+    frame.srcdoc = `<!doctype html><body style="font-family:system-ui;margin:12px"><pre style="color:#b00020;white-space:pre-wrap">This code does not compile${e.line ? ` (line ${e.line})` : ''}:\n${String(e.message).replace(/</g, '&lt;')}</pre></body>`;
+    return;
+  }
+  frame.srcdoc = reactDoc(c.js);
+}
+
 // ---------------------------------------------------------------- one entry point
+
+/** Languages that are checked with real compilers but cannot run in the browser. */
+export const NATIVE_LANGS = ['java', 'c', 'go', 'rust', 'kotlin', 'csharp', 'swift'];
 
 export function run(lang, code, options = {}) {
   if (lang === 'python') return runPython(code, options);
   if (lang === 'javascript') return runJavaScript(code, options);
   if (lang === 'sql') return runSql(code, options);
-  // Java and C cannot run in the browser yet (their lessons are checked with the real compilers instead).
-  if (lang === 'java' || lang === 'c') return Promise.resolve({ out: '', err: null, results: [], unavailable: true, why: 'Java and C code cannot run in the browser yet.' });
+  if (lang === 'typescript') return runTypeScript(code, options);
+  if (lang === 'react') return runReactCode(code, options);
+  // These cannot run in the browser yet (their lessons are checked with the real compilers instead).
+  if (NATIVE_LANGS.includes(lang)) return Promise.resolve({ out: '', err: null, results: [], unavailable: true, why: 'This language cannot run in the browser yet.' });
   return Promise.resolve({ out: '', err: null, results: [] });
 }
 
@@ -299,10 +463,12 @@ export function run(lang, code, options = {}) {
 export function warmUp(lang) {
   if (lang === 'python') warmUpPython().catch(() => {});
   if (lang === 'sql') warmUpSql().catch(() => {});
+  if (lang === 'typescript' || lang === 'react') compileInWorker('', lang === 'react').catch(() => {});
 }
 
 export function runtimeStatus(lang) {
   if (lang === 'python') return py.status;
   if (lang === 'sql') return sql.status;
+  if (lang === 'typescript' || lang === 'react') return tsc.status;
   return 'ready';
 }

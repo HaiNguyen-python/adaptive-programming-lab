@@ -237,7 +237,7 @@ export default {
           options: [
             { t: '<p>The soup is <em>hot</em>.</p>', ok: true },
             { t: '<p>The soup is <strong>hot</strong>.</p>', why: 'This marks the word as important, and the browser shows it in bold, not italic.' },
-            { t: '<em><p>The soup is hot.</p></em>', why: 'This puts the whole paragraph in italic, not only the word.' },
+            { t: '<em><p>The soup is hot.</p></em>', why: 'This tries to put the whole paragraph in italic, not only the word. Also, `<em>` belongs inside a paragraph, not around it.' },
           ],
           explain: '`<em>` marks a stressed word and goes around just that word, inside the paragraph.',
         },

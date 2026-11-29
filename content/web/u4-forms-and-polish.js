@@ -34,7 +34,7 @@ export default {
           kind: 'teach',
           title: 'Input types',
           text: 'The `type` attribute changes what kind of box an `<input>` is. You already know `type="text"`.\n\n`type="email"` is for an email address and `type="number"` accepts only numbers. `type="password"` hides the letters as the reader types them.',
-          code: ['<input type="email" placeholder="Email">', '<input type="number" placeholder="Age">', '<input type="password" placeholder="Secret">'],
+          code: ['<label>Email <input type="email"></label>', '<label>Age <input type="number"></label>', '<label>Secret <input type="password"></label>'],
           preview: true,
           previewHeight: 130,
         },
@@ -391,8 +391,8 @@ export default {
         {
           kind: 'teach',
           title: 'Style the hover state',
-          text: 'The **pointer** is the arrow you move with a mouse. Adding `:hover` to a selector, like `.btn:hover`, makes the rule apply only **while the pointer is over** the element.\n\nWrite it without spaces. When the pointer leaves, the element goes back to its normal style. Try it: move the pointer over the button.',
-          code: ['<style>', '  .btn {', '    background-color: green;', '    color: white;', '    padding: 10px;', '  }', '  .btn:hover { background-color: orange; }', '</style>', '<button class="btn">Go</button>'],
+          text: 'The **pointer** is the arrow you move with a mouse. Adding `:hover` to a selector, like `.btn:hover`, makes the rule apply only **while the pointer is over** the element.\n\nWrite it without spaces. When the pointer leaves, the element goes back to its normal style. Try it: move the pointer over the button.\n\nPhones and tablets have no pointer that rests on things, so never hide something important behind `:hover`.',
+          code: ['<style>', '  .btn {', '    background-color: green;', '    color: white;', '    padding: 10px;', '  }', '  .btn:hover { background-color: purple; }', '</style>', '<button class="btn">Go</button>'],
           preview: true,
           previewHeight: 90,
         },
@@ -451,7 +451,7 @@ export default {
           kind: 'teach',
           title: 'A smooth change',
           text: 'By default the change on hover is sudden. A **transition** makes it gradual. Write it as `transition: property time;`, for example `transition: background-color 0.3s;`.\n\nThe time is in seconds, written with `s`. Put the transition in the base rule, so the element changes smoothly both when the pointer comes in and when it leaves.',
-          code: ['<style>', '  .btn {', '    background-color: green;', '    color: white;', '    padding: 10px;', '    transition: background-color 0.3s;', '  }', '  .btn:hover { background-color: orange; }', '</style>', '<button class="btn">Go</button>'],
+          code: ['<style>', '  .btn {', '    background-color: green;', '    color: white;', '    padding: 10px;', '    transition: background-color 0.3s;', '  }', '  .btn:hover { background-color: purple; }', '</style>', '<button class="btn">Go</button>'],
           preview: true,
           previewHeight: 90,
         },
@@ -490,16 +490,16 @@ export default {
         },
         {
           kind: 'write',
-          prompt: 'Style `.btn`: a `teal` background, `white` text and `transition: background-color 0.5s;`. Add a `.btn:hover` rule that changes the background to `orange`.',
+          prompt: 'Style `.btn`: a `teal` background, `white` text and `transition: background-color 0.5s;`. Add a `.btn:hover` rule that changes the background to `purple`.',
           starter: ['<style>', '  .btn {', '', '  }', '', '</style>', '<button class="btn">Tap me</button>'],
-          solution: ['<style>', '  .btn {', '    background-color: teal;', '    color: white;', '    transition: background-color 0.5s;', '  }', '  .btn:hover { background-color: orange; }', '</style>', '<button class="btn">Tap me</button>'],
+          solution: ['<style>', '  .btn {', '    background-color: teal;', '    color: white;', '    transition: background-color 0.5s;', '  }', '  .btn:hover { background-color: purple; }', '</style>', '<button class="btn">Tap me</button>'],
           checks: [
             { sel: '.btn', style: { 'background-color': 'rgb(0, 128, 128)' }, msg: 'Give `.btn` a `teal` background.' },
             { sel: '.btn', style: { color: 'rgb(255, 255, 255)' }, msg: 'Give `.btn` `white` text.' },
             { sel: '.btn', style: { 'transition-duration': '0.5s' }, msg: 'Add a `transition` of `0.5s` to the base rule `.btn`.' },
           ],
           mustUse: [
-            { re: '\\.btn:hover\\s*\\{[^}]*background-color\\s*:\\s*orange', msg: 'Add a `.btn:hover` rule that sets `background-color` to `orange`.' },
+            { re: '\\.btn:hover\\s*\\{[^}]*background-color\\s*:\\s*purple', msg: 'Add a `.btn:hover` rule that sets `background-color` to `purple`.' },
           ],
           hints: [
             'You need two rules: the base rule `.btn` and a hover rule. The transition goes in the base rule.',
@@ -577,8 +577,8 @@ export default {
         {
           kind: 'teach',
           title: 'The plan',
-          text: 'In this lesson you build a **sign-up card**: a small form where the reader can leave an email address.\n\nStart with the HTML. The `<form>` itself is the card, so it gets the class `card`. It holds an email box and a button. A button inside a form is a submit button. A real page would also add a label. Here the `placeholder` keeps the code short.',
-          code: ['<form class="card">', '  <input type="email" placeholder="Email">', '  <button class="join">Join</button>', '</form>'],
+          text: 'In this lesson you build a **sign-up card**: a small form where the reader can leave an email address.\n\nStart with the HTML. The `<form>` itself is the card, so it gets the class `card`. It holds an email box and a button. A button inside a form is a submit button. The `<label>` wraps the box, which also connects the word Email to it.',
+          code: ['<form class="card">', '  <label>Email <input type="email"></label>', '  <button class="join">Join</button>', '</form>'],
           preview: true,
           previewHeight: 130,
         },
@@ -633,7 +633,7 @@ export default {
           kind: 'teach',
           title: 'A hover button',
           text: 'Last, make the button feel alive. Style the base state with the variable and a `transition`. Then write a `:hover` rule that changes the background.\n\nThe transition goes in the base rule, so the color changes smoothly when the pointer comes in and when it leaves.',
-          code: ['<style>', '  .join {', '    background-color: var(--brand);', '    color: white;', '    transition: background-color 0.3s;', '  }', '  .join:hover { background-color: orange; }', '</style>'],
+          code: ['<style>', '  .join {', '    background-color: var(--brand);', '    color: white;', '    transition: background-color 0.3s;', '  }', '  .join:hover { background-color: navy; }', '</style>'],
         },
         {
           kind: 'fill',
@@ -669,17 +669,18 @@ export default {
         },
         {
           kind: 'write',
-          prompt: 'In `:root` store `navy` in `--brand`. Give `.join` a background from `--brand` and a `transition` of `0.4s`. Add a `.join:hover` rule with an `orange` background.',
-          starter: ['<style>', '', '</style>', '<form class="card">', '  <input type="email" placeholder="Email">', '  <button class="join">Join</button>', '</form>'],
-          solution: ['<style>', '  :root { --brand: navy; }', '  .join {', '    background-color: var(--brand);', '    transition: background-color 0.4s;', '  }', '  .join:hover { background-color: orange; }', '</style>', '<form class="card">', '  <input type="email" placeholder="Email">', '  <button class="join">Join</button>', '</form>'],
+          prompt: 'In `:root` store `navy` in `--brand`. Give `.join` a background from `--brand`, `white` text and a `transition` of `0.4s`. Add a `.join:hover` rule with a `teal` background.',
+          starter: ['<style>', '', '</style>', '<form class="card">', '  <label>Email <input type="email"></label>', '  <button class="join">Join</button>', '</form>'],
+          solution: ['<style>', '  :root { --brand: navy; }', '  .join {', '    background-color: var(--brand);', '    color: white;', '    transition: background-color 0.4s;', '  }', '  .join:hover { background-color: teal; }', '</style>', '<form class="card">', '  <label>Email <input type="email"></label>', '  <button class="join">Join</button>', '</form>'],
           checks: [
             { sel: '.join', style: { 'background-color': 'rgb(0, 0, 128)' }, msg: 'Give `.join` a background in `navy`, taken from the variable.' },
+            { sel: '.join', style: { color: 'rgb(255, 255, 255)' }, msg: 'Give `.join` `white` text.' },
             { sel: '.join', style: { 'transition-duration': '0.4s' }, msg: 'Add a `transition` of `0.4s` to the base rule `.join`.' },
           ],
           mustUse: [
             { re: '--brand\\s*:\\s*navy', msg: 'Store `navy` in a variable named `--brand`.' },
             { re: 'background-color\\s*:\\s*var\\(\\s*--brand\\s*\\)', msg: 'Set the `.join` background with `var(--brand)`.' },
-            { re: '\\.join:hover\\s*\\{[^}]*background-color\\s*:\\s*orange', msg: 'Add a `.join:hover` rule that sets the background to `orange`.' },
+            { re: '\\.join:hover\\s*\\{[^}]*background-color\\s*:\\s*teal', msg: 'Add a `.join:hover` rule that sets the background to `teal`.' },
           ],
           hints: [
             'You need three rules: `:root`, `.join` and `.join:hover`. The transition goes in the base rule.',
@@ -690,13 +691,13 @@ export default {
       ],
       worked: {
         title: 'Worked example: a quiz card',
-        problem: 'Make a form with the class `quiz`, a number box and a `Check` button with the class `check`. Store `purple` in `--theme` and use it for the button background. On hover the button turns gold.',
+        problem: 'Make a form with the class `quiz`, a number box and a `Check` button with the class `check`. Store `purple` in `--theme` and use it for the button background, with white text. On hover the button turns navy.',
         steps: [
           { label: 'Write the HTML', text: 'The form holds a number box and the button. The button has a class so a rule can pick it.', code: ['<form class="quiz">', '  <input type="number">', '  <button class="check">Check</button>', '</form>'] },
           { label: 'Store the color once', text: 'The variable goes in `:root`.', code: [':root { --theme: purple; }'] },
-          { label: 'Style the button', text: 'The base rule reads the variable. The hover rule changes only the background.', code: ['.check {', '  background-color: var(--theme);', '}', '.check:hover {', '  background-color: gold;', '}'] },
+          { label: 'Style the button', text: 'The base rule reads the variable. The hover rule changes only the background.', code: ['.check {', '  background-color: var(--theme);', '  color: white;', '}', '.check:hover {', '  background-color: navy;', '}'] },
         ],
-        code: ['<style>', '  :root { --theme: purple; }', '  .check {', '    background-color: var(--theme);', '  }', '  .check:hover {', '    background-color: gold;', '  }', '</style>', '<form class="quiz">', '  <input type="number">', '  <button class="check">Check</button>', '</form>'],
+        code: ['<style>', '  :root { --theme: purple; }', '  .check {', '    background-color: var(--theme);', '    color: white;', '  }', '  .check:hover {', '    background-color: navy;', '  }', '</style>', '<form class="quiz">', '  <input type="number">', '  <button class="check">Check</button>', '</form>'],
       },
       pool: [
         {

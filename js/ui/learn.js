@@ -160,7 +160,7 @@ export function notesSheet(course, lesson) {
 
 export function courseIntro(course) {
   const body = h('div.stack-l', { 'data-accent': course.accent },
-    h('div.row', h('span.glyph.glyph--lg', course.glyph), h('div', h('b', course.title), h('div.small.muted', `${course.units.length} units, ${plural(course.lessons.length, 'lesson')}`))),
+    h('div.row', h('span.glyph.glyph--lg', course.glyph), h('div', h('b', course.title), h('div.small.muted', `${plural(course.units.length, 'unit')}, ${plural(course.lessons.length, 'lesson')}`))),
     md(course.about || course.tagline),
     h('ol.unit-list', course.units.map((u, i) => h('li', h('span.n', String(i + 1)), h('div', h('b', u.title), h('div.small.muted', u.blurb))))));
   const sheet = openSheet({
@@ -177,7 +177,7 @@ export function coursePicker() {
   const state = store.state;
   const sheet = openSheet({
     title: 'Choose a course',
-    body: h('div.stack', catalog.courses().map((c) => {
+    body: h('div.course-grid', catalog.courses().map((c) => {
       const p = courseProgress(state, c);
       return h(`button.course-row${c.id === state.course ? '.is-on' : ''}`, { type: 'button', 'data-accent': c.accent, onclick: () => {
         const first = p.done === 0 && !state.placement[c.id];
@@ -274,8 +274,9 @@ function codeShowcase(course, lesson) {
   const step = lesson.steps.find((s) => s.kind === 'teach' && s.code) || lesson.steps.find((s) => s.code);
   if (!step) return null;
   const lang = course.lang;
-  const file = { python: 'lesson.py', javascript: 'lesson.js', sql: 'query.sql', web: 'page.html', java: 'Main.java', c: 'main.c' }[lang] || 'lesson';
-  const block = codeBlock(step.code, lang === 'web' ? 'web' : lang, ['python', 'javascript', 'java', 'c'].includes(lang) ? { output: step.error ? `${step.output ? `${step.output}\n` : ''}${step.error}` : step.output, error: !!step.error } : {});
+  const file = { python: 'lesson.py', javascript: 'lesson.js', typescript: 'lesson.ts', react: 'App.jsx', sql: 'query.sql', web: 'page.html', java: 'Main.java', c: 'main.c', go: 'main.go', rust: 'main.rs', kotlin: 'Main.kt', csharp: 'Program.cs', swift: 'main.swift' }[lang] || 'lesson';
+  const shows = ['python', 'javascript', 'typescript', 'java', 'c', 'go', 'rust', 'kotlin', 'csharp', 'swift'].includes(lang) || (lang === 'react' && step.output !== undefined);
+  const block = codeBlock(step.code, lang === 'web' ? 'web' : lang, shows ? { output: step.error ? `${step.output ? `${step.output}\n` : ''}${step.error}` : step.output, error: !!step.error, outLabel: lang === 'react' ? 'The page shows' : undefined } : {});
   const extra = lang === 'sql' && step.result ? resultTable(step.result) : lang === 'web' && step.preview ? previewFrame(step.code, 120) : null;
   const panel = h('figure.showcase', { 'aria-label': `Code from ${lesson.title}` },
     h('figcaption.showcase-bar', h('span.showcase-dots', { 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('span', file)),
@@ -408,7 +409,7 @@ export function learnPage(root) {
       h('span.pill.pill--xp', { title: `Level ${levelInfo(state.xp).level}`, html: iconSvg('bolt') }, h('span', String(state.xp)), h('span.sr', ' XP'))),
     nextPanel(course),
     notices.length ? h('div.notices', notices) : null,
-    h('div.map-head', h('h2', 'Course map'), h('span', `${course.units.length} units, ${plural(course.lessons.length, 'lesson')}`)),
+    h('div.map-head', h('h2', 'Course map'), h('span', `${plural(course.units.length, 'unit')}, ${plural(course.lessons.length, 'lesson')}`)),
     h('div.map', course.units.map((u, i) => unitBlock(course, u, i, next ? next.id : null))));
   page.append(h('div.learn-grid', main, h('aside.side.only-wide', { 'aria-label': 'Your progress' }, sideCards(course),
     h('div.side-card.side-how', h('h3', 'How Nova teaches'),

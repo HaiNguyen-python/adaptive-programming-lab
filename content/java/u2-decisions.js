@@ -240,9 +240,9 @@ export default {
           id: 'x1',
           kind: 'predict',
           prompt: 'What does this program print? Type the output.',
-          code: ['int battery = 15;', 'if (battery < 20) {', '    System.out.println("Charge me");', '} else {', '    System.out.println("All good");', '}', 'System.out.println("Battery: " + battery);'],
-          answer: ['Charge me', 'Battery: 15'],
-          explain: '`battery < 20` is `true`, so the first block runs and the `else` block is skipped. The last line is after both blocks, so it always runs.',
+          code: ['int fuel = 8;', 'if (fuel < 10) {', '    System.out.println("Fill up");', '} else {', '    System.out.println("Enough fuel");', '}', 'System.out.println("Fuel: " + fuel);'],
+          answer: ['Fill up', 'Fuel: 8'],
+          explain: '`fuel < 10` is `true`, so the first block runs and the `else` block is skipped. The last line is after both blocks, so it always runs.',
         },
         {
           kind: 'fill',

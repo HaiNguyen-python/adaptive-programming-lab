@@ -1,8 +1,15 @@
 /** Account screens: the Settings card and the sign-in / create-account sheet. */
 import { h, md } from '../lib/dom.js';
-import { account, signIn, signUp, signOut, reconcile, pushProgress, deleteCloudCopy, onAccountChange } from '../account.js';
+import { account, signIn, signUp, signOut, reconcile, pushProgress, deleteCloudCopy, onAccountChange, PROVIDERS, enabledProviders, signInWithProvider } from '../account.js';
 import { openSheet, confirmSheet, toast } from './common.js';
 import { emitChange, log } from '../app.js';
+
+// The providers' own marks, as their sign-in button guidelines ask for.
+const SOCIAL_MARKS = {
+  google: '<svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9l3.7-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.6l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>',
+  apple: '<svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8a4.6 4.6 0 0 0-3.6-2c-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.8a4.9 4.9 0 0 0-4.1 2.5c-1.8 3.1-.5 7.6 1.3 10.1.8 1.2 1.8 2.6 3.1 2.5 1.3 0 1.7-.8 3.2-.8s1.9.8 3.2.8c1.4 0 2.2-1.2 3-2.5a10 10 0 0 0 1.4-2.8 4.3 4.3 0 0 1-2.5-4.1zM14 5.2c.7-.8 1.1-2 1-3.2-1 .1-2.2.7-3 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.3-.6 3-1.4z"/></svg>',
+  facebook: '<svg viewBox="0 0 24 24" width="18" height="18"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4h-3V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/><path fill="#fff" d="M16.7 15.5l.5-3.5h-3.4V9.8c0-1 .5-1.9 2-1.9h1.5v-3s-1.4-.2-2.7-.2c-2.7 0-4.5 1.6-4.5 4.7V12h-3v3.5h3v8.4a12 12 0 0 0 3.7 0v-8.4h2.9z"/></svg>',
+};
 
 /**
  * The sign-in sheet. `mode` 'in' or 'up'. After signing in, progress is reconciled with the cloud copy and
@@ -56,9 +63,25 @@ export function signInSheet({ mode = 'in', onDone } = {}) {
   };
   main.onclick = go;
   pass.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+  // Google, Apple and Facebook buttons appear only for providers switched on in Supabase.
+  const social = h('div.stack.social-signin');
+  enabledProviders().then((on) => {
+    const list = PROVIDERS.filter((p) => on.includes(p.id));
+    if (!list.length) return;
+    social.replaceChildren(
+      ...list.map((p) => h(`button.btn.btn-social.btn-social--${p.id}`, {
+        type: 'button',
+        onclick: async (e) => {
+          e.currentTarget.disabled = true;
+          note.textContent = 'Opening the sign-in page…';
+          try { await signInWithProvider(p.id); } catch (err) { note.textContent = err.message; e.currentTarget.disabled = false; }
+        },
+      }, h('span.social-mark', { html: SOCIAL_MARKS[p.id], 'aria-hidden': 'true' }), p.label)),
+      h('div.or-line', h('span', 'or use your email')));
+  });
   const body = h('div.stack.account-form',
     md('With an account your progress is saved in the cloud, so you can continue on any device, and you can talk to **Nova, your tutor**.', 'small.muted'),
-    email, pass, note,
+    social, email, pass, note,
     md('Your email is used only to sign in. Your progress is visible only to you.', 'tiny.muted'));
   const sheet = openSheet({ title: 'Your account', body: h('div.stack', title, body), foot: [swap, main] });
   title.className = 'account-mode';

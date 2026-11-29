@@ -1,5 +1,6 @@
 /**
- * Syntax highlighting for Python, JavaScript, SQL, HTML, CSS, Java and C.
+ * Syntax highlighting for Python, JavaScript, TypeScript, React (JSX), SQL, HTML, CSS, Java, C, Swift, Go, Rust,
+ * Kotlin and C#.
  * Returns HTML text made only of escaped code and <span class="t?"> wrappers.
  *
  * Blanks: a lesson's fill item marks gaps with ___ . Before highlighting, each gap is swapped for one
@@ -98,6 +99,88 @@ const C = [
   [/[A-Za-z_]\w*(?=\s*\()/y, 'tf'],
   [/[A-Za-z_]\w*/y, ''],
   [/->|[+\-*/%=<>!&|^~?:]+/y, 'to'],
+  [/\s+/y, ''],
+];
+
+// TypeScript: JavaScript plus type words.
+const TS = [
+  ...JS.slice(0, 5),
+  [/\b(?:const|let|var|function|return|if|else|for|while|do|of|in|new|class|extends|implements|break|continue|switch|case|default|try|catch|finally|throw|typeof|instanceof|keyof|async|await|import|export|from|this|delete|interface|type|readonly|as|public|private|protected)\b/y, 'tk'],
+  [/\b(?:true|false|null|undefined|NaN|Infinity)\b/y, 'tb'],
+  [/\b(?:string|number|boolean|void|never|unknown|any|object|bigint|Array|Record|Partial)\b/y, 'tb'],
+  ...JS.slice(7),
+];
+
+// React (JavaScript with JSX): tags are coloured like HTML.
+const JSX = [
+  ...JS.slice(0, 4),
+  [/<\/?[A-Za-z][\w.]*|\/?>/y, 'tk'],
+  ...JS.slice(4),
+];
+
+const SWIFT = [
+  [/\/\/.*/y, 'tc'],
+  [/\/\*[\s\S]*?(?:\*\/|$)/y, 'tc'],
+  [/"(?:[^"\\\n]|\\.)*"?/y, 'ts'],
+  [/\b\d[\d_]*(?:\.\d+)?\b/y, 'tn'],
+  [/\b(?:let|var|func|return|if|else|guard|for|in|while|repeat|switch|case|default|break|continue|struct|class|enum|init|self|import|nil|throws|throw|try|do|catch|where|mutating|static|private|extension|protocol)\b/y, 'tk'],
+  [/\b(?:true|false|Int|Double|String|Bool|Character|Array|Dictionary|Set|Optional)\b/y, 'tb'],
+  [/[A-Za-z_]\w*(?=\s*\()/y, 'tf'],
+  [/[A-Za-z_]\w*/y, ''],
+  [/->|\.\.<|\.\.\.|\?\?|[+\-*/%=<>!&|^~?:]+/y, 'to'],
+  [/\s+/y, ''],
+];
+
+const GO = [
+  [/\/\/.*/y, 'tc'],
+  [/\/\*[\s\S]*?(?:\*\/|$)/y, 'tc'],
+  [/"(?:[^"\\\n]|\\.)*"?|`[^`]*`?|'(?:[^'\\\n]|\\.)*'?/y, 'ts'],
+  [/\b\d[\d_]*(?:\.\d+)?\b/y, 'tn'],
+  [/\b(?:package|import|func|return|if|else|for|range|switch|case|default|break|continue|var|const|type|struct|map|interface|go|defer|chan|select|fallthrough)\b/y, 'tk'],
+  [/\b(?:true|false|nil|int|int64|float64|string|bool|byte|rune|error|len|append|make|cap|delete|new)\b/y, 'tb'],
+  [/[A-Za-z_]\w*(?=\s*\()/y, 'tf'],
+  [/[A-Za-z_]\w*/y, ''],
+  [/:=|[+\-*/%=<>!&|^~:]+/y, 'to'],
+  [/\s+/y, ''],
+];
+
+const RUST = [
+  [/\/\/.*/y, 'tc'],
+  [/\/\*[\s\S]*?(?:\*\/|$)/y, 'tc'],
+  [/"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)'/y, 'ts'],
+  [/\b\d[\d_]*(?:\.\d+)?(?:[iu](?:8|16|32|64|size)|f32|f64)?\b/y, 'tn'],
+  [/\b(?:fn|let|mut|return|if|else|loop|while|for|in|match|break|continue|struct|enum|impl|trait|pub|use|mod|self|Self|as|ref|move|const|static|where|type)\b/y, 'tk'],
+  [/\b(?:true|false|i32|i64|u32|u64|usize|f64|f32|bool|char|str|String|Vec|Option|Some|None|Result|Ok|Err)\b/y, 'tb'],
+  [/[A-Za-z_]\w*!/y, 'tf'],
+  [/[A-Za-z_]\w*(?=\s*\()/y, 'tf'],
+  [/[A-Za-z_]\w*/y, ''],
+  [/=>|->|::|\.\.=?|[+\-*/%=<>!&|^~?]+/y, 'to'],
+  [/\s+/y, ''],
+];
+
+const KOTLIN = [
+  [/\/\/.*/y, 'tc'],
+  [/\/\*[\s\S]*?(?:\*\/|$)/y, 'tc'],
+  [/"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?/y, 'ts'],
+  [/\b\d[\d_]*(?:\.\d+)?[LlFf]?\b/y, 'tn'],
+  [/\b(?:fun|val|var|return|if|else|when|for|in|while|do|break|continue|class|data|object|interface|open|override|private|public|import|package|this|is|as|null|try|catch|finally|throw|init|constructor|companion|until|downTo|step)\b/y, 'tk'],
+  [/\b(?:true|false|Int|Long|Double|String|Boolean|Char|List|MutableList|Map|MutableMap|Set|Unit|Any)\b/y, 'tb'],
+  [/[A-Za-z_]\w*(?=\s*\()/y, 'tf'],
+  [/[A-Za-z_]\w*/y, ''],
+  [/\?:|\?\.|!!|->|\.\.|[+\-*/%=<>!&|^~?:]+/y, 'to'],
+  [/\s+/y, ''],
+];
+
+const CSHARP = [
+  [/\/\/.*/y, 'tc'],
+  [/\/\*[\s\S]*?(?:\*\/|$)/y, 'tc'],
+  [/\$"(?:[^"\\\n]|\\.)*"?|"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?/y, 'ts'],
+  [/\b\d[\d_]*(?:\.\d+)?[mMdDfFlL]?\b/y, 'tn'],
+  [/\b(?:using|namespace|class|struct|public|private|protected|static|void|return|if|else|for|foreach|in|while|do|switch|case|default|break|continue|new|this|var|const|readonly|get|set|try|catch|finally|throw|override|virtual|record|enum|interface)\b/y, 'tk'],
+  [/\b(?:true|false|null|int|double|decimal|string|bool|char|long|object|List|Dictionary|Console|Math)\b/y, 'tb'],
+  [/[A-Za-z_]\w*(?=\s*\()/y, 'tf'],
+  [/[A-Za-z_]\w*/y, ''],
+  [/=>|\?\?|[+\-*/%=<>!&|^~?:]+/y, 'to'],
   [/\s+/y, ''],
 ];
 
@@ -215,6 +298,13 @@ export function highlight(code, lang) {
     case 'sql': return scan(src, SQL);
     case 'java': return scan(src, JAVA);
     case 'c': return scan(src, C);
+    case 'typescript': case 'ts': return scan(src, TS);
+    case 'react': case 'jsx': return scan(src, JSX);
+    case 'swift': return scan(src, SWIFT);
+    case 'go': return scan(src, GO);
+    case 'rust': return scan(src, RUST);
+    case 'kotlin': return scan(src, KOTLIN);
+    case 'csharp': return scan(src, CSHARP);
     case 'web': case 'html': return html(src);
     case 'css': return css(src);
     default: return escHtml(src);

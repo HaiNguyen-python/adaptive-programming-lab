@@ -3,3 +3,4 @@ node_modules/
 *.log
 # private documents (personal contact details)
 *.pdf
+tools/.native-cache/

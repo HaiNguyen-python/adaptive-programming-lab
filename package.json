@@ -1,7 +1,7 @@
 {
   "name": "adaptive-programming-lab",
   "version": "1.0.0",
-  "description": "Adaptive Programming Lab: an adaptive programming learning app (Python, JavaScript, SQL, HTML & CSS) built on research into durable learning.",
+  "description": "Adaptive Programming Lab: an adaptive programming learning app (14 courses, from Python to Rust, plus AI Foundations) built on research into durable learning.",
   "type": "module",
   "private": true,
   "scripts": {
@@ -12,5 +12,11 @@
     "merge": "node tools/merge-exports.mjs",
     "simulate": "node tools/simulate.mjs"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "jsdom": "^31.0.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^6.0.3"
+  }
 }

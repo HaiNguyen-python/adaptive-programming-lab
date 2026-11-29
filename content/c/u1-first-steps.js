@@ -285,7 +285,7 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: 'Which line creates a variable that keeps the price `3.99` exactly?',
+          prompt: 'Which line creates a variable for the price `3.99` that keeps the decimal part?',
           mono: true,
           options: [
             { t: 'double price = 3.99;', ok: true },

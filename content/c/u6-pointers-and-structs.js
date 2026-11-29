@@ -18,7 +18,7 @@ export default {
         {
           kind: 'teach',
           title: 'An address',
-          text: 'Every variable lives at a place in the memory of the computer, its **address**. `&score` gives the address of `score`.\n\nA **pointer** is a variable that stores an address. `int *p = &score;` makes `p` point to `score`. Then `*p` means "the value that `p` points to".\n\nWe never print addresses: they are different on every computer and every run. We use pointers to reach values.',
+          text: 'Every variable lives at a place in the memory of the computer, its **address**. `&score` gives the address of `score`.\n\nA **pointer** is a variable that stores an address. `int *p = &score;` makes `p` point to `score`. Then `*p` means "the value that `p` points to".\n\nWe never print addresses: they can change from one computer or one run to the next. We use pointers to reach values.',
           code: ['int score = 42;', 'int *p = &score;', 'printf("%d\\n", *p);'],
           output: '42',
         },
@@ -552,13 +552,13 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: '`void rename(struct pet p)` sets `p.age = 9;`. In `main`, `a.age` is 2 before the call `rename(a);`. What is `a.age` after it?',
+          prompt: '`void set_age(struct pet p)` sets `p.age = 9;`. In `main`, `a.age` is 2 before the call `set_age(a);`. What is `a.age` after it?',
           options: [
             { t: 'Still 2, because the function changed a copy', ok: true },
             { t: '9', why: 'A struct parameter without `*` is a copy of the whole struct. Changes to the copy do not reach `main`.' },
             { t: 'The program does not compile', why: 'Passing a struct as a copy is allowed. It just cannot change the original.' },
           ],
-          explain: 'To change `a`, the function would need `struct pet *p`, the call `rename(&a)` and `p->age = 9;`.',
+          explain: 'To change `a`, the function would need `struct pet *p`, the call `set_age(&a)` and `p->age = 9;`.',
         },
         {
           kind: 'fill',

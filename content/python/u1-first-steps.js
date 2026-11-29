@@ -425,12 +425,12 @@ export default {
         {
           id: 'x2',
           kind: 'spot',
-          prompt: 'A box holds `6` eggs. This program should print how many boxes you can fill **completely** with `14` eggs, which is `2`. It prints `2.3333333333333335` instead. Tap the line with the bug.',
-          code: ['eggs = 14', 'boxes = eggs / 6', 'print(boxes)'],
+          prompt: 'A shelf holds `8` books. This program should print how many shelves you can fill **completely** with `20` books, which is `2`. It prints `2.5` instead. Tap the line with the bug.',
+          code: ['books = 20', 'shelves = books / 8', 'print(shelves)'],
           bugLine: 2,
-          fix: 'boxes = eggs // 6',
+          fix: 'shelves = books // 8',
           expect: '2',
-          explain: '`/` gives a float with the decimal part. `//` divides and rounds down, so it counts only the full boxes.',
+          explain: '`/` gives a float with the decimal part. `//` divides and rounds down, so it counts only the full shelves.',
         },
         {
           kind: 'order',

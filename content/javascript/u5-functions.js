@@ -393,7 +393,7 @@ export default {
         {
           kind: 'teach',
           title: 'A shorter way to write a function',
-          text: 'An **arrow function** is a shorter way to write a function. You store it in a `const`. The parameters go in parentheses, then the arrow `=>`, then the result.\n\nWhen the result is a single expression, it is returned automatically. You write no `return` and no curly braces.\n\nYou call an arrow function exactly like any other function. Both functions below do the same job.',
+          text: 'An **arrow function** is a shorter way to write a function. You usually store it in a `const`. The parameters go in parentheses, then the arrow `=>`, then the result.\n\nWhen the result is a single expression, it is returned automatically. You write no `return` and no curly braces.\n\nYou call an arrow function exactly like any other function. Both functions below do the same job.',
           code: ['function plus(a, b) {', '  return a + b;', '}', 'const add = (a, b) => a + b;', 'console.log(plus(2, 3));', 'console.log(add(2, 3));'],
           output: ['5', '5'],
         },
@@ -737,15 +737,15 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: 'Inside the function `total`, which name holds the array that was passed in?',
-          code: ['const lunch = [{ price: 2 }, { price: 3 }];', 'function total(items) {', '  let sum = 0;', '  for (const item of items) {', '    sum += item.price;', '  }', '  return sum;', '}', 'console.log(total(lunch));'],
+          prompt: 'Inside the function `bill`, which name holds the array that was passed in?',
+          code: ['const lunch = [{ cost: 2 }, { cost: 3 }];', 'function bill(dishes) {', '  let due = 0;', '  for (const dish of dishes) {', '    due += dish.cost;', '  }', '  return due;', '}', 'console.log(bill(lunch));'],
           options: [
-            { t: '`items`', ok: true },
+            { t: '`dishes`', ok: true },
             { t: '`lunch`', why: '`lunch` is the argument, the name outside the function. Inside, the array arrives in the parameter.' },
-            { t: '`item`', why: '`item` holds one object on each turn of the loop, not the whole array.' },
-            { t: '`sum`', why: '`sum` is the running total, a number.' },
+            { t: '`dish`', why: '`dish` holds one object on each turn of the loop, not the whole array.' },
+            { t: '`due`', why: '`due` is the running total, a number.' },
           ],
-          explain: 'The call `total(lunch)` passes the array into the parameter `items`. The loop then goes through `items`.',
+          explain: 'The call `bill(lunch)` passes the array into the parameter `dishes`. The loop then goes through `dishes`.',
         },
         {
           kind: 'spot',

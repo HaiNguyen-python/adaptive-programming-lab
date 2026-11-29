@@ -52,7 +52,7 @@ export default {
         {
           kind: 'teach',
           title: 'The parts of a method',
-          text: 'In `static void line()`, the word `static` lets `main` call the method directly. For now, write it before every method. `void` means the method does its work but gives nothing back. Then come the name and `()`.\n\nNames start with a small letter and often say what the method does. A method can also call another method: here `title` calls `line` two times.',
+          text: 'In `static void line()`, the word `static` lets `main` call the method directly. For now, write it before every method. `void` means the method does its work but gives nothing back. Then come the name and `()`.\n\nBy custom, method names start with a small letter and say what the method does. A method can also call another method: here `title` calls `line` two times.',
           code: ['public class Main {', '    static void line() {', '        System.out.println("-----");', '    }', '    static void title() {', '        line();', '        System.out.println("MENU");', '        line();', '    }', '    public static void main(String[] args) {', '        title();', '    }', '}'],
           output: ['-----', 'MENU', '-----'],
         },
@@ -87,7 +87,7 @@ export default {
         },
         {
           kind: 'order',
-          prompt: 'These lines go inside `public class Main { }`. Put them in order: first the method `hello`, then `main`, which calls it. The program should print `Hello`.',
+          prompt: 'These lines go inside `public class Main { }`. Put them in order so there is a method `hello` and a `main` method that calls it. The program should print `Hello`.',
           lines: ['static void hello() {', '    System.out.println("Hello");', '}', 'public static void main(String[] args) {', '    hello();', '}'],
           alt: [[3, 4, 5, 0, 1, 2]],
           norun: true,

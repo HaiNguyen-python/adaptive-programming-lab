@@ -182,7 +182,7 @@ export default {
       id: 'js-map-set',
       title: 'Map and Set',
       concept: 'storing pairs in a Map and unique values in a Set',
-      goals: ['Store and look up pairs of keys and values in a Map', 'Keep each value only once in a Set', 'Loop over a Map or a Set in the order the items were added'],
+      goals: ['Store and look up pairs of keys and values in a Map', 'Keep each value only once in a Set', 'Loop over a Map, and know that a Map or a Set keeps the order in which items were added'],
       steps: [
         {
           kind: 'teach',
@@ -473,14 +473,14 @@ export default {
         },
       ],
       worked: {
-        title: 'Worked example: the two fastest laps',
-        problem: 'The lap times are `[61, 58, 64, 59]`. The fastest laps have the smallest times. Print the two fastest times joined with `, `.',
+        title: 'Worked example: the two lowest prices',
+        problem: 'Snack prices in coins are `[61, 58, 64, 59]`. Print the two lowest prices joined with `, `.',
         steps: [
-          { label: 'Choose the order', text: 'Fastest means smallest, so sort from small to large with `a - b`.', code: ['const laps = [61, 58, 64, 59];', 'laps.sort((a, b) => a - b);'] },
-          { label: 'Keep the first two', text: 'After sorting, the two smallest are at the indexes 0 and 1.', code: 'const fast = laps.slice(0, 2);' },
-          { label: 'Show the result', code: 'console.log(fast.join(", "));' },
+          { label: 'Choose the order', text: 'Lowest means smallest, so sort from small to large with `a - b`.', code: ['const prices = [61, 58, 64, 59];', 'prices.sort((a, b) => a - b);'] },
+          { label: 'Keep the first two', text: 'After sorting, the two smallest are at the indexes 0 and 1.', code: 'const low = prices.slice(0, 2);' },
+          { label: 'Show the result', code: 'console.log(low.join(", "));' },
         ],
-        code: ['const laps = [61, 58, 64, 59];', 'laps.sort((a, b) => a - b);', 'const fast = laps.slice(0, 2);', 'console.log(fast.join(", "));'],
+        code: ['const prices = [61, 58, 64, 59];', 'prices.sort((a, b) => a - b);', 'const low = prices.slice(0, 2);', 'console.log(low.join(", "));'],
         output: '58, 59',
       },
       pool: [

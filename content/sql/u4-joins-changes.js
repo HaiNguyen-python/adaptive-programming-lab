@@ -642,16 +642,16 @@ export default {
         {
           id: 'x2',
           kind: 'order',
-          prompt: 'Put the lines in order to make a table `birds`, add one bird and show its name. One line is not needed.',
-          lines: ['CREATE TABLE birds (', '  id INTEGER PRIMARY KEY,', '  name TEXT NOT NULL', ');', 'INSERT INTO birds (id, name)', "VALUES (1, 'Robin');", 'SELECT name FROM birds;'],
+          prompt: 'Put the lines in order to make a table `boats`, add one boat and show its name. One line is not needed.',
+          lines: ['CREATE TABLE boats (', '  id INTEGER PRIMARY KEY,', '  name TEXT NOT NULL', ');', 'INSERT INTO boats (id, name)', "VALUES (1, 'Blue Wave');", 'SELECT name FROM boats;'],
           strict: true,
           distractors: ['  name TEXT NOT NULL,'],
-          output: 'Robin',
+          output: 'Blue Wave',
           hints: [
             'The table must exist before a row can be added, and the row must be there before you show it.',
             'Inside the parentheses, the columns are listed one by one. Look at the commas: which column is the last one before the closing parenthesis?',
           ],
-          explain: '`CREATE TABLE` comes first, with a comma after every column except the last one. Then `INSERT` adds Robin, and `SELECT` shows the name.',
+          explain: '`CREATE TABLE` comes first, with a comma after every column except the last one. Then `INSERT` adds the boat, and `SELECT` shows its name.',
         },
         {
           id: 'x3',

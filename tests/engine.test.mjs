@@ -223,10 +223,11 @@ test('pool items: unseen first, then the one seen longest ago', () => {
   const c = newConcept();
   const rng = makeRng(3);
   const seen = [];
-  for (let i = 0; i < 5; i++) seen.push(pickPoolItem(lesson, c, rng, T0 + i).id);
-  assert.equal(new Set(seen).size, 5, 'all five pool items are used before any repeats');
-  assert.equal(pickPoolItem(lesson, c, rng, T0 + 10).id, seen[0], 'then the oldest comes back');
-  const other = pickPoolItem(lesson, c, rng, T0 + 11, [seen[1]]);
+  const n = lesson.pool.length;
+  for (let i = 0; i < n; i++) seen.push(pickPoolItem(lesson, c, rng, T0 + i).id);
+  assert.equal(new Set(seen).size, n, 'every pool item is used before any repeats');
+  assert.equal(pickPoolItem(lesson, c, rng, T0 + n + 5).id, seen[0], 'then the oldest comes back');
+  const other = pickPoolItem(lesson, c, rng, T0 + n + 6, [seen[1]]);
   assert.notEqual(other.id, seen[1], 'excluded items are avoided');
 });
 
@@ -327,14 +328,14 @@ test('levels, daily XP and streaks', () => {
   assert.deepEqual([levelInfo(0).level, levelInfo(59).level, levelInfo(60).level, levelInfo(240).level], [1, 1, 2, 3]);
   assert.equal(levelInfo(150).progress, (150 - 60) / (240 - 60));
   const s = freshState();
-  assert.deepEqual(streak(s, T0), { count: 0, doneToday: false });
+  assert.deepEqual(streak(s, T0), { count: 0, doneToday: false, freezes: 0 });
   addXp(s, 10, T0);
   addXp(s, 5, T0 + HOUR);
   assert.equal(s.days['2026-11-02'], 15);
-  assert.deepEqual(streak(s, T0), { count: 1, doneToday: true });
+  assert.deepEqual(streak(s, T0), { count: 1, doneToday: true, freezes: 0 });
   addXp(s, 10, daysLater(T0, 1) + HOUR);
   assert.equal(streak(s, daysLater(T0, 1) + 2 * HOUR).count, 2);
-  assert.deepEqual(streak(s, daysLater(T0, 2) + HOUR), { count: 2, doneToday: false }, 'still alive until the end of today');
+  assert.deepEqual(streak(s, daysLater(T0, 2) + HOUR), { count: 2, doneToday: false, freezes: 0 }, 'still alive until the end of today');
   assert.equal(streak(s, daysLater(T0, 3) + HOUR).count, 0, 'a missed day ends it');
 });
 

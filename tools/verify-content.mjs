@@ -301,6 +301,7 @@ function verifySpot(course, s, where) {
   if (!(Number.isInteger(s.bugLine) && s.bugLine >= 1 && s.bugLine <= lines.length)) { error(where, `"bugLine" must be a line number from 1 to ${lines.length}`); return; }
   if (typeof s.fix !== 'string' || !s.fix.trim()) { error(where, 'spot needs "fix": the corrected line'); return; }
   if (lines[s.bugLine - 1] === s.fix) error(where, '"fix" is the same as the buggy line');
+  if (s.fix.length > 64) error(where, `"fix" is ${s.fix.length} characters (limit 64)`); else if (s.fix.length > 52) warn(where, `"fix" is ${s.fix.length} characters (keep to 52 or fewer; it replaces an indented code line)`);
   if (!RUNNABLE.includes(course.lang)) return;
   if (s.expect === undefined) { error(where, 'spot needs "expect": the output of the fixed code'); return; }
   exec(course, s.code, { wrong: true }, (r) => {
@@ -434,8 +435,9 @@ function verifyLesson(course, lesson) {
     else error(w, `unknown step kind "${s.kind}"`);
   });
   if (lesson.pool.length < 5) error(where, `pool has ${lesson.pool.length} items (needs at least 5)`);
+  else if (lesson.pool.length !== 5 && lesson.pool.length !== 10) warn(where, `pool has ${lesson.pool.length} items (use exactly 5, or 10 when the lesson has extra check items)`);
   const production = lesson.pool.filter((s) => s.kind === 'fill' || (s.kind === 'predict' && s.mode === 'type')).length;
-  if (lesson.pool.length >= 5 && production < 2) warn(where, 'pool should have at least 2 items where the learner types or fills in');
+  if (lesson.pool.length >= 5 && production < (lesson.pool.length >= 10 ? 4 : 2)) warn(where, `pool should have at least ${lesson.pool.length >= 10 ? 4 : 2} items where the learner types or fills in`);
   lesson.pool.forEach((s, i) => {
     const w = `${lesson.id} pool ${i + 1} (${s.kind})`;
     currentItem = s;

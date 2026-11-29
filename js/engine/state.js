@@ -10,6 +10,8 @@ export const DEFAULT_SETTINGS = {
   textSize: 'm',            // s | m | l
   reduceMotion: false,
   dailyGoal: 50,            // XP per day
+  weeklyDays: 5,            // how many days a week the learner wants to learn (weekly goal)
+  reminder: '18:00',        // time for the calendar reminder (Settings > Daily reminder)
   helpMode: 'adaptive',     // adaptive | fixed
   allow: { hint: true, explain: true, worked: true, walkthrough: true },
   confidence: 'checks',     // checks | all | off
@@ -48,6 +50,7 @@ export function newState(profile) {
     recentItems: [],
     quickfire: {},           // courseId -> best Quick fire score (practice for fun, not in studies)
     tour: null,              // when the guided tour was finished or skipped (null: not yet)
+    freeze: { have: 0, used: [], earnedAt: 0 }, // streak freezes (js/engine/rewards.js updateFreezes)
   };
 }
 
@@ -65,6 +68,7 @@ export function repairState(state) {
   }
   if (!Array.isArray(out.decisions)) out.decisions = [];
   if (!Array.isArray(out.recentItems)) out.recentItems = [];
+  if (!out.freeze || typeof out.freeze !== 'object' || !Array.isArray(out.freeze.used)) out.freeze = { have: 0, used: [], earnedAt: 0 };
   // Version 2 made the bright day theme the default: learners still on the old default move to it once.
   if ((state.v || 1) < 2 && out.settings.theme === 'auto') out.settings.theme = 'day';
   // Version 3 (the studio design) made the dark theme the default: learners move to it once; they can switch back.

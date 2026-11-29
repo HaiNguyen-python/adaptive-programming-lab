@@ -13,6 +13,7 @@ import { outputPanel, resultTable, previewFrame, toast, errorHelp } from './comm
 import { aiActive, aiModel, playgroundHint } from '../ai.js';
 import { novaSvg } from '../lib/art.js';
 import { LAB_LANGS, SAMPLES, sampleCode } from './lab-samples.js';
+import { askNova } from './tutor-chat.js';
 
 function tableColumns(name) {
   const m = new RegExp(`CREATE TABLE ${name} \\(([\\s\\S]*?)\\n\\);`).exec(DB_SQL);
@@ -127,7 +128,13 @@ export function labPage(root) {
       left.append(h('div.run-row', samples), md('The preview updates as you type. Click it to try your component.', 'small.muted'));
       right.append(h('div', h('div.preview-label', 'Live preview'), frame));
     } else {
-      left.append(h('div.run-row', runBtn, aiActive(state) ? askBtn : null, samples, status));
+      const reviewBtn = state.study ? null : h('button.btn.btn--ghost', { type: 'button', html: iconSvg('bulb'), onclick: () => {
+        const code = editor.getValue();
+        setScreenContext({ screen: 'playground', language: lang, code: code.slice(0, 3000), error: lastRun && lastRun.err ? String(lastRun.err.text).slice(0, 800) : null });
+        log('nova_playground_review', { lang, chars: code.length });
+        askNova(`Can you look at my ${meta.title} code in the playground?${lastRun && lastRun.err ? ' It stops with an error.' : ''} What works well, and what could I improve? Please give me hints and questions, not a finished solution.`);
+      } }, 'Review with Nova');
+      left.append(h('div.run-row', runBtn, reviewBtn, aiActive(state) ? askBtn : null, samples, status));
       if (lang === 'python') left.append(h('details.why', h('summary', 'Does your program use input()?'), h('div.stack', { style: { marginTop: '8px' } }, h('span.small', 'Type the answers here before you press Run, one per line.'), stdin)));
       right.append(h('div.preview-label', lang === 'sql' ? 'Result' : 'Output'), out);
       out.append(h('div.muted.small', lang === 'sql' ? 'Press Run to see the rows your query returns.' : 'Press Run to see what your program prints. Tip: Ctrl + Enter also runs it.'));

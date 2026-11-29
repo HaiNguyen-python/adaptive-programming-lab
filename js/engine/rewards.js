@@ -43,13 +43,66 @@ export function addXp(state, amount, now) {
 
 export const xpToday = (state, now) => state.days[dayKey(now)] || 0;
 
-/** Days in a row with any XP. Today counts if done; otherwise the streak is still alive until midnight. */
+/** Was this day kept: learned something, or covered by a streak freeze? */
+const kept = (state, key) => !!state.days[key] || !!(state.freeze && state.freeze.used.includes(key));
+
+/** Days in a row with any XP (or a streak freeze). Today counts if done; otherwise the streak lives until midnight. */
 export function streak(state, now) {
   const doneToday = !!state.days[dayKey(now)];
   let count = 0;
   let offset = doneToday ? 0 : -1;
-  while (state.days[dayKey(daysLater(now, offset))]) { count++; offset--; }
-  return { count, doneToday };
+  while (kept(state, dayKey(daysLater(now, offset)))) { count++; offset--; }
+  return { count, doneToday, freezes: state.freeze ? state.freeze.have : 0 };
+}
+
+export const MAX_FREEZES = 2;
+
+/**
+ * Streak freezes: every 7 days in a row earns one (at most 2 saved). If a learner misses a day (or two) and has
+ * enough freezes, they are used up automatically for those days, so one busy day does not break a long streak.
+ * Call once when the app opens and after earning XP. Returns { earned, used } for a friendly message.
+ */
+export function updateFreezes(state, now) {
+  if (!state.freeze) state.freeze = { have: 0, used: [], earnedAt: 0 };
+  const f = state.freeze;
+  let used = 0;
+  // Missed days just before today (not today: it is still open).
+  const missed = [];
+  for (let o = -1; o >= -MAX_FREEZES; o--) {
+    const k = dayKey(daysLater(now, o));
+    if (kept(state, k)) break;
+    missed.push(k);
+  }
+  const before = dayKey(daysLater(now, -missed.length - 1));
+  if (missed.length && missed.length <= f.have && kept(state, before)) {
+    for (const k of missed) { f.used.push(k); f.have--; used++; }
+  }
+  // One freeze for every full week of the current streak (counted once per milestone).
+  let earned = 0;
+  const run = streak(state, now).count;
+  if (run < f.earnedAt) f.earnedAt = 0; // a new streak started
+  while (f.earnedAt + 7 <= run) {
+    f.earnedAt += 7;
+    if (f.have < MAX_FREEZES) { f.have++; earned++; }
+  }
+  if (f.used.length > 60) f.used = f.used.slice(-60);
+  return { earned, used };
+}
+
+/** This week (the last 7 days) and the 7 days before: XP, days learned, lessons finished, memory checks passed. */
+export function weekReport(state, now) {
+  const span = (fromOffset, toOffset) => {
+    const from = daysLater(now, fromOffset);
+    const to = daysLater(now, toOffset);
+    let xp = 0;
+    let days = 0;
+    for (let o = fromOffset; o < toOffset; o++) { const v = state.days[dayKey(daysLater(now, o))] || 0; xp += v; if (v > 0) days++; }
+    const lessons = Object.values(state.lessons).filter((l) => l && l.done && l.done >= from && l.done < to).length;
+    let checks = 0;
+    for (const c of Object.values(state.concepts)) for (const k of (c && c.checks) || []) if (k.ok && (k.role === 'memory' || k.role === 'warmup') && k.t >= from && k.t < to) checks++;
+    return { xp, days, lessons, checks };
+  };
+  return { week: span(-6, 1), last: span(-13, -6) };
 }
 
 export const BADGES = [

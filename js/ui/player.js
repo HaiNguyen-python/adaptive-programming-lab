@@ -24,6 +24,7 @@ import { aiActive, aiModel, generateHelp, feedbackOnExplanation } from '../ai.js
 import { isTestRole, learningGain } from '../engine/unit-tests.js';
 import { openSheet, confirmSheet, toast, codeBlock, resultTable, previewFrame, flamesEl } from './common.js';
 import { reactPreview } from '../run/runners.js';
+import { askNova } from './tutor-chat.js';
 import { teachView, traceView, itemView } from './items.js';
 
 const ROLE = {
@@ -105,7 +106,7 @@ export function openPlayer({ session, course, onClose }) {
       if (opt && !opt.disabled) { e.preventDefault(); opt.click(); }
       return;
     }
-    if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.metaKey) return;
+    if (e.key !== 'Enter' || e.isComposing || e.shiftKey || e.ctrlKey || e.metaKey) return;
     const t = e.target;
     if (t && !root.contains(t)) { e.preventDefault(); if (mainBtn && !mainBtn.disabled) mainBtn.click(); return; }
     if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'BUTTON' || t.tagName === 'A' || t.tagName === 'SUMMARY')) return;
@@ -605,6 +606,13 @@ export function openPlayer({ session, course, onClose }) {
         const passed = s.checks.right === s.checks.total;
         box.append(h('div.note-card', { html: iconSvg('bulb', 'ic') }, h('div', h('h4', `You asked for help ${s.helpTotal === 1 ? 'once' : `${s.helpTotal} times`}`),
           md(passed ? 'Then you showed you could do it on your own. That is what help is for.' : 'The solo checks show what is not solid yet. That is useful to know, and tomorrow gives you another go.', 'small'))));
+      }
+      // Nova in practice: outside studies, offer to talk the lesson through (hints and new examples, not answers).
+      if (!state.study && (s.practice.clean < s.practice.total || s.checks.right < s.checks.total)) {
+        const ask = `I just finished the lesson "${lesson.title}" and some questions were hard for me. Can you help me understand ${lesson.concept} better? Please use a different small example and ask me questions, without giving me the answers to the lesson.`;
+        box.append(h('div.note-card', { html: iconSvg('bulb', 'ic') }, h('div', h('h4', 'Talk it through with Nova'),
+          md('Nova can explain the idea with a new example and ask you questions, so it really clicks.', 'small'),
+          h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => { log('nova_after_lesson', { lessonId: lesson.id }); close(); setTimeout(() => askNova(ask), 80); } }, 'Ask Nova about this lesson'))));
       }
       if (s.skipped) box.append(h('div.note-card', { html: iconSvg('bolt', 'ic') }, h('div', h('h4', 'Fast track'), md(`You answered so well that Nova skipped ${plural(s.skipped, 'easier question')}.`, 'small'))));
     } else if (session.type === 'test') {

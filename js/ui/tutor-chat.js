@@ -86,6 +86,14 @@ const ERRORS = {
   pro: () => 'Nova is part of Pro. Open the Pro page to start a free trial.',
 };
 
+let opener = null;
+let pending = null;
+/**
+ * Open Nova with a question already typed in (the learner can edit it before sending). Used after a lesson and in
+ * the playground. Free learners see the Pro screen instead; the chat is never offered during study sessions.
+ */
+export function askNova(text) { if (opener) opener(text); }
+
 export function mountTutor() {
   if (document.querySelector('.tutor-fab')) return;
   const fab = h('button.tutor-fab', { type: 'button', 'aria-label': 'Ask Nova, your tutor', 'aria-expanded': 'false', html: novaSvg('happy', 'ember', 'tutor-fab-mark') });
@@ -93,6 +101,7 @@ export function mountTutor() {
   document.body.append(fab, panel);
   let open = false;
   let busy = false;
+  opener = (text) => { pending = text; toggle(true); };
   const toggle = (v = !open) => {
     open = v;
     panel.hidden = !open;
@@ -134,6 +143,7 @@ export function mountTutor() {
     if (!history.length) list.append(h('div.tutor-msg.tutor-msg--assistant', md(`Hi! I can help you understand ideas, read error messages and choose what to practise. I will not give you answers to your tasks, but I will help you get there yourself. What are you working on?`)));
     history.forEach((m) => list.append(bubble(m)));
     const input = h('textarea.tutor-input', { rows: '1', placeholder: 'Ask Nova…', 'aria-label': 'Your message', maxlength: '2000' });
+    if (pending) { input.value = pending; pending = null; setTimeout(() => { input.focus(); input.style.height = `${Math.min(input.scrollHeight, 160)}px`; }, 60); }
     const sendBtn = h('button.btn.btn--primary.btn--sm.tutor-send', { type: 'button', 'aria-label': 'Send', html: iconSvg('right') });
     const chips = h('div.tutor-chips', suggestions().map((s) => h('button.tutor-chip', { type: 'button', onclick: () => { input.value = s; send(); } }, s)));
     const note = h('p.tutor-note');
@@ -177,7 +187,7 @@ export function mountTutor() {
       }
     }
     sendBtn.onclick = send;
-    input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && !e.shiftKey) { e.preventDefault(); send(); } });
     input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = `${Math.min(120, input.scrollHeight)}px`; });
     panel.replaceChildren(head, list, history.length ? null : chips, h('div.tutor-compose', input, sendBtn), note);
     list.scrollTop = list.scrollHeight;

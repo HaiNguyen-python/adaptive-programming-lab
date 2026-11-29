@@ -8,6 +8,9 @@ const TOPICS = [
   ['Getting started', [
     ['How do lessons work?', 'Each lesson is about 5 minutes. You read a short explanation, then **try first**: predict what code does, fill in gaps, put lines in order, find bugs and write small programs. If you get stuck, Nova offers a hint. At the end of a lesson you answer a few questions on your own.'],
     ['Why do I get questions again later?', 'A day and a week after a lesson, the **Memory** tab gives you a short check from memory. Remembering something a little later is one of the best ways to make learning last. Each finished lesson shows how well you remember it.'],
+    ['Where can I look things up?', 'The **Cheat sheet** (on the course map) collects the goals, code examples and key terms of every lesson you have finished, with a search box. A lesson with a memory check waiting stays closed until you take the check, so the check still shows what you remember.'],
+    ['What is a streak freeze?', 'You earn a streak freeze for every 7 days in a row (you can save 2). If you miss a day, a freeze is used automatically and your streak keeps going. See them under Your week on the Me page.'],
+    ['Can the app remind me to learn?', 'Yes: Settings > Daily reminder adds a short daily reminder to your own calendar app at the time you choose. Set a weekly goal there too.'],
     ['What are the unit tests?', 'Before a unit you can take a short starting check, and after it a similar test, so you can see how much you learned. A week later the test comes back once more. You may skip the starting check.'],
     ['Which course should I start with?', 'If you are new to coding, **Python** is a friendly first language. To build websites, start with **HTML & CSS** and then **JavaScript**. AI Foundations needs the first five units of Python.'],
   ]],
@@ -19,6 +22,7 @@ const TOPICS = [
   ]],
   ['Account and data', [
     ['Do I need an account?', 'No. Without an account, your progress stays in this browser. With a free account, it is saved in the cloud so you can continue on any device, and you can buy Pro.'],
+    ['How does Classroom work?', 'A teacher opens Classroom, creates a class and gives students its 6-letter code. Students sign in, open Classroom, enter the code and agree to share their progress. The teacher then sees each student\'s lessons, memory checks, unit test scores and the ideas they are forgetting, and can download it all as a spreadsheet. Students can leave a class at any time.'],
     ['How do I delete my data?', 'Settings > Delete account removes your account and everything we store for it. Without an account, Settings > Start over clears the progress in this browser.'],
     ['What does Nova do with my messages?', 'Your message and a short summary of your progress (no name or email) are sent to our AI provider to write the reply. Do not share personal information in chats. Read the privacy policy for details.'],
   ]],

@@ -136,6 +136,8 @@ export function accountCard() {
           h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: async () => { try { await pushProgress(); toast('Saved.', 'check'); } catch (e) { toast(e.message, 'x'); } } }, 'Save now'),
           h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: async () => { await signOut(); toast('Signed out. Your progress stays on this device.', 'check'); emitChange(); } }, 'Sign out'))),
       subscriptionRow(),
+      h('div.set-row', h('div.grow', h('b', 'Classroom'), h('span', 'Teach a class and follow your students, or join your teacher\'s class with a code.')),
+        h('a.btn.btn--ghost.btn--sm', { href: '#/class' }, 'Open Classroom')),
       h('div.set-row', h('div.grow', h('b', 'Delete account'), h('span', 'Deletes your account and everything stored with it on our server, and cancels Pro. Progress on this device stays.')),
         h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: async () => {
           const sub = subscription();

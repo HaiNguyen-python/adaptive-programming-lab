@@ -445,7 +445,8 @@ export function learnPage(root) {
       h('span.pill.pill--xp', { title: `Level ${levelInfo(state.xp).level}`, html: iconSvg('bolt') }, h('span', String(state.xp)), h('span.sr', ' XP'))),
     nextPanel(course),
     notices.length ? h('div.notices', notices) : null,
-    h('div.map-head', h('h2', 'Course map'), h('span', `${plural(course.units.length, 'unit')}, ${plural(course.lessons.length, 'lesson')}`)),
+    h('div.map-head', h('h2', 'Course map'), h('span', `${plural(course.units.length, 'unit')}, ${plural(course.lessons.length, 'lesson')}`),
+      h('a.btn.btn--ghost.btn--sm.map-sheet', { href: '#/sheet', html: iconSvg('book') }, 'Cheat sheet')),
     h('div.map', course.units.map((u, i) => unitBlock(course, u, i, next ? next.id : null))));
   page.append(h('div.learn-grid', main, h('aside.side.only-wide', { 'aria-label': 'Your progress' }, sideCards(course),
     h('div.side-card.side-how', h('h3', 'How Nova teaches'),

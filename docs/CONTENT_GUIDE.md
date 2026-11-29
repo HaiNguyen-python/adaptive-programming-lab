@@ -34,7 +34,7 @@ course `index.js` files or `content/sql/db.js`. Plain JavaScript objects only: n
   goals: ['Show text on the screen with print()', '...'],   // 1 to 3 short outcomes
   steps: [ /* teach cards and practice items, in learning order: 9 to 12 steps */ ],
   worked: { /* one worked example of a similar problem */ },
-  pool: [ /* exactly 5 unaided check items */ ],
+  pool: [ /* 5 or 10 unaided check items */ ],
 }
 ```
 
@@ -231,7 +231,7 @@ worked: {
 Each step has a `label` that names the *purpose* of the step ("Name the values", "Plan the math", "Show the
 result"), and `text`, `code` or both. Step `code` is display only; the final `code` is run and checked.
 
-**Pool** (`pool`, exactly 5 items): unaided check items for the same concept. Kinds allowed: `mcq`,
+**Pool** (`pool`, 5 items, or 10 in lessons with extra check items; the unit tests always use the first 5, so never reorder them): unaided check items for the same concept. Kinds allowed: `mcq`,
 `predict`, `fill`, `spot`. No hints. Each uses a **new story and new values** not used in the steps. At
 least two must make the learner produce something (`fill`, or `predict` without options). Together they
 should cover the lesson's goals. They are used right after help, at the end of the lesson, the next day and
@@ -347,7 +347,7 @@ directly (a paragraph, heading, button, list item...), in page order, spaces squ
 Two optional fields change what is read:
 
 - `actions`: clicks and typing done first, for example `[{ click: 'button' }, { click: 'button', nth: 1 },
-  { type: 'input', text: 'Mia' }]`. `click` and `type` are CSS selectors; `nth` picks the nth match (from 0).
+  { type: 'input', text: 'Mia' }]`. `click` and `type` are CSS selectors; `nth` picks the nth match (from 0). `type` on a `<select>` chooses the option whose value is `text`. Effects (`useEffect`) have finished before the page is read, in the checker and in the app.
 - `show`: a CSS selector; only the matching elements are read, one line each (for example `show: 'p'`).
 
 Use them on predict, fill, order, spot and write items and on worked examples. Say the actions in the prompt

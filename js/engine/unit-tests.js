@@ -28,7 +28,10 @@ export function hashString(s) {
 
 /** The pool item a learner gets for a lesson in a given test. */
 export function testItem(learnerCode, lesson, kind) {
-  const pool = lesson.pool || [];
+  // Unit tests use only the first five pool items. Lessons may gain more pool items later (for more varied memory
+  // checks); keeping the test set fixed means a learner's starting check, unit test and one-week test stay three
+  // different items, chosen exactly as before.
+  const pool = (lesson.pool || []).slice(0, 5);
   if (!pool.length) return null;
   const offset = hashString(`${learnerCode}|${lesson.id}`) % pool.length;
   return pool[(offset + TEST_KINDS.indexOf(kind)) % pool.length];

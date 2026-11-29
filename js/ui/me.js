@@ -12,7 +12,7 @@ import { now } from '../app.js';
 import * as catalog from '../catalog.js';
 import { readEvents } from '../log.js';
 import { activityCalendar, keepChart, accuracyChart, skillMap } from './progress-charts.js';
-import { levelInfo, streak, BADGES } from '../engine/rewards.js';
+import { levelInfo, streak, BADGES, weekReport, MAX_FREEZES } from '../engine/rewards.js';
 import { calibration, allChecks, CONF_LEVELS } from '../engine/calibration.js';
 import { helpOutcomes, HELP_NAME, ARMS } from '../engine/help-policy.js';
 import { dayKey, daysLater, daysBetween, flames, strength, isDue } from '../engine/mastery.js';
@@ -200,6 +200,23 @@ function skillsCard(state, course) {
     })));
 }
 
+/** This week compared with last week, with the weekly goal (days) and streak freezes. */
+function weekCard(state, t) {
+  const r = weekReport(state, t);
+  const goal = state.settings.weeklyDays || 5;
+  const st = streak(state, t);
+  const delta = (a, b) => (a === b ? h('span.wk-delta', 'same as last week') : h(`span.wk-delta${a > b ? '.is-up' : '.is-down'}`, `${a > b ? '+' : ''}${a - b} on last week`));
+  const row = (label, a, b) => h('div.wk-row', h('span.grow', label), h('b', String(a)), delta(a, b));
+  return h('div.card.stack.span-2.week-card',
+    h('div.row', h('h2.h3.grow', 'Your week'), h('span.small.muted', 'The last 7 days')),
+    h('div.wk-goal', h('div.row', h('span.grow', h('b', `${r.week.days} learning ${r.week.days === 1 ? 'day' : 'days'}`), ` this week (goal: ${goal})`), r.week.days >= goal ? h('span.tag', 'Goal reached') : null),
+      h('div.wk-dots', Array.from({ length: 7 }, (_, i) => { const k = dayKey(daysLater(t, i - 6)); const on = (state.days[k] || 0) > 0; const fz = state.freeze && state.freeze.used.includes(k); return h(`i${on ? '.is-on' : fz ? '.is-freeze' : ''}`, { title: `${k}${on ? ': learned' : fz ? ': streak freeze' : ''}` }); }))),
+    row('XP earned', r.week.xp, r.last.xp),
+    row('Lessons finished', r.week.lessons, r.last.lessons),
+    row('Memory checks passed', r.week.checks, r.last.checks),
+    md(`**Streak freezes: ${st.freezes} of ${MAX_FREEZES}.** You earn one for every 7 days in a row. If you miss a day, a freeze keeps your streak alive.`, 'small.muted'));
+}
+
 export function mePage(root) {
   const accHolder = h('div.card.stack.chart-card', h('h2.h3', 'Right on the first try'), h('p.small.muted', 'Loading…'));
   const state = store.state;
@@ -217,7 +234,7 @@ export function mePage(root) {
         bar(lv.progress, 'bar--thin'))),
     h('div.stat-row', tile(String(st.count), st.count === 1 ? 'day streak' : 'day streak'), tile(String(lessons), lessons === 1 ? 'lesson done' : 'lessons done'), tile(String(lasting), 'ideas kept for a week'), tile(String(state.counters.firstTry), 'right first try, no help')),
     h('div.section-title', h('h2', 'Your progress')),
-    h('div.insight-grid.progress-grid', activityCalendar(state, now(), state.settings.dailyGoal), keepChart(state), accHolder,
+    h('div.insight-grid.progress-grid', weekCard(state, t), activityCalendar(state, now(), state.settings.dailyGoal), keepChart(state), accHolder,
       ...catalog.courses().map((c) => skillMap(state, c)).filter(Boolean)),
     h('div.section-title', h('h2', 'How you learn')),
     h('div.insight-grid', lastingCard(state), calibrationCard(state), helpCard(state), activityCard(state), testsCard(state),

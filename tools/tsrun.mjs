@@ -64,9 +64,13 @@ export async function runReact(code, { actions = [], show = null } = {}) {
         const el = win.document.querySelectorAll(a.click || a.type)[a.nth || 0];
         if (!el) throw new Error(`no element matches ${a.click || a.type}`);
         if (a.click) el.click();
-        else {
-          const setter = Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, 'value').set;
-          setter.call(el, a.text);
+        else if (el.tagName === 'SELECT') {
+          // A select menu: choose the option with this value; React listens for 'change'.
+          Object.getOwnPropertyDescriptor(win.HTMLSelectElement.prototype, 'value').set.call(el, a.text);
+          el.dispatchEvent(new win.Event('change', { bubbles: true }));
+        } else {
+          const proto = el.tagName === 'TEXTAREA' ? win.HTMLTextAreaElement.prototype : win.HTMLInputElement.prototype;
+          Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, a.text);
           el.dispatchEvent(new win.Event('input', { bubbles: true }));
         }
       });

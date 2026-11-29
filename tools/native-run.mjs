@@ -76,7 +76,9 @@ function sh(cmd, args, { cwd, timeout = 30000, env } = {}) {
       ? spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/c', cmd, ...args], { cwd, env: env || process.env, windowsHide: true })
       : spawn(cmd, args, { cwd, env: env || process.env, windowsHide: true });
     const timer = setTimeout(() => { if (!done) { done = true; p.kill(); resolve({ code: -1, out, err: `${err}\n(timed out)`, timedOut: true }); } }, timeout);
-    p.stdout.on('data', (d) => { out += d; });
+    // A program that prints forever is stopped once it has printed 200 KB (no lesson prints anywhere near that).
+    p.stdout.on('data', (d) => { out += d; if (out.length > 200000 && !done) { done = true; clearTimeout(timer); p.kill(); resolve({ code: -1, out: out.slice(0, 200000), err: `${err}
+(too much output)`, timedOut: true }); } });
     p.stderr.on('data', (d) => { err += d; });
     p.on('error', (e) => { if (!done) { done = true; clearTimeout(timer); resolve({ code: -1, out, err: String(e.message), spawnError: true }); } });
     p.on('close', (code) => { if (!done) { done = true; clearTimeout(timer); resolve({ code, out, err }); } });

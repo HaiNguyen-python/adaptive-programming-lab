@@ -72,6 +72,8 @@ function privacy() {
       'When you write to Nova, your message, the conversation so far and a short summary of your progress (course, lessons done, ideas to revisit; no name or email) are sent to **Anthropic** (United States) to write the reply. Anthropic acts as our processor under its commercial terms, does not use this data to train its models, and keeps it only for a limited time for safety reasons. Transfers to the United States are protected by the EU standard contractual clauses. Your chat history stays in your browser tab and disappears when you close it.'),
     section('Payments',
       '**Paddle** sells Pro as the merchant of record. Paddle collects your name, email, country, payment details and, where needed for tax, your address, under its own privacy policy (paddle.com/legal/privacy). We receive only what we need to give you Pro: the status and dates of your subscription and Paddle\'s customer number. We never see your card number.'),
+    section('Classroom',
+      'If you join a class with a code from a teacher, and agree to it, that teacher can see the progress saved in your account (lessons, scores, memory checks and the name you chose for the class). Nobody else can. You can leave the class at any time in Classroom, and the teacher then no longer sees your progress. Teachers see only the classes they made.'),
     section('Research studies',
       'If you join a research study through a study link, you get separate information and give your consent first. Study data (your answers, timings and help used) is sent to the research database under a participant code, without your name or email, and is used only for that research.'),
     section('Why we use your data (legal bases)',

@@ -229,6 +229,25 @@ export function previewDoc(code) {
 const squash = (s) => String(s).replace(/\s+/g, ' ').trim();
 const styleNorm = (s) => String(s).toLowerCase().replace(/\s+/g, '').replace(/["']/g, '');
 
+/**
+ * Compare a computed style with the expected value. Pixel sizes may differ a little: on screens scaled to 125% or
+ * 150%, browsers snap borders to device pixels, so a 2px border can be reported as 1.6px. Numbers in px therefore
+ * match within half a pixel; everything else must match exactly.
+ */
+export function sameStyle(actual, expected) {
+  const a = styleNorm(actual);
+  const b = styleNorm(expected);
+  if (a === b) return true;
+  const num = /-?\d*\.?\d+px/g;
+  const an = a.match(num) || [];
+  const bn = b.match(num) || [];
+  if (!an.length || an.length !== bn.length || a.replace(num, '#') !== b.replace(num, '#')) return false;
+  // Scaled screens round borders down to whole device pixels (3px shows as 2.4px at 125%), so allow up to one device pixel.
+  const dpr = (typeof globalThis !== 'undefined' && globalThis.devicePixelRatio) || 1;
+  const tol = Math.min(0.99, Math.max(0.5, 1 / dpr));
+  return an.every((x, i) => Math.abs(parseFloat(x) - parseFloat(bn[i])) <= tol);
+}
+
 /** Check a rendered page against a write item's checks. Returns { passed, failures }. */
 export function checkWeb(code, checks) {
   return new Promise((resolve) => {
@@ -261,7 +280,7 @@ export function checkWeb(code, checks) {
           if (ok && c.style) {
             const cs = win.getComputedStyle(el);
             for (const [k, v] of Object.entries(c.style)) {
-              if (styleNorm(cs.getPropertyValue(k)) !== styleNorm(v)) { ok = false; break; }
+              if (!sameStyle(cs.getPropertyValue(k), v)) { ok = false; break; }
             }
           }
           if (!ok) failures.push({ type: 'rule', msg: c.msg });
@@ -348,16 +367,22 @@ const REACT_STYLE = '<style>body{font-family:system-ui,-apple-system,"Segoe UI",
  */
 function reactDoc(js, probe = null) {
   const token = probe ? JSON.stringify(probe.token) : 'null';
-  const setup = probe
+  // A sent form never loads a new page here (as in the checker), even when the code forgets preventDefault.
+  const noLeave = 'window.addEventListener("submit", function (e) { e.preventDefault(); });';
+  const setup = noLeave + (probe
     ? `window.__send = function (msg) { if (window.__sent) return; window.__sent = true; parent.postMessage(Object.assign({ reactProbe: ${token} }, msg), '*'); };
     window.addEventListener('error', function (e) { e.preventDefault(); window.__send({ err: { name: (e.error && e.error.name) || 'Error', message: (e.error && e.error.message) || e.message } }); });`
-    : `window.addEventListener('error', function (e) { document.body.insertAdjacentHTML('beforeend', '<pre style="color:#b00020;white-space:pre-wrap">' + String((e.error && e.error.name) || 'Error').replace(/</g, '&lt;') + ': ' + String((e.error && e.error.message) || e.message).replace(/</g, '&lt;') + '</pre>'); });`;
-  const run = probe ? `(function () {
+    : `window.addEventListener('error', function (e) { document.body.insertAdjacentHTML('beforeend', '<pre style="color:#b00020;white-space:pre-wrap">' + String((e.error && e.error.name) || 'Error').replace(/</g, '&lt;') + ': ' + String((e.error && e.error.message) || e.message).replace(/</g, '&lt;') + '</pre>'); });`);
+  const run = probe ? `(async function () {
     var __lines = (${pageLines.toString()});
+    // Effects (useEffect) run after the page is drawn and may update state again: let them finish, as the
+    // checker does with act(), before reading the page.
+    var __settle = function () { return new Promise(function (r) { setTimeout(r, 0); }).then(function () { return new Promise(function (r) { setTimeout(r, 0); }); }); };
     try {
       if (typeof App !== 'function') throw new Error('The code needs a component named App.');
       var __root = ReactDOM.createRoot(document.getElementById('root'));
       ReactDOM.flushSync(function () { __root.render(React.createElement(App)); });
+      await __settle();
       var __actions = ${JSON.stringify(probe.actions || [])};
       for (var i = 0; i < __actions.length; i++) {
         var a = __actions[i];
@@ -365,11 +390,15 @@ function reactDoc(js, probe = null) {
         if (!el) throw new Error('Nothing on the page matches ' + (a.click || a.type));
         ReactDOM.flushSync(function () {
           if (a.click) el.click();
-          else {
-            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, a.text);
+          else if (el.tagName === 'SELECT') {
+            Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, a.text);
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+          } else {
+            Object.getOwnPropertyDescriptor(el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, 'value').set.call(el, a.text);
             el.dispatchEvent(new Event('input', { bubbles: true }));
           }
         });
+        await __settle();
       }
       var __show = ${JSON.stringify(probe.show || null)};
       var __out = __show ? Array.prototype.map.call(document.querySelectorAll(__show), function (n) { return n.textContent.replace(/\\s+/g, ' ').trim(); }) : __lines(document.getElementById('root'));
@@ -397,7 +426,7 @@ async function runReactCode(code, { actions = [], show = null, timeoutMs = 8000 
   return new Promise((resolve) => {
     const token = `p${Date.now()}${probeCount++}`;
     const frame = document.createElement('iframe');
-    frame.setAttribute('sandbox', 'allow-scripts');
+    frame.setAttribute('sandbox', 'allow-scripts allow-forms');
     frame.setAttribute('aria-hidden', 'true');
     frame.tabIndex = -1;
     frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:800px;height:600px;border:0;visibility:hidden';
@@ -423,7 +452,7 @@ async function runReactCode(code, { actions = [], show = null, timeoutMs = 8000 
 export function reactPreview(code, height = 200) {
   const frame = document.createElement('iframe');
   frame.className = 'preview-frame';
-  frame.setAttribute('sandbox', 'allow-scripts');
+  frame.setAttribute('sandbox', 'allow-scripts allow-forms');
   frame.title = 'Live preview of the component';
   frame.style.height = `${height}px`;
   frame.srcdoc = '<!doctype html><body style="font-family:system-ui;margin:12px;color:#666">Loading the preview…</body>';

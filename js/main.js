@@ -1,7 +1,8 @@
 /** App start-up, navigation and the frame around every screen. */
-import { initStore, store } from './store.js';
+import { initStore, store, save as saveState } from './store.js';
+import { updateFreezes } from './engine/rewards.js';
 import { loadCatalog, onCatalogChange } from './catalog.js';
-import { applyLook, onAppChange, log, emitChange } from './app.js';
+import { applyLook, onAppChange, log, emitChange, now } from './app.js';
 import { setEffects } from './lib/effects.js';
 import { h, md } from './lib/dom.js';
 import { iconSvg } from './lib/icons.js';
@@ -42,7 +43,7 @@ function routeId() {
 }
 
 /** Pages outside the main navigation. Legal pages and help can be read before signing up (no app frame then). */
-const EXTRA_PAGES = ['selftest', 'researcher', 'method', 'pro', 'terms', 'privacy', 'contact', 'help'];
+const EXTRA_PAGES = ['selftest', 'researcher', 'method', 'pro', 'terms', 'privacy', 'contact', 'help', 'sheet', 'class'];
 const OPEN_PAGES = ['terms', 'privacy', 'contact', 'help'];
 
 function extraPage(id, el) {
@@ -51,6 +52,8 @@ function extraPage(id, el) {
   else if (id === 'method') import('./ui/method.js').then((m) => m.methodPage(el));
   else if (id === 'pro') proPage(el);
   else if (id === 'help') import('./ui/help.js').then((m) => m.helpPage(el));
+  else if (id === 'sheet') import('./ui/sheet.js').then((m) => m.sheetPage(el));
+  else if (id === 'class') import('./ui/classroom.js').then((m) => m.classPage(el));
   else import('./ui/legal.js').then((m) => m.legalPage(el, id));
 }
 
@@ -88,6 +91,13 @@ function render() {
       });
     }
     return;
+  }
+
+  // Streak freezes: earned for every week in a row, used up automatically for a missed day.
+  const fz = updateFreezes(state, now());
+  if (fz.used || fz.earned) {
+    saveState();
+    setTimeout(() => toast(fz.used ? `A streak freeze kept your streak alive (${fz.used === 1 ? 'one day' : `${fz.used} days`} missed).` : 'A full week in a row! You earned a streak freeze.', 'flame'), 600);
   }
 
   const id = routeId();

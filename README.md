@@ -94,9 +94,12 @@ text learners wrote when explaining hints.
 
 ## Content and its accuracy
 
-104 lessons in 26 units (see `docs/SYLLABUS.md`). Each lesson has teach cards, step-through code
+410 lessons in 106 units across 14 courses, each course ending in a capstone project (see
+`docs/SYLLABUS.md`). Every course has a cheat sheet and glossary built from the finished lessons
+(`#/sheet`), teachers can run a class (`#/class`), and streak freezes, a weekly goal and calendar
+reminders help learners keep a habit. Each lesson has teach cards, step-through code
 tracing, six kinds of practice (choose, predict the output, fill the gap, put lines in order, find
-the bug, write code), a worked example and a pool of check items for solo and memory checks.
+the bug, write code), a worked example and a pool of ten check items for solo and memory checks.
 
 Content accuracy is enforced by machine, not by eye:
 

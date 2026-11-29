@@ -93,6 +93,10 @@ testing tool was in use (not possible in a study). `session` links events of one
 | `account_deleted` | | the learner deleted their account (Settings) |
 | `tour_started`, `tour_finished` | forced, steps / completed, step, of | the guided tour for new learners; `completed` is false when skipped |
 | `paywall_shown` | title | a free learner opened something that is part of Pro (never shown in studies) |
+| `sheet_opened`, `sheet_search`, `sheet_entry` | course / query / lessonId | the cheat sheet was opened, searched (first 60 characters of the search), or an entry was opened. Like notes, entries of lessons with a due memory check stay closed. |
+| `nova_after_lesson`, `nova_playground_review` | lessonId / lang, chars | the learner asked Nova about a lesson after finishing it, or for a review of playground code (never offered in studies) |
+| `class_created`, `class_joined`, `class_left`, `class_viewed` | students | Classroom actions (no names or codes are logged) |
+| `reminder_added` | time | the learner added a daily calendar reminder |
 | `checkout_open`, `pro_started` | plan, status | the learner opened Paddle's checkout / Pro was confirmed (`status` `trialing` or `active`) |
 | `quickfire_start` | course, pool | a Quick fire round started (60 seconds of "what does this print?" from finished lessons; not offered in a study) |
 | `quickfire_round` | course, score, right, total, bestCombo, record, ms | a Quick fire round ended. It never changes mastery or memory checks, so it does not touch the outcome measures |

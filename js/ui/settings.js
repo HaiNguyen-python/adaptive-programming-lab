@@ -20,6 +20,32 @@ import { AI_MODELS, getKey, setKey, testConnection, aiModel } from '../ai.js';
 const row = (title, sub, control) => h('div.set-row', h('div.grow', h('b', title), sub ? h('span', sub) : null), control);
 const group = (title, ...rows) => h('section.set-group', h('h2', title), rows);
 
+/** A daily reminder in the learner's own calendar app (works on every phone and computer, no notifications needed). */
+function reminderRow(s, set) {
+  const time = h('input.input', { type: 'time', value: s.reminder || '18:00', 'aria-label': 'Reminder time', style: { width: 'auto' } });
+  time.addEventListener('change', () => set(() => { s.reminder = time.value || '18:00'; }));
+  const add = h('button.btn.btn--ghost.btn--sm', { type: 'button', html: iconSvg('calendar'), onclick: () => {
+    const [hh, mm] = (time.value || '18:00').split(':');
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    const start = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}T${p(hh)}${p(mm)}00`;
+    const url = `${location.origin}${location.pathname}`;
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${APP.name}//Reminder//EN`, 'BEGIN:VEVENT',
+      `UID:reminder-${Date.now()}@${location.hostname || 'app'}`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')}`,
+      `DTSTART:${start}`, 'DURATION:PT10M', 'RRULE:FREQ=DAILY', `SUMMARY:Learn to code: ${APP.name}`,
+      `DESCRIPTION:5 minutes a day keeps your streak alive. ${url}`, `URL:${url}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Time for a short lesson', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+    a.download = 'daily-coding-reminder.ics';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    log('reminder_added', { time: time.value });
+    toast('Open the downloaded file to add the reminder to your calendar.', 'calendar');
+  } }, 'Add to my calendar');
+  return row('Daily reminder', 'A short daily reminder in your own calendar app, at the time you choose.', h('div.row-wrap', time, add));
+}
+
 export function settingsPage(root) {
   const state = store.state;
   const s = state.settings;
@@ -38,6 +64,8 @@ export function settingsPage(root) {
   // ---- learning
   page.append(group('Learning',
     row('Daily goal', 'How much XP you aim for each day.', segmented(GOALS.map((g) => ({ value: g.xp, label: `${g.xp} XP` })), s.dailyGoal, (v) => set(() => { s.dailyGoal = Number(v); }), 'Daily goal')),
+    row('Weekly goal', 'On how many days a week you want to learn. Your week is on the Me page.', segmented([3, 5, 7].map((d) => ({ value: d, label: `${d} days` })), s.weeklyDays || 5, (v) => set(() => { s.weeklyDays = Number(v); }), 'Weekly goal')),
+    reminderRow(s, set),
     study ? null : row('Unit tests', 'A short starting check before each unit, a test after it and again one week later, so you can see how much you learned and kept.', switchEl(s.unitTests, (v) => { set(() => { s.unitTests = v; }); log('setting', { name: 'unitTests', value: v }); }, 'Unit tests')),
     study ? null : row('Confidence rating', 'Before a question, Nova asks how sure you are. Afterwards you see how well you judged yourself.',
       segmented([{ value: 'checks', label: 'Solo checks' }, { value: 'all', label: 'Every question' }, { value: 'off', label: 'Off' }], s.confidence, (v) => { set(() => { s.confidence = v; }); log('setting', { name: 'confidence', value: v }); }, 'Confidence rating'))));

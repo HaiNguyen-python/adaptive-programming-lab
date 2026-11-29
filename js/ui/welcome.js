@@ -86,7 +86,7 @@ export function openWelcome({ onDone, onCancel }) {
     if (which === 'name') {
       const input = h('input.input', { type: 'text', maxlength: '24', autocomplete: 'off', placeholder: 'A first name or a nickname', value: data.name, 'aria-label': 'Your name', 'data-autofocus': '' });
       input.addEventListener('input', () => { data.name = input.value; });
-      input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.repeat) { e.preventDefault(); e.stopPropagation(); setTimeout(() => go(1), 0); } });
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && !e.repeat) { e.preventDefault(); e.stopPropagation(); setTimeout(() => go(1), 0); } });
       const preview = h('div', { html: novaSvg('happy', data.color) });
       const swatches = h('div.swatches', { role: 'group', 'aria-label': 'Colour for Nova' }, Object.entries(NOVA_COLORS).map(([id, c]) => h(`button.swatch${id === data.color ? '.is-on' : ''}`, {
         type: 'button', 'aria-label': c.name, 'aria-pressed': id === data.color ? 'true' : 'false', style: { '--c': c.edge },

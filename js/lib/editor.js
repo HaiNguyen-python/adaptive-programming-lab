@@ -45,6 +45,8 @@ export function createEditor({ value = '', lang = 'python', onChange, label = 'C
 
   ta.addEventListener('input', () => { paint(); if (onChange) onChange(ta.value); });
   ta.addEventListener('keydown', (e) => {
+    // Leave keys alone while an input method (Vietnamese, Chinese, Japanese...) is composing a letter.
+    if (e.isComposing || e.keyCode === 229) return;
     const { selectionStart: a, selectionEnd: b, value: v } = ta;
     if (e.key === 'Tab' && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();

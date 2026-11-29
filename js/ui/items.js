@@ -197,7 +197,7 @@ function predictTypeView(item, { onChange, onSubmit }) {
   });
   ta.addEventListener('input', () => { ta.classList.remove('is-wrong'); onChange(); });
   ta.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey && rows === 1) { e.preventDefault(); if (ta.value.trim()) onSubmit(); }
+    if (e.key === 'Enter' && !e.isComposing && !e.shiftKey && rows === 1) { e.preventDefault(); if (ta.value.trim()) onSubmit(); }
   });
   const tip = sql
     ? (rows > 1 ? 'Type the result, one row per line.' : 'Type the result exactly as the database shows it.')

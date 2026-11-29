@@ -131,3 +131,13 @@ export function resetProgress() {
   store.state.onboarded = true;
   saveNow();
 }
+
+/** After the active learner's state was replaced (for example from the cloud copy), update the learner list too. */
+export function refreshProfileEntry() {
+  if (!store.state) return;
+  const p = store.state.profile;
+  const e = store.profiles.list.find((x) => x.id === p.id);
+  if (e) { e.name = p.name; e.color = p.color; }
+  saveProfiles();
+  saveNow();
+}

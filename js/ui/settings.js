@@ -12,6 +12,7 @@ import { HELP_NAME, POLICY_VERSION } from '../engine/help-policy.js';
 import { exportJson, exportCsv, exportBackup, addEvents, clearEvents } from '../log.js';
 import { segmented, switchEl, confirmSheet, toast } from './common.js';
 import { openWelcome } from './welcome.js';
+import { accountCard } from './account-ui.js';
 import { syncEnabled, syncNow, syncStatus, onSyncChange, lastSent } from '../sync.js';
 import { AI_MODELS, getKey, setKey, testConnection, aiModel } from '../ai.js';
 
@@ -24,10 +25,11 @@ export function settingsPage(root) {
   const study = state.study; // in a study the settings that define the condition are fixed
   const set = (fn) => { fn(); save(); applyLook(); setEffects({ sound: s.sound, motion: !s.reduceMotion }); };
   const page = h('div.page', h('div.page-head', h('h1', 'Settings')));
+  page.append(accountCard());
 
   // ---- look and sound
   page.append(group('Look and sound',
-    row('Theme', 'Day is bright and colourful. Night is easier on the eyes in the dark.', segmented([{ value: 'day', label: 'Day' }, { value: 'night', label: 'Night' }, { value: 'auto', label: 'Like my device' }], s.theme, (v) => set(() => { s.theme = v; }), 'Theme')),
+    row('Theme', 'Night is the studio look. Day is brighter for sunny rooms.', segmented([{ value: 'night', label: 'Night' }, { value: 'day', label: 'Day' }, { value: 'auto', label: 'Like my device' }], s.theme, (v) => set(() => { s.theme = v; }), 'Theme')),
     row('Text size', '', segmented([{ value: 's', label: 'Small' }, { value: 'm', label: 'Medium' }, { value: 'l', label: 'Large' }], s.textSize, (v) => set(() => { s.textSize = v; }), 'Text size')),
     row('Sounds', 'Short sounds for right and wrong answers.', switchEl(s.sound, (v) => { set(() => { s.sound = v; }); if (v) play('right'); }, 'Sounds')),
     row('Less motion', 'Turn off animations and confetti.', switchEl(s.reduceMotion, (v) => set(() => { s.reduceMotion = v; }), 'Less motion'))));

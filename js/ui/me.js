@@ -10,6 +10,8 @@ import { novaSvg, medalSvg, confFaceSvg, svgEl } from '../lib/art.js';
 import { store } from '../store.js';
 import { now } from '../app.js';
 import * as catalog from '../catalog.js';
+import { readEvents } from '../log.js';
+import { activityCalendar, keepChart, accuracyChart, skillMap } from './progress-charts.js';
 import { levelInfo, streak, BADGES } from '../engine/rewards.js';
 import { calibration, allChecks, CONF_LEVELS } from '../engine/calibration.js';
 import { helpOutcomes, HELP_NAME, ARMS } from '../engine/help-policy.js';
@@ -199,6 +201,7 @@ function skillsCard(state, course) {
 }
 
 export function mePage(root) {
+  const accHolder = h('div.card.stack.chart-card', h('h2.h3', 'Right on the first try'), h('p.small.muted', 'Loading…'));
   const state = store.state;
   const t = now();
   const lv = levelInfo(state.xp);
@@ -213,9 +216,13 @@ export function mePage(root) {
         h('div.row-wrap', h('span.tag', `Level ${lv.level}`), h('span.tag', `${state.xp} XP`), h('span.tag', `${lv.to - state.xp} XP to level ${lv.level + 1}`)),
         bar(lv.progress, 'bar--thin'))),
     h('div.stat-row', tile(String(st.count), st.count === 1 ? 'day streak' : 'day streak'), tile(String(lessons), lessons === 1 ? 'lesson done' : 'lessons done'), tile(String(lasting), 'ideas kept for a week'), tile(String(state.counters.firstTry), 'right first try, no help')),
+    h('div.section-title', h('h2', 'Your progress')),
+    h('div.insight-grid.progress-grid', activityCalendar(state, now(), state.settings.dailyGoal), keepChart(state), accHolder,
+      ...catalog.courses().map((c) => skillMap(state, c)).filter(Boolean)),
+    h('div.section-title', h('h2', 'How you learn')),
     h('div.insight-grid', lastingCard(state), calibrationCard(state), helpCard(state), activityCard(state), testsCard(state),
-      ...catalog.courses().map((c) => skillsCard(state, c)).filter(Boolean),
       h('div.card.stack.span-2', h('div.row', h('h3.grow', 'Badges'), h('span.small.muted', `${earned} of ${BADGES.length}`)),
         h('div.badge-grid', BADGES.map((b) => h(`div.badge${state.badges[b.id] ? '.is-earned' : ''}`, { html: medalSvg(b.icon) }, h('b', b.name), h('span', b.how)))))));
   root.append(page);
+  readEvents(state.profile.id).then((evs) => { if (accHolder.isConnected) accHolder.replaceWith(accuracyChart(evs, now())); });
 }

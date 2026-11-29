@@ -35,6 +35,7 @@ export async function selftestPage(root) {
 
   for (const course of catalog.courses()) {
     const lang = course.lang;
+    if (lang === 'java' || lang === 'c') continue; // checked with the real JDK and GCC by tools/verify-content.mjs
     const opts = lang === 'sql' ? { seed: course.db } : {};
     for (const lesson of course.lessons) {
       status.textContent = `Checking ${course.title}: ${lesson.title}`;

@@ -214,6 +214,9 @@ export function certificate(course) {
 
 // ---------------------------------------------------------------- course map
 
+/** Position of a lesson in its course (for the zigzag of the path). */
+function firstIndexOf(course, lesson) { return course.lessons.indexOf(lesson); }
+
 /** Three short bars: learned, kept the next day, kept for a week. */
 function keptEl(n) {
   return h('span.kept', { role: 'img', 'aria-label': n >= 3 ? 'Kept for a week' : n === 2 ? 'Kept the next day' : 'Learned' },
@@ -232,21 +235,24 @@ function unitBlock(course, unit, unitIndex, openId) {
     else if (ts.next === 'delayed') testBtn = h('span.tag', { title: 'The unit test comes back one week after you took it' }, `One-week test ${relDay(daysBetween(now(), ts.dueAt))}`);
   }
   const state2 = doneCount === n ? 'is-done' : doneCount > 0 || unit.lessons.some((l) => l.id === openId) ? 'is-active' : 'is-later';
+  const OFFSETS = [0, 52, 78, 52, 0, -52, -78, -52];
+  let prevX = 0;
   const rows = unit.lessons.map((lesson, i) => {
     const status = lessonStatus(state, course, lesson);
     const concept = state.concepts[lesson.id];
     const due = status === 'done' && isDue(concept, now());
     const here = lesson.id === openId;
+    const build = /^Build:/i.test(lesson.title);
+    const x = OFFSETS[(firstIndexOf(course, lesson)) % OFFSETS.length];
+    const dx = i === 0 ? 0 : x - prevX;
+    prevX = x;
     const label = status === 'locked' ? `${lesson.title}. Locked.` : status === 'done' ? `${lesson.title}. Done.${due ? ' Memory check ready.' : ''}` : `${lesson.title}. Start.`;
-    return h(`li.lrow.lrow--${status}${here ? '.is-here' : ''}`,
-      h('button.lrow-btn', { type: 'button', 'aria-label': label, onclick: () => lessonSheet(course, lesson) },
-        h('span.lrow-dot', { 'aria-hidden': 'true', html: status === 'done' ? iconSvg('check') : status === 'locked' ? '' : '' }),
-        h('span.lrow-num', { 'aria-hidden': 'true' }, `${unitIndex + 1}.${i + 1}`),
-        h('span.lrow-title', lesson.title),
-        h('span.lrow-meta',
-          status === 'done' ? (due ? h('span.lrow-due', 'Check ready') : keptEl(flames(concept))) : null,
-          status === 'open' ? h('span.lrow-go', here ? 'Up next' : 'Start') : null,
-          status === 'locked' ? h('span.lrow-lock', { html: iconSvg('lock') }) : null)));
+    const icon = status === 'locked' ? 'lock' : status === 'done' ? 'check' : build ? 'wrench' : 'play';
+    return h(`li.pnode.pnode--${status}${here ? '.is-here' : ''}${build ? '.pnode-build' : ''}`, { style: { '--x': `${x}px`, '--dx': `${dx}px` } },
+      here ? h('span.pnode-start', { 'aria-hidden': 'true' }, 'START') : null,
+      h('button.pnode-btn', { type: 'button', 'aria-label': label, onclick: () => lessonSheet(course, lesson), html: iconSvg(icon) }),
+      h('span.pnode-label', lesson.title),
+      h('span.pnode-meta', status === 'done' ? (due ? h('span.pnode-due', 'Check ready') : keptEl(flames(concept))) : null));
   });
   return h(`section.unit.${state2}`, { 'aria-label': `Unit ${unitIndex + 1}: ${unit.title}` },
     h('header.unit-head',
@@ -258,7 +264,7 @@ function unitBlock(course, unit, unitIndex, openId) {
         h('span.unit-count', `${doneCount} of ${n}`),
         h('span.unit-bar', { 'aria-hidden': 'true' }, h('i', { style: { width: `${Math.round((doneCount / n) * 100)}%` } })))),
     testBtn ? h('div.unit-test', testBtn) : null,
-    h('ol.lrows', rows));
+    h('ol.path', rows));
 }
 
 let typedOnce = false;
@@ -268,8 +274,8 @@ function codeShowcase(course, lesson) {
   const step = lesson.steps.find((s) => s.kind === 'teach' && s.code) || lesson.steps.find((s) => s.code);
   if (!step) return null;
   const lang = course.lang;
-  const file = { python: 'lesson.py', javascript: 'lesson.js', sql: 'query.sql', web: 'page.html' }[lang] || 'lesson';
-  const block = codeBlock(step.code, lang === 'web' ? 'web' : lang, lang === 'python' || lang === 'javascript' ? { output: step.error ? `${step.output ? `${step.output}\n` : ''}${step.error}` : step.output, error: !!step.error } : {});
+  const file = { python: 'lesson.py', javascript: 'lesson.js', sql: 'query.sql', web: 'page.html', java: 'Main.java', c: 'main.c' }[lang] || 'lesson';
+  const block = codeBlock(step.code, lang === 'web' ? 'web' : lang, ['python', 'javascript', 'java', 'c'].includes(lang) ? { output: step.error ? `${step.output ? `${step.output}\n` : ''}${step.error}` : step.output, error: !!step.error } : {});
   const extra = lang === 'sql' && step.result ? resultTable(step.result) : lang === 'web' && step.preview ? previewFrame(step.code, 120) : null;
   const panel = h('figure.showcase', { 'aria-label': `Code from ${lesson.title}` },
     h('figcaption.showcase-bar', h('span.showcase-dots', { 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('span', file)),

@@ -288,6 +288,30 @@ checks: [
   Computed styles are compared as the browser reports them: colors as `rgb(r, g, b)`, sizes in `px`.
   Ask for named colors with a known rgb value or for sizes in px. Each `msg` tells the learner what is missing.
 
+### Java and C
+
+Java and C code is checked with the real JDK 21 and GCC 16 (`tools/native-run.mjs`). The browser cannot run them
+yet, so these courses have **no `write` tasks** (the checker refuses them). Use teach, predict, fill, order, spot and
+mcq. Every lesson still needs `predict` and `fill` items, and an `order` or `spot` item.
+
+- **Snippets are the inside of `main`** unless they need more. Java code without a `class` is run inside
+  `public static void main(String[] args)` of a class `Main`, with `import java.util.*;` added. C code without a
+  `main` function is run inside `int main(void) { ... return 0; }`, after `#include` of stdio.h, stdlib.h, string.h
+  and stdbool.h. Show complete programs only where the lesson is about them (the first lesson, methods/functions,
+  classes, `#include`). Say so to the learner in the first lesson: "From now on we show only the code inside `main`."
+- **Write the program exactly as it must be compiled.** Complete programs must compile as written.
+- **Java:** use `System.out.println` and `System.out.print`. Avoid `printf` with `%f` (locale differences) unless
+  the format is fixed like `%.2f`; avoid `HashMap` iteration order, `hashCode`, `Math.random`, dates and anything that
+  depends on the machine. Exceptions: set `error:` to the simple class name, for example `ArithmeticException` or
+  `ArrayIndexOutOfBoundsException`; code that does not compile has `error: 'CompileError'`.
+- **C:** use `printf`. Code must compile cleanly with `-Wall` (warnings are reported). Never rely on undefined
+  behaviour: no reading past the end of an array, no uninitialised variables, no signed overflow, no `gets`. A spot
+  item's bug must be a compile error (`error: 'CompileError'`) or a wrong but well-defined output, never undefined
+  behaviour. Do not print `sizeof` values or pointer addresses (they depend on the machine). Use `%d`, `%c`, `%s` and
+  `%.2f`-style formats.
+- Teach the language as it is, for beginners: types matter (`int` division, `double`), every statement ends with
+  `;`, blocks use `{ }`, and in C text is an array of `char` ending in `' '`.
+
 ## 8. Checking your work
 
 ```

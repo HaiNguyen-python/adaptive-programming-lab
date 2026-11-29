@@ -11,6 +11,7 @@
  *   node tools/verify-content.mjs --strict        warnings fail the run too
  */
 import { spawnSync } from 'node:child_process';
+import { runNativeBatch } from './native-run.mjs';
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -28,7 +29,9 @@ const flag = (name) => argv.includes(`--${name}`);
 const only = { course: opt('course'), unit: opt('unit'), lesson: opt('lesson') };
 const EMIT = flag('emit');
 const STRICT = flag('strict');
-const RUNNABLE = ['python', 'javascript', 'sql'];
+const RUNNABLE = ['python', 'javascript', 'sql', 'java', 'c'];
+// Java and C lessons use tasks that need no live runtime in the browser (no free "write" tasks yet).
+const NO_WRITE = ['java', 'c'];
 
 const problems = [];
 const emitted = [];
@@ -401,7 +404,8 @@ function verifyLesson(course, lesson) {
   const items = steps.filter(isItem);
   if (items.length < 5) error(where, `lesson has ${items.length} practice items (needs at least 5)`);
   const kinds = new Set(items.map((s) => s.kind));
-  const need = course.lang === 'web' ? ['fill', 'write'] : ['predict', 'fill', 'write'];
+  const need = course.lang === 'web' ? ['fill', 'write'] : NO_WRITE.includes(course.lang) ? ['predict', 'fill'] : ['predict', 'fill', 'write'];
+  if (NO_WRITE.includes(course.lang)) [...steps, ...lesson.pool].forEach((s, i) => { if (s.kind === 'write') error(`${lesson.id} item ${i + 1}`, `"write" tasks are not available for ${course.lang} yet (the browser cannot run it); use predict, fill, order, spot or mcq`); });
   for (const k of need) if (!kinds.has(k)) warn(where, `lesson has no "${k}" item`);
   if (!kinds.has('order') && !kinds.has('spot')) warn(where, 'lesson has neither an "order" nor a "spot" item');
   steps.forEach((s, i) => {
@@ -505,13 +509,22 @@ for (const j of jobs) {
   if (j.lang === 'javascript') j.result = runJs(j.code, { checks: j.opts.checks || [], trace: j.opts.trace || null });
   else if (j.lang === 'sql') j.result = runSql(j.seed || '', j.code, { verify: j.opts.verify });
 }
+const nativeJobs = jobs.filter((j) => j.lang === 'java' || j.lang === 'c');
+let nativeTools = null;
+if (nativeJobs.length) {
+  nativeTools = await runNativeBatch(nativeJobs);
+  for (const j of nativeJobs) {
+    if (j.result && j.result.err === 'ToolMissing') { error('setup', j.result.msg); break; }
+    if (j.result && j.result.warning) warn(`${j.lang} snippet "${j.code.split(String.fromCharCode(10))[0].slice(0, 60)}"`, `GCC warning: ${j.result.warning}`);
+  }
+}
 for (const j of jobs) j.cb(j.result);
 
 const errors = problems.filter((p) => p.level === 'error');
 const warnings = problems.filter((p) => p.level === 'warn');
 console.log('Adaptive Programming Lab content check');
 for (const s of stats) console.log(`  ${s.course.padEnd(11)} ${String(s.units).padStart(2)} units  ${String(s.lessons).padStart(3)} lessons  ${String(s.steps).padStart(4)} steps  ${String(s.items).padStart(4)} practice items  ${String(s.pool).padStart(4)} check items`);
-console.log(`  ${jobs.length} code runs${pythonVersion ? ` (Python ${pythonVersion}, Node ${process.versions.node})` : ` (Node ${process.versions.node})`}`);
+console.log(`  ${jobs.length} code runs${pythonVersion ? ` (Python ${pythonVersion}, Node ${process.versions.node})` : ` (Node ${process.versions.node})`}${nativeTools ? `, Java and GCC: ${nativeJobs.length} runs` : ''}`);
 for (const p of problems) console.log(`\n${p.level === 'error' ? 'ERROR' : 'warn '}  ${p.where}\n      ${p.msg}`);
 if (EMIT && emitted.length) {
   console.log('\n--- real values to paste in ---');

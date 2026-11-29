@@ -8,6 +8,7 @@ import * as catalog from '../catalog.js';
 import { APP, STUDY_INFO } from '../config.js';
 import { enrol, getPendingStudy, setPendingStudy } from '../study.js';
 import { DATA_VERSION } from '../engine/help-policy.js';
+import { signInSheet } from './account-ui.js';
 import { GOALS } from '../engine/rewards.js';
 
 const HOW = [
@@ -57,7 +58,7 @@ export function openWelcome({ onDone, onCancel }) {
       return h('div.welcome-body',
         h('h1.step-title', STUDY_INFO.title),
         md(`This app is used in the study **${s.id}**. Your code is **${s.pid || 'not set'}**. It is used instead of your name.`),
-        md('**What is recorded:** your answers, when you ask for help and which kind, the confidence you rate, what you write when you explain a hint, and your results on later memory checks.'),
+        md('**What is recorded:** your answers, when you ask for help and which kind, the confidence you rate, what you write when you explain a hint or chat with Nova, and your results on later memory checks.'),
         s.upload !== false
           ? md('**Where it goes:** it is saved on this device and sent automatically to the research database of the study (Supabase, in the EU), under your code only. Your name stays on this device. Only the researcher can read the data.')
           : md('**Where it is kept:** only on this device. Nothing is sent anywhere. At the end you may send the file you download in Settings to the researcher.'),
@@ -73,7 +74,12 @@ export function openWelcome({ onDone, onCancel }) {
       return h('div.welcome-body',
         svgEl(novaSvg('cheer', data.color)),
         h('h1.hero-title', 'Learn to code.', h('br'), 'Make it stick.'),
-        h('p.hero-sub', `Short lessons in ${langs} that adapt to you. Nova, your guide, gives you a nudge when you are stuck, then checks later that it really stuck.`));
+        h('p.hero-sub', `Short lessons in ${langs} that adapt to you. Nova, your guide, gives you a nudge when you are stuck, then checks later that it really stuck.`),
+        // First run on this device: someone with an account can bring their progress here instead of starting over.
+        !store.state && !data.study ? h('button.btn.btn--quiet.welcome-account', { type: 'button', onclick: () => signInSheet({
+          mode: 'in',
+          onDone: () => { if (store.state && store.state.onboarded) { applyLook(); closeRoot(); onDone({ placement: false }); } },
+        }) }, 'I already have an account') : null);
     }
     if (which === 'name') {
       const input = h('input.input', { type: 'text', maxlength: '24', autocomplete: 'off', placeholder: 'A first name or a nickname', value: data.name, 'aria-label': 'Your name', 'data-autofocus': '' });

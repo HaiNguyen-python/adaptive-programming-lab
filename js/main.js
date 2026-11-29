@@ -15,6 +15,9 @@ import { settingsPage } from './ui/settings.js';
 import { openWelcome } from './ui/welcome.js';
 import { readStudyParams, setPendingStudy } from './study.js';
 import { startSync } from './sync.js';
+import { startCloudSync } from './account.js';
+import { setScreenContext } from './tutor-profile.js';
+import { mountTutor } from './ui/tutor-chat.js';
 import { confirmSheet, openSheet } from './ui/common.js';
 
 const ROUTES = [
@@ -75,6 +78,7 @@ function render() {
     h('div.rail-foot', `${APP.name} ${APP.version}`));
   app.className = 'shell';
   app.replaceChildren(rail, mainEl);
+  setScreenContext({ screen: id });
   if (id === 'selftest') import('./ui/selftest.js').then((m) => m.selftestPage(mainEl));
   else if (id === 'researcher') import('./ui/researcher.js').then((m) => m.researcherPage(mainEl));
   else if (id === 'method') import('./ui/method.js').then((m) => m.methodPage(mainEl));
@@ -111,6 +115,8 @@ async function boot() {
   });
   onAppChange(render);
   startSync();
+  startCloudSync();
+  mountTutor();
   window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => applyLook());
   render();
   if (lateStudy) {

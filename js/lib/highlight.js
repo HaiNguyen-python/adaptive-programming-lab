@@ -1,5 +1,5 @@
 /**
- * Syntax highlighting for Python, JavaScript, SQL, HTML and CSS.
+ * Syntax highlighting for Python, JavaScript, SQL, HTML, CSS, Java and C.
  * Returns HTML text made only of escaped code and <span class="t?"> wrappers.
  *
  * Blanks: a lesson's fill item marks gaps with ___ . Before highlighting, each gap is swapped for one
@@ -70,6 +70,34 @@ const JS = [
   [/[A-Za-z_$][\w$]*(?=\s*\()/y, 'tf'],
   [/[A-Za-z_$][\w$]*/y, ''],
   [/=>|[+\-*/%=<>!&|^~?]+/y, 'to'],
+  [/\s+/y, ''],
+];
+
+const JAVA = [
+  [/\/\/.*/y, 'tc'],
+  [/\/\*[\s\S]*?(?:\*\/|$)/y, 'tc'],
+  [/"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?/y, 'ts'],
+  [/\b\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?[LlFfDd]?\b/y, 'tn'],
+  [/\b(?:public|private|protected|static|final|void|class|interface|extends|implements|new|return|if|else|for|while|do|switch|case|default|break|continue|try|catch|finally|throw|throws|import|package|this|super|int|long|short|byte|double|float|char|boolean|var|instanceof|enum|record)\b/y, 'tk'],
+  [/\b(?:true|false|null)\b/y, 'tb'],
+  [/\b(?:String|System|Math|Integer|Double|Scanner|ArrayList|List|Map|HashMap|Arrays)\b/y, 'tb'],
+  [/[A-Za-z_$][\w$]*(?=\s*\()/y, 'tf'],
+  [/[A-Za-z_$][\w$]*/y, ''],
+  [/->|[+\-*/%=<>!&|^~?:]+/y, 'to'],
+  [/\s+/y, ''],
+];
+
+const C = [
+  [/\/\/.*/y, 'tc'],
+  [/\/\*[\s\S]*?(?:\*\/|$)/y, 'tc'],
+  [/#\s*\w+(?:\s*<[^>\n]*>)?/y, 'tk'],
+  [/"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?/y, 'ts'],
+  [/\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?[uUlLfF]*\b/y, 'tn'],
+  [/\b(?:int|long|short|char|float|double|void|unsigned|signed|const|static|struct|typedef|enum|union|return|if|else|for|while|do|switch|case|default|break|continue|sizeof|bool|size_t)\b/y, 'tk'],
+  [/\b(?:true|false|NULL)\b/y, 'tb'],
+  [/[A-Za-z_]\w*(?=\s*\()/y, 'tf'],
+  [/[A-Za-z_]\w*/y, ''],
+  [/->|[+\-*/%=<>!&|^~?:]+/y, 'to'],
   [/\s+/y, ''],
 ];
 
@@ -185,6 +213,8 @@ export function highlight(code, lang) {
     case 'python': return scan(src, PY);
     case 'javascript': return scan(src, JS);
     case 'sql': return scan(src, SQL);
+    case 'java': return scan(src, JAVA);
+    case 'c': return scan(src, C);
     case 'web': case 'html': return html(src);
     case 'css': return css(src);
     default: return escHtml(src);

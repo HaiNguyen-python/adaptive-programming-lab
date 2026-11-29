@@ -85,6 +85,11 @@ testing tool was in use (not possible in a study). `session` links events of one
 | `lab_ai_hint` | lang, chars, hadError, model, text | a hint about the learner's own code in the Playground |
 | `test_skipped` | test, unit, course | the learner skipped a unit's starting check (not possible in a study) |
 | `notes_opened` | lessonId, course, shown, lock | the learner opened a lesson's notes after finishing it. `shown: false` means the notes stayed closed because an unaided measure was due first: `lock: memory` (the lesson's memory check) or `lock: unit-test` (its unit's one-week test). While locked, the lesson cannot be practised either, and free practice leaves those ideas out |
+| `tutor_opened` | screen | the learner opened the chatbot tutor (not available in lessons, checks or tests) |
+| `tutor_message` | screen, chars, text | a message to the chatbot tutor (text up to 1000 characters) |
+| `tutor_reply` | chars, ms, model, stop, text | the tutor's reply (text up to 2000 characters) |
+| `tutor_error` | code | the tutor could not answer (`limit`, `not_configured`, `signin`, network) |
+| `account_signed_in` | result | the learner signed in; `result` says which copy of the progress was kept (`cloud`, `local`, `new`) |
 | `quickfire_start` | course, pool | a Quick fire round started (60 seconds of "what does this print?" from finished lessons; not offered in a study) |
 | `quickfire_round` | course, score, right, total, bestCombo, record, ms | a Quick fire round ended. It never changes mastery or memory checks, so it does not touch the outcome measures |
 

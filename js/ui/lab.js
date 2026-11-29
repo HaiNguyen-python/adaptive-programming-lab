@@ -2,6 +2,7 @@
 import { h, md } from '../lib/dom.js';
 import { iconSvg } from '../lib/icons.js';
 import { createEditor } from '../lib/editor.js';
+import { setScreenContext } from '../tutor-profile.js';
 import { store, save } from '../store.js';
 import { now, log } from '../app.js';
 import * as catalog from '../catalog.js';
@@ -106,6 +107,7 @@ export function labPage(root) {
       if (!res.unavailable) {
         state.counters.runs++;
         log('lab_run', { lang, ok: !res.err, chars: editor.getValue().length });
+        setScreenContext({ screen: 'playground', language: lang, code: editor.getValue().slice(0, 3000), error: res.err ? String(res.err.text).slice(0, 800) : null });
         for (const b of checkBadges(state, now(), catalog.courses())) toast(`New badge: ${b.name}`, 'award');
         save();
       }

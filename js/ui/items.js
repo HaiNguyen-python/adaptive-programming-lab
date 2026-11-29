@@ -37,6 +37,9 @@ export function teachView(step, course) {
       const out = step.error ? `${step.output ? `${step.output}\n` : ''}${step.error}` : step.output;
       el.append(codeBlock(step.code, step.lang, { output: out, error: !!step.error, outLabel: step.error ? 'Python stops with an error' : 'Output' }));
       if (step.error && step.lang === 'javascript') el.querySelector('.out').dataset.label = 'JavaScript stops with an error';
+      if (step.error && (step.lang === 'java' || step.lang === 'c')) {
+        el.querySelector('.out').dataset.label = step.error === 'CompileError' ? 'This does not compile' : step.lang === 'java' ? 'Java stops with an error' : 'The program stops with an error';
+      }
     }
   }
   if (step.note) el.append(md(step.note, 'muted.small'));

@@ -119,7 +119,7 @@ export function researchDbPanel() {
       h('div.rdb-signin', email, pass,
         h('div.row-wrap', h('button.btn.btn--primary', { type: 'button', onclick: () => go('in') }, 'Sign in'), h('button.btn.btn--ghost', { type: 'button', onclick: () => go('up') }, 'Create researcher account'))),
       note,
-      md('The first account that signs in becomes the researcher. Create yours before you share any study link.', 'small.muted'));
+      md('Researcher accounts need the one-time researcher code. A student account sees nothing here.', 'small.muted'));
   }
 
   async function renderStudies(s) {
@@ -129,7 +129,18 @@ export function researchDbPanel() {
     const signOut = h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => { saveSession(null); render(); } }, 'Sign out');
     const head = h('div.rdb-head', h('div', h('h2', 'Research database'), h('p.small.muted', `Signed in as ${s.email || 'researcher'}.`)), signOut);
     if (role !== 'researcher') {
-      box.replaceChildren(head, h('div.callout', 'This account is not a researcher on this database. Ask the researcher to add it.'));
+      const codeIn = h('input.input', { type: 'text', autocomplete: 'off', placeholder: 'Researcher code', 'aria-label': 'Researcher code', maxlength: '40' });
+      const codeNote = h('p.small', { role: 'status' });
+      const useCode = async () => {
+        try {
+          const r = await api('rpc/claim_researcher', { method: 'POST', body: { code: codeIn.value } });
+          if (r === 'researcher') renderStudies(s); else codeNote.textContent = 'That code is not right.';
+        } catch (e) { codeNote.textContent = e.message; }
+      };
+      codeIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') useCode(); });
+      box.replaceChildren(head, h('div.stack',
+        md('This account is not a researcher yet. Enter the **researcher code** you were given once, to make this account the researcher. Students cannot see the data.', 'small'),
+        h('div.rdb-form', codeIn, h('button.btn.btn--primary', { type: 'button', onclick: useCode }, 'Use code')), codeNote));
       return;
     }
     let studies = [];

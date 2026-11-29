@@ -4,7 +4,7 @@
   "description": "Learn Python, JavaScript, SQL, HTML and CSS in short lessons that adapt to you.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f3f4f7",
-  "theme_color": "#f3f4f7",
+  "background_color": "#0b0e1a",
+  "theme_color": "#0b0e1a",
   "icons": [{ "src": "assets/img/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }

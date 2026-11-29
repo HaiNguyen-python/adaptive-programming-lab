@@ -290,6 +290,8 @@ export function run(lang, code, options = {}) {
   if (lang === 'python') return runPython(code, options);
   if (lang === 'javascript') return runJavaScript(code, options);
   if (lang === 'sql') return runSql(code, options);
+  // Java and C cannot run in the browser yet (their lessons are checked with the real compilers instead).
+  if (lang === 'java' || lang === 'c') return Promise.resolve({ out: '', err: null, results: [], unavailable: true, why: 'Java and C code cannot run in the browser yet.' });
   return Promise.resolve({ out: '', err: null, results: [] });
 }
 

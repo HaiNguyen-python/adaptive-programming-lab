@@ -39,4 +39,22 @@ export const COURSES = [
     tagline: 'Build and style your own web pages.',
     load: () => import('./web/index.js'),
   },
+  {
+    id: 'java',
+    title: 'Java',
+    lang: 'java',
+    glyph: 'Java',
+    accent: 'orange',
+    tagline: 'Strong and structured. Used for apps, games and big systems.',
+    load: () => import('./java/index.js'),
+  },
+  {
+    id: 'c',
+    title: 'C',
+    lang: 'c',
+    glyph: 'C',
+    accent: 'violet',
+    tagline: 'Close to the machine. See how computers really work.',
+    load: () => import('./c/index.js'),
+  },
 ];

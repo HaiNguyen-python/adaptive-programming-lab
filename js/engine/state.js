@@ -2,10 +2,10 @@
  * The learner's saved state. Everything lives on the learner's own device.
  */
 
-export const STATE_VERSION = 2;
+export const STATE_VERSION = 3;
 
 export const DEFAULT_SETTINGS = {
-  theme: 'day',             // day | night | auto (follows the device)
+  theme: 'night',           // night (default since v3) | day | auto (follows the device)
   sound: true,
   textSize: 'm',            // s | m | l
   reduceMotion: false,
@@ -66,6 +66,8 @@ export function repairState(state) {
   if (!Array.isArray(out.recentItems)) out.recentItems = [];
   // Version 2 made the bright day theme the default: learners still on the old default move to it once.
   if ((state.v || 1) < 2 && out.settings.theme === 'auto') out.settings.theme = 'day';
+  // Version 3 (the studio design) made the dark theme the default: learners move to it once; they can switch back.
+  if ((state.v || 1) < 3 && out.settings.theme === 'day') out.settings.theme = 'night';
   out.v = STATE_VERSION;
   return out;
 }

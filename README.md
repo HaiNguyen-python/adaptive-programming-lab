@@ -3,9 +3,14 @@
 Learn to code. Make it stick.
 
 Adaptive Programming Lab is an adaptive programming-learning app for all ages: short, game-like lessons in
-**Python, JavaScript, SQL, and HTML & CSS**, with a guide called Nova. It runs entirely in the browser.
-Real Python (Pyodide), real SQLite (sql.js) and sandboxed JavaScript run the learner's code, so every
-output is exactly what the real language produces.
+**Python, JavaScript, SQL, HTML & CSS, Java and C**, with a guide called Nova. Real Python (Pyodide), real SQLite
+(sql.js) and sandboxed JavaScript run the learner's code in the browser, so every output is exactly what the real
+language produces. Java and C lessons are checked with the real JDK and GCC when they are written; in the browser
+they use tasks that need no live runtime (predict, complete, order, find the bug).
+
+Optional extras on a Supabase backend (see `docs/SETUP.md`): **accounts** with a cloud copy of progress, **Nova
+the chatbot tutor** (Claude on a server function, guidance instead of answers, adapted to the learner's progress),
+and automatic collection of **study data** for the researcher. Without an account everything stays on the device.
 
 Its teaching design follows the doctoral research plan **"The Cost of Easy Answers: adaptive help from
 LLM tutors for durable learning and accurate self-assessment in programming education"**

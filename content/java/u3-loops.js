@@ -62,6 +62,14 @@ export default {
           explain: '`laps` stays 0, so `laps < 4` is `true` on every check. Adding `laps++;` inside the block would let the loop end after four turns.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this program print? Type the output.',
+          code: ['int fuel = 10;', 'while (fuel > 0) {', '    fuel -= 4;', '}', 'System.out.println(fuel);'],
+          answer: '-2',
+          explain: '`fuel` goes 10, 6, 2. 2 is still more than 0, so the block runs once more and `fuel` becomes -2. Then `fuel > 0` is `false` and the loop stops.',
+        },
+        {
           kind: 'fill',
           prompt: 'Complete the loop so it prints `Star 1`, `Star 2` and `Star 3`.',
           code: ['int stars = 1;', 'while (stars ___ 3) {', '    System.out.println("Star " + stars);', '    stars___;', '}'],
@@ -224,6 +232,14 @@ export default {
           explain: '`i <= 20` lets the loop run for 20 too. `i += 5` makes the counter grow by 5, so it goes 5, 10, 15, 20.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this program print? Type the output.',
+          code: ['for (int i = 1; i <= 9; i += 3) {', '    System.out.print(i + " ");', '}'],
+          answer: '1 4 7',
+          explain: 'The counter starts at 1 and grows by 3: 1, 4, 7. The next value is 10, and `10 <= 9` is `false`, so the loop stops.',
+        },
+        {
           kind: 'teach',
           title: 'The counter lives inside the loop',
           text: 'A variable created in the `for` line exists only inside the loop. After the closing brace it is gone, so using it there does not compile.\n\nIf you need a value after the loop, create the variable before the loop.',
@@ -377,6 +393,16 @@ export default {
           explain: 'Only 4 and 5 are bigger than 3, and 4 + 5 is 9. `+=` adds each one to the total. With `=` the total would only keep the last number.',
         },
         {
+          id: 'x2',
+          kind: 'spot',
+          prompt: 'This program should count the even numbers from 1 to 9: 2, 4, 6 and 8, so it should print `4`. It prints `5`. Tap the line with the bug.',
+          code: ['int count = 0;', 'for (int n = 1; n <= 9; n++) {', '    if (n % 2 == 1) {', '        count++;', '    }', '}', 'System.out.println(count);'],
+          bugLine: 3,
+          fix: '    if (n % 2 == 0) {',
+          expect: '4',
+          explain: '`n % 2 == 1` is `true` for the odd numbers 1, 3, 5, 7 and 9. A number is even when the remainder after dividing by 2 is 0.',
+        },
+        {
           kind: 'teach',
           title: 'Stop early with break',
           text: '`break` stops a loop at once. Java jumps to the first line after the loop, even if the condition is still `true`.\n\n`break` is often used inside an `if`, to stop as soon as you find what you are looking for.',
@@ -413,6 +439,14 @@ export default {
             'Create the accumulator before the loop, add to it inside the loop, and print it after the loop.',
           ],
           explain: '`sum` is created once, before the loop, so it keeps growing: 1, 3, 6. It is printed after the loop, when all numbers have been added.',
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this program print? Type the output.',
+          code: ['int total = 0;', 'for (int n = 1; n <= 10; n++) {', '    total += n;', '    if (total > 10) {', '        break;', '    }', '}', 'System.out.println(total);'],
+          answer: '15',
+          explain: '`total` goes 1, 3, 6, 10. 10 is not more than 10, so the loop goes on and adds 5 to make 15. Now `total > 10` is `true`, and `break` stops the loop.',
         },
       ],
       worked: {
@@ -520,6 +554,14 @@ export default {
             { t: 'The order does not matter in an `else if` chain', why: 'It does matter: once a branch runs, the rest of the chain is skipped.' },
           ],
           explain: 'If the check for 3 came first, 15 would print `Fizz` and the chain would end. `FizzBuzz` could never be shown.',
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this program print? Type the output.',
+          code: ['int n = 25;', 'if (n % 3 == 0 && n % 5 == 0) {', '    System.out.println("FizzBuzz");', '} else if (n % 3 == 0) {', '    System.out.println("Fizz");', '} else if (n % 5 == 0) {', '    System.out.println("Buzz");', '} else {', '    System.out.println(n);', '}'],
+          answer: 'Buzz',
+          explain: '25 can be divided by 5 but not by 3. The first two checks are `false`, and `n % 5 == 0` is `true`, so `Buzz` is shown.',
         },
         {
           kind: 'teach',

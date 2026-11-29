@@ -63,6 +63,18 @@ export default {
           explain: '`split(",")` cuts the string at each comma. The pieces are still text, so they are strings with quotes inside the list.',
         },
         {
+          id: 'x1',
+          kind: 'order',
+          prompt: 'Put the lines in order so the program prints `a + b + c`.',
+          lines: ['line = "a,b,c"', 'parts = line.split(",")', 'text = " + ".join(parts)', 'print(text)'],
+          output: 'a + b + c',
+          hints: [
+            'Each line uses a variable that an earlier line made.',
+            'First cut the text into a list at the commas. Then glue the list back together with the new glue string.',
+          ],
+          explain: '`split(",")` cuts the text into the list `[\'a\', \'b\', \'c\']`. Then `" + ".join(parts)` glues the items back together with ` + ` between them.',
+        },
+        {
           kind: 'teach',
           title: 'Does it start with...?',
           text: '`startswith()` checks the beginning of a string. It gives back `True` or `False`.\n\nCapital letters matter: `"P"` and `"p"` are different characters.',
@@ -226,6 +238,19 @@ export default {
             { t: 'nums[3:5]', why: 'Positions 3 and 4 hold 20 and 25. Position 0 is the first item, so 15 is at position 2.' },
           ],
           explain: '15 is at position 2 and 20 is at position 3. The slice must stop before position 4, so it is `nums[2:4]`.',
+        },
+        {
+          id: 'x1',
+          kind: 'order',
+          prompt: 'Put the lines in order so the program prints `bowrain`: the end of the word first, then the start.',
+          lines: ['word = "rainbow"', 'start = word[:4]', 'end = word[4:]', 'print(end + start)'],
+          alt: [[0, 2, 1, 3]],
+          output: 'bowrain',
+          hints: [
+            'The two slices can only be made after `word` exists.',
+            '`word[:4]` is `rain` and `word[4:]` is `bow`. The print joins them in the order written inside it.',
+          ],
+          explain: 'Both slices need `word`, so it comes first. The two slice lines can go in either order. `end + start` joins `bow` and `rain`.',
         },
         {
           kind: 'teach',
@@ -414,6 +439,19 @@ export default {
           explain: 'Dividing by zero raises a `ZeroDivisionError`, so that is the type to catch. `except` starts the block that handles it.',
         },
         {
+          id: 'x1',
+          kind: 'order',
+          prompt: 'Put the lines in order so the program prints `Bad number` and then `Done`.',
+          lines: ['try:', '    n = int("7a")', '    print(n)', 'except ValueError:', '    print("Bad number")', 'print("Done")'],
+          strict: true,
+          output: ['Bad number', 'Done'],
+          hints: [
+            'The risky line goes inside the `try` block. The `except` block comes right after the `try` block.',
+            '`int("7a")` raises a `ValueError`. Which line can only run after `n` has a value? The line without indentation runs after everything else.',
+          ],
+          explain: '`int("7a")` raises a `ValueError`, so Python skips `print(n)` and jumps to the `except` block. After that the program goes on and prints `Done`.',
+        },
+        {
           kind: 'spot',
           prompt: 'This program should print `Not a number`, but it stops with an error. Tap the line with the bug.',
           code: ['text = "abc"', 'try:', '    print(int(text))', 'except ZeroDivisionError:', '    print("Not a number")'],
@@ -561,6 +599,14 @@ export default {
           explain: '`red` is new at the first word, so it gets 1. At the second and fourth words it is already a key, so it grows to 3. `blue` appears once.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the output.',
+          code: ['counts = {}', 'for w in "up up down up".split():', '    if w in counts:', '        counts[w] = counts[w] + 1', '    else:', '        counts[w] = 1', 'print(counts["up"])', 'print(len(counts))'],
+          answer: ['3', '2'],
+          explain: '`up` appears three times, so its count is 3. The dictionary has one key for each different word, `up` and `down`, so `len(counts)` is 2.',
+        },
+        {
           kind: 'teach',
           title: 'Print the report',
           text: 'To show the result, loop over the dictionary with `.items()`. It gives each key and its value, and an f-string builds one line for each pair.',
@@ -572,6 +618,18 @@ export default {
           code: ['counts = {"owl": 3, "fox": 1}', 'for animal, n in counts.items():', '    print(f"{animal}={n}")'],
           answer: ['owl=3', 'fox=1'],
           explain: 'The loop visits the pairs in the order they were added. For each pair, the f-string puts the key, an equals sign and the value in one line.',
+        },
+        {
+          id: 'x2',
+          kind: 'order',
+          prompt: 'Put the lines in order so the report shows only the words that appear more than once, and then `Done`. The program prints `go: 2`, `hi: 3` and `Done`.',
+          lines: ['counts = {"go": 2, "up": 1, "hi": 3}', 'for word, n in counts.items():', '    if n > 1:', '        print(f"{word}: {n}")', 'print("Done")'],
+          output: ['go: 2', 'hi: 3', 'Done'],
+          hints: [
+            'The dictionary must exist before the loop. Look at the indentation to see which lines are inside the loop.',
+            'The test decides which pairs are printed, so the print with the f-string goes under it. One line runs only once, after the loop.',
+          ],
+          explain: 'The loop visits every pair. Only pairs with a count above 1 pass the `if`, so `up` is skipped. `Done` is not indented, so it prints once after the loop.',
         },
         {
           kind: 'spot',

@@ -51,6 +51,15 @@ export default {
           explain: '`type="number"` makes a box that accepts only numbers.',
         },
         {
+          id: 'x1',
+          kind: 'spot',
+          prompt: 'The second box should be an email box, but the browser shows it as a plain text box. Tap the line with the bug.',
+          code: ['<label for="who">Name</label>', '<input type="text" id="who">', '<label for="mail">Email</label>', '<input type="emial" id="mail">'],
+          bugLine: 4,
+          fix: '<input type="email" id="mail">',
+          explain: 'The type is spelled `email`. When the browser does not know a type, it makes a plain text box instead.',
+        },
+        {
           kind: 'teach',
           title: 'Checkbox and radio',
           text: 'A **checkbox** is a small box the reader ticks or unticks. Use it for a yes or no choice.\n\n**Radio buttons** let the reader pick only one choice from a group. Radio buttons in one group share the same `name`. Each still has its own `id` for its label.',
@@ -83,6 +92,18 @@ export default {
           code: ['<label for="story">Your story</label>', '<textarea id="story" rows="4"></textarea>'],
           preview: true,
           previewHeight: 140,
+        },
+        {
+          id: 'x2',
+          kind: 'mcq',
+          prompt: 'A form asks the reader to describe their best camping trip in a few sentences. Which element fits?',
+          mono: true,
+          options: [
+            { t: '<textarea>', ok: true },
+            { t: '<input type="text">', why: 'A text box shows only one line, which is too small for a few sentences.' },
+            { t: '<input type="checkbox">', why: 'A checkbox is ticked or unticked. The reader cannot type in it.' },
+          ],
+          explain: 'A `<textarea>` is a text box for many lines, so it fits longer writing.',
         },
         {
           kind: 'order',
@@ -225,6 +246,18 @@ export default {
           bugLine: 3,
           fix: '  h1 { color: var(--sky); }',
           explain: 'The name inside `var()` must be written exactly like the variable, with the two dashes: `--sky`.',
+        },
+        {
+          id: 'x1',
+          kind: 'mcq',
+          prompt: 'What color is the paragraph text?',
+          code: ['<style>', '  :root {', '    --leaf: green;', '    --berry: purple;', '  }', '  p { color: var(--berry); }', '</style>', '<p>Forest walk</p>'],
+          options: [
+            { t: 'purple', ok: true },
+            { t: 'green', why: '`--leaf` is stored too, but the rule reads `--berry`, not `--leaf`.' },
+            { t: 'black, because two variables cancel each other out', why: 'Each variable keeps its own value. The rule reads only the one named inside `var()`.' },
+          ],
+          explain: 'The `p` rule reads `var(--berry)`, and `--berry` holds `purple`.',
         },
         {
           kind: 'teach',
@@ -393,6 +426,18 @@ export default {
           code: ['<style>', '  .tile {', '    background-color: navy;', '    color: white;', '  }', '  .tile:hover { color: gold; }', '</style>', '<p class="tile">Night sky</p>'],
           preview: true,
           previewHeight: 90,
+        },
+        {
+          id: 'x1',
+          kind: 'mcq',
+          prompt: 'How does the paragraph look while the pointer is over it?',
+          code: ['<style>', '  .pad {', '    background-color: white;', '    color: black;', '  }', '  .pad:hover { background-color: yellow; }', '</style>', '<p class="pad">Lily pad</p>'],
+          options: [
+            { t: 'Black text on a yellow background', ok: true },
+            { t: 'Normal text with no background color', why: 'The hover rule adds to the base rule. It does not remove the other styles.' },
+            { t: 'Yellow text on a white background', why: 'The hover rule changes the background, not the text color.' },
+          ],
+          explain: 'The hover rule changes only the background to yellow. The black text comes from the base rule and stays.',
         },
         {
           kind: 'spot',
@@ -601,6 +646,15 @@ export default {
             'It is a colon followed by the word you learned for the pointer being over an element.',
           ],
           explain: '`.join:hover` picks the button while the pointer is over it.',
+        },
+        {
+          id: 'x1',
+          kind: 'spot',
+          prompt: 'The `Join` button should turn orange while the pointer is over it, but nothing happens. Tap the line with the bug.',
+          code: ['<style>', '  .join {', '    background-color: teal;', '    transition: background-color 0.3s;', '  }', '  .join :hover { background-color: orange; }', '</style>', '<button class="join">Join</button>'],
+          bugLine: 6,
+          fix: '  .join:hover { background-color: orange; }',
+          explain: 'With a space, `.join :hover` looks for an element inside the button. The button has no such element, so the rule does nothing. Write `:hover` right after the class name.',
         },
         {
           kind: 'mcq',

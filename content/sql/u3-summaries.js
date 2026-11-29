@@ -44,6 +44,14 @@ export default {
           explain: '`COUNT(rating)` skips the rows where `rating` is `NULL`, so it counts only the products that have a rating.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'Three campers live in Helsinki. Aino and Elsa have an email address. Noah has none: his `email` is `NULL`. What does this query return? Type the result.',
+          code: ['SELECT COUNT(email)', 'FROM campers', "WHERE town = 'Helsinki';"],
+          answer: '2',
+          explain: '`WHERE` keeps the 3 campers from Helsinki. `COUNT(email)` skips the row where `email` is `NULL`, so it counts only Aino and Elsa.',
+        },
+        {
           kind: 'teach',
           title: 'Add up and average',
           text: '`SUM(stock)` adds up all the values in a column. `AVG(price)` finds the **average**: the sum divided by the number of values. Like `COUNT(column)`, both skip `NULL`.\n\nAn average often has many decimal places, so wrap it in `ROUND`. `ROUND(AVG(price), 1)` keeps one decimal place. A whole number then shows as `28.0`.\n\nUse `AS` to give each result column a clear name.',
@@ -211,6 +219,14 @@ export default {
           explain: '`town` is in `GROUP BY`, and `age` is inside `MAX`, so each group gives exactly one value for each column.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'Linh lives in Tampere. Mateo and Kofi live in Turku. No other town starts with T. What does this query return? Type the result.',
+          code: ['SELECT town, COUNT(*)', 'FROM campers', "WHERE town LIKE 'T%'", 'GROUP BY town', 'ORDER BY town;'],
+          answer: ['Tampere | 1', 'Turku | 2'],
+          explain: '`WHERE` keeps the three campers from a town that starts with T. `GROUP BY town` makes one group per town, and `COUNT(*)` counts the rows in each group.',
+        },
+        {
           kind: 'teach',
           title: 'Sort by an aggregate',
           text: 'You can sort groups by an aggregate value. Give it a name with `AS` and use that name in `ORDER BY`. Writing the function again, as in `ORDER BY SUM(quantity) DESC`, also works.\n\nHere campers 1 and 3 both have 9 items. The second sort column, `camper_id`, puts them in a fixed order.\n\nThe full order of the parts is: `SELECT`, `FROM`, `WHERE`, `GROUP BY`, `ORDER BY`, `LIMIT`.',
@@ -231,6 +247,16 @@ export default {
           explain: '`GROUP BY category` makes one group per category, and `MAX(price)` finds the highest price in each group. `ORDER BY top_price DESC` puts the highest first.',
         },
         {
+          id: 'x2',
+          kind: 'spot',
+          prompt: 'This query should count the campers in each town. It runs, but it returns 8 rows and every count is 1. Tap the line with the bug.',
+          code: ['SELECT town, COUNT(*)', 'FROM campers', 'GROUP BY name', 'ORDER BY town;'],
+          bugLine: 3,
+          fix: 'GROUP BY town',
+          expect: ['Espoo | 1', 'Helsinki | 3', 'Oulu | 1', 'Tampere | 1', 'Turku | 2'],
+          explain: 'Every camper has a different name, so `GROUP BY name` makes a group for each camper, with 1 row in it. To count per town, the groups must be made by `town`.',
+        },
+        {
           kind: 'spot',
           prompt: 'This query should return the total stock of each category, with the largest total first. Instead the categories are sorted from Z to A. Tap the line with the bug.',
           code: ['SELECT category, SUM(stock) AS total', 'FROM products', 'GROUP BY category', 'ORDER BY category DESC;'],
@@ -238,6 +264,20 @@ export default {
           fix: 'ORDER BY total DESC;',
           expect: ['Food | 180', 'Tools | 110', 'Light | 70', 'Cooking | 23', 'Shelter | 17'],
           explain: 'To sort by the total, `ORDER BY` must use the aggregate value, here through its name `total`. Sorting by `category` sorts by the names of the groups.',
+        },
+        {
+          id: 'x3',
+          kind: 'fill',
+          prompt: 'Complete the query so it returns each `camper_id` with the total number of items in their orders.',
+          code: ['SELECT camper_id, ___(quantity) AS items', 'FROM orders', '___ BY camper_id', 'ORDER BY camper_id;'],
+          blanks: ['SUM', 'GROUP'],
+          bank: ['SUM', 'GROUP', 'COUNT', 'ORDER', 'MAX'],
+          output: ['1 | 9', '2 | 3', '3 | 9', '4 | 1', '5 | 2', '6 | 5', '7 | 1'],
+          hints: [
+            'You want one row for each camper, and inside each group the items must be added up.',
+            'One blank is an aggregate function that adds numbers. The other blank is the first word of the clause that makes the groups.',
+          ],
+          explain: '`GROUP BY camper_id` makes one group per camper, and `SUM(quantity)` adds up the items in each group. `COUNT` would count the orders instead of the items.',
         },
         {
           kind: 'order',
@@ -370,6 +410,14 @@ export default {
           explain: 'The price belongs to each row, so it is checked in `WHERE`, before grouping. The count belongs to a group, so it is checked in `HAVING`.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'The oldest camper in each town is: Espoo 30, Helsinki 58, Oulu 41, Tampere 27 and Turku 34. What does this query return? Type the result.',
+          code: ['SELECT town', 'FROM campers', 'GROUP BY town', 'HAVING MAX(age) > 40', 'ORDER BY town;'],
+          answer: ['Helsinki', 'Oulu'],
+          explain: '`HAVING` keeps only the groups whose oldest camper is more than 40. That is true for Helsinki (58) and Oulu (41).',
+        },
+        {
           kind: 'fill',
           prompt: 'Complete the query so it returns the categories with a total stock of more than 50.',
           code: ['SELECT category, SUM(stock) AS total', 'FROM products', 'GROUP BY category', '___ SUM(stock) ___ 50', 'ORDER BY category;'],
@@ -381,6 +429,20 @@ export default {
             'The keyword that filters groups comes after `GROUP BY`. Then choose the sign for "more than".',
           ],
           explain: '`HAVING SUM(stock) > 50` keeps only the groups whose total stock is more than 50. `WHERE` could not be used here, because it runs before grouping.',
+        },
+        {
+          id: 'x2',
+          kind: 'fill',
+          prompt: 'Look only at the products that cost less than 20. Complete the query so it returns the categories with at least 2 such products.',
+          code: ['SELECT category, COUNT(*)', 'FROM products', '___ price < 20', 'GROUP BY category', '___ COUNT(*) >= 2', 'ORDER BY category;'],
+          blanks: ['WHERE', 'HAVING'],
+          bank: ['WHERE', 'HAVING', 'AND', 'ORDER'],
+          output: ['Food | 3', 'Tools | 3'],
+          hints: [
+            'One condition is about each single product, and the other is about a whole group.',
+            'A condition on rows is checked before the groups are made. A condition on a count is checked after `GROUP BY`.',
+          ],
+          explain: 'The price belongs to each row, so `WHERE` checks it before grouping. The count belongs to a group, so `HAVING` checks it after. Light has only one cheap product, so it is removed.',
         },
         {
           kind: 'spot',
@@ -513,6 +575,14 @@ export default {
             { t: 'It was never ordered', why: 'Product 5 is in one order. The products that were never ordered are 9 and 10.' },
           ],
           explain: 'Product 5 gets a group with a total of 1. `HAVING SUM(quantity) >= 2` is false for that group, so the group is removed.',
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'Product 3 has orders with the quantities 2 and 1, product 7 has 4 and 2, and product 8 has 5, 2 and 3. This query uses `COUNT(*)`, not `SUM`. What does it return? Type the result.',
+          code: ['SELECT product_id, COUNT(*)', 'FROM orders', 'WHERE product_id IN (3, 7, 8)', 'GROUP BY product_id', 'ORDER BY product_id;'],
+          answer: ['3 | 2', '7 | 2', '8 | 3'],
+          explain: '`COUNT(*)` counts the rows in each group, that is the number of orders, not the items. Products 3 and 7 are in 2 orders each, and product 8 is in 3.',
         },
         {
           kind: 'fill',

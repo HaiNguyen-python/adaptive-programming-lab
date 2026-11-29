@@ -104,6 +104,14 @@ export default {
           explain: 'The condition is checked before every turn, also before the first one. `8 < 5` is false from the start, so the block never runs and `cups` is still 8.',
         },
         {
+          id: 'x2',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output.',
+          code: ['let size = 1;', 'while (size < 20) {', '  size = size * 3;', '}', 'console.log(size);'],
+          answer: '27',
+          explain: '`size` becomes 3, then 9, then 27. After each turn the condition is checked again: `27 < 20` is false, so the loop stops and 27 is printed once, after the loop.',
+        },
+        {
           kind: 'spot',
           prompt: 'This program should print `5`, `10` and `15`, but it prints only `5` and `10`. Tap the line with the bug.',
           code: ['let points = 5;', 'while (points < 15) {', '  console.log(points);', '  points += 5;', '}'],
@@ -111,6 +119,19 @@ export default {
           fix: 'while (points <= 15) {',
           expect: ['5', '10', '15'],
           explain: 'When `points` is 15, the condition `points < 15` is false, so the loop stops one turn too early. With `<=` the block also runs for 15.',
+        },
+        {
+          id: 'x1',
+          kind: 'order',
+          prompt: 'Put the lines in order so the program prints `Try 1`, `Try 2`, `Try 3` and then `Stop`.',
+          lines: ['let tries = 1;', 'while (tries <= 3) {', '  console.log(`Try ${tries}`);', '  tries++;', '}', 'console.log("Stop");'],
+          strict: true,
+          output: ['Try 1', 'Try 2', 'Try 3', 'Stop'],
+          hints: [
+            'The counter needs a start value before the loop can check it.',
+            'Inside the block, print first and then make the counter bigger. Which line must run only once, after the loop?',
+          ],
+          explain: 'The counter starts at 1. On each turn the block prints and then adds 1. When `tries` is 4 the condition is false, and the line after the closing brace prints `Stop` once.',
         },
         {
           kind: 'write',
@@ -273,6 +294,14 @@ export default {
             { t: 'for (let i = 0; i <= 8; i += 2) {', why: 'This loop starts at 0, so it prints 0 before 2.' },
           ],
           explain: 'The start is 2, the step `i += 2` jumps to 4, 6 and 8, and `i <= 8` lets the block run for 8 too.',
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output, one number per line.',
+          code: ['for (let i = 1; i <= 7; i += 3) {', '  console.log(i);', '}'],
+          answer: ['1', '4', '7'],
+          explain: 'The counter starts at 1 and jumps by 3: 1, 4, 7. The next value would be 10, and `10 <= 7` is false, so the loop ends.',
         },
         {
           kind: 'order',
@@ -452,6 +481,14 @@ export default {
           explain: '`n % 2 === 0` is true for 2, 4, 6 and 8. Each time, `evens++` adds 1 to the counter, so it ends at 4.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output.',
+          code: ['let total = 0;', 'for (let i = 1; i <= 5; i++) {', '  if (i % 2 === 0) {', '    total += i;', '  }', '}', 'console.log(total);'],
+          answer: '6',
+          explain: 'Only the even numbers pass the `if`: 2 and 4. They are added to the total, which started at 0, so the result is 6.',
+        },
+        {
           kind: 'order',
           prompt: 'Put the lines in order so the program adds up `5`, `10`, `15` and `20` and prints the total, `50`. One line is not needed.',
           lines: ['let total = 0;', 'for (let n = 5; n <= 20; n += 5) {', '  total += n;', '}', 'console.log(total);'],
@@ -590,6 +627,14 @@ export default {
           ],
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output.',
+          code: ['const num = 3;', 'for (let i = 2; i <= 4; i++) {', '  console.log(`${num} x ${i} = ${num * i}`);', '}'],
+          answer: ['3 x 2 = 6', '3 x 3 = 9', '3 x 4 = 12'],
+          explain: 'The counter starts at 2 this time, so the first row is `3 x 2`. The loop prints one row for 2, 3 and 4.',
+        },
+        {
           kind: 'fill',
           prompt: 'Complete the program so it prints the rows `7 x 1 = 7`, `7 x 2 = 14` and `7 x 3 = 21`.',
           code: ['const num = 7;', 'for (let i = ___; i <= 3; i++) {', '  console.log(`${num} x ${i} = ${num ___ i}`);', '}'],
@@ -601,6 +646,16 @@ export default {
             'The letter `x` in the text is only for people to read. Inside `${ }`, JavaScript needs a real operator. Which one gives 14 for the second row?',
           ],
           explain: 'The counter starts at 1, so the first row is `7 x 1`. Inside `${ }`, the operator `*` multiplies `num` by `i`.',
+        },
+        {
+          id: 'x2',
+          kind: 'spot',
+          prompt: 'This program should print the `2` times table up to `2 x 4 = 8`, but it stops after `2 x 3 = 6`. Tap the line with the bug.',
+          code: ['const num = 2;', 'for (let i = 1; i < 4; i++) {', '  console.log(`${num} x ${i} = ${num * i}`);', '}'],
+          bugLine: 2,
+          fix: 'for (let i = 1; i <= 4; i++) {',
+          expect: ['2 x 1 = 2', '2 x 2 = 4', '2 x 3 = 6', '2 x 4 = 8'],
+          explain: 'When `i` is 4, the condition `i < 4` is false, so the last row is never printed. With `<=` the block also runs for 4.',
         },
         {
           kind: 'teach',

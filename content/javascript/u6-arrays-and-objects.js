@@ -71,6 +71,14 @@ export default {
           explain: 'The arrow function is passed in as `change`. `change(3)` runs `n * n` with `n` equal to 3, which is 9.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output.',
+          code: ['const show = (f) => console.log(f(2) + f(3));', 'show((n) => n * 10);'],
+          answer: '50',
+          explain: 'The arrow function arrives in `f`. `f(2)` gives 20 and `f(3)` gives 30, so `show` prints 20 + 30, which is 50.',
+        },
+        {
           kind: 'fill',
           prompt: 'Complete the code so the function `cheer` is passed to `repeat` and the program prints `Go!` three times.',
           code: ['const cheer = () => console.log("Go!");', 'const repeat = (times, action) => {', '  for (let i = 0; i < times; i++) {', '    action();', '  }', '};', 'repeat(3, ___);'],
@@ -601,6 +609,14 @@ export default {
           text: 'Use `filter()` to pick the items that match a test. The `.length` of the new array is a count.\n\nUse `find()` to get one item, the first match. Then read its properties with a dot.',
           code: ['const items = [', '  { name: "pen", price: 2, qty: 5 },', '  { name: "book", price: 9, qty: 1 },', '  { name: "glue", price: 3, qty: 2 }', '];', 'const pricey = items.filter((i) => i.price > 2);', 'console.log(pricey.length);', 'const single = items.find((i) => i.qty === 1);', 'console.log(`Single: ${single.name}`);'],
           output: ['2', 'Single: book'],
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output.',
+          code: ['const list = [', '  { name: "cup", price: 4 },', '  { name: "mug", price: 6 },', '  { name: "jar", price: 6 }', '];', 'const first = list.find((i) => i.price > 5);', 'const all = list.filter((i) => i.price > 5);', 'console.log(first.name);', 'console.log(all.length);'],
+          answer: ['mug', '2'],
+          explain: 'Both tests are the same, but `find()` gives back only the first match, the mug. `filter()` keeps every match, the mug and the jar, so `all` has 2 items.',
         },
         {
           kind: 'fill',

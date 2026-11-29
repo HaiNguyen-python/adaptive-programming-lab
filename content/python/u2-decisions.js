@@ -626,6 +626,14 @@ export default {
           output: 'Picnic time',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the output.',
+          code: ['tickets = 0', 'member = True', 'if tickets > 0 or member:', '    print("Come in")', 'else:', '    print("Buy a ticket")'],
+          answer: 'Come in',
+          explain: '`tickets > 0` is `False`, but `member` is `True`. With `or`, one true side is enough, so the `if` block runs.',
+        },
+        {
           kind: 'fill',
           prompt: 'You may play outside when your homework is done and you are not tired. Complete the condition. With these values the program prints `Not now`.',
           code: ['homework_done = False', 'tired = False', 'if homework_done ___ ___ tired:', '    print("Play outside")', 'else:', '    print("Not now")'],
@@ -646,6 +654,19 @@ export default {
           fix: 'if age < 12 or age >= 65:',
           expect: 'Cheap ticket',
           explain: 'No age is below 12 and also 65 or more, so this `and` condition is always `False`. One of the two checks is enough for a cheap ticket, and that is what `or` means.',
+        },
+        {
+          id: 'x2',
+          kind: 'order',
+          prompt: 'You may sleep in on a weekend or on a holiday. Put the lines in order so the program prints `Sleep in`.',
+          lines: ['weekend = False', 'holiday = True', 'if weekend or holiday:', '    print("Sleep in")', 'else:', '    print("Wake up early")'],
+          alt: [[1, 0, 2, 3, 4, 5]],
+          output: 'Sleep in',
+          hints: [
+            'Both variables must have a value before the `if` line can check them.',
+            'Each indented line goes right under the line with the colon that it belongs to. `else:` comes after the whole `if` block.',
+          ],
+          explain: 'The variables come first, in either order. Then the `if` line with its block, then `else:` with its block. `holiday` is `True`, so `or` makes the condition `True`.',
         },
         {
           kind: 'mcq',

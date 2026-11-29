@@ -43,6 +43,14 @@ export default {
           explain: '`ALTER TABLE` changes a table, and `ADD COLUMN` with a name and a type adds the column.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'The table `products` has 12 rows. What does the query at the end return? Type the result.',
+          code: ['ALTER TABLE products', 'ADD COLUMN boxes INTEGER DEFAULT 2;', 'SELECT SUM(boxes)', 'FROM products;'],
+          answer: '24',
+          explain: '`DEFAULT 2` gives each of the 12 old rows the value 2 in the new column. `SUM(boxes)` adds them up: 12 * 2 = 24.',
+        },
+        {
           kind: 'teach',
           title: 'New and old rows',
           text: 'The `DEFAULT` value is used for old rows and for new rows that leave the column out. Use `UPDATE` to give a row a real value.\n\nHere Omar is added after the column. Aino gets a real value, and Elsa and Omar keep the default.',
@@ -61,6 +69,16 @@ export default {
             'The first keyword is not `UPDATE`: that one changes values in rows. The second word comes right after the type and before the number.',
           ],
           explain: '`ALTER TABLE` changes the table, and `DEFAULT 10` gives every old row the value 10.',
+        },
+        {
+          id: 'x2',
+          kind: 'spot',
+          prompt: 'This code should add a column `vip` that starts at 0, and then mark only Elsa (id 8) with `vip = 1`. The count at the end should be 1, but it is 8. Tap the line with the bug.',
+          code: ['ALTER TABLE campers', 'ADD COLUMN vip INTEGER DEFAULT 0;', 'UPDATE campers SET vip = 1;', 'SELECT COUNT(*)', 'FROM campers', 'WHERE vip = 1;'],
+          bugLine: 3,
+          fix: 'UPDATE campers SET vip = 1 WHERE id = 8;',
+          expect: '1',
+          explain: 'An `UPDATE` without `WHERE` changes every row, so all 8 campers got `vip = 1`. `WHERE id = 8` limits the change to Elsa.',
         },
         {
           kind: 'spot',
@@ -240,6 +258,20 @@ export default {
           explain: 'The column `nickname` is `UNIQUE`, so two rows cannot both have `Comet`. A different nickname for row 2 keeps the rule.',
         },
         {
+          id: 'x1',
+          kind: 'order',
+          prompt: 'Put the lines in order to make a table `badges` where each `level` must be at least 1, add two badges and show the highest level. One line is not needed.',
+          lines: ['CREATE TABLE badges (', '  id INTEGER PRIMARY KEY,', '  level INTEGER CHECK (level >= 1)', ');', 'INSERT INTO badges (id, level)', 'VALUES (1, 2), (2, 5);', 'SELECT MAX(level) FROM badges;'],
+          strict: true,
+          distractors: ['VALUES (1, 2), (2, 0);'],
+          output: '5',
+          hints: [
+            'The table must exist before rows go into it, and the rows must be there before you look at them.',
+            'Two lines start with `VALUES`. One of them has a row that breaks the `CHECK` rule, so the database would refuse it.',
+          ],
+          explain: 'The table comes first, then the rows, then the query. The level 0 would fail `CHECK (level >= 1)`, so that line would stop the code with an error.',
+        },
+        {
           kind: 'write',
           prompt: 'Make a table `trophies` with `id` (`INTEGER PRIMARY KEY`), `name` (`TEXT UNIQUE`) and `points` (`INTEGER` that must be 0 or more). Add two rows: 1, Gold Cup, 10 and 2, Bronze Cup, 3.',
           starter: '',
@@ -352,6 +384,14 @@ export default {
             { t: 'An error, because the table changed', why: 'The view still works. It runs its query on the table as it is now.' },
           ],
           explain: 'The saved query runs again each time, so the new order with a quantity of 5 is in the result.',
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'Aino (12) and Noah (9) are the only campers younger than 13. What does the query at the end return? Type the result.',
+          code: ['CREATE VIEW young AS', 'SELECT name, age', 'FROM campers', 'WHERE age < 13;', 'UPDATE campers SET age = 13', 'WHERE id = 1;', 'SELECT name FROM young;'],
+          answer: 'Noah',
+          explain: 'The `UPDATE` makes Aino (id 1) 13 years old. The view runs its query again when it is used, and 13 is not less than 13, so only Noah is left.',
         },
         {
           kind: 'teach',
@@ -522,6 +562,14 @@ export default {
           explain: 'The view holds the foreign key `camper_id`. A join with `c.id` brings in the camper\'s name.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'The Lantern costs 25. It is in one order with a quantity of 2 and one with a quantity of 1. The Flashlight costs 15 and is in one order with a quantity of 1. They are the only Light products. What does this query return? Type the result.',
+          code: ['CREATE VIEW sales AS', 'SELECT o.camper_id, p.category,', '  o.quantity * p.price AS total', 'FROM orders AS o', 'JOIN products AS p ON o.product_id = p.id;', 'SELECT SUM(total)', 'FROM sales', "WHERE category = 'Light';"],
+          answer: '90',
+          explain: 'The view gives three Light lines: 2 * 25 = 50, 1 * 25 = 25 and 1 * 15 = 15. `SUM(total)` adds them: 90.',
+        },
+        {
           kind: 'teach',
           title: 'Add a label with CASE',
           text: 'Step three: add a label that depends on the total. The `CASE` test uses `SUM(s.total)`, because the groups are made before the labels are chosen.\n\nA camper who spent 100 or more is a `fan`. Everyone else is `regular`.',
@@ -540,6 +588,17 @@ export default {
             'One blank is the comparison that is true for 60 and for every number above it. The other word comes before the value for all other groups.',
           ],
           explain: '`SUM(total) >= 60` gives `strong` to the categories that reach 60. `ELSE` gives `weak` to the rest.',
+        },
+        {
+          id: 'x2',
+          kind: 'spot',
+          prompt: 'This code should save the view `sales` and show what camper 2 spent: 240. It stops with an error. Tap the line with the bug.',
+          code: ['CREATE VIEW sales AS', 'SELECT o.camper_id,', '  o.quantity * p.price', 'FROM orders AS o', 'JOIN products AS p ON o.product_id = p.id;', 'SELECT SUM(total)', 'FROM sales', 'WHERE camper_id = 2;'],
+          bugLine: 3,
+          fix: '  o.quantity * p.price AS total',
+          expect: '240',
+          error: 'SqlError',
+          explain: 'The calculated column has no name, so the view has no column called `total`. `AS total` names it, and then the last query can use it.',
         },
         {
           kind: 'spot',
@@ -582,7 +641,7 @@ export default {
       ],
       worked: {
         title: 'Worked example: busy towns',
-        problem: 'Make a view `line_totals` with the `camper_id` and the `total` (quantity times price) of every order. Then show each town with its total as `spent`, and `busy` when the total is 80 or more, otherwise `quiet`. Sort by town.',
+        problem: 'Make a view `line_totals` with the `camper_id` and the `total` (quantity times price) of every order. Then show each town with its total as `spent`, and a label `mood`: `busy` when the total is 80 or more, otherwise `quiet`. Sort by town.',
         steps: [
           { label: 'Save the view', text: 'The join of orders and products gives the total of each order line.', code: ['CREATE VIEW line_totals AS', 'SELECT o.camper_id,', '  o.quantity * p.price AS total', 'FROM orders AS o', 'JOIN products AS p ON o.product_id = p.id;'] },
           { label: 'Join with campers and group', text: 'The town belongs to the camper, so join `campers` and group by `c.town`.', code: ['FROM line_totals AS l', 'JOIN campers AS c ON l.camper_id = c.id', 'GROUP BY c.town'] },

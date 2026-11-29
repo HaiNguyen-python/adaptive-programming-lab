@@ -67,6 +67,16 @@ export default {
           explain: 'The columns go after `SELECT` with a comma between them, and the table goes after `FROM`.',
         },
         {
+          id: 'x1',
+          kind: 'spot',
+          prompt: 'This query should return two columns: the name and the town of every camper. It runs, but the result has only one column. Tap the line with the bug.',
+          code: ['SELECT name town', 'FROM campers;'],
+          bugLine: 1,
+          fix: 'SELECT name, town',
+          expect: ['Aino | Helsinki', 'Mateo | Turku', 'Linh | Tampere', 'Noah | Helsinki', 'Zara | Oulu', 'Kofi | Turku', 'Yuki | Espoo', 'Elsa | Helsinki'],
+          explain: 'Without a comma, the database reads `town` as a new heading for the `name` column, not as a second column. A comma between the two names asks for two columns.',
+        },
+        {
           kind: 'teach',
           title: 'Every column with *',
           text: 'The star `*` means every column. `SELECT *` is a quick way to look at a whole table.\n\nSome cells in this result show `NULL`. That means no value is stored there: the table has no email address for three of the campers. You will learn more about `NULL` in a later lesson.',
@@ -83,6 +93,19 @@ export default {
             { t: 'It depends on the number of rows', why: 'Rows and columns are different things. The star chooses columns, however many rows the table has.' },
           ],
           explain: '`*` stands for every column of the table, so the result has all 6 columns.',
+        },
+        {
+          id: 'x2',
+          kind: 'order',
+          prompt: 'Put the lines in order to make a query that returns the name, the price and the stock of every product, in that column order. One line is not needed.',
+          lines: ['SELECT name,', '  price,', '  stock', 'FROM products;'],
+          distractors: ['IN products;'],
+          output: ['Tent | 120 | 5', 'Sleeping bag | 60 | 12', 'Lantern | 25 | 30', 'Flashlight | 15 | 40', 'Camp stove | 45 | 8', 'Cooking pot | 20 | 15', 'Hot chocolate | 4 | 100', 'Marshmallows | 3 | 80', 'Trail mix | 5 | 0', 'Compass | 18 | 25', 'Water bottle | 12 | 50', 'Rope | 9 | 35'],
+          hints: [
+            'A query can go over several lines. The columns come first, then the table.',
+            'Look at the commas. A comma goes between two column names, so the last column before the table has no comma after it.',
+          ],
+          explain: 'The columns are listed after `SELECT` in the order you want them, with a comma between each pair. The last column has no comma, and `FROM products;` ends the query.',
         },
         {
           kind: 'spot',
@@ -236,6 +259,14 @@ export default {
           explain: 'Text needs single quotes. Without them, the database reads `Oulu` as the name of a column, and the table has no column with that name.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'Linh is 27 years old. What does this query return? Type the result.',
+          code: ['SELECT age', 'FROM campers', "WHERE name = 'Linh';"],
+          answer: '27',
+          explain: "The condition keeps only the row where the name is the text `'Linh'`. `SELECT age` then shows the age from that row.",
+        },
+        {
           kind: 'fill',
           prompt: 'Complete the query so it returns the names of the campers who do **not** live in Helsinki.',
           code: ['SELECT name', 'FROM campers', "WHERE town ___ 'Helsinki';"],
@@ -247,6 +278,16 @@ export default {
             'One of the six comparison signs means "not equal to". It is made of two signs that you know, written side by side.',
           ],
           explain: '`<>` means not equal to. The condition is true for every camper whose town is not Helsinki, so those rows are kept.',
+        },
+        {
+          id: 'x2',
+          kind: 'spot',
+          prompt: 'This query should return the names of the three campers from Helsinki. It runs, but it returns no rows. Tap the line with the bug.',
+          code: ['SELECT name', 'FROM campers', "WHERE town = 'helsinki';"],
+          bugLine: 3,
+          fix: "WHERE town = 'Helsinki';",
+          expect: ['Aino', 'Noah', 'Elsa'],
+          explain: "In this database, text must match exactly, capital letters too. The town is stored as `Helsinki` with a capital H, so `'helsinki'` matches no row.",
         },
         {
           kind: 'order',
@@ -416,6 +457,14 @@ export default {
           explain: '`BETWEEN 45 AND 60` means the same as `price >= 45 AND price <= 60`. Both ends are included, so both products are kept.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'Mateo is 34, Zara is 41 and Elsa is 58. All the other campers are younger than 34. What does this query return? Type the result.',
+          code: ['SELECT name', 'FROM campers', 'WHERE age BETWEEN 35 AND 41;'],
+          answer: 'Zara',
+          explain: 'Both ends of the range are included, so Zara, who is exactly 41, is kept. Mateo is 34, below the lower end, and Elsa is above the upper end.',
+        },
+        {
           kind: 'spot',
           prompt: 'This query should return the names of the Food products that cost less than 5. It also returns Trail mix, which costs 5. Tap the line with the bug.',
           code: ['SELECT name', 'FROM products', "WHERE category = 'Food'", '  OR price < 5;'],
@@ -567,6 +616,14 @@ export default {
           text: '`LIMIT` keeps only the first rows of the result. It goes at the very end of the query. SQLite and many other databases use `LIMIT`. A few use a different word for the same job.\n\nTogether with `ORDER BY`, it answers questions such as "which 3 products cost the most?". Sort so that the rows you want are at the top, then cut off the rest.\n\nThe parts of a query always go in this order: `SELECT`, `FROM`, `WHERE`, `ORDER BY`, `LIMIT`.',
           code: ['SELECT name, price', 'FROM products', 'ORDER BY price DESC', 'LIMIT 3;'],
           result: { columns: ['name', 'price'], rows: [['Tent', 120], ['Sleeping bag', 60], ['Camp stove', 45]] },
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'The three oldest campers are Elsa (58), Zara (41) and Mateo (34). What does this query return? Type the result.',
+          code: ['SELECT name', 'FROM campers', 'ORDER BY age DESC', 'LIMIT 2;'],
+          answer: ['Elsa', 'Zara'],
+          explain: '`ORDER BY age DESC` puts the oldest camper at the top. `LIMIT 2` then keeps only the first two rows: Elsa and Zara.',
         },
         {
           kind: 'fill',

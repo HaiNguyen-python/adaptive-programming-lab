@@ -106,6 +106,19 @@ export default {
           explain: 'The parameter is called `pet`. There is no variable called `pets`, so JavaScript stops with a ReferenceError. Use the parameter name exactly.',
         },
         {
+          id: 'x1',
+          kind: 'order',
+          prompt: 'Put the lines in order: first define the function `wave`, then call it for `Sam` and then for `Ada`.',
+          lines: ['function wave(name) {', '  console.log(`Hi, ${name}!`);', '}', 'wave("Sam");', 'wave("Ada");'],
+          strict: true,
+          output: ['Hi, Sam!', 'Hi, Ada!'],
+          hints: [
+            'A definition starts with the keyword and ends with a closing curly brace. The body goes between them.',
+            'Write the whole definition first. The calls come after it, in the order the names should appear.',
+          ],
+          explain: 'The definition stores the block under the name `wave`. Each call below it runs the block once, and `name` holds the argument of that call.',
+        },
+        {
           kind: 'write',
           prompt: 'Write a function called `welcome` with one parameter, `name`. It prints `Welcome, ` followed by the name and `!`. Then call it two times, so the output is:\n\n`Welcome, Iris!`\n`Welcome, Tomas!`',
           starter: '',
@@ -251,6 +264,14 @@ export default {
           explain: '`return side * 4` gives back 12 for the call `fence(3)`, and that value is stored in `total`.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output.',
+          code: ['function square(n) {', '  return n * n;', '}', 'console.log(square(3) + square(4));'],
+          answer: '25',
+          explain: 'Each call stands for the value it returns: `square(3)` gives 9 and `square(4)` gives 16. Then 9 + 16 is 25.',
+        },
+        {
           kind: 'teach',
           title: 'return ends the function',
           text: 'When `return` runs, the function stops at once and gives back its value. Lines after it in the function do not run.\n\nThis is useful with `if`. Here children under 12 pay 5. For them, the function stops at the first `return`. Everyone else reaches the second `return` and pays 9.',
@@ -271,6 +292,19 @@ export default {
           fix: '  return a + b;',
           expect: '13',
           explain: 'The function works out the sum but never gives it back, so the call gives back `undefined`. `return a + b;` sends the value back to the call.',
+        },
+        {
+          id: 'x2',
+          kind: 'order',
+          prompt: 'Put the lines in order so the function adds a fee of `2` to a price, the result is stored, and the program prints `12`.',
+          lines: ['function addFee(price) {', '  return price + 2;', '}', 'const cost = addFee(10);', 'console.log(cost);'],
+          strict: true,
+          output: '12',
+          hints: [
+            'Write the whole function first: the line with the keyword, the body, and the closing brace.',
+            'After the function, call it and store the result. Which line can only run once `cost` exists?',
+          ],
+          explain: 'The function returns `price + 2`. The call `addFee(10)` gives back 12, which is stored in `cost` and then printed.',
         },
         {
           kind: 'write',
@@ -430,6 +464,14 @@ export default {
             { t: 'const isBig = n > 100;', why: 'This is not a function at all. It tries to compare `n` with 100 right away.' },
           ],
           explain: 'A single expression after the arrow is returned automatically, so `n > 100` gives back `true` or `false`.',
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output.',
+          code: ['const square = n => n * n;', 'const hi = () => "Hello";', 'console.log(square(6));', 'console.log(hi());'],
+          answer: ['36', 'Hello'],
+          explain: '`square` has one parameter without parentheses and returns 6 * 6. `hi` has no parameters, so it is called with empty parentheses and returns `"Hello"`.',
         },
         {
           kind: 'order',
@@ -631,6 +673,19 @@ export default {
           fix: '    sum += item.price;',
           expect: '12',
           explain: 'With `=`, each turn replaces `sum` with the current price, so only the last price is left. `+=` adds each price to what is already there.',
+        },
+        {
+          id: 'x1',
+          kind: 'order',
+          prompt: 'A cart with `3` or more items is a big cart. Put the lines in order so the program prints `2` and then `false`.',
+          lines: ['function itemCount(items) {', '  return items.length;', '}', 'const isBig = (list) => itemCount(list) >= 3;', 'const cart = [{ price: 2 }, { price: 5 }];', 'console.log(itemCount(cart));', 'console.log(isBig(cart));'],
+          strict: true,
+          output: ['2', 'false'],
+          hints: [
+            'Define the functions first, starting with the one that the other function uses. Then create the cart.',
+            'The prints come last. The number of items is printed before the answer to the big cart question.',
+          ],
+          explain: '`isBig` calls `itemCount`, so `itemCount` is defined first. The cart has 2 items, and `2 >= 3` is false.',
         },
         {
           kind: 'write',

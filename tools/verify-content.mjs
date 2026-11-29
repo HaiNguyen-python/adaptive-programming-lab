@@ -399,6 +399,11 @@ function verifyLesson(course, lesson) {
   if (lesson.goals.length < 1 || lesson.goals.length > 3) error(where, 'lesson needs 1 to 3 goals');
   lesson.goals.forEach((g) => checkText(where, 'goal', g, LIMITS.goal));
   const steps = lesson.steps;
+  const ownIds = steps.map((s) => s.id.slice(lesson.id.length + 1)).filter((id) => !/^s\d+$/.test(id));
+  ownIds.forEach((id, i) => {
+    if (!/^x\d+$/.test(id)) error(where, `step id "${id}" must look like "x1" (only steps added to an existing lesson get an id)`);
+    if (ownIds.indexOf(id) !== i) error(where, `step id "${id}" is used twice`);
+  });
   if (steps.length < 8 || steps.length > 14) warn(where, `lesson has ${steps.length} steps (aim for 9 to 12)`);
   if (steps.length && steps[0].kind !== 'teach') error(where, 'the first step must be a teach card');
   const items = steps.filter(isItem);

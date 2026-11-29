@@ -55,6 +55,15 @@ function play(session, state, now, rng, answer, log) {
 
 // ---------------------------------------------------------------- content helpers and grading
 
+test('steps added later keep the positional ids of the others', () => {
+  const meta = { id: 'python', lang: 'python', title: 'Python' };
+  const teach = { kind: 'teach', title: 't', text: 't' };
+  const item = { kind: 'mcq', prompt: 'p', options: [{ t: 'a', ok: true }, { t: 'b', why: 'w' }], explain: 'e' };
+  const raw = { units: [{ id: 'u', title: 'U', blurb: 'b', lessons: [{ id: 'py-demo', steps: [teach, { ...item, id: 'x1' }, item, item], pool: [] }] }] };
+  const c = normalizeCourse(meta, raw);
+  assert.deepEqual(c.byId['py-demo'].steps.map((s) => s.id), ['py-demo.s0', 'py-demo.x1', 'py-demo.s1', 'py-demo.s2']);
+});
+
 test('content helpers', () => {
   assert.equal(countBlanks('a ___ b ___'), 2);
   assert.equal(fillCode('print(___, ___)', ['1', '2']), 'print(1, 2)');

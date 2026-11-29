@@ -100,6 +100,14 @@ export default {
           answer: '4',
           explain: '`n` becomes 3, 6, 9 and then 12. That is 4 rounds. After the fourth round, 12 is not less than 10, so the loop stops.',
         },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this program print? Type the output.',
+          code: ['int n = 20;', 'while (n > 1) {', '    n = n / 2;', '}', 'printf("%d\\n", n);'],
+          answer: '1',
+          explain: 'Integer division halves `n` each round: 20, 10, 5, 2 (5 / 2 drops the .5) and then 1. Now `n > 1` is false, so the loop stops and prints 1.',
+        },
       ],
       worked: {
         title: 'Worked example: even numbers',
@@ -216,6 +224,14 @@ export default {
             'The last number printed is 20, so the block must still run when `i` is exactly 20.',
           ],
           explain: '`i` starts at 5 and grows by 5. `i <= 20` is still true for 20, so 20 is printed. Then `i` is 25 and the loop stops.',
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this program print? Type the output.',
+          code: ['for (int i = 1; i <= 10; i += 4) {', '    printf("%d ", i);', '}', 'printf("\\n");'],
+          answer: '1 5 9',
+          explain: '`i` starts at 1 and grows by 4: 1, 5, 9. The next value is 13, and `13 <= 10` is false, so the loop stops.',
         },
         {
           kind: 'spot',
@@ -375,6 +391,16 @@ export default {
           explain: '`*=` multiplies, and 0 times any number is 0. When you multiply, the accumulator must start at 1.',
         },
         {
+          id: 'x2',
+          kind: 'spot',
+          prompt: 'This program should count the numbers from 1 to 20 that can be divided by 5: 5, 10, 15 and 20. It should print `4`, but it prints `1`. Tap the line with the bug.',
+          code: ['int count = 0;', 'for (int i = 1; i <= 20; i++) {', '    if (i % 5 == 0) {', '        count = 1;', '    }', '}', 'printf("%d\\n", count);'],
+          bugLine: 4,
+          fix: '        count++;',
+          expect: '4',
+          explain: '`count = 1` puts 1 in the counter each time, so it never grows past 1. `count++` adds 1 to the value that is already there.',
+        },
+        {
           kind: 'teach',
           title: 'Stopping early with break',
           text: '`break` stops a loop at once, even when its condition is still true. The program goes on after the loop. Use it inside an `if`, when you have found what you are looking for.\n\nWith `break` you can even write `while (1)`. Its condition is always true, so only `break` stops it.',
@@ -409,6 +435,14 @@ export default {
             { t: 'After the loop', why: 'The loop adds to `total`, so `total` must exist before the loop starts.' },
           ],
           explain: 'The accumulator is created once before the loop, changed inside it, and used after it.',
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this program print? Type the output.',
+          code: ['int total = 0;', 'for (int i = 1; i <= 10; i++) {', '    total += i;', '    if (total >= 10) {', '        break;', '    }', '}', 'printf("%d\\n", total);'],
+          answer: '10',
+          explain: '`total` grows 1, 3, 6 and then 10. Now `total >= 10` is true, so `break` stops the loop at once and 10 is printed.',
         },
       ],
       worked: {

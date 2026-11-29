@@ -52,6 +52,13 @@ Every lesson has at least 5 practice items, including at least one `predict`, on
 `spot`, and one `write` (HTML & CSS lessons have no `predict`). Use 2 to 4 teach cards. Use a `trace` step
 where watching values change helps (loops, reassignment, function calls): Python and JavaScript only.
 
+### Adding steps to an existing lesson
+
+Step ids are positional (`py-print.s0`, `py-print.s1`, ...), and saved progress and study data refer to them. So
+never delete, move or reorder the steps of a lesson that learners may already have used. A step you add later gets
+its own `id` of the form `'x1'`, `'x2'`, ... (unique in the lesson): `{ id: 'x1', kind: 'spot', ... }`. Steps with
+an `id` do not shift the positional ids of the others. Pool items are never added, removed or reordered.
+
 ## 4. Text rules
 
 Text fields (`text`, `prompt`, `explain`, `why`, hints, goals, worked steps) support only:
@@ -310,7 +317,7 @@ mcq. Every lesson still needs `predict` and `fill` items, and an `order` or `spo
   behaviour. Do not print `sizeof` values or pointer addresses (they depend on the machine). Use `%d`, `%c`, `%s` and
   `%.2f`-style formats.
 - Teach the language as it is, for beginners: types matter (`int` division, `double`), every statement ends with
-  `;`, blocks use `{ }`, and in C text is an array of `char` ending in `' '`.
+  `;`, blocks use `{ }`, and in C text is an array of `char` ending in `'\0'`.
 
 ## 8. Checking your work
 

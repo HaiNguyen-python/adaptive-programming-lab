@@ -57,4 +57,13 @@ export const COURSES = [
     tagline: 'Close to the machine. See how computers really work.',
     load: () => import('./c/index.js'),
   },
+  {
+    id: 'ai',
+    title: 'AI Foundations',
+    lang: 'python',
+    glyph: 'AI',
+    accent: 'cyan',
+    tagline: 'How machines learn from data, built step by step in Python.',
+    load: () => import('./ai/index.js'),
+  },
 ];

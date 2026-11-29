@@ -43,6 +43,14 @@ export default {
           explain: 'A tuple is fixed. Giving an item a new value raises a `TypeError`, and the program stops before line 3.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the output.',
+          code: ['box = (2, 5, 3)', 'w, h, d = box', 'print(w * h * d)'],
+          answer: '30',
+          explain: 'Unpacking puts the items in order into the three names: `w` is 2, `h` is 5 and `d` is 3. Then 2 * 5 * 3 is 30.',
+        },
+        {
           kind: 'teach',
           title: 'A set keeps each value once',
           text: 'A **set** holds values with no repeats. It has no positions, so you cannot read `s[0]`. Make a set from a list with `set()`, and the repeats disappear.\n\n`len()` of a set counts the different values.',
@@ -226,6 +234,14 @@ export default {
           code: ['games = [', '    {"name": "Chess", "players": 2},', '    {"name": "Tag", "players": 6},', ']', 'for g in games:', '    if g["players"] > 4:', '        print(g["name"])'],
           answer: 'Tag',
           explain: 'The loop checks each game. Chess has 2 players, which is not more than 4. Tag has 6, so only `Tag` is printed.',
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the output.',
+          code: ['birds = [', '    {"kind": "owl", "n": 2},', '    {"kind": "jay", "n": 6},', '    {"kind": "wren", "n": 4},', ']', 'for b in birds:', '    if b["n"] > 3:', '        print(b["kind"])'],
+          answer: ['jay', 'wren'],
+          explain: 'In each turn, `b` is one whole dictionary. `b["n"]` reads its number. Only the jay (6) and the wren (4) have more than 3, so only their kinds are printed.',
         },
         {
           kind: 'teach',
@@ -582,6 +598,14 @@ export default {
           answer: "['Yui']",
           options: ["['Zed', 'Yui']", '[8]'],
           explain: 'Only Yui has more than 5 points, so only that name is kept. The list holds names, not points.',
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'Read from the outside in. What does this code print? Type the output.',
+          code: ['kids = [', '    {"name": "Al", "scores": [9, 7]},', '    {"name": "Bo", "scores": [5]},', ']', 'print(kids[0]["scores"][1])', 'print([k["scores"][0] for k in kids])'],
+          answer: ['7', '[9, 5]'],
+          explain: '`kids[0]` is Al, `["scores"]` is his list `[9, 7]`, and `[1]` is its second item, 7. The comprehension takes the first score of each student: 9 and 5.',
         },
         {
           kind: 'teach',

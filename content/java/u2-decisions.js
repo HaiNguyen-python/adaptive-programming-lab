@@ -56,6 +56,14 @@ export default {
           explain: '`>=` means "greater than or equal to", so it is `true` when the height is exactly 130. With `>` the camper would have to be taller than 130.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this program print? Type the output.',
+          code: ['int a = 4;', 'int b = 9;', 'System.out.println(a != b);', 'System.out.println(a >= b);'],
+          answer: ['true', 'false'],
+          explain: '4 and 9 are different, so `a != b` is `true`. 4 is not greater than or equal to 9, so `a >= b` is `false`.',
+        },
+        {
           kind: 'spot',
           prompt: 'This program should print `true`, because `points` is `5`. It does not compile. Tap the line with the bug.',
           code: ['int points = 5;', 'boolean won = points = 5;', 'System.out.println(won);'],
@@ -99,6 +107,19 @@ export default {
           fix: 'boolean match = word.equals("moon");',
           expect: 'true',
           explain: '`word` is built while the program runs, so it is a new String. `==` checks for the same String in memory and says `false`. `.equals` compares the letters.',
+        },
+        {
+          id: 'x2',
+          kind: 'order',
+          prompt: 'Put the lines in order so the program builds the word `sunny` and prints `true` because it matches. One line is not needed.',
+          lines: ['String start = "sun";', 'String word = start + "ny";', 'boolean same = word.equals("sunny");', 'System.out.println(same);'],
+          distractors: ['boolean same = word == "sunny";'],
+          output: 'true',
+          hints: [
+            'Each line uses a variable from the line before it, so a variable must be created before it is used.',
+            'Two lines create `same`. Only one of them compares the letters of two Strings.',
+          ],
+          explain: 'Each variable is created before it is used. `.equals` compares the letters, so `same` is `true`. With `==`, the built word would not count as the same String.',
         },
       ],
       worked: {
@@ -216,6 +237,14 @@ export default {
           explain: 'The condition is `false`, so the `else` block runs and shows `Silver`. The last line is outside both blocks and always runs.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this program print? Type the output.',
+          code: ['int battery = 15;', 'if (battery < 20) {', '    System.out.println("Charge me");', '} else {', '    System.out.println("All good");', '}', 'System.out.println("Battery: " + battery);'],
+          answer: ['Charge me', 'Battery: 15'],
+          explain: '`battery < 20` is `true`, so the first block runs and the `else` block is skipped. The last line is after both blocks, so it always runs.',
+        },
+        {
           kind: 'fill',
           prompt: 'Complete the code so campers aged 12 or more get `Big slide` and all other campers get `Small slide`.',
           code: ['int age = 9;', '___ (age >= 12) {', '    System.out.println("Big slide");', '} ___ {', '    System.out.println("Small slide");', '}'],
@@ -248,6 +277,16 @@ export default {
             'Each indented line belongs inside a block. Which message fits the case where `muffins > 0` is `true`, and which fits the other case?',
           ],
           explain: '`muffins > 0` is `false`, so the block with `Help yourself` is skipped. `Bake more` belongs in the `else` block, which runs when the condition is `false`.',
+        },
+        {
+          id: 'x2',
+          kind: 'spot',
+          prompt: 'A player wins with `10` points or more. This player has exactly `10` points, so the program should print `You win`. It prints `Try again`. Tap the line with the bug.',
+          code: ['int score = 10;', 'if (score > 10) {', '    System.out.println("You win");', '} else {', '    System.out.println("Try again");', '}'],
+          bugLine: 2,
+          fix: 'if (score >= 10) {',
+          expect: 'You win',
+          explain: '`score > 10` is `false` when the score is exactly 10. "10 or more" is written `score >= 10`.',
         },
       ],
       worked: {
@@ -359,6 +398,14 @@ export default {
           explain: '`||` gives `true` when at least one side is `true`. `drinks > 0` is `true`, so the result is `true`.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this program print? Type the output.',
+          code: ['int temp = 18;', 'boolean sunny = false;', 'System.out.println(temp > 15 && sunny);', 'System.out.println(temp > 15 || sunny);'],
+          answer: ['false', 'true'],
+          explain: '`temp > 15` is `true` and `sunny` is `false`. `&&` needs both sides, so it gives `false`. `||` needs only one, so it gives `true`.',
+        },
+        {
           kind: 'teach',
           title: 'Flip it with !',
           text: '`!` means "not". It flips a boolean: `!true` is `false`, and `!false` is `true`. Write it directly in front of the value.\n\nA `boolean` variable can be a condition by itself, or one side of `&&` or `||`.',
@@ -393,6 +440,16 @@ export default {
           fix: 'if (coins >= 10 && hasKey) {',
           expect: 'Chest stays shut',
           explain: 'With `||` the coins alone were enough to open the chest. `&&` needs both sides to be `true`, and `hasKey` is `false`.',
+        },
+        {
+          id: 'x2',
+          kind: 'spot',
+          prompt: 'You go outside only when it is **not** raining. It is raining, so this program should print `Stay in`, but it prints `Go outside`. Tap the line with the bug.',
+          code: ['boolean raining = true;', 'if (raining) {', '    System.out.println("Go outside");', '} else {', '    System.out.println("Stay in");', '}'],
+          bugLine: 2,
+          fix: 'if (!raining) {',
+          expect: 'Stay in',
+          explain: 'The condition was true when it rains, so the wrong block ran. `!raining` flips the boolean: it is `true` only when it is not raining.',
         },
         {
           kind: 'order',
@@ -536,6 +593,14 @@ export default {
           text: '`&&` and `||` help with extra rules. A student who gets at least `75` percent **and** handed in the homework earns a star.\n\nThis is a separate `if`, after the chain, so it is checked every time.',
           code: ['int percent = 84;', 'boolean homework = true;', 'if (percent >= 75 && homework) {', '    System.out.println("You earned a star");', '}'],
           output: 'You earned a star',
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this program print? Type the output.',
+          code: ['int percent = 70;', 'boolean homework = true;', 'if (percent >= 75 && homework) {', '    System.out.println("Star");', '} else {', '    System.out.println("No star yet");', '}'],
+          answer: 'No star yet',
+          explain: 'The homework is done, but 70 is less than 75. `&&` needs both sides to be `true`, so the `else` block runs.',
         },
         {
           kind: 'mcq',

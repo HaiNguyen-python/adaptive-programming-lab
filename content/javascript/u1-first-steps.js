@@ -30,6 +30,14 @@ export default {
           explain: '`console.log()` shows the text between the quotes. The quotes only mark where the string starts and ends, so they are not shown.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output.',
+          code: 'console.log("2 + 2");',
+          answer: '2 + 2',
+          explain: 'Everything between the quotes is a string, so JavaScript shows the characters exactly as they are typed. It does not do the math inside a string.',
+        },
+        {
           kind: 'fill',
           prompt: 'Complete the code so it shows `Lunch is ready!`',
           code: 'console.___("Lunch is ready!");',
@@ -233,6 +241,14 @@ export default {
           explain: 'The second line replaces the old value. A variable holds one value at a time.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output.',
+          code: ['let first = "red";', 'let second = first;', 'first = "blue";', 'console.log(second);'],
+          answer: 'red',
+          explain: 'The second line copies the value `red` into `second`. Giving `first` a new value later does not change `second`, which still holds `red`.',
+        },
+        {
           kind: 'teach',
           title: 'const: a value that stays',
           text: '`const` also declares a name for a value, but this value can never be replaced. A name declared with `const` is called a **constant**.\n\nIf a later line tries to give a constant a new value, the program stops with a **TypeError**. Use `const` for values that should stay the same, and `let` for values that will change.',
@@ -418,6 +434,22 @@ export default {
           output: ['3', '0', '1000'],
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output.',
+          code: 'console.log(17 % 5);',
+          answer: '2',
+          explain: '5 fits into 17 three times, which uses 15. That leaves 2, and `%` gives that remainder.',
+        },
+        {
+          id: 'x2',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output.',
+          code: 'console.log((2 + 3) ** 2);',
+          answer: '25',
+          explain: 'The parentheses happen first: 2 + 3 is 5. Then `5 ** 2` means 5 * 5, which is 25.',
+        },
+        {
           kind: 'fill',
           prompt: 'Each team needs 5 players, and 19 children want to play. Complete the code so it prints how many children are **left over** after making full teams.',
           code: 'console.log(19 ___ 5);',
@@ -569,6 +601,14 @@ export default {
           explain: 'One side of `+` is a string, so JavaScript turns `2` into `"2"` and joins: `"4"` followed by `"2"` makes `42`.',
         },
         {
+          id: 'x2',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output.',
+          code: 'console.log("Room " + 4 + 1);',
+          answer: 'Room 41',
+          explain: '`+` works from left to right. `"Room " + 4` makes the string `"Room 4"`. Then a string plus `1` joins again, so the result is `Room 41`, not `Room 5`.',
+        },
+        {
           kind: 'fill',
           prompt: 'A sign shows the string `"7"`. Complete the code so the program adds `5` to it as a number and prints `12`.',
           code: ['const sign = "7";', 'console.log(___(sign) + 5);'],
@@ -622,6 +662,19 @@ export default {
           fix: 'console.log(`Good dog, ${dog}!`);',
           expect: 'Good dog, Miso!',
           explain: '`${ }` only works inside a template literal, which is written between backticks. Inside normal quotes, the characters are shown exactly as they are typed.',
+        },
+        {
+          id: 'x1',
+          kind: 'order',
+          prompt: 'Put the lines in order so the program prints `3 kiwis in the box`.',
+          lines: ['const fruit = "kiwi";', 'const count = 3;', 'const text = `${count} ${fruit}s in the box`;', 'console.log(text);'],
+          alt: [[1, 0, 2, 3]],
+          output: '3 kiwis in the box',
+          hints: [
+            'A constant must be declared before another line uses its value.',
+            'The template literal uses two constants, so it comes after both of them. Which line can only run at the very end?',
+          ],
+          explain: 'The template literal needs `fruit` and `count`, so they are declared first, in either order. The print comes last, after `text` exists.',
         },
         {
           kind: 'write',

@@ -64,6 +64,14 @@ export default {
           output: ["{ name: 'Kit', age: 4 }", "{ name: 'Kit', age: 3 }"],
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output.',
+          code: ['const base = { hp: 5, mp: 2 };', 'const next = { hp: 9, ...base };', 'console.log(next.hp);'],
+          answer: '5',
+          explain: 'Here `hp: 9` is written first, and the spread comes after it. The spread copies `hp: 5` from `base`, and the later one wins, so `next.hp` is 5.',
+        },
+        {
           kind: 'fill',
           prompt: 'Complete the code so `bigger` is a copy of `team` with `"Max"` added at the end. It must print `Ana, Ben, Max`.',
           code: ['const team = ["Ana", "Ben"];', 'const bigger = [___team, "Max"];', 'console.log(bigger.join(", "));'],
@@ -232,6 +240,14 @@ export default {
             { t: 'try', why: 'The try block starts to run, but it stops early when a line fails.' },
           ],
           explain: 'The finally block is always run at the end. The catch block is skipped when nothing fails.',
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output.',
+          code: ['try {', '  console.log("start");', '} catch (err) {', '  console.log("error");', '} finally {', '  console.log("end");', '}'],
+          answer: ['start', 'end'],
+          explain: 'Nothing in the try block fails, so the catch block is skipped. The finally block runs at the end in every case.',
         },
         {
           kind: 'fill',
@@ -583,6 +599,14 @@ export default {
             'The first blank keeps the items that pass a test. The second blank is the property of an array that holds its number of items.',
           ],
           explain: '`filter()` keeps the two to-dos that are not done. The new array has 2 items, so `left.length` is 2.',
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output.',
+          code: ['const todos = [', '  { text: "Walk", done: true },', '  { text: "Read", done: false },', '  { text: "Cook", done: false }', '];', 'const left = todos.filter((t) => !t.done);', 'console.log(left.map((t) => t.text).join(", "));'],
+          answer: 'Read, Cook',
+          explain: '`filter()` keeps the to-dos that are not done: Read and Cook. `map()` takes their text, and `join()` puts the two words in one line.',
         },
         {
           kind: 'order',

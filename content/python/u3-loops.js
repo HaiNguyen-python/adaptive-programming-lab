@@ -97,6 +97,14 @@ export default {
           explain: '`lap` stays 1, so `lap <= 5` is always `True`. A loop needs a line that changes the value in its condition, such as `lap += 1`.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'The print is after the loop. What does this code print? Type the output.',
+          code: ['fuel = 10', 'while fuel > 0:', '    fuel -= 4', 'print(fuel)'],
+          answer: '-2',
+          explain: '`fuel` goes 10, 6, 2. Then `2 > 0` is still `True`, so one more round makes it -2. Now `-2 > 0` is `False`, the loop stops, and the print shows -2.',
+        },
+        {
           kind: 'spot',
           prompt: 'This program should print the numbers `1` to `5`. But it stops after `4`. Tap the line with the bug.',
           code: ['n = 1', 'while n < 5:', '    print(n)', '    n += 1'],
@@ -469,6 +477,14 @@ export default {
           explain: 'The counter starts at 0 because nothing has been counted yet. `count += 1` adds 1 for each of 3, 6 and 9, so the result is 3.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'This loop adds the number itself, but only for some numbers. What does this code print? Type the output.',
+          code: ['total = 0', 'for n in range(1, 6):', '    if n % 2 == 0:', '        total += n', 'print(total)'],
+          answer: '6',
+          explain: 'Only the even numbers 2 and 4 pass the `if`. Each one is added to the total, so the result is 2 + 4, which is 6.',
+        },
+        {
           kind: 'spot',
           prompt: 'This program should add up `2 + 3 + 4` and print `9`. But it prints `4`. Tap the line with the bug.',
           code: ['total = 0', 'for n in range(2, 5):', '    total = n', 'print(total)'],
@@ -666,6 +682,18 @@ export default {
             { t: 'The order does not matter', why: 'A chain runs only its first true branch, so the order decides what 15 prints.' },
           ],
           explain: 'Only the first true branch of a chain runs. 15 passes all three checks, so the check for both must be first to print `FizzBuzz`.',
+        },
+        {
+          id: 'x1',
+          kind: 'order',
+          prompt: 'Put the lines in order so that `15` prints `FizzBuzz`.',
+          lines: ['n = 15', 'if n % 3 == 0 and n % 5 == 0:', '    print("FizzBuzz")', 'elif n % 3 == 0:', '    print("Fizz")'],
+          output: 'FizzBuzz',
+          hints: [
+            'A chain always starts with `if`. `elif` can only come after it.',
+            'Each print goes right under the check it belongs to. Which word belongs to the check that needs both tests?',
+          ],
+          explain: 'The chain starts with the check for both tests, so 15 prints `FizzBuzz` and the chain stops. The `elif` for 3 alone comes second.',
         },
         {
           kind: 'spot',

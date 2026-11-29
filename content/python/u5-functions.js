@@ -60,6 +60,14 @@ export default {
           explain: '`def` starts the definition. The parameter `guest` receives the argument of each call, so the f-string must use `{guest}`.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'Watch where the call is. What does this code print? Type the output.',
+          code: ['def beep():', '    print("beep")', '', 'print("start")', 'beep()', 'print("end")'],
+          answer: ['start', 'beep', 'end'],
+          explain: 'The definition only stores the function. Python prints `start` first. The call `beep()` then runs the body, and after the body Python goes on below the call and prints `end`.',
+        },
+        {
           kind: 'teach',
           title: 'More parameters, and where to define',
           text: 'A function can have several parameters, with commas between them. The arguments are matched by position: the first argument goes to the first parameter, and the second to the second.\n\nPython reads your program from top to bottom, so a function must be defined **before** the line that calls it. A call that comes too early stops with a NameError.',
@@ -274,6 +282,19 @@ export default {
           explain: '`return` hands back `price * count`, which is 12. The call `total_cost(3, 4)` runs the function, and its result is stored in `bill`.',
         },
         {
+          id: 'x1',
+          kind: 'order',
+          prompt: 'Put the lines in order so the program prints `5.0`. One line is not needed.',
+          lines: ['def half(n):', '    return n / 2', 'x = half(10)', 'print(x)'],
+          distractors: ['    print(n / 2)'],
+          output: '5.0',
+          hints: [
+            'The function must be defined before the line that calls it.',
+            'The result is stored in `x`, so the function must give the value back. Which line does that?',
+          ],
+          explain: 'The definition comes first. `return` hands 5.0 back to the call, so `x` gets 5.0 and is printed. A function that only prints would give back `None`.',
+        },
+        {
           kind: 'spot',
           prompt: 'This program should print only `Total: 15`. Instead it prints `15` and then `Total: None`. Tap the line with the bug.',
           code: ['def add_points(a, b):', '    print(a + b)', '', 'total = add_points(7, 8)', 'print(f"Total: {total}")'],
@@ -397,6 +418,14 @@ export default {
           answer: 'Hi, Ana',
           options: ['greeting, Ana', 'Hi, name'],
           explain: '`greeting` is global, so the function can read its value. `name` is the parameter, and it gets `"Ana"` from the call.',
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'The global changes before the call. What does this code print? Type the output.',
+          code: ['size = 2', '', 'def grow(n):', '    return n + size', '', 'size = 5', 'print(grow(1))'],
+          answer: '6',
+          explain: 'The body reads the global `size` when the function runs, not when it is defined. At the call, `size` is already 5, so the function returns 1 + 5.',
         },
         {
           kind: 'teach',
@@ -564,6 +593,14 @@ export default {
           explain: 'The loop checks the indexes 0, 1 and 2. The answers match at index 0 and at index 2, so those numbers are printed. Indexes start at 0.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the output.',
+          code: ['key = ["a", "c", "b"]', 'for i in range(len(key)):', '    print(f"{i}: {key[i]}")'],
+          answer: ['0: a', '1: c', '2: b'],
+          explain: '`len(key)` is 3, so `range(3)` gives the indexes 0, 1 and 2. In each turn, `key[i]` is the item at that index.',
+        },
+        {
           kind: 'teach',
           title: 'A function that counts',
           text: 'Now put the loop in a function. `count_correct` starts a count at 0, adds 1 for each match, and returns the count.\n\nThe `return` line lines up with `for`, not with the `if`. So it runs once, after the loop has finished.',
@@ -630,6 +667,14 @@ export default {
           answer: 'Good job',
           options: ['Keep trying', 'Perfect!'],
           explain: '2 is not equal to 4, so the first branch is skipped. Half of 4 is 2.0, and `2 >= 2.0` is True, so the function returns `Good job`.',
+        },
+        {
+          id: 'x2',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the output.',
+          code: ['def message(score, total):', '    if score == total:', '        return "Perfect!"', '    elif score >= total / 2:', '        return "Good job"', '    else:', '        return "Keep trying"', '', 'print(message(4, 4))', 'print(message(1, 3))'],
+          answer: ['Perfect!', 'Keep trying'],
+          explain: '4 is equal to 4, so the first call returns `Perfect!`. For the second call, half of 3 is 1.5, and `1 >= 1.5` is False, so the `else` branch returns `Keep trying`.',
         },
         {
           kind: 'order',

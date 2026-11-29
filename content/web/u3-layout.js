@@ -48,6 +48,17 @@ export default {
           explain: 'The title is information about the page, so it goes in the head. The browser shows it on the tab.',
         },
         {
+          id: 'x1',
+          kind: 'mcq',
+          prompt: 'Lina wants the words `Open every day` to appear on the page itself. Where does she write them?',
+          options: [
+            { t: 'Inside `<body>`, for example in a `<p>`', ok: true },
+            { t: 'Inside `<head>`', why: 'The head holds information about the page. The browser does not show it inside the page.' },
+            { t: 'Inside `<title>`', why: 'The title is shown on the browser tab, not on the page itself.' },
+          ],
+          explain: 'Everything the reader sees on the page goes in the body.',
+        },
+        {
           kind: 'order',
           prompt: 'Put the lines in order to make a full page with the title `Star Club` and the text `Look up!` in the body.',
           lines: ['<!DOCTYPE html>', '<html lang="en">', '  <head>', '    <title>Star Club</title>', '  </head>', '  <body>Look up!</body>', '</html>'],
@@ -227,6 +238,17 @@ export default {
           explain: 'The value is `flex`. The browser does not know `flexbox` as a value, so it skips the declaration and the gap does nothing.',
         },
         {
+          id: 'x1',
+          kind: 'mcq',
+          prompt: 'A flex parent has `gap: 20px;` and holds three paragraphs. How many gaps of 20px are there?',
+          options: [
+            { t: '2', ok: true },
+            { t: '3', why: '`gap` adds no space after the last child, only between children.' },
+            { t: '4', why: '`gap` adds no space before the first child or after the last one.' },
+          ],
+          explain: 'There is one gap between the first and second paragraph, and one between the second and third: two gaps.',
+        },
+        {
           kind: 'teach',
           title: 'Line them up',
           text: '`justify-content` moves the children along the row. By default they start on the left. `center` puts them in the middle, and `space-between` spreads them out to the two ends.\n\n`align-items` lines them up from top to bottom. `center` puts every child in the middle of the row, from top to bottom. Both properties go on the parent.',
@@ -393,6 +415,15 @@ export default {
           explain: 'The `placeholder` attribute shows example text until the reader types something.',
         },
         {
+          id: 'x1',
+          kind: 'spot',
+          prompt: 'The empty text box should show the light example text `Pet name`, but it stays blank. Tap the line with the bug.',
+          code: ['<h2>New pet</h2>', '<input type="text" placholder="Pet name">', '<button>Save</button>'],
+          bugLine: 2,
+          fix: '<input type="text" placeholder="Pet name">',
+          explain: 'The attribute is spelled `placeholder`. The browser does not know `placholder`, so it shows no example text.',
+        },
+        {
           kind: 'teach',
           title: 'Labels',
           text: 'A **label** says what a text box is for. Connect the two: give the input an `id`, and give the `<label>` a `for` attribute with the same name.\n\nNow screen readers read the label out when the box is chosen, and clicking the label puts the cursor in the box. Remember that an id must be unique on the page.',
@@ -427,6 +458,19 @@ export default {
           code: ['<style>', '  .go {', '    background-color: green;', '    color: white;', '    padding: 12px;', '    border-radius: 8px;', '    font-size: 18px;', '  }', '</style>', '<button class="go">Go!</button>'],
           preview: true,
           previewHeight: 90,
+        },
+        {
+          id: 'x2',
+          kind: 'fill',
+          prompt: 'Complete the rule so the `Buy` button has 10px of space inside it, around its text, and rounded corners.',
+          code: ['<style>', '  .buy {', '    ___: 10px;', '    ___: 6px;', '  }', '</style>', '<button class="buy">Buy</button>'],
+          blanks: ['padding', 'border-radius'],
+          bank: ['padding', 'border-radius', 'margin', 'gap'],
+          hints: [
+            'A button is a box. Think about the layers of the box model.',
+            'One blank is the space inside the box. The other is the property that rounds corners.',
+          ],
+          explain: '`padding` adds space inside the button around its text, and `border-radius` rounds its corners.',
         },
         {
           kind: 'order',
@@ -614,6 +658,18 @@ export default {
           code: ['<style>', '  .card {', '    display: flex; gap: 16px;', '    padding: 16px; border: 2px solid teal;', '  }', '</style>', '<div class="card">', '  <img src="assets/img/nova.svg" alt="Nova">', '  <div>', '    <h2>Nova</h2>', '    <p>I love camping.</p>', '    <a href="https://example.com">Say hi</a>', '  </div>', '</div>'],
           preview: true,
           previewHeight: 200,
+        },
+        {
+          id: 'x1',
+          kind: 'mcq',
+          prompt: 'Two declarations share one line. Which line is written correctly?',
+          mono: true,
+          options: [
+            { t: 'padding: 16px; border: 2px solid teal;', ok: true },
+            { t: 'padding: 16px border: 2px solid teal;', why: 'The first declaration has no semicolon, so the browser cannot tell where it ends and skips both.' },
+            { t: 'padding: 16px, border: 2px solid teal;', why: 'Declarations are separated by semicolons, not commas.' },
+          ],
+          explain: 'Each declaration ends with a semicolon, even when two of them share a line.',
         },
         {
           kind: 'write',

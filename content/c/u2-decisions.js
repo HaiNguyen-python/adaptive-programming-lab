@@ -63,6 +63,14 @@ export default {
           explain: '`>=` means "greater than or equal to", so it gives `1` when the points are exactly 50. With `>` the player would need more than 50.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this program print? Type the output.',
+          code: ['int apples = 9;', 'printf("%d\\n", apples >= 10);', 'printf("%d\\n", apples != 10);'],
+          answer: ['0', '1'],
+          explain: '9 is not 10 or more, so the first comparison is false, shown as `0`. 9 and 10 are different, so `!=` is true, shown as `1`.',
+        },
+        {
           kind: 'teach',
           title: 'The bool type',
           text: 'The header `stdbool.h` gives you the type **`bool`** and the words `true` and `false`. A `bool` variable can store the answer of a comparison. The app adds `#include <stdbool.h>` for you.\n\nWhen you print a `bool` with `%d`, you still see `1` or `0`.',
@@ -75,6 +83,19 @@ export default {
           answer: '1',
           options: ['0', 'true'],
           explain: '20 is less than 25, so `low` is true. Printed with `%d`, true is shown as `1`, not as the word.',
+        },
+        {
+          id: 'x2',
+          kind: 'order',
+          prompt: 'Put the lines in order so the program stores whether a 14-year-old is a teen (13 or older) and prints `1`. One line is not needed.',
+          lines: ['int age = 14;', 'bool is_teen = age >= 13;', 'printf("%d\\n", is_teen);'],
+          distractors: ['bool is_teen = age => 13;'],
+          output: '1',
+          hints: [
+            'A variable must be created before another line can use it.',
+            'Two lines create `is_teen`. Look at how the sign for "greater than or equal to" is written in each.',
+          ],
+          explain: '`age` comes first, then `is_teen` stores the answer of `age >= 13`, and `printf` shows it as `1`. The sign is written `>=`, with the `=` second.',
         },
         {
           kind: 'spot',
@@ -250,6 +271,16 @@ export default {
           options: ['All good', 'Charge me\nAll good'],
           explain: '15 is less than 20, so the first block runs. The `else` block is then skipped.',
         },
+        {
+          id: 'x1',
+          kind: 'spot',
+          prompt: 'Riders aged `12` or older get the big ride. This rider is exactly `12`, so the program should print `Big ride`. It prints `Small ride`. Tap the line with the bug.',
+          code: ['int age = 12;', 'if (age > 12) {', '    printf("Big ride\\n");', '} else {', '    printf("Small ride\\n");', '}'],
+          bugLine: 2,
+          fix: 'if (age >= 12) {',
+          expect: 'Big ride',
+          explain: '`age > 12` is false when the age is exactly 12, so the `else` block ran. "12 or older" is written `age >= 12`.',
+        },
       ],
       worked: {
         title: 'Worked example: pass or not yet',
@@ -360,6 +391,14 @@ export default {
           explain: 'With `&&` both sides must be true. The age is fine but the height is not, so the `else` block runs.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this program print? Type the output.',
+          code: ['int age = 15;', 'printf("%d\\n", age > 12 && age < 20);', 'printf("%d\\n", age < 10 || age > 60);'],
+          answer: ['1', '0'],
+          explain: '15 is more than 12 and less than 20, so `&&` gives `1`. 15 is neither less than 10 nor more than 60, so both sides of `||` are false and it gives `0`.',
+        },
+        {
           kind: 'teach',
           title: 'Not',
           text: '`!` means **not**. It turns true into false and false into true. `!raining` is true when `raining` is false.',
@@ -381,6 +420,16 @@ export default {
           fix: 'if (map && torch) {',
           expect: 'Get ready',
           explain: '`||` is true when only one side is true. The rule needs both, so the condition must use `&&`.',
+        },
+        {
+          id: 'x2',
+          kind: 'spot',
+          prompt: 'You go outside only when it is **not** raining. It is raining, so this program should print `Stay in`, but it prints `Go outside`. Tap the line with the bug.',
+          code: ['bool raining = true;', 'if (raining) {', '    printf("Go outside\\n");', '} else {', '    printf("Stay in\\n");', '}'],
+          bugLine: 2,
+          fix: 'if (!raining) {',
+          expect: 'Stay in',
+          explain: 'The condition was true when it rains, so the wrong block ran. `!raining` turns true into false: it is true only when it is not raining.',
         },
         {
           kind: 'order',
@@ -523,6 +572,14 @@ export default {
           explain: 'With `&&` both parts must be true. There is no wind, so the kite block is skipped and the hat block runs.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'It is a windy day with 22 degrees. What does this program print? Type the output.',
+          code: ['int temp = 22;', 'bool windy = true;', 'if (temp > 25 && windy) {', '    printf("Fly a kite\\n");', '} else if (temp > 25) {', '    printf("Wear a hat\\n");', '} else {', '    printf("Wear a jacket\\n");', '}'],
+          answer: 'Wear a jacket',
+          explain: 'It is windy, but 22 is not over 25, so the `&&` condition is false. The second condition is false too, so the `else` block runs.',
+        },
+        {
           kind: 'spot',
           prompt: 'On a hot, windy day the kite rule should win, so the program should print `Fly a kite`. It prints `Wear a hat` instead. Tap the line with the bug.',
           code: ['int temp = 29;', 'bool windy = true;', 'if (temp > 25) {', '    printf("Wear a hat\\n");', '} else if (temp > 25 && windy) {', '    printf("Fly a kite\\n");', '}'],
@@ -552,6 +609,14 @@ export default {
             { t: 'Many different hot dry days', why: 'All these tests lead to the same block, so the other cases are never checked.' },
           ],
           explain: 'Each case is a different path through the program. Testing one value for each case checks every block.',
+        },
+        {
+          id: 'x2',
+          kind: 'predict',
+          prompt: 'What does this program print? Type the output.',
+          code: ['bool dark = true;', 'bool foggy = false;', 'if (!dark && !foggy) {', '    printf("Lights off\\n");', '} else {', '    printf("Lights on\\n");', '}'],
+          answer: 'Lights on',
+          explain: '`dark` is true, so `!dark` is false. `&&` needs both sides to be true, so the condition is false and the `else` block runs.',
         },
       ],
       worked: {

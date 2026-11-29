@@ -96,6 +96,14 @@ export default {
           ],
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the output.',
+          code: ['nums = [5, 6, 7]', 'nums[1] = nums[0] + nums[2]', 'print(nums)'],
+          answer: '[5, 12, 7]',
+          explain: 'Python first reads `nums[0]` and `nums[2]`, which are 5 and 7, and adds them. Then it stores 12 at index 1. The other items stay where they are.',
+        },
+        {
           kind: 'order',
           prompt: "Put the lines in order so the program prints `['kiwi', 'mango', 'pear']` and then `3`. One line is not needed.",
           lines: ['fruit = ["kiwi", "fig", "pear"]', 'fruit[1] = "mango"', 'print(fruit)', 'print(len(fruit))'],
@@ -254,6 +262,14 @@ export default {
           code: ['nums = [5, 9, 7]', 'top = nums.pop()', 'print(top)', 'print(len(nums))'],
           answer: ['7', '2'],
           explain: '`pop()` takes out the last item, 7, and gives it back, so `top` is 7. Two items are left in the list.',
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the output.',
+          code: ['cups = ["red", "blue", "green"]', 'cups.pop()', 'cups.append("pink")', 'print(len(cups))', 'print(cups[-1])'],
+          answer: ['3', 'pink'],
+          explain: '`pop()` takes out `green`, so 2 items are left. `append()` adds `pink` to the end, so the list has 3 items again, and the last one is `pink`.',
         },
         {
           kind: 'teach',
@@ -442,11 +458,27 @@ export default {
           explain: 'When `temp` is larger than `best`, it becomes the new `best`. After the loop has seen every item, `best` is 25.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'This loop looks for a different value. What does this code print? Type the output.',
+          code: ['temps = [12, 8, 15, 9]', 'low = temps[0]', 'for t in temps:', '    if t < low:', '        low = t', 'print(low)'],
+          answer: '8',
+          explain: 'The test uses `<`, so `low` changes only when an item is smaller than the smallest value so far. After the loop, `low` holds the smallest item, 8.',
+        },
+        {
           kind: 'teach',
           title: 'Build a new list',
           text: 'A loop can fill a new list. Start with an **empty list**, written `[]`. In the loop, use `append()` to add what you want to keep.\n\nBelow, the loop adds a changed copy of every item. If you put an `if` before the `append()`, the new list keeps only some of the items.',
           code: ['sizes = [5, 8, 2]', 'doubled = []', 'for size in sizes:', '    doubled.append(size * 2)', 'print(doubled)'],
           output: '[10, 16, 4]',
+        },
+        {
+          id: 'x2',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the output.',
+          code: ['scores = [4, 9, 6, 2]', 'big = []', 'for s in scores:', '    if s > 5:', '        big.append(s)', 'print(big)'],
+          answer: '[9, 6]',
+          explain: 'Only 9 and 6 pass the test `s > 5`, so only they are added to the new list. They keep the order they had in `scores`.',
         },
         {
           kind: 'order',
@@ -608,6 +640,14 @@ export default {
           explain: 'The key is the string `"coins"`, with quotes. Without the quotes, Python would look for a variable called `coins`.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the output.',
+          code: ['votes = {"red": 2, "blue": 4}', 'votes["red"] += 3', 'votes["green"] = 1', 'print(len(votes))', 'print(votes["red"])'],
+          answer: ['3', '5'],
+          explain: '`"green"` is a new key, so the dictionary now has 3 pairs. `votes["red"] += 3` changes the value of `"red"` from 2 to 5.',
+        },
+        {
           kind: 'teach',
           title: 'Check a key with in',
           text: 'Reading a key that is not in the dictionary stops the program with a **KeyError**.\n\nThe word `in` checks whether a key is there, and gives `True` or `False`. With a dictionary, `in` looks at the keys only, not at the values.',
@@ -630,6 +670,14 @@ export default {
           text: 'To visit every pair, loop over `.items()`. Write two loop variables with a comma between them. In each turn, the first variable gets the key and the second variable gets the value.\n\nThe pairs come in the order in which they were added.',
           code: ['ages = {"Mia": 9, "Leo": 12}', 'for name, age in ages.items():', '    print(f"{name} is {age}")'],
           output: ['Mia is 9', 'Leo is 12'],
+        },
+        {
+          id: 'x2',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the output.',
+          code: ['stock = {"nuts": 0, "figs": 6, "dates": 2}', 'for food, n in stock.items():', '    if n > 0:', '        print(food)'],
+          answer: ['figs', 'dates'],
+          explain: 'In each turn, `food` gets a key and `n` gets its value. Only the foods with a value above 0 are printed, in the order they were added.',
         },
         {
           kind: 'order',

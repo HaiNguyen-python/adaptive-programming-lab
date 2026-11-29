@@ -88,6 +88,15 @@ export default {
           explain: 'A declaration needs a colon between the property and the value. Without it, the browser skips the declaration.',
         },
         {
+          id: 'x1',
+          kind: 'spot',
+          prompt: 'The paragraph should have white text on a navy background, but neither color changes. Tap the line with the bug.',
+          code: ['<style>', '  p {', '    color: white', '    background-color: navy;', '  }', '</style>', '<p>Owl watch</p>'],
+          bugLine: 3,
+          fix: '    color: white;',
+          explain: 'Each declaration ends with a semicolon. Without it, the browser reads both lines as one long declaration that makes no sense, and it skips the whole thing.',
+        },
+        {
           kind: 'order',
           prompt: 'Put the lines in order to make every `<h2>` white on a green background.',
           lines: ['<style>', '  h2 {', '    color: white;', '    background-color: green;', '  }', '</style>'],
@@ -423,6 +432,19 @@ export default {
           explain: '`font-weight` controls how thick the letters are, and `normal` makes them regular.',
         },
         {
+          id: 'x1',
+          kind: 'fill',
+          prompt: 'Complete the rule so the paragraphs use the Georgia font, with a serif font as the backup, and have thick letters.',
+          code: ['<style>', '  p {', '    font-family: Georgia, ___;', '    font-weight: ___;', '  }', '</style>', '<p>Once upon a time</p>'],
+          blanks: ['serif', 'bold'],
+          bank: ['serif', 'bold', 'thick', 'big', 'backup'],
+          hints: [
+            'The backup font comes after the comma. Then you need a value that makes letters thick.',
+            'Look at the font teach card: it names three good backups and two values for `font-weight`.',
+          ],
+          explain: '`serif` is the backup font if Georgia is missing, and `font-weight: bold;` makes the letters thick.',
+        },
+        {
           kind: 'teach',
           title: 'Line up text',
           text: '`text-align` sets where the text sits in its line: `left`, `center` or `right`. Note the spelling: `center`, not `centre`.\n\nHeadings and paragraphs stretch across the whole width of the page, so their text can move from side to side inside them.',
@@ -620,6 +642,19 @@ export default {
             { t: '115px', why: 'Padding and border are on the left and on the right, so count each of them twice.' },
           ],
           explain: '100px of content, plus 10px of padding on each side, plus 5px of border on each side: 100 + 20 + 10 = 130px.',
+        },
+        {
+          id: 'x1',
+          kind: 'order',
+          prompt: 'Put the lines in order to give `.sign` a `2px solid red` border and 10px of margin. The two declarations may go in either order.',
+          lines: ['<style>', '  .sign {', '    border: 2px solid red;', '    margin: 10px;', '  }', '</style>'],
+          alt: [[0, 1, 3, 2, 4, 5]],
+          distractors: ['    border: 2px red;'],
+          hints: [
+            'The style block wraps the rule. The rule opens with its selector and `{` and closes with `}`.',
+            'A border needs three values: a width, a style and a color.',
+          ],
+          explain: 'The `.sign` rule sits inside `<style>`. Its border has a width, a style and a color, so the browser draws the line.',
         },
         {
           kind: 'fill',

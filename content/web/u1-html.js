@@ -69,6 +69,17 @@ export default {
           explain: 'There is one heading element and two paragraph elements: three elements in total.',
         },
         {
+          id: 'x1',
+          kind: 'mcq',
+          prompt: 'In the element `<p>Drums at noon</p>`, which part is the content?',
+          options: [
+            { t: '`Drums at noon`', ok: true },
+            { t: '`<p>`', why: 'This is the opening tag. It marks where the element starts.' },
+            { t: '`</p>`', why: 'This is the closing tag. It marks where the element ends.' },
+          ],
+          explain: 'The content is what sits between the opening tag and the closing tag. It is the text the browser shows.',
+        },
+        {
           kind: 'order',
           prompt: 'Put the lines in order: first the heading `Weather`, then a paragraph that says `Sunny and warm.`, written over three lines.',
           lines: ['<h1>Weather</h1>', '<p>', '  Sunny and warm.', '</p>'],
@@ -241,6 +252,15 @@ export default {
             'The second blank closes the element that the first blank opens. It needs a slash.',
           ],
           explain: '`<strong>` marks strong importance and is shown in bold. It closes with `</strong>`.',
+        },
+        {
+          id: 'x1',
+          kind: 'spot',
+          prompt: 'Only the word `wait` should be bold, but the rest of the sentence is bold too. Tap the line with the bug.',
+          code: ['<p>', '  Please <strong>wait<strong>', '  for the bus.', '</p>'],
+          bugLine: 2,
+          fix: '  Please <strong>wait</strong>',
+          explain: 'The second `<strong>` has no slash, so it opens a new element instead of closing the first one. Nothing ends the bold text, so the rest of the sentence is bold too.',
         },
         {
           kind: 'teach',
@@ -423,6 +443,17 @@ export default {
           previewHeight: 150,
         },
         {
+          id: 'x1',
+          kind: 'mcq',
+          prompt: 'The lantern picture is a link to a page about night walks. Which `alt` text is best?',
+          options: [
+            { t: 'Lantern: go to the night walks page', ok: true },
+            { t: 'A picture of a lantern', why: 'A screen reader already says that it is an image, and this text does not say where the link goes.' },
+            { t: 'lantern.svg', why: 'A file name does not describe the picture, and it does not say where the link goes.' },
+          ],
+          explain: 'Good `alt` text says what the picture shows in a few words. When the picture is a link, it also says where the link goes.',
+        },
+        {
           kind: 'order',
           prompt: 'Put the lines in order to make a paragraph that starts with `See` and has a link with the text `our map` inside it.',
           lines: ['<p>See', '  <a href="https://example.com">', '    our map', '  </a>', '</p>'],
@@ -595,6 +626,18 @@ export default {
           code: ['<ul>', '  <li>Fruit', '    <ul>', '      <li>Apples</li>', '      <li>Pears</li>', '    </ul>', '  </li>', '  <li>Snacks</li>', '</ul>'],
           preview: true,
           previewHeight: 160,
+        },
+        {
+          id: 'x1',
+          kind: 'mcq',
+          prompt: 'How many items does the outer list have? Count only the items directly inside the outer `<ul>`.',
+          code: ['<ul>', '  <li>Games', '    <ul>', '      <li>Chess</li>', '      <li>Cards</li>', '    </ul>', '  </li>', '  <li>Music</li>', '</ul>'],
+          options: [
+            { t: '2', ok: true },
+            { t: '4', why: '`Chess` and `Cards` belong to the inner list inside `Games`, not to the outer list.' },
+            { t: '3', why: 'The inner `<ul>` is not an item. It sits inside the `Games` item.' },
+          ],
+          explain: 'The outer list has two items, `Games` and `Music`. The inner list with two more items sits inside `Games`.',
         },
         {
           kind: 'spot',

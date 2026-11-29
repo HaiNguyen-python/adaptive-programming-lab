@@ -108,6 +108,14 @@ export default {
           ],
           explain: 'You need lowercase `printf`, the text and `\\n` inside quotes, and a semicolon at the end.',
         },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this program print? Type the output.',
+          code: ['printf("A");', 'printf("B\\n");', 'printf("C\\n");'],
+          answer: ['AB', 'C'],
+          explain: 'The first `printf` has no `\\n`, so `B` comes right after `A`. The `\\n` after `B` starts a new line, so `C` is on the second line.',
+        },
       ],
       worked: {
         title: 'Worked example: a door sign',
@@ -238,6 +246,14 @@ export default {
             'A `char` and an `int` each have their own `%` code. Match each gap to the type of its value.',
           ],
           explain: '`row` is a `char`, so its gap needs `%c`. `seat` is an `int`, so its gap needs `%d`.',
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this program print? Type the output.',
+          code: ['char first = \'K\';', 'int age = 10;', 'printf("%c is %d\\n", first, age);'],
+          answer: 'K is 10',
+          explain: 'The `%` codes are replaced in order: `%c` by the first value, the `char` `K`, and `%d` by the second value, the `int` `10`.',
         },
         {
           kind: 'teach',
@@ -616,6 +632,14 @@ export default {
             'The number after the dot in the `%` code says how many digits come after the decimal point.',
           ],
           explain: '`%.2f` shows the `double` with two digits after the point, `2.40`, like a price.',
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this program print? Type the output.',
+          code: ['int apples = 3;', 'double price = 0.40;', 'double total = apples * price;', 'printf("%d apples: %.2f\\n", apples, total);'],
+          answer: '3 apples: 1.20',
+          explain: '`apples * price` mixes an `int` and a `double`, so the result keeps its decimals: 3 * 0.40 is 1.2. `%.2f` shows it as `1.20`.',
         },
       ],
       worked: {

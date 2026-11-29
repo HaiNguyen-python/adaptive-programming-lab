@@ -65,6 +65,14 @@ export default {
           explain: 'The first item is already a match, so the function returns 0 at once. It never looks at the second `3` at index 2.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'The target is in the list two times. What does this code print? Type the output.',
+          code: ['def find(items, target):', '    for i in range(len(items)):', '        if items[i] == target:', '            return i', '    return -1', '', 'print(find(["x", "y", "x"], "x"))', 'print(find([], "x"))'],
+          answer: ['0', '-1'],
+          explain: 'The first `x` is at index 0, and `return i` ends the function there, so the second `x` is never checked. An empty list gives the loop nothing to do, so the function returns -1.',
+        },
+        {
           kind: 'teach',
           title: 'Search with a test',
           text: 'The check inside the loop does not have to be `==`. Any condition works. This function finds the first number that is bigger than 10.\n\nThe pattern is the same: loop over the indexes, return `i` on a match, and return `-1` after the loop.',
@@ -228,6 +236,14 @@ export default {
           answer: '[3, 2, 1]',
           options: ['[1, 2, 3]', '[3, 1, 2]'],
           explain: '`sort(reverse=True)` puts the list in order from the largest to the smallest, and it changes `nums` itself.',
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the output.',
+          code: ['nums = [3, 8, 1]', 'top = sorted(nums, reverse=True)', 'print(top[0])', 'print(nums[0])'],
+          answer: ['8', '3'],
+          explain: '`sorted()` with `reverse=True` gives a new list with the largest first, so `top[0]` is 8. The original list does not change, so `nums[0]` is still 3.',
         },
         {
           kind: 'teach',
@@ -647,6 +663,19 @@ export default {
           fix: '        if n > 5:',
           expect: '2',
           explain: 'The number 5 is not bigger than 5, but `>=` counts it. The test must be `>`. A test with a value on the edge, like 5, finds this bug.',
+        },
+        {
+          id: 'x1',
+          kind: 'order',
+          prompt: 'Build the fixed version of the `average` function from the lesson, so the program prints `5.0`. One line has the old bug and is not needed.',
+          lines: ['def average(a, b):', '    result = (a + b) / 2', '    return result', 'print(average(4, 6))'],
+          distractors: ['    result = a + b / 2'],
+          output: '5.0',
+          hints: [
+            'Think about which happens first in each version of the `result` line: the addition or the division.',
+            'The two numbers must be added before the sum is divided. Parentheses decide what happens first.',
+          ],
+          explain: 'With parentheses, 4 + 6 is added first, and then 10 is divided by 2. Without them, only `b` is divided, which gives the wrong answer 7.0.',
         },
         {
           kind: 'fill',

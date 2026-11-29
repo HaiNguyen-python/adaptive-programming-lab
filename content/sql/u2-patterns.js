@@ -38,6 +38,14 @@ export default {
           explain: '`DISTINCT` is written right after `SELECT`. Three campers live in Helsinki and two in Turku, but each town is in the result only once.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'Three campers are younger than 20: Aino and Noah from Helsinki, and Kofi from Turku. What does this query return? Type the result.',
+          code: ['SELECT DISTINCT town', 'FROM campers', 'WHERE age < 20', 'ORDER BY town;'],
+          answer: ['Helsinki', 'Turku'],
+          explain: '`WHERE` keeps three rows with the towns Helsinki, Helsinki and Turku. `DISTINCT` shows each different town once, and `ORDER BY` sorts them from A to Z.',
+        },
+        {
           kind: 'teach',
           title: 'Search text with LIKE',
           text: "`=` finds text only when all of it matches. `LIKE` matches a **pattern**. In a pattern, `%` stands for any text of any length, even no text at all.\n\n`'C%'` matches text that starts with C, `'%s'` matches text that ends with s, and `'%oo%'` matches text with oo anywhere in it.\n\nIn the database used here, `LIKE` treats capital and small letters from A to Z as the same. Some other databases do not, so write the letters as they are stored.",
@@ -56,6 +64,14 @@ export default {
             'Think about where the `%` goes. It stands for the part of the name that can be anything.',
           ],
           explain: "In `'%s'`, the `%` stands for any text, and the s must be the last letter. Compass and Marshmallows are the only product names that end with s.",
+        },
+        {
+          id: 'x2',
+          kind: 'predict',
+          prompt: 'The campers are called Aino, Mateo, Linh, Noah, Zara, Kofi, Yuki and Elsa. What does this query return? Type the result.',
+          code: ['SELECT name', 'FROM campers', "WHERE name LIKE '%h'", 'ORDER BY name;'],
+          answer: ['Linh', 'Noah'],
+          explain: "In `'%h'`, the `%` stands for any text before the h, and nothing may come after it. Only Linh and Noah end with the letter h.",
         },
         {
           kind: 'teach',
@@ -418,6 +434,14 @@ export default {
           result: { columns: ['name', 'each'], rows: [['Flashlight', '5.0'], ['Lantern', 8.3]] },
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'A Compass costs 18. What does this query return? Type the result.',
+          code: ['SELECT ROUND(price / 7.0, 1)', 'FROM products', "WHERE name = 'Compass';"],
+          answer: '2.6',
+          explain: '`18 / 7.0` keeps the decimals and gives about 2.571. `ROUND(..., 1)` keeps 1 decimal place, and 2.571 rounds up to 2.6.',
+        },
+        {
           kind: 'spot',
           prompt: 'This query should show half the price of the Camp stove, `22.5`, but it shows `22`. Tap the line with the bug.',
           code: ['SELECT name, price / 2 AS half', 'FROM products', "WHERE name = 'Camp stove';"],
@@ -587,6 +611,14 @@ export default {
             { t: 'LIMIT 2 ORDER BY cost DESC;', why: '`LIMIT` must be the last clause. In this order the query stops with an error.' },
           ],
           explain: 'First sort from the biggest to the smallest with `DESC`, then keep the first 2 rows with `LIMIT 2`.',
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'In the category Tools, Compass has 25 in stock and costs 18, Water bottle has 50 and costs 12, and Rope has 35 and costs 9. What does this query return? Type the result.',
+          code: ['SELECT name', 'FROM products', "WHERE category = 'Tools'", 'ORDER BY stock * price DESC', 'LIMIT 1;'],
+          answer: 'Water bottle',
+          explain: 'The stock is worth 450 for Compass, 600 for Water bottle and 315 for Rope. `DESC` puts the biggest worth first, and `LIMIT 1` keeps only that row.',
         },
         {
           kind: 'spot',

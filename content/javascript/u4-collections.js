@@ -73,6 +73,14 @@ export default {
           ],
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output.',
+          code: ['const nums = [3, 6, 9];', 'nums[1] = nums[0] + nums[2];', 'console.log(nums[1]);'],
+          answer: '12',
+          explain: 'The right side is worked out first: `nums[0]` is 3 and `nums[2]` is 9, so the sum is 12. That sum replaces the item at index 1.',
+        },
+        {
           kind: 'fill',
           prompt: 'Complete the code: change the second fruit to `"kiwi"`, then print it, then print the last fruit with the help of `.length`.',
           code: ['const fruits = ["plum", "pear", "lime"];', 'fruits[___] = "kiwi";', 'console.log(fruits[1]);', 'console.log(fruits[fruits.___ - 1]);'],
@@ -93,6 +101,18 @@ export default {
           fix: 'const last = planets[planets.length - 1];',
           expect: 'Last stop: Tali',
           explain: '`planets.length` is 3, but the indexes go from 0 to 2. Index 3 has no item, so you get `undefined`. The last item is at `planets.length - 1`.',
+        },
+        {
+          id: 'x2',
+          kind: 'order',
+          prompt: 'Put the lines in order: change the first car to `"pink"`, print the first car, and then print how many cars there are.',
+          lines: ['const cars = ["red", "blue", "gray"];', 'cars[0] = "pink";', 'console.log(cars[0]);', 'console.log(cars.length);'],
+          output: ['pink', '3'],
+          hints: [
+            'The array must exist before any line can change or read it.',
+            'The first car must be changed before it is printed. Which value is printed last?',
+          ],
+          explain: 'The array is created first. `cars[0] = "pink"` replaces `"red"`, so the next line prints `pink`. Changing an item does not change the number of items, which is still 3.',
         },
         {
           kind: 'write',
@@ -226,6 +246,14 @@ export default {
             { line: 6, vars: { queue: "[ 'Lee', 'Jon', 'Kim' ]", next: "'Ida'" }, out: "[ 'Lee', 'Jon', 'Kim' ]\n" },
             { line: 0, vars: { queue: "[ 'Lee', 'Jon', 'Kim' ]", next: "'Ida'" }, out: "[ 'Lee', 'Jon', 'Kim' ]\nIda\n" },
           ],
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output.',
+          code: ['const deck = ["A", "B", "C"];', 'deck.shift();', 'deck.push("D");', 'console.log(deck.length);', 'console.log(deck[0]);'],
+          answer: ['3', 'B'],
+          explain: '`shift()` removes `"A"` from the front, and `push()` adds `"D"` at the end. The array is now B, C, D: 3 items, and the first one is `B`.',
         },
         {
           kind: 'teach',
@@ -425,6 +453,14 @@ export default {
           explain: '`for (const name of names)` visits every name. `Bree` and `Dana` are longer than 3 letters, so `long++` runs twice.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output.',
+          code: ['const words = ["sun", "moon", "sky"];', 'let letters = 0;', 'for (const w of words) {', '  letters += w.length;', '}', 'console.log(letters);'],
+          answer: '10',
+          explain: 'On each turn `w` is one word, and `w.length` is its number of letters. The loop adds 3, 4 and 3, which makes 10.',
+        },
+        {
           kind: 'teach',
           title: 'Find the largest',
           text: 'To find the largest item, keep the best value so far in a variable. Start it with the first item, `jumps[0]`.\n\nThen compare every item with `best`. When an item is bigger, it becomes the new `best`.\n\nStarting with an item from the array means `best` is always one of the real values.',
@@ -606,6 +642,14 @@ export default {
           text: 'Objects can be items in an array. Then `pets[1]` is a whole object, and `pets[1].name` is one of its properties.\n\nA for...of loop gives you one object per turn, so you can read its properties inside the loop.',
           code: ['const pets = [', '  { name: "Tom", age: 2 },', '  { name: "Kit", age: 5 }', '];', 'console.log(pets[1].name);', 'for (const pet of pets) {', '  console.log(`${pet.name} is ${pet.age}`);', '}'],
           output: ['Kit', 'Tom is 2', 'Kit is 5'],
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output.',
+          code: ['const team = [', '  { name: "Ana", goals: 2 },', '  { name: "Ben", goals: 5 }', '];', 'console.log(team[0].name);', 'console.log(team.length);'],
+          answer: ['Ana', '2'],
+          explain: '`team[0]` is the first object, so `team[0].name` is `Ana`. The array holds two objects, so `team.length` is 2.',
         },
         {
           kind: 'order',

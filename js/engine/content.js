@@ -53,7 +53,10 @@ export function normalizeStep(raw, id, lesson, course, inPool) {
 export function normalizeLesson(raw, unit, course) {
   const lesson = { ...raw, unitId: unit.id, courseId: course.id, lang: course.lang };
   lesson.goals = [...(raw.goals || [])];
-  lesson.steps = (raw.steps || []).map((s, i) => normalizeStep(s, `${raw.id}.s${i}`, lesson, course, false));
+  // Step ids are positional (lesson.s0, lesson.s1, ...) so saved progress and study data stay comparable.
+  // Steps added to a lesson later carry their own `id` (for example 'x1') and do not shift the positional ids.
+  let pos = 0;
+  lesson.steps = (raw.steps || []).map((s) => normalizeStep(s, s.id ? `${raw.id}.${s.id}` : `${raw.id}.s${pos++}`, lesson, course, false));
   lesson.pool = (raw.pool || []).map((s, i) => normalizeStep(s, `${raw.id}.p${i}`, lesson, course, true));
   if (raw.worked) {
     lesson.worked = normBlocks({ ...raw.worked });

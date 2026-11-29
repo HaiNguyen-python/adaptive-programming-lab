@@ -50,6 +50,19 @@ export default {
           explain: 'A piece that stands on its own, like a story, is an `<article>`.',
         },
         {
+          id: 'x1',
+          kind: 'fill',
+          prompt: 'Complete the code. The short news story about the frog makes sense on its own.',
+          code: ['<main>', '  <___>', '    <h3>Frog jumps far</h3>', '    <p>It won the pond race.</p>', '  </___>', '</main>'],
+          blanks: ['article', '/article'],
+          bank: ['article', '/article', 'nav', '/nav', 'div'],
+          hints: [
+            'A piece that still makes sense on its own has its own element. The second blank closes it.',
+            'Think of the element for a piece you could copy to another site. The closing tag has a slash before the name.',
+          ],
+          explain: 'A story that stands on its own is an `<article>`, and it closes with `</article>`.',
+        },
+        {
           kind: 'fill',
           prompt: 'Complete the code. The links form the menu, and the heading starts a themed part of the page.',
           code: ['<___>', '  <a href="https://example.com">Maps</a>', '</nav>', '<___>', '  <h2>Trails</h2>', '</section>'],
@@ -64,7 +77,10 @@ export default {
         {
           kind: 'teach',
           title: 'Why meaning matters',
-          text: 'A `<div>` is a box with no meaning. It looks the same as `<nav>` unless you style it. A **screen reader** is a tool that reads a page aloud for people who cannot see it.\n\nWith meaningful elements a screen reader can say "navigation" and jump straight to it. Search tools also understand the page better.',
+          text: 'A `<div>` is a box with no meaning. The two menus below look exactly the same. A **screen reader** is a tool that reads a page aloud for people who cannot see it.\n\nOnly the `<nav>` tells it that the links are navigation, so it can say "navigation" and jump straight there. Search tools also understand the page better.',
+          code: ['<div>', '  <a href="https://example.com">Home</a>', '</div>', '<nav>', '  <a href="https://example.com">Home</a>', '</nav>'],
+          preview: true,
+          previewHeight: 90,
         },
         {
           kind: 'mcq',
@@ -217,6 +233,17 @@ export default {
           previewHeight: 100,
         },
         {
+          id: 'x1',
+          kind: 'mcq',
+          prompt: 'A box has `placeholder="Your city"` but no label. Why is that not enough?',
+          options: [
+            { t: 'The placeholder disappears when the reader starts typing.', ok: true },
+            { t: 'A placeholder makes the box accept only numbers.', why: 'A placeholder is only example text. The `type` attribute decides what the box accepts.' },
+            { t: 'A placeholder hides the box from everyone.', why: 'The box stays visible. The problem is that the hint goes away while typing.' },
+          ],
+          explain: 'Once the reader types, the placeholder is gone and nothing says what the box is for. A label stays and is read by screen readers.',
+        },
+        {
           kind: 'spot',
           prompt: 'A screen reader cannot tell what the box is for, because the label `for` value has a typo. Tap the line with the bug.',
           code: ['<label for="nicname">Nickname</label>', '<input type="text" id="nickname">'],
@@ -239,6 +266,18 @@ export default {
           bugLine: 2,
           fix: '<h2>Meals</h2>',
           explain: 'After `<h1>` the next level is `<h2>`. Skipping to `<h4>` breaks the outline of the page.',
+        },
+        {
+          id: 'x2',
+          kind: 'order',
+          prompt: 'Put the headings in order to make an outline: the page title `Camp Guide`, the section `Food`, the smaller part `Breakfast` inside it, then the section `Games`.',
+          lines: ['<h1>Camp Guide</h1>', '<h2>Food</h2>', '<h3>Breakfast</h3>', '<h2>Games</h2>'],
+          strict: true,
+          hints: [
+            'The outline starts with the page title, the only `<h1>`.',
+            'A smaller part sits right under the section it belongs to, before the next section starts.',
+          ],
+          explain: 'The `<h1>` title comes first. `Breakfast` is part of `Food`, so it follows `Food` and comes before the next `<h2>` section, `Games`.',
         },
         {
           kind: 'teach',
@@ -360,6 +399,18 @@ export default {
             { t: '<table>', why: 'A `<table>` is the whole table. It holds many rows.' },
           ],
           explain: 'A `<tr>` is a row. The cells of that row sit inside it.',
+        },
+        {
+          id: 'x1',
+          kind: 'mcq',
+          prompt: 'How many columns does this table show?',
+          code: ['<table>', '  <tr>', '    <td>Ice</td><td>Cold</td><td>Hard</td>', '  </tr>', '  <tr>', '    <td>Tea</td><td>Hot</td><td>Wet</td>', '  </tr>', '</table>'],
+          options: [
+            { t: '3', ok: true },
+            { t: '2', why: 'There are two `<tr>` rows. Columns come from the number of cells in each row.' },
+            { t: '6', why: 'Six is the number of cells in total. Each row has three cells, so there are three columns.' },
+          ],
+          explain: 'Each row holds three `<td>` cells, so the table has three columns and two rows.',
         },
         {
           kind: 'teach',
@@ -527,11 +578,10 @@ export default {
         {
           kind: 'mcq',
           prompt: 'Where do the picture and the schedule of the camp belong?',
-          mono: true,
           options: [
-            { t: 'Inside <main>', ok: true },
-            { t: 'Inside <footer>', why: 'The footer is the bottom area, for things like who made the page. The main content is not there.' },
-            { t: 'Inside <title>', why: 'The `<title>` only holds the name for the browser tab. It cannot hold a picture or a table.' },
+            { t: 'Inside `<main>`', ok: true },
+            { t: 'Inside `<footer>`', why: 'The footer is the bottom area, for things like who made the page. The main content is not there.' },
+            { t: 'Inside `<title>`', why: 'The `<title>` only holds the name for the browser tab. It cannot hold a picture or a table.' },
           ],
           explain: 'The main content of a page, like the picture and the schedule, belongs inside `<main>`.',
         },
@@ -592,6 +642,18 @@ export default {
             'The other property that sets a color changes the letters, not the area behind them.',
           ],
           explain: '`background-color` fills the area behind the text. `color` only changes the letters.',
+        },
+        {
+          id: 'x1',
+          kind: 'mcq',
+          prompt: 'Which style for the header cells is the easiest to read?',
+          mono: true,
+          options: [
+            { t: 'th { background-color: navy; color: white; }', ok: true },
+            { t: 'th { background-color: navy; color: black; }', why: 'Black and navy are both very dark, so the contrast is low.' },
+            { t: 'th { background-color: white; color: yellow; }', why: 'Yellow and white are both very light, so the contrast is low.' },
+          ],
+          explain: 'White text on a navy background has strong contrast, so the column names stand out.',
         },
         {
           kind: 'mcq',

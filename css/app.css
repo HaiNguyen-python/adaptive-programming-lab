@@ -1186,7 +1186,7 @@ body:has(.player) .tutor-fab, body:has(.player) .tutor-panel, body:has(.qf) .tut
 :root {
   --mint: #3ddc97; --mint-deep: #1fa66d; --mint-ink: #04140c;
   --violet: #8b7bff; --gold: #ffb547;
-  --lang-python: #4f8cff; --lang-js: #f7d046; --lang-sql: #2ee6b6; --lang-web: #ff5c8a; --lang-java: #ff8a3d; --lang-c: #9b8cff;
+  --lang-python: #4f8cff; --lang-js: #f7d046; --lang-sql: #2ee6b6; --lang-web: #ff5c8a; --lang-java: #ff8a3d; --lang-c: #9b8cff; --lang-ai: #38d4f5;
   --r-m: 12px; --r-l: 16px; --r-xl: 22px;
 }
 
@@ -1220,12 +1220,14 @@ body:has(.player) .tutor-fab, body:has(.player) .tutor-panel, body:has(.qf) .tut
 [data-accent="lingon"] { --accent: var(--lang-web); --accent-text: #c2185b; }
 [data-accent="orange"] { --accent: var(--lang-java); --accent-text: #c2410c; }
 [data-accent="violet"] { --accent: var(--lang-c); --accent-text: #5b4ad6; }
+[data-accent="cyan"] { --accent: var(--lang-ai); --accent-text: #0e7490; }
 [data-theme="night"] [data-accent="sky"] { --accent: var(--lang-python); --accent-ink: #0b0e1a; --accent-text: #8fb3ff; }
 [data-theme="night"] [data-accent="flame"] { --accent: var(--lang-js); --accent-ink: #0b0e1a; --accent-text: #f7d046; }
 [data-theme="night"] [data-accent="aurora"] { --accent: var(--lang-sql); --accent-ink: #0b0e1a; --accent-text: #2ee6b6; }
 [data-theme="night"] [data-accent="lingon"] { --accent: var(--lang-web); --accent-ink: #0b0e1a; --accent-text: #ff8fb0; }
 [data-theme="night"] [data-accent="orange"] { --accent: var(--lang-java); --accent-ink: #0b0e1a; --accent-text: #ffa86b; }
 [data-theme="night"] [data-accent="violet"] { --accent: var(--lang-c); --accent-ink: #0b0e1a; --accent-text: #b9adff; }
+[data-theme="night"] [data-accent="cyan"] { --accent: var(--lang-ai); --accent-ink: #0b0e1a; --accent-text: #7ee3f8; }
 
 body { background: var(--bg); }
 .main { background: radial-gradient(1200px 500px at 70% -200px, color-mix(in srgb, var(--violet) 12%, transparent), transparent 70%), var(--bg); }

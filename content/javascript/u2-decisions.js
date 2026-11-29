@@ -50,6 +50,14 @@ export default {
           output: ['true', 'false', 'false'],
         },
         {
+          id: 'x2',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output.',
+          code: ['const tickets = 10;', 'console.log(tickets <= 10);'],
+          answer: 'true',
+          explain: '`<=` means "less than or equal to". 10 is equal to 10, so the answer is `true`. With `<` it would be `false`.',
+        },
+        {
           kind: 'fill',
           prompt: 'A ride allows campers who are `130` cm tall **or taller**. Complete the check so it prints `true` for a camper who is exactly 130 cm tall.',
           code: ['const height = 130;', 'console.log(height ___ 130);'],
@@ -95,6 +103,19 @@ export default {
           expect: 'true',
           error: 'TypeError',
           explain: 'One `=` tries to store `5` in `points`. `points` is a constant, so the program stops with a TypeError. To compare, use `===`.',
+        },
+        {
+          id: 'x1',
+          kind: 'order',
+          prompt: 'Put the lines in order so the program stores the answer of a comparison and prints `true`.',
+          lines: ['const age = 11;', 'const limit = 10;', 'const oldEnough = age > limit;', 'console.log(oldEnough);'],
+          alt: [[1, 0, 2, 3]],
+          output: 'true',
+          hints: [
+            'A constant must be declared before another line can use it.',
+            'The comparison uses two constants, and the print uses the answer of the comparison. Which line must come last?',
+          ],
+          explain: '`age` and `limit` come first, in either order. Then `oldEnough` stores the boolean `true`, because 11 is greater than 10, and the last line prints it.',
         },
         {
           kind: 'write',
@@ -246,6 +267,14 @@ export default {
             { t: '`Gold`, `Silver` and then `Bye`', why: 'An `if` with `else` runs exactly one of its two blocks, never both.' },
           ],
           explain: 'The condition is `false`, so the `else` block runs and shows `Silver`. The last line is outside both blocks and always runs.',
+        },
+        {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output.',
+          code: ['const apples = 5;', 'if (apples > 5) {', '  console.log("Many");', '} else {', '  console.log("Some");', '}'],
+          answer: 'Some',
+          explain: '5 is not greater than 5, so `apples > 5` is `false` and the `else` block runs. Be careful with values that sit exactly on the limit.',
         },
         {
           kind: 'fill',
@@ -443,6 +472,14 @@ export default {
           explain: '`else if` links the second check to the first, so it is skipped once `Morning` is shown. A plain `if` would start a new, separate check and also show `Afternoon`.',
         },
         {
+          id: 'x2',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output.',
+          code: ['const tickets = 15;', 'if (tickets === 0) {', '  console.log("Sold out");', '} else if (tickets < 20) {', '  console.log("Almost gone");', '} else {', '  console.log("Plenty left");', '}'],
+          answer: 'Almost gone',
+          explain: '`tickets === 0` is `false`, so JavaScript checks the next condition. `tickets < 20` is `true` for 15, so `Almost gone` is shown and the chain ends.',
+        },
+        {
           kind: 'spot',
           prompt: 'A player with `10` coins or more, but fewer than `100`, should get `Small prize`. With `40` coins this program prints `No prize` instead. Tap the line with the bug.',
           code: ['const coins = 40;', 'if (coins >= 100) {', '  console.log("Big prize");', '} else if (coins <= 10) {', '  console.log("Small prize");', '} else {', '  console.log("No prize");', '}'],
@@ -450,6 +487,19 @@ export default {
           fix: '} else if (coins >= 10) {',
           expect: 'Small prize',
           explain: 'The second check used `<=`, which is `false` for 40 coins. With `>=` it is `true` for every player who has 10 coins or more and did not already get the big prize.',
+        },
+        {
+          id: 'x1',
+          kind: 'order',
+          prompt: 'A player with `10` points or more gets `Gold`, and a player with `5` or more gets `Silver`. Put the lines in order so a player with `7` points sees `Silver`.',
+          lines: ['const points = 7;', 'if (points >= 10) {', '  console.log("Gold");', '} else if (points >= 5) {', '  console.log("Silver");', '}'],
+          strict: true,
+          output: 'Silver',
+          hints: [
+            'The constant comes first. The chain starts with the check that the fewest values can pass.',
+            'Each message is indented and sits right below the condition it belongs to. Which condition is the one for `Gold`?',
+          ],
+          explain: 'The wide check `points >= 5` must come after `points >= 10`, or `Gold` could never be shown. For 7 points the first check is `false` and the second is `true`.',
         },
         {
           kind: 'write',
@@ -570,6 +620,14 @@ export default {
           explain: '`||` gives `true` when at least one side is `true`. `drinks > 0` is `true`, so the result is `true`.',
         },
         {
+          id: 'x1',
+          kind: 'predict',
+          prompt: 'What does this code print? Type the exact output.',
+          code: ['const tired = false;', 'const hungry = false;', 'console.log(tired || hungry);'],
+          answer: 'false',
+          explain: '`||` needs at least one `true` side. Both sides are `false` here, so the result is `false`.',
+        },
+        {
           kind: 'teach',
           title: 'Flip it with !',
           text: '`!` means "not". It flips a boolean: `!true` is `false`, and `!false` is `true`. Write it directly in front of the value.\n\nTo flip a whole comparison, put the comparison in parentheses first.',
@@ -610,6 +668,19 @@ export default {
           fix: 'if (coins >= 10 && hasKey) {',
           expect: 'Chest stays shut',
           explain: 'With `||` the coins alone were enough to open the chest. `&&` needs both sides to be `true`, and `hasKey` is `false`.',
+        },
+        {
+          id: 'x2',
+          kind: 'order',
+          prompt: 'The kids show is for children from `6` to `11` years old. Put the lines in order so the program prints `Kids show` for a 9-year-old.',
+          lines: ['const age = 9;', 'const child = age < 12;', 'if (child && age >= 6) {', '  console.log("Kids show");', '}'],
+          strict: true,
+          output: 'Kids show',
+          hints: [
+            'A constant must be declared before another line uses it. One constant is calculated from the other.',
+            'The `if` line opens a block. The indented line goes inside it, and the closing brace ends it.',
+          ],
+          explain: '`age` comes first, because `child` is worked out from it. Both sides of `&&` are `true` for 9, so the block runs and prints `Kids show`.',
         },
         {
           kind: 'write',

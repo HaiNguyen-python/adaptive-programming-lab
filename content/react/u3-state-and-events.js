@@ -429,12 +429,12 @@ export default {
         {
           kind: 'predict',
           prompt: 'You click `Left` once and `Right` three times. What does the paragraph show?',
-          code: ['import { useState } from "react";', '', 'function App() {', '  const [x, setX] = useState(5);', '  const left = () => setX((v) => v - 1);', '  const right = () => setX((v) => v + 1);', '  return (', '    <div>', '      <p>x = {x}</p>', '      <button onClick={left}>Left</button>', '      <button onClick={right}>Right</button>', '    </div>', '  );', '}'],
+          code: ['import { useState } from "react";', '', 'function App() {', '  const [pos, setPos] = useState(5);', '  const left = () => setPos((p) => p - 1);', '  const right = () => setPos((p) => p + 1);', '  return (', '    <div>', '      <p>Robot at {pos}</p>', '      <button onClick={left}>Left</button>', '      <button onClick={right}>Right</button>', '    </div>', '  );', '}'],
           actions: [{ click: 'button', nth: 0 }, { click: 'button', nth: 1 }, { click: 'button', nth: 1 }, { click: 'button', nth: 1 }],
           show: 'p',
-          answer: 'x = 7',
-          options: ['x = 8', 'x = 4', 'x = 5'],
-          explain: 'It starts at 5. Left gives 4, then three clicks on Right give 5, 6 and 7.',
+          answer: 'Robot at 7',
+          options: ['Robot at 8', 'Robot at 4', 'Robot at 5'],
+          explain: 'The robot starts at 5. Left moves it to 4, then three clicks on Right move it to 5, 6 and 7. Each updater starts from the latest value.',
         },
         {
           kind: 'predict',

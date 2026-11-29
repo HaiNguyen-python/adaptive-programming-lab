@@ -22,11 +22,13 @@ import { mountTutor } from './ui/tutor-chat.js';
 import { startBilling, access, onAccessChange } from './billing.js';
 import { proPage } from './ui/pro.js';
 import { confirmSheet, openSheet, toast } from './ui/common.js';
+import { syncLeague, leagueAvailable } from './leagues.js';
 
 const ROUTES = [
   { id: 'learn', label: 'Learn', icon: 'trail', page: learnPage },
   { id: 'review', label: 'Memory', icon: 'memory', page: reviewPage },
   { id: 'code', label: 'Code', icon: 'code', page: labPage },
+  { id: 'league', label: 'League', icon: 'trophy', page: (el) => import('./ui/league.js').then((m) => m.leaguePage(el)), when: leagueAvailable },
   { id: 'me', label: 'Me', icon: 'user', page: mePage },
   { id: 'settings', label: 'Settings', icon: 'settings', page: settingsPage },
 ];
@@ -43,8 +45,8 @@ function routeId() {
 }
 
 /** Pages outside the main navigation. Legal pages and help can be read before signing up (no app frame then). */
-const EXTRA_PAGES = ['selftest', 'researcher', 'method', 'pro', 'terms', 'privacy', 'contact', 'help', 'sheet', 'class'];
-const OPEN_PAGES = ['terms', 'privacy', 'contact', 'help'];
+const EXTRA_PAGES = ['selftest', 'researcher', 'method', 'pro', 'terms', 'privacy', 'contact', 'help', 'sheet', 'class', 'verify'];
+const OPEN_PAGES = ['terms', 'privacy', 'contact', 'help', 'verify'];
 
 function extraPage(id, el) {
   if (id === 'selftest') import('./ui/selftest.js').then((m) => m.selftestPage(el));
@@ -54,6 +56,7 @@ function extraPage(id, el) {
   else if (id === 'help') import('./ui/help.js').then((m) => m.helpPage(el));
   else if (id === 'sheet') import('./ui/sheet.js').then((m) => m.sheetPage(el));
   else if (id === 'class') import('./ui/classroom.js').then((m) => m.classPage(el));
+  else if (id === 'verify') import('./ui/certificate.js').then((m) => m.verifyPage(el));
   else import('./ui/legal.js').then((m) => m.legalPage(el, id));
 }
 
@@ -107,7 +110,7 @@ function render() {
   mainEl = h('main.main', { id: 'main' });
   const rail = h('nav.rail', { 'aria-label': 'Main' },
     h('a.brand', { href: '#/learn', 'aria-label': `${APP.name} home`, html: logoSvg() }, h('b', APP.short, h('span', APP.rest))),
-    ROUTES.map((r) => h(`a.rail-link${r.id === id ? '.is-on' : ''}`, { href: `#/${r.id}`, 'aria-current': r.id === id ? 'page' : null, html: iconSvg(r.icon) },
+    ROUTES.filter((r) => !r.when || r.when(state)).map((r) => h(`a.rail-link${r.id === id ? '.is-on' : ''}`, { href: `#/${r.id}`, 'aria-current': r.id === id ? 'page' : null, html: iconSvg(r.icon) },
       h('span', r.label),
       r.id === 'review' && due ? h('span.dot', { 'aria-label': `${due} memory checks ready` }, String(due)) : null)),
     access(state) === 'free' ? h(`a.rail-pro${id === 'pro' ? '.is-on' : ''}`, { href: '#/pro' }, h('span.pro-badge', 'PRO'), h('span', 'Try Pro free')) : null,
@@ -119,6 +122,8 @@ function render() {
   if (EXTRA_PAGES.includes(id)) extraPage(id, mainEl);
   else ROUTES.find((r) => r.id === id).page(mainEl);
   mainEl.scrollTop = scroll;
+  // Weekly league: send this week's XP in the background (at most once a minute; only when joined).
+  syncLeague(state, now()).catch(() => {});
 }
 
 async function boot() {

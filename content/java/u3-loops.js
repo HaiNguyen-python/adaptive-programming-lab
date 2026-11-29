@@ -25,9 +25,10 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['int n = 2;', 'while (n <= 4) {', '    System.out.println(n);', '    n = n + 1;', '}'],
+          prompt: 'A lift goes up from floor `2` to floor `4`. What does this program print?',
+          code: ['int floor = 2;', 'while (floor <= 4) {', '    System.out.println(floor);', '    floor = floor + 1;', '}'],
           answer: ['2', '3', '4'],
-          explain: '`n` starts at 2 and grows by 1 on every turn. When `n` is 5, `n <= 4` is `false` and the loop stops.',
+          explain: '`floor` starts at 2 and grows by 1 on every turn. When `floor` is 5, `floor <= 4` is `false` and the loop stops, so 5 is never printed.',
         },
         {
           kind: 'teach',
@@ -125,13 +126,13 @@ export default {
       pool: [
         {
           kind: 'predict',
-          code: ['int k = 5;', 'while (k <= 7) {', '    System.out.println(k);', '    k++;', '}'],
+          code: ['int seat = 5;', 'while (seat <= 7) {', '    System.out.println(seat);', '    seat++;', '}'],
           answer: ['5', '6', '7'],
-          explain: '`k` starts at 5 and grows by 1 on every turn. When `k` is 8, `k <= 7` is `false` and the loop stops.',
+          explain: '`seat` starts at 5 and grows by 1 on every turn. When `seat` is 8, `seat <= 7` is `false` and the loop stops.',
         },
         {
           kind: 'predict',
-          code: ['int x = 10;', 'while (x > 10) {', '    System.out.println("Inside");', '    x--;', '}', 'System.out.println("After");'],
+          code: ['int guests = 10;', 'while (guests > 10) {', '    System.out.println("Inside");', '    guests--;', '}', 'System.out.println("After");'],
           answer: 'After',
           options: ['Inside', '10'],
           explain: 'The condition is checked before the first turn. 10 is not greater than 10, so the block never runs and only `After` is printed.',
@@ -359,8 +360,8 @@ export default {
           mono: true,
           options: [
             { t: 'for (int i = 0; i < 3; i++)', ok: true },
-            { t: 'for (int i = 0; i <= 3; i++)', why: 'This runs for 0, 1, 2 and 3: four times.' },
-            { t: 'for (int i = 1; i < 3; i++)', why: 'This runs for 1 and 2 only: two times.' },
+            { t: 'for (int i = 0; i <= 3; i++)', why: '`<=` lets the counter reach 3 too, so this runs for 0, 1, 2 and 3: four times.' },
+            { t: 'for (int i = 1; i < 3; i++)', why: 'Starting at 1 instead of 0 loses a turn. This runs for 1 and 2 only: two times.' },
             { t: 'for (int i = 3; i < 0; i++)', why: '`3 < 0` is `false` from the start, so this loop never runs.' },
           ],
           explain: 'Starting at 0 and stopping before 3 gives the turns 0, 1 and 2: three turns.',
@@ -625,7 +626,7 @@ export default {
             { t: '5', ok: true },
             { t: '4', why: '4 * 3 is 12, and 12 is not **more** than 12. So the check is still `false` for 4.' },
             { t: '10', why: '`break` stops the loop at the first match, so the loop never reaches 10.' },
-            { t: '15', why: '`found` stores `n`, not `n * 3`.' },
+            { t: '15', why: '`found = n;` stores the counter, not the product `n * 3`. The 15 is only used in the check.' },
           ],
           explain: '5 is the first number where `n * 3` (15) is more than 12. It is stored, and `break` stops the loop.',
         },
@@ -787,7 +788,7 @@ export default {
             { t: 'n % 4 == 0', ok: true },
             { t: 'n / 4 == 0', why: 'Integer division gives 0 for small numbers like 1, 2 and 3. It does not check for a remainder.' },
             { t: 'n % 4 == 1', why: 'This is `true` when 1 is left over, so `n` cannot be divided by 4.' },
-            { t: 'n * 4 == 0', why: 'This is `true` only when `n` is 0.' },
+            { t: 'n * 4 == 0', why: 'Multiplying does not look for a remainder. `n * 4` is 0 only when `n` is 0, so this is `false` for 4, 8 or 12.' },
           ],
           explain: '`n % 4` is what is left over after dividing by 4. When it is 0, `n` can be divided by 4.',
         },

@@ -272,7 +272,7 @@ export default {
             { t: 'shift()', ok: true },
             { t: 'pop()', why: '`pop()` removes the last item, not the first one.' },
             { t: 'unshift()', why: '`unshift()` adds an item to the front. It does not remove one.' },
-            { t: 'push()', why: '`push()` adds an item to the end.' },
+            { t: 'push()', why: '`push()` adds an item to the end. It does not remove anything.' },
           ],
           explain: '`shift()` works at the front and removes. `pop()` works at the end and removes.',
         },
@@ -509,7 +509,7 @@ export default {
           options: [
             { t: '`"dog"`', ok: true },
             { t: '`1`', why: 'A for...of loop gives you the items themselves, not their index numbers.' },
-            { t: '`"cat"`', why: 'That is the value on the first turn.' },
+            { t: '`"cat"`', why: '`"cat"` is the first item, so that is the value on the first turn. Each new turn moves on to the next item.' },
             { t: 'The whole array', why: 'On each turn, `pet` holds one item, not the whole array.' },
           ],
           explain: 'On the first turn `pet` is `"cat"`, on the second turn `"dog"` and on the third turn `"hen"`.',
@@ -711,7 +711,7 @@ export default {
         {
           kind: 'teach',
           title: 'Values with names',
-          text: 'An **object** keeps values together, and each value has a name. Write it between curly braces `{ }`. Each `name: value` pair is a **property**.\n\nRead a property with a dot: `pet.name`.\n\nWhen you print a whole object, JavaScript shows it like this, with strings in single quotes.',
+          text: 'An **object** keeps values together, and each value has a name. Write it between curly braces `{ }`. Each `name: value` pair is a **property**. The name on the left is also called the **key**.\n\nRead a property with a dot: `pet.name`.\n\nWhen you print a whole object, JavaScript shows it like this, with strings in single quotes.',
           code: ['const pet = { name: "Rex", age: 3 };', 'console.log(pet.name);', 'console.log(pet);'],
           output: ['Rex', "{ name: 'Rex', age: 3 }"],
         },

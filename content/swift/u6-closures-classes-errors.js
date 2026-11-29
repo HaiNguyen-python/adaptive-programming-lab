@@ -367,9 +367,9 @@ export default {
         {
           kind: 'spot',
           prompt: 'A drum should say `boom`. This program does not compile. Tap the line with the bug.',
-          code: ['class Toy {', '    func noise() -> String { return "beep" }', '}', 'class Drum: Toy {', '    func noise() -> String { return "boom" }', '}', 'print(Drum().noise())'],
+          code: ['class Toy {', '    func say() -> String { return "beep" }', '}', 'class Drum: Toy {', '    func say() -> String { return "boom" }', '}', 'print(Drum().say())'],
           bugLine: 5,
-          fix: '    override func noise() -> String { "boom" }',
+          fix: '    override func say() -> String { return "boom" }',
           expect: 'boom',
           error: 'CompileError',
           explain: '`Drum` replaces a method it got from `Toy`. Swift wants you to say so with `override`.',

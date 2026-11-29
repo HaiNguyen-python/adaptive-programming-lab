@@ -359,9 +359,9 @@ export default {
         {
           kind: 'predict',
           prompt: 'What does this program print? Type the output.',
-          code: ['let a: Int = 8', 'var b = a', 'b = 3', 'print(a, b)'],
+          code: ['let baked: Int = 8', 'var left = baked', 'left = 3', 'print(baked, left)'],
           answer: '8 3',
-          explain: '`b` starts with the value of `a`, which is `8`. Then only `b` changes to `3`. `a` stays `8`.',
+          explain: '`left` starts with the value of `baked`, which is `8`. Then only `left` changes to `3`. `baked` stays `8`: changing one name does not change the other.',
         },
         {
           kind: 'fill',

@@ -1,18 +1,20 @@
 /** Numbers behind the progress charts on the Me page (pure, tested). */
-import { dayKey } from './engine/mastery.js';
+import { dayKey, daysLater } from './engine/mastery.js';
 
 const DAY = 86400000;
 
-/** XP per day for the last `weeks` weeks, as weeks of 7 days (Monday first), oldest week first. */
+/**
+ * XP per day for the last `weeks` weeks, as weeks of 7 days (Monday first), oldest week first.
+ * Days are stepped as local calendar days, so a summer-time change does not skip or repeat a day.
+ */
 export function activityWeeks(state, now, weeks = 16) {
-  const today = new Date(now);
-  const dow = (today.getDay() + 6) % 7; // Monday = 0
-  const start = now - (dow + (weeks - 1) * 7) * DAY;
+  const dow = (new Date(now).getDay() + 6) % 7; // Monday = 0
+  const first = -(dow + (weeks - 1) * 7);
   const out = [];
   for (let w = 0; w < weeks; w++) {
     const days = [];
     for (let d = 0; d < 7; d++) {
-      const t = start + (w * 7 + d) * DAY;
+      const t = daysLater(now, first + w * 7 + d);
       days.push({ key: dayKey(t), xp: t > now ? null : (state.days && state.days[dayKey(t)]) || 0 });
     }
     out.push(days);
@@ -31,12 +33,15 @@ export function keepLevels(state) {
   return out;
 }
 
-/** Share of questions answered right on the first try, per day for the last `days` days (null on days without any). */
+/**
+ * Share of questions answered right on the first try, per day for the last `days` days (null on days without any).
+ * Event times are real times; `shift` (the clock testing tool, in days) moves them onto the app clock of `now`.
+ */
 export function accuracyTrend(events, now, days = 14) {
   const per = new Map();
   for (const e of events || []) {
     if (e.type !== 'item_result' || e.skipped) continue;
-    const k = dayKey(e.t);
+    const k = dayKey(e.t + (e.shift || 0) * DAY);
     const v = per.get(k) || { right: 0, total: 0 };
     v.total += 1;
     if (e.firstTry) v.right += 1;
@@ -44,7 +49,7 @@ export function accuracyTrend(events, now, days = 14) {
   }
   const out = [];
   for (let i = days - 1; i >= 0; i--) {
-    const k = dayKey(now - i * DAY);
+    const k = dayKey(daysLater(now, -i));
     const v = per.get(k);
     out.push({ key: k, value: v && v.total ? v.right / v.total : null, total: v ? v.total : 0 });
   }

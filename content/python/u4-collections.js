@@ -487,7 +487,7 @@ export default {
           code: ['names = ["Ada", "Raj"]', 'for name in names:', '    print(f"Hi {name}")'],
           answer: ['Hi Ada', 'Hi Raj'],
           options: ['Hi name\nHi name', 'Hi Ada', "Hi ['Ada', 'Raj']"],
-          explain: 'The loop runs once for each item. `name` holds `Ada` in the first turn and `Raj` in the second turn.',
+          explain: 'The loop runs once for each item. `name` holds `Ada` in the first round and `Raj` in the second round.',
         },
         {
           kind: 'teach',
@@ -538,7 +538,7 @@ export default {
           output: '25',
           hints: [
             '`best` should always hold the largest value seen so far. When does it need to change?',
-            'The test asks whether the item of this turn beats `best`. If it does, that item is what `best` should hold from now on.',
+            'The test asks whether the item of this round beats `best`. If it does, that item is what `best` should hold from now on.',
           ],
           explain: 'When `temp` is larger than `best`, it becomes the new `best`. After the loop has seen every item, `best` is 25.',
         },
@@ -584,7 +584,7 @@ export default {
           bugLine: 4,
           fix: '    total += coin',
           expect: '18',
-          explain: '`total = coin` replaces the total in every turn, so only the last item is left. `total += coin` adds each item to what is already there.',
+          explain: '`total = coin` replaces the total in every round, so only the last item is left. `total += coin` adds each item to what is already there.',
         },
         {
           kind: 'write',
@@ -663,7 +663,7 @@ export default {
           kind: 'predict',
           code: ['sizes = [3, 22, 7]', 'for s in sizes:', '    print(s + 1)'],
           answer: ['4', '23', '8'],
-          explain: 'The loop visits the items in order: 3, 22, 7. Each turn prints the item plus 1.',
+          explain: 'The loop visits the items in order: 3, 22, 7. Each round prints the item plus 1.',
         },
         {
           kind: 'predict',
@@ -690,7 +690,7 @@ export default {
             { t: 'for name in range(crew):', why: '`range()` needs a number. To visit the items of a list, loop over the list itself.' },
             { t: 'for name of crew:', why: 'Python uses the word `in` in a `for` loop, not `of`.' },
           ],
-          explain: '`for name in crew:` gives `name` each item of `crew`, one per turn.',
+          explain: '`for name in crew:` gives `name` each item of `crew`, one per round.',
         },
         {
           kind: 'spot',
@@ -699,7 +699,7 @@ export default {
           bugLine: 5,
           fix: '        tall.append(h)',
           expect: '[135, 150]',
-          explain: 'Each turn should add the current item, `h`. Adding `heights` puts the whole list into `tall` again and again.',
+          explain: 'Each round should add the current item, `h`. Adding `heights` puts the whole list into `tall` again and again.',
         },
       ],
     },
@@ -794,7 +794,7 @@ export default {
         {
           kind: 'teach',
           title: 'Loop over the pairs',
-          text: 'To visit every pair, loop over `.items()`. Write two loop variables with a comma between them. In each turn, the first variable gets the key and the second variable gets the value.\n\nThe pairs come in the order in which they were added.',
+          text: 'To visit every pair, loop over `.items()`. Write two loop variables with a comma between them. In each round, the first variable gets the key and the second variable gets the value.\n\nThe pairs come in the order in which they were added.',
           code: ['ages = {"Mia": 9, "Leo": 12}', 'for name, age in ages.items():', '    print(f"{name} is {age}")'],
           output: ['Mia is 9', 'Leo is 12'],
         },
@@ -804,7 +804,7 @@ export default {
           prompt: 'What does this code print? Type the output.',
           code: ['stock = {"nuts": 0, "figs": 6, "dates": 2}', 'for food, n in stock.items():', '    if n > 0:', '        print(food)'],
           answer: ['figs', 'dates'],
-          explain: 'In each turn, `food` gets a key and `n` gets its value. Only the foods with a value above 0 are printed, in the order they were added.',
+          explain: 'In each round, `food` gets a key and `n` gets its value. Only the foods with a value above 0 are printed, in the order they were added.',
         },
         {
           kind: 'order',
@@ -839,7 +839,7 @@ export default {
           { label: 'Store the pairs', text: 'The names are the keys and the numbers are the values.', code: 'books = {"Omar": 2, "Ines": 5}' },
           { label: 'Update a value that is already there', text: '`+=` adds to the number stored under the key `"Omar"`.', code: 'books["Omar"] += 3' },
           { label: 'Add a new pair', text: '`"Tia"` is a new key, so this line adds a pair.', code: 'books["Tia"] = 1' },
-          { label: 'Print every pair', text: '`.items()` gives the key and the value of one pair in each turn.', code: ['for reader, count in books.items():', '    print(f"{reader}: {count}")'] },
+          { label: 'Print every pair', text: '`.items()` gives the key and the value of one pair in each round.', code: ['for reader, count in books.items():', '    print(f"{reader}: {count}")'] },
         ],
         code: ['books = {"Omar": 2, "Ines": 5}', 'books["Omar"] += 3', 'books["Tia"] = 1', 'for reader, count in books.items():', '    print(f"{reader}: {count}")'],
         output: ['Omar: 5', 'Ines: 5', 'Tia: 1'],
@@ -865,7 +865,7 @@ export default {
           blanks: ['items'],
           bank: ['items', 'item', 'pairs', 'values'],
           output: ['tea costs 2', 'juice costs 3'],
-          explain: '`.items()` gives every pair. In each turn, `drink` gets the key and `price` gets the value.',
+          explain: '`.items()` gives every pair. In each round, `drink` gets the key and `price` gets the value.',
         },
         {
           kind: 'mcq',

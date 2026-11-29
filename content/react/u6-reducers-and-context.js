@@ -334,10 +334,10 @@ export default {
           strict: true,
           norun: true,
           hints: [
-            'Names from `"react"` must be imported before anything uses them.',
-            'The context is made once, outside the component. The component reads it with a hook.',
+            'A component can only read a context that already exists.',
+            'The context is made once, outside any component. Inside `App`, the hook call comes before the `return` that uses its value.',
           ],
-          explain: 'The import comes first. The context is created at the top level, and the component reads it. No Provider is above it, so it gets the default.',
+          explain: 'The context is created once at the top level. `App` then reads it with `useContext` and shows it. No Provider is above `App`, so it gets the default, `cat`.',
         },
         {
           kind: 'spot',
@@ -537,7 +537,7 @@ export default {
             'The logic for counting is already written in a function above `App`.',
             'Call the custom hook by its full name, with the start value in the parentheses.',
           ],
-          explain: '`useCounter(10)` creates the state and returns `[n, add]`. `useState(10)` would give a setter that needs an argument, so the click would not add 1.',
+          explain: '`useCounter(10)` creates the state and returns `[n, add]`. `useState(10)` would give a plain setter: the click would pass it the click event instead of adding 1.',
         },
         {
           kind: 'teach',

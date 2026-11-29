@@ -97,7 +97,7 @@ export function weekReport(state, now) {
     let xp = 0;
     let days = 0;
     for (let o = fromOffset; o < toOffset; o++) { const v = state.days[dayKey(daysLater(now, o))] || 0; xp += v; if (v > 0) days++; }
-    const lessons = Object.values(state.lessons).filter((l) => l && l.done && l.done >= from && l.done < to).length;
+    const lessons = Object.values(state.lessons).filter((l) => l && l.done && !l.testedOut && l.done >= from && l.done < to).length;
     let checks = 0;
     for (const c of Object.values(state.concepts)) for (const k of (c && c.checks) || []) if (k.ok && (k.role === 'memory' || k.role === 'warmup') && k.t >= from && k.t < to) checks++;
     return { xp, days, lessons, checks };
@@ -121,6 +121,14 @@ export const BADGES = [
   { id: 'trail-blazer', name: 'Trail blazer', how: 'Finish a whole course.', icon: 'trophy' },
   { id: 'two-trails', name: 'Two trails', how: 'Finish lessons in two different courses.', icon: 'paths' },
   { id: 'tinkerer', name: 'Tinkerer', how: 'Run your own code 10 times in the playground.', icon: 'wrench' },
+  { id: 'daily-first', name: 'Daily habit', how: 'Solve a daily challenge.', icon: 'calendar' },
+  { id: 'daily-7', name: 'Seven sunrises', how: 'Solve the daily challenge 7 days in a row.', icon: 'calendar' },
+  { id: 'fixer', name: 'Fixer', how: 'Clear 10 questions from your mistake notebook.', icon: 'book' },
+  { id: 'builder', name: 'Builder', how: 'Finish a capstone project unit.', icon: 'code' },
+  { id: 'polyglot', name: 'Polyglot', how: 'Finish lessons in three different courses.', icon: 'paths' },
+  { id: 'fifty', name: 'Fifty lessons', how: 'Finish 50 lessons.', icon: 'award' },
+  { id: 'level-10', name: 'Level 10', how: 'Reach level 10.', icon: 'bolt' },
+  { id: 'climber', name: 'Climber', how: 'Move up a league.', icon: 'trophy' },
 ];
 
 /**
@@ -152,6 +160,14 @@ export function checkBadges(state, now, catalog = []) {
     'trail-blazer': catalog.some((course) => course.lessons.length && course.lessons.every((l) => done(l.id))),
     'two-trails': coursesTouched >= 2,
     tinkerer: c.runs >= 10,
+    'daily-first': !!(state.daily && state.daily.total >= 1),
+    'daily-7': !!(state.daily && state.daily.best >= 7),
+    fixer: (c.cleared || 0) >= 10,
+    builder: catalog.some((course) => course.units.some((u) => u.lessons.length && u.lessons.some((l) => /capstone/.test(l.id)) && u.lessons.every((l) => done(l.id)))),
+    polyglot: coursesTouched >= 3,
+    fifty: lessonsDone >= 50,
+    'level-10': levelInfo(state.xp).level >= 10,
+    climber: !!(state.league && state.league.promoted),
   };
   const fresh = [];
   for (const b of BADGES) {

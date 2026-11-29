@@ -277,7 +277,7 @@ export default {
         {
           kind: 'teach',
           title: 'Every value has a type',
-          text: 'Every value has a **type**. `i32` is for whole numbers like `7`. `f64` is for numbers with a decimal point like `2.5`. `bool` is for `true` or `false`. Text in double quotes is a text type too.\n\nRust usually works out the type by itself. You can also write it after the name with a colon: `let age: i32 = 11;`.',
+          text: 'Every value has a **type**. `i32` is for whole numbers like `7`. `f64` is for numbers with a decimal point like `2.5`. `bool` is for `true` or `false`. Text in double quotes has a type of its own, which you will meet later.\n\nRust usually works out the type by itself. You can also write it after the name with a colon: `let age: i32 = 11;`.',
           code: ['let age: i32 = 11;', 'let height: f64 = 1.45;', 'let sunny: bool = true;', 'let name = "Lena";', 'println!("{} {}", name, age);', 'println!("{} {}", height, sunny);'],
           output: ['Lena 11', '1.45 true'],
         },
@@ -539,15 +539,15 @@ export default {
         },
         {
           kind: 'order',
-          prompt: 'Put the lines in order so the program prints `8`, the average of `7` and `9`.',
-          lines: ['let a = 7;', 'let b = 9;', 'let sum = a + b;', 'println!("{}", sum / 2);'],
+          prompt: 'Kemal scored `7` and `9` in two quizzes. Put the lines in order so the program prints his average, `8`.',
+          lines: ['let quiz1 = 7;', 'let quiz2 = 9;', 'let sum = quiz1 + quiz2;', 'println!("{}", sum / 2);'],
           alt: [[1, 0, 2, 3]],
           output: '8',
           hints: [
             'A variable must be created before a line can use it.',
             'The sum needs both numbers, and the print needs the sum.',
           ],
-          explain: '`a` and `b` must exist before `sum` is made, and `sum` must exist before it is printed. The order of `a` and `b` does not matter.',
+          explain: 'Both scores must exist before `sum` is made, and `sum` must exist before it is printed. The order of the two scores does not matter.',
         },
         {
           kind: 'predict',
@@ -649,10 +649,10 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'This program should print `8`, the average of `a` and `b`, but it prints `11`. Tap the line with the bug.',
-          code: ['let a = 6;', 'let b = 10;', 'println!("{}", a + b / 2);'],
+          prompt: 'It was 6 degrees in the morning and 10 at noon. This program should print the average, `8`, but it prints `11`. Tap the line with the bug.',
+          code: ['let morning = 6;', 'let noon = 10;', 'println!("{}", morning + noon / 2);'],
           bugLine: 3,
-          fix: 'println!("{}", (a + b) / 2);',
+          fix: 'println!("{}", (morning + noon) / 2);',
           expect: '8',
           explain: '`/` happens before `+`, so the code works out `6 + 5`. Parentheses make Rust add first: `(6 + 10) / 2` is `8`.',
         },

@@ -68,16 +68,16 @@ export default {
         {
           kind: 'teach',
           title: 'Point somewhere else',
-          text: 'Without the `*`, you change the pointer itself. `p = &b;` makes `p` point to `b` instead of `a`.\n\nWith the `*`, you change the value it points to. Keep the two apart: `p` is the address, `*p` is the value there.',
-          code: ['int a = 1;', 'int b = 7;', 'int *p = &a;', 'printf("%d\\n", *p);', 'p = &b;', 'printf("%d\\n", *p);'],
+          text: 'Without the `*`, you change the pointer itself. `p = &dogs;` makes `p` point to `dogs` instead of `cats`.\n\nWith the `*`, you change the value it points to. Keep the two apart: `p` is the address, `*p` is the value there.',
+          code: ['int cats = 1;', 'int dogs = 7;', 'int *p = &cats;', 'printf("%d\\n", *p);', 'p = &dogs;', 'printf("%d\\n", *p);'],
           output: ['1', '7'],
         },
         {
           kind: 'predict',
-          code: ['int x = 4;', 'int y = 8;', 'int *p = &x;', '*p = 5;', 'p = &y;', '*p = 6;', 'printf("%d %d\\n", x, y);'],
+          code: ['int mia = 4;', 'int leo = 8;', 'int *p = &mia;', '*p = 5;', 'p = &leo;', '*p = 6;', 'printf("%d %d\\n", mia, leo);'],
           answer: '5 6',
           options: ['6 8', '4 6'],
-          explain: 'First `p` points to `x`, so `*p = 5` changes `x`. Then `p` points to `y`, so `*p = 6` changes `y`.',
+          explain: 'First `p` points to `mia`, so `*p = 5` changes `mia`. Then `p` points to `leo`, so `*p = 6` changes `leo`.',
         },
         {
           kind: 'spot',
@@ -128,16 +128,16 @@ export default {
       pool: [
         {
           kind: 'predict',
-          code: ['int k = 7;', 'int *p = &k;', '*p = 0;', 'printf("%d\\n", k);'],
+          code: ['int timer = 7;', 'int *p = &timer;', '*p = 0;', 'printf("%d\\n", timer);'],
           answer: '0',
-          explain: '`p` points to `k`, so `*p = 0` stores 0 in `k`.',
+          explain: '`p` points to `timer`, so `*p = 0` stores 0 in `timer`.',
         },
         {
           kind: 'predict',
-          code: ['int a = 2;', 'int b = 5;', 'int *p = &b;', '*p = *p + a;', 'printf("%d %d\\n", a, b);'],
+          code: ['int bonus = 2;', 'int score = 5;', 'int *p = &score;', '*p = *p + bonus;', 'printf("%d %d\\n", bonus, score);'],
           answer: '2 7',
           options: ['7 5', '2 5'],
-          explain: '`p` points to `b`. `*p + a` is 5 + 2, and 7 is stored in `b`. `a` does not change.',
+          explain: '`p` points to `score`. `*p + bonus` is 5 + 2, and 7 is stored in `score`. `bonus` does not change.',
         },
         {
           kind: 'fill',
@@ -185,10 +185,10 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['int n = 1;', 'int *p = &n;', 'int *q = &n;', '*p = 4;', '*q = *q + 1;', 'printf("%d\\n", n);'],
+          code: ['int votes = 1;', 'int *p = &votes;', 'int *q = &votes;', '*p = 4;', '*q = *q + 1;', 'printf("%d\\n", votes);'],
           answer: '5',
           options: ['4', '2'],
-          explain: 'Both pointers point to the same variable `n`. `*p = 4` makes `n` 4, and then `*q + 1` makes it 5.',
+          explain: 'Both pointers point to the same variable `votes`. `*p = 4` makes `votes` 4, and then `*q + 1` makes it 5.',
         },
         {
           kind: 'spot',
@@ -343,25 +343,25 @@ export default {
       pool: [
         {
           kind: 'predict',
-          code: ['#include <stdio.h>', 'void triple(int *n) {', '    *n = *n * 3;', '}', 'int main(void) {', '    int c = 2;', '    triple(&c);', '    printf("%d\\n", c);', '    return 0;', '}'],
+          code: ['#include <stdio.h>', 'void triple(int *n) {', '    *n = *n * 3;', '}', 'int main(void) {', '    int cubes = 2;', '    triple(&cubes);', '    printf("%d\\n", cubes);', '    return 0;', '}'],
           answer: '6',
-          explain: '`triple` gets the address of `c` and changes `c` itself: 2 * 3 is 6.',
+          explain: '`triple` gets the address of `cubes` and changes `cubes` itself: 2 * 3 is 6.',
         },
         {
           kind: 'predict',
-          code: ['#include <stdio.h>', 'void up(int n) {', '    n = n + 1;', '}', 'int main(void) {', '    int k = 1;', '    up(k);', '    printf("%d\\n", k);', '    return 0;', '}'],
+          code: ['#include <stdio.h>', 'void up(int n) {', '    n = n + 1;', '}', 'int main(void) {', '    int steps = 1;', '    up(steps);', '    printf("%d\\n", steps);', '    return 0;', '}'],
           answer: '1',
           options: ['2', '0'],
-          explain: '`up` takes a plain `int`, so it changes only its copy. `k` in `main` stays 1.',
+          explain: '`up` takes a plain `int`, so it changes only its copy. `steps` in `main` stays 1.',
         },
         {
           kind: 'fill',
           prompt: 'Complete the function so it sets the caller\'s variable to `10`.',
-          code: ['#include <stdio.h>', 'void set_ten(int *p) {', '    ___p = 10;', '}', 'int main(void) {', '    int v = 3;', '    set_ten(&v);', '    printf("%d\\n", v);', '    return 0;', '}'],
+          code: ['#include <stdio.h>', 'void set_ten(int *p) {', '    ___p = 10;', '}', 'int main(void) {', '    int volume = 3;', '    set_ten(&volume);', '    printf("%d\\n", volume);', '    return 0;', '}'],
           blanks: ['*'],
           bank: ['*', '&'],
           output: '10',
-          explain: '`p` holds the address of `v`, and `*p = 10;` stores 10 in `v`.',
+          explain: '`p` holds the address of `volume`, and `*p = 10;` stores 10 in `volume`.',
         },
         {
           kind: 'spot',

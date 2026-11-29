@@ -96,6 +96,9 @@ testing tool was in use (not possible in a study). `session` links events of one
 | `sheet_opened`, `sheet_search`, `sheet_entry` | course / query / lessonId | the cheat sheet was opened, searched (first 60 characters of the search), or an entry was opened. Like notes, entries of lessons with a due memory check stay closed. |
 | `nova_after_lesson`, `nova_playground_review` | lessonId / lang, chars | the learner asked Nova about a lesson after finishing it, or for a review of playground code (never offered in studies) |
 | `class_created`, `class_joined`, `class_left`, `class_viewed` | students | Classroom actions (no names or codes are logged) |
+| `league_joined`, `league_left`, `league_viewed` | learners outside studies | Weekly league actions; `league_viewed` has `league`, `rank`, `of` (no nicknames). Leagues are off in studies. |
+| `certificate_shared` | learners | A share link was created for a course certificate (`course`). |
+| `session_start` / `session_end` with `kind: 'daily'` or `'notebook'` | learners outside studies | Daily challenge and mistake notebook sessions. Their items have `role: 'daily'` / `'notebook'`, no help, and never count as solo or memory checks. |
 | `reminder_added` | time | the learner added a daily calendar reminder |
 | `checkout_open`, `pro_started` | plan, status | the learner opened Paddle's checkout / Pro was confirmed (`status` `trialing` or `active`) |
 | `quickfire_start` | course, pool | a Quick fire round started (60 seconds of "what does this print?" from finished lessons; not offered in a study) |
@@ -165,7 +168,8 @@ the table for durable learning (retention by stage and gap) and calibration (con
 1. **Browser storage can be lost.** Clearing site data, private windows or some browser cleanups remove
    progress and the event log. Ask for exports at fixed times; the Settings backup also restores a learner.
 2. **Proximal outcome is not always the check right after the help.** (A walkthrough on its own, with no
-   help decision, does not insert a check, so the inserted checks are kept for real help decisions.) It is the first unaided check of
+   help decision, inserts a `retry` check like any item not right on the first try; it has no decision to
+   give an outcome to.) It is the first unaided check of
    that lesson in the same session. Normally that is the `helpcheck` inserted right after the item, but
    if the limit of inserted checks was reached it is the `final` check. Filter on `proximalRole`. If the
    learner leaves the session first, it stays `null`.

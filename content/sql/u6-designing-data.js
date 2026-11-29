@@ -224,7 +224,7 @@ export default {
         {
           kind: 'teach',
           title: 'Keys link tables',
-          text: 'A **primary key** is a column that names each row. Its value is different in every row, so one row can always be found by it. In `campers`, that is `id`.\n\nA **foreign key** is a column that holds the primary key of a row in another table. The column `camper_id` in `orders` is a foreign key: it holds an `id` from `campers`. A `JOIN` follows that link.',
+          text: 'A **primary key** is a column that tells the rows apart. Its value is different in every row, so one row can always be found by it. In `campers`, that is `id`.\n\nA **foreign key** is a column that holds the primary key of a row in another table. The column `camper_id` in `orders` is a foreign key: it holds an `id` from `campers`. A `JOIN` follows that link.',
           code: ['SELECT o.id, o.camper_id, c.name', 'FROM orders AS o', 'JOIN campers AS c', '  ON o.camper_id = c.id', 'WHERE o.id <= 3', 'ORDER BY o.id;'],
           result: {"columns":["id","camper_id","name"],"rows":[[1,1,"Aino"],[2,1,"Aino"],[3,2,"Mateo"]]},
         },
@@ -353,12 +353,12 @@ export default {
         },
         {
           kind: 'fill',
-          prompt: 'Complete the table so each locker `id` names one row and each `code` is different.',
+          prompt: 'Complete the table so the locker `id` tells the rows apart and each `code` is different.',
           code: ['CREATE TABLE lockers (', '  id INTEGER ___ KEY,', '  code TEXT ___', ');', 'INSERT INTO lockers (id, code)', "VALUES (1, 'L7'), (2, 'L8');", 'SELECT code FROM lockers WHERE id = 2;'],
           blanks: ['PRIMARY', 'UNIQUE'],
           bank: ['PRIMARY', 'UNIQUE', 'CHECK', 'NOT', 'FOREIGN'],
           output: 'L8',
-          explain: '`PRIMARY KEY` marks the column that names each row, and `UNIQUE` keeps the codes different.',
+          explain: '`PRIMARY KEY` marks the column that tells the rows apart, and `UNIQUE` keeps the codes different.',
         },
         {
           kind: 'mcq',

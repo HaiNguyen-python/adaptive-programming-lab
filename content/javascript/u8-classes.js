@@ -296,7 +296,7 @@ export default {
           bank: ['this', 'Student', 'self', 'age', 'name'],
           output: 'Lina 12',
           hints: [
-            'The first blank names the object that is being built. The second blank is the value that the property `age` should keep.',
+            'The first blank names the object that is being built. The second blank is a value that arrived in the constructor.',
             'Look at the line below the first blank: it uses the same word in front of the dot. The parameters are listed in `constructor(...)`.',
           ],
           explain: '`this.name = name;` stores the name on the new object. `this.age = age;` stores the parameter `age`, which is 12.',

@@ -525,7 +525,7 @@ export default {
         {
           kind: 'teach',
           title: 'Struct values are copied',
-          text: 'When you give a struct value to a new name, Swift makes a **copy**. Changing the copy does not change the first value.\n\nSwift also has **classes**, which look similar. With a class, both names would share one value. This course uses structs.',
+          text: 'When you give a struct value to a new name, Swift makes a **copy**. Changing the copy does not change the first value.\n\nSwift also has **classes**, which look similar. With a class, both names would share one value. You will meet classes in unit 6.',
           code: ['struct Score {', '    var points: Int', '}', 'var a = Score(points: 1)', 'var b = a', 'b.points = 9', 'print(a.points, b.points)'],
           output: '1 9',
         },

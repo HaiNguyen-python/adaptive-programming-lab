@@ -18,7 +18,7 @@ export default {
         {
           kind: 'teach',
           title: 'A complete program',
-          text: 'A program is a list of instructions for the computer. Every Go program starts with `package main`.\n\n`import "fmt"` brings in a **package**: a box of ready-made tools. The `fmt` package has tools for printing.\n\nThe program starts running inside **func main**. There, `fmt.Println` shows text on the screen. Text goes in double quotes, and Go shows it without the quotes.',
+          text: 'A program is a list of instructions for the computer. A Go program that runs starts with `package main`.\n\n`import "fmt"` brings in a **package**: a box of ready-made tools. The `fmt` package has tools for printing.\n\nThe program starts running inside **func main**. There, `fmt.Println` shows text on the screen. Text goes in double quotes, and Go shows it without the quotes.',
           code: ['package main', '', 'import "fmt"', '', 'func main() {', '    fmt.Println("Hello, world!")', '}'],
           output: 'Hello, world!',
         },
@@ -638,12 +638,12 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'This program should print the number halfway between 5 and 7, which is `6`. It prints `8` instead. Tap the line with the bug.',
-          code: ['a := 5', 'b := 7', 'mid := a + b/2', 'fmt.Println(mid)'],
+          prompt: 'A trail has a bench at marker 5 and a lake at marker 7. This program should print the marker halfway between them, `6`. It prints `8` instead. Tap the line with the bug.',
+          code: ['bench := 5', 'lake := 7', 'mid := bench + lake/2', 'fmt.Println(mid)'],
           bugLine: 3,
-          fix: 'mid := (a + b) / 2',
+          fix: 'mid := (bench + lake) / 2',
           expect: '6',
-          explain: '`/` happens before `+`, so the program works out 7 / 2 first and adds 5. Parentheses make Go add the two numbers before dividing.',
+          explain: '`/` happens before `+`, so the program works out 7 / 2 first, which is 3, and then adds 5. Parentheses make Go add the two numbers before dividing.',
         },
         {
           kind: 'mcq',

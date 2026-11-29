@@ -29,6 +29,7 @@ import { priorKnowledge, contextKey, availableArms, chooseHelp, updateBandit, HE
 import { XP, addXp, checkBadges } from './rewards.js';
 import { calibration } from './calibration.js';
 import { isTestRole, saveTestResult } from './unit-tests.js';
+import { addMistake, clearMistake, markDaily, DAILY_XP } from './habits.js';
 
 export const MAX_INSERTED = 2;
 export const MAX_SKIPS = 2;
@@ -84,6 +85,24 @@ export function startPractice({ state, lessonIds, now, max = 6, log, exclude = [
   for (const id of learned.slice(0, max)) s.queue.push(checkEntry(id, 'extra'));
   s.queue.push({ type: 'summary' });
   if (log) log('session_start', { session: s.id, kind: 'practice' });
+  return s;
+}
+
+/** Today's daily challenge: one practice step (see habits.js dailyPick). No Nova help. */
+export function startDaily({ pick, courseId, now, log }) {
+  const s = baseSession('daily', now, { courseId });
+  s.queue.push({ type: 'item', item: pick.item, lessonId: pick.lessonId, role: 'daily', solo: false });
+  s.queue.push({ type: 'summary' });
+  if (log) log('session_start', { session: s.id, kind: 'daily', itemId: pick.item.id, course: courseId });
+  return s;
+}
+
+/** Redo questions from the mistake notebook (entries from habits.js notebook()). Right first time clears one. */
+export function startNotebook({ entries, now, max = 8, log }) {
+  const s = baseSession('notebook', now, {});
+  for (const e of entries.slice(0, max)) s.queue.push({ type: 'item', item: e.item, lessonId: e.lessonId, role: 'notebook', solo: false });
+  s.queue.push({ type: 'summary' });
+  if (log) log('session_start', { session: s.id, kind: 'notebook', items: s.queue.length - 1 });
   return s;
 }
 
@@ -274,6 +293,12 @@ export function recordItem({ session, state, outcome, now, log }) {
     session.clean = res.firstTry && !helped ? session.clean + 1 : 0;
   }
 
+  // Mistake notebook: practice steps missed on the first try are kept to redo; right first time clears them.
+  if (!entry.solo && res.attempts > 0 && (entry.role === 'practice' || entry.role === 'notebook' || entry.role === 'daily')) {
+    if (!res.firstTry && entry.role === 'practice') addMistake(state, { itemId: item.id, lessonId: entry.lessonId }, now);
+    else if (res.firstTry && !helped && clearMistake(state, item.id)) { res.cleared = true; state.counters.cleared = (state.counters.cleared || 0) + 1; }
+  }
+
   addXp(state, res.xp, now);
   session.xp += res.xp;
   session.results.push(res);
@@ -305,6 +330,11 @@ function finish({ session, state, now, catalog, log }) {
     session.xp += out.lessonXp;
   }
   if (session.type === 'test') out.test = saveTestResult(state, session, now);
+  if (session.type === 'daily' && session.results.some((r) => r.correct && !r.skipped) && markDaily(state, now)) {
+    out.daily = true;
+    addXp(state, DAILY_XP, now);
+    session.xp += DAILY_XP;
+  }
   out.badges = checkBadges(state, now, catalog || []);
   session.outcome = out;
   if (log) log('session_end', { session: session.id, kind: session.type, xp: session.xp, items: session.results.length, ms: now - session.startedAt });

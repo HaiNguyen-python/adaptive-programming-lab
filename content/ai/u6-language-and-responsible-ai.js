@@ -676,7 +676,7 @@ export default {
         {
           kind: 'teach',
           title: 'Do not just trust: check',
-          text: 'Every AI model makes mistakes, chatbots too. A language model predicts likely words. It does not know things the way people do, and it can state wrong things in a confident voice.\n\nSo we check it: compare its answers with true answers. Here a model answered four maths questions.',
+          text: 'Every AI model makes mistakes, chatbots too. A language model predicts likely words. It does not know things the way people do, and it can state wrong things in a confident voice.\n\nSo we check it: compare its answers with true answers. Here a model answered four math questions.',
           code: ['answers = [12, 7, 9, 15]', 'truth = [12, 8, 9, 15]', 'right = 0', 'for i in range(len(truth)):', '    if answers[i] == truth[i]:', '        right = right + 1', 'wrong = len(truth) - right', 'print(right, "right,", wrong, "wrong")'],
           output: '3 right, 1 wrong',
         },
@@ -753,7 +753,7 @@ export default {
         {
           kind: 'teach',
           title: 'Good habits with chatbots',
-          text: 'A chatbot can help you learn, if you use it well:\n\n**Try first.** Think and attempt the task yourself before you ask.\n\n**Ask for hints and explanations,** not just the answer.\n\n**Check the answer:** run the code, test it, or compare with a book or a teacher.\n\n**Protect private data:** never type passwords, your address or private things about other people.\n\n**Follow the rules** of your school about using AI.',
+          text: 'A chatbot can help you learn, if you use it well:\n\n**Try first.** Think and attempt the task yourself before you ask.\n\n**Ask for hints and explanations,** not just the answer.\n\n**Check the answer:** run the code, test it, or compare with a book or a teacher.\n\n**Test yourself later** without help, to see what you really learned.\n\n**Protect private data:** never type passwords, your address or private things about other people.\n\n**Follow the rules** of your school about using AI.',
         },
         {
           kind: 'mcq',

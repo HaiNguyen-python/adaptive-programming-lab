@@ -39,10 +39,10 @@ export default {
           bank: ['enumerate', 'text', 'zip', 'answer', 'range'],
           output: ['1. Triangle sides?', '2. Wheels on a bike?'],
           hints: [
-            'You need a number and a question object in each turn of the loop. Which loop helper gives both?',
+            'You need a number and a question object in each round of the loop. Which loop helper gives both?',
             'The number comes from the helper. The words of the question are stored in an attribute of `q`.',
           ],
-          explain: '`enumerate()` gives a number and an object in each turn, and `start=1` begins at 1. `q.text` is the question, `q.answer` would be its answer.',
+          explain: '`enumerate()` gives a number and an object in each round, and `start=1` begins at 1. `q.text` is the question, `q.answer` would be its answer.',
         },
         {
           kind: 'predict',
@@ -250,7 +250,7 @@ export default {
           bank: ['zip', 'check', 'right', 'enumerate', 'answer', 'g'],
           output: '2',
           hints: [
-            'The loop needs a question and a guess in each turn, taken from two lists at the same position.',
+            'The loop needs a question and a guess in each round, taken from two lists at the same position.',
             'Each question object has a method that says whether a guess is right. At the end, the function gives back the counter.',
           ],
           explain: '`zip()` gives a question and its guess together. `q.check(g)` decides whether to add 1, and `return right` gives the total back.',
@@ -548,7 +548,7 @@ export default {
           kind: 'predict',
           code: ['got = 7', 'out_of = 10', 'print(f"{got * 100 // out_of}%")'],
           answer: '70%',
-          explain: '7 * 100 is 700, and 700 // 10 is 70. The `%` after the curly brackets is plain text.',
+          explain: '7 * 100 is 700, and 700 // 10 is 70. The `%` after the curly braces is plain text.',
         },
         {
           kind: 'fill',

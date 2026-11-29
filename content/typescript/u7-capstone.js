@@ -430,7 +430,7 @@ export default {
         {
           kind: 'spot',
           prompt: 'This program should print `[ \'win\', \'loss\' ]` for a 3 to 1 match, but the checker finds a type error. Tap the line with the bug.',
-          code: ['type Result = "win" | "draw" | "loss";', 'function outcome(a: number, b: number): Result {', '  if (a > b) { return "win"; }', '  if (a < b) { return "loss"; }', '  return "draw";', '}', 'function play(s: [number, number]): Result {', '  const home = outcome(s[0], s[1]);', '  return [home, outcome(s[1], s[0])];', '}', 'console.log(play([3, 1]));'],
+          code: ['type Result = "win" | "draw" | "loss";', 'function outcome(a: number, b: number): Result {', '  if (a > b) { return "win"; }', '  if (a < b) { return "loss"; }', '  return "draw";', '}', 'function play(s: number[]): Result {', '  const home = outcome(s[0], s[1]);', '  return [home, outcome(s[1], s[0])];', '}', 'console.log(play([3, 1]));'],
           bugLine: 7,
           fix: 'function play(s: number[]): [Result, Result] {',
           expect: "[ 'win', 'loss' ]",

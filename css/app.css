@@ -1174,8 +1174,8 @@ body:has(.player) .tutor-fab, body:has(.player) .tutor-panel, body:has(.qf) .tut
 .tutor-note:empty { display: none; }
 .tutor-empty { padding: 20px 18px; display: grid; gap: 12px; align-content: start; }
 @media (max-width: 720px) {
-  .tutor-fab { bottom: calc(var(--bar-h) + 14px); right: 14px; width: 54px; height: 54px; }
-  .tutor-panel { right: 8px; left: 8px; width: auto; bottom: calc(var(--bar-h) + 76px); height: min(560px, calc(100vh - var(--bar-h) - 100px)); }
+  .tutor-fab { bottom: calc(var(--bar-h) + 40px + env(safe-area-inset-bottom, 0px)); right: 14px; width: 54px; height: 54px; }
+  .tutor-panel { right: 8px; left: 8px; width: auto; bottom: calc(var(--bar-h) + 102px); height: min(560px, calc(100vh - var(--bar-h) - 126px)); }
 }
 [data-motion="off"] .tutor-panel, [data-motion="off"] .tutor-dots i { animation: none; }
 .account-mode { font-size: 1.1rem; }
@@ -1543,3 +1543,48 @@ details.sheet-entry[open] > summary { margin-bottom: 8px; }
 .wk-dots i { height: 10px; border-radius: 999px; background: var(--surface-3); }
 .wk-dots i.is-on { background: var(--mint); }
 .wk-dots i.is-freeze { background: #7cc4ff; }
+
+/* daily challenge and mistake notebook rows */
+.notice--daily .notice-ic { background: color-mix(in srgb, var(--sky) 16%, var(--surface)); color: var(--sky); }
+.notice--daily.is-done .notice-ic { background: var(--ok-bg); color: var(--ok-text); }
+.notice--notebook .notice-ic { background: color-mix(in srgb, var(--grape) 16%, var(--surface)); color: var(--grape); }
+
+/* weekly leagues */
+.league-shield { flex: none; display: grid; place-items: center; border-radius: 30%; color: #fff;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--lg) 85%, #fff), color-mix(in srgb, var(--lg) 80%, #000));
+  box-shadow: 0 6px 18px -8px var(--lg); }
+.league-shield svg { width: 52%; height: 52%; }
+.league-ladder { display: flex; gap: 10px; flex-wrap: wrap; }
+.league-step { display: grid; justify-items: center; gap: 4px; min-width: 56px; }
+.league-hero { display: flex; align-items: center; gap: 18px; border-color: color-mix(in srgb, var(--lg) 45%, var(--line));
+  background: linear-gradient(120deg, color-mix(in srgb, var(--lg) 12%, var(--surface)), var(--surface)); }
+.league-hero h2 { font-size: 1.4rem; }
+.league-me { display: grid; justify-items: end; }
+.league-me b { font-size: 2rem; line-height: 1; letter-spacing: -.04em; }
+.league-last { display: grid; gap: 2px; }
+.league-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.league-row { display: grid; grid-template-columns: 2.2em 32px minmax(0, 1fr) 22px auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; }
+.league-row.is-me { background: color-mix(in srgb, var(--mint) 14%, var(--surface)); outline: 1px solid color-mix(in srgb, var(--mint) 45%, transparent); }
+.league-rank { font-weight: 650; color: var(--text-2); text-align: right; font-variant-numeric: tabular-nums; }
+.league-row.is-up .league-rank { color: var(--ok-text); }
+.league-row.is-down .league-rank { color: var(--bad-text); }
+.league-dot { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: .9rem; }
+.league-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; gap: 8px; align-items: center; }
+.league-daily svg { width: 18px; height: 18px; color: var(--flame); }
+.league-xp { font-weight: 600; font-variant-numeric: tabular-nums; }
+.league-line { display: flex; align-items: center; gap: 8px; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; padding: 6px 10px; }
+.league-line::after { content: ''; flex: 1; border-top: 1px dashed currentColor; opacity: .5; }
+.league-line.is-up { color: var(--ok-text); }
+.league-line.is-down { color: var(--bad-text); }
+@media (max-width: 560px) {
+  .league-hero { flex-wrap: wrap; }
+  .league-row { grid-template-columns: 1.8em 28px minmax(0, 1fr) 18px auto; gap: 8px; padding: 8px 6px; }
+  .league-dot { width: 28px; height: 28px; }
+}
+
+/* shareable certificates */
+.cert-share { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); text-align: left; }
+.cert-share .row { flex-wrap: wrap; gap: 8px; }
+.verify-page .cert--verified { text-align: center; max-width: 560px; }
+.verify-page .verified { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: var(--ok-bg); color: var(--ok-text); font-weight: 600; font-size: .85rem; margin: 0 auto 6px; }
+.verify-page .verified svg { width: 16px; height: 16px; }

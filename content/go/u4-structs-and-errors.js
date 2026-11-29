@@ -249,7 +249,7 @@ export default {
         {
           kind: 'teach',
           title: 'Methods that change a value',
-          text: 'With a receiver like `(c Counter)`, the method gets a **copy**, so any change is lost when it ends.\n\nTo change the original, use a **pointer receiver**: `(c *Counter)`. The `*` means the method works on the value itself, not on a copy. You still call it with a dot.',
+          text: 'With a receiver like `(c Counter)`, the method gets a **copy**, so any change is lost when it ends.\n\nTo change the original, use a **pointer receiver**: `(c *Counter)`. The `*` makes `c` a **pointer**: it tells the method where the original value is kept, so the method can change it. You still call it with a dot, and Go passes the pointer for you.',
           code: ['package main', '', 'import "fmt"', '', 'type Counter struct{ N int }', '', 'func (c *Counter) Add() { c.N++ }', '', 'func main() {', '    c := Counter{}', '    c.Add()', '    c.Add()', '    fmt.Println(c.N)', '}'],
           output: '2',
         },
@@ -493,7 +493,7 @@ export default {
           output: '24',
           hints: [
             'An error that is `nil` means everything went well. When should the program print `Bad input`?',
-            'The block should run when `err` is something other than `nil`.',
+            '`Bad input` belongs to the path where something went wrong. Look back at how the first example in this lesson checked `err`.',
           ],
           explain: '`err != nil` is true only when there is an error. Here the text is a number, so `err` is `nil` and the program prints 12 * 2.',
         },
@@ -702,7 +702,7 @@ export default {
           output: 'only 9',
           hints: [
             'The first blank is the type of the value the method gives back. The second blank means "no error".',
-            'The return type is the name of the type for errors. "Nothing" in Go is a three-letter word.',
+            'The first blank is the type of value that `fmt.Errorf` makes. For the second, think of the value a caller compares `err` with to see that all went well.',
           ],
           explain: 'The method returns an `error`. When the coins are taken, it returns `nil`, which means everything went well.',
         },

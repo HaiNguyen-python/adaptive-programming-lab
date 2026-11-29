@@ -465,7 +465,7 @@ export default {
           kind: 'teach',
           title: 'Starting values, Remove and Contains',
           text: 'You can fill a list right away by writing the items in curly braces after `new List<int>`. From now on we often write `var`, so the long type is written only once.\n\n`Remove` takes away the first item with that value. `Contains` asks whether a value is in the list and gives a `bool`. `string.Join` shows the items, just as for arrays.',
-          code: ['List<int> ages = new List<int> { 9, 12, 10 };', 'ages.Remove(12);', 'Console.WriteLine(string.Join(", ", ages));', 'Console.WriteLine(ages.Contains(12));'],
+          code: ['var ages = new List<int> { 9, 12, 10 };', 'ages.Remove(12);', 'Console.WriteLine(string.Join(", ", ages));', 'Console.WriteLine(ages.Contains(12));'],
           output: ['9, 10', 'False'],
         },
         {
@@ -699,7 +699,7 @@ export default {
           options: [
             { t: 'The first score is a real score, so the best can never be a number that is not in the list', ok: true },
             { t: 'Because `list[0]` is always the biggest item', why: 'The first item can be any size. The loop then replaces it whenever a higher score comes.' },
-            { t: 'Because C# does not allow numbers in methods', why: 'Numbers are fine in methods. The reason is about getting a correct answer for every list.' },
+            { t: 'Because otherwise the loop would skip the first item', why: 'The `foreach` loop visits every item anyway, the first one too. The start value matters for a different reason.' },
           ],
           explain: 'With `100`, a list of smaller scores would wrongly report 100 as the best. Starting from a real item avoids that.',
         },
@@ -741,7 +741,7 @@ export default {
         {
           kind: 'predict',
           prompt: 'What does this program print? Type the output.',
-          code: ['List<int> s = new List<int> { 4, 9 };', 's.Add(5);', 'Console.WriteLine($"Games: {s.Count}");', 'Console.WriteLine($"Best: {Best(s)}");', '', 'int Best(List<int> list)', '{', '    int best = list[0];', '    foreach (int x in list)', '        if (x > best)', '            best = x;', '    return best;', '}'],
+          code: ['var scores = new List<int> { 4, 9 };', 'scores.Add(5);', 'Console.WriteLine($"Games: {scores.Count}");', 'Console.WriteLine($"Best: {Best(scores)}");', '', 'int Best(List<int> list)', '{', '    int best = list[0];', '    foreach (int x in list)', '        if (x > best)', '            best = x;', '    return best;', '}'],
           answer: ['Games: 3', 'Best: 9'],
           explain: 'After `Add`, the list holds 4, 9 and 5, so `Count` is 3. `Best` keeps the highest item it sees, which is 9.',
         },

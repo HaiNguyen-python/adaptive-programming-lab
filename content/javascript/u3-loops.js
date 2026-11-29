@@ -53,7 +53,7 @@ export default {
         {
           kind: 'teach',
           title: 'Shorter ways to add',
-          text: 'Adding to a variable is so common that JavaScript has two shortcuts.\n\n`score += 5;` means the same as `score = score + 5;`.\n\nOn a line of its own, `score++;` adds exactly 1, just like `score += 1;`.',
+          text: 'Adding to a variable is so common that JavaScript has two shortcuts.\n\n`score += 5;` means the same as `score = score + 5;`.\n\nOn a line of its own, `score++;` adds exactly 1, just like `score += 1;`.\n\nSubtracting works the same way: `score -= 5;` takes away 5, and `score--;` takes away 1.',
           code: ['let score = 10;', 'score += 5;', 'console.log(score);', 'score++;', 'console.log(score);'],
           output: ['15', '16'],
         },

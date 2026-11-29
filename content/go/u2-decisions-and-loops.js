@@ -148,8 +148,8 @@ export default {
         },
         {
           kind: 'predict',
-          prompt: 'What does this program print? Type the output.',
-          code: ['x := 15', 'if x%2 == 0 {', '    fmt.Println("even")', '} else {', '    fmt.Println("odd")', '}'],
+          prompt: 'Players line up in pairs. What does this program print? Type the output.',
+          code: ['players := 15', 'if players%2 == 0 {', '    fmt.Println("even")', '} else {', '    fmt.Println("odd")', '}'],
           answer: 'odd',
           explain: '15 % 2 is 1, not 0, so the condition is false and the `else` block runs.',
         },
@@ -208,13 +208,13 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: '`a := 4` and `b := 9`. Which condition is false?',
+          prompt: 'Team Red has `red := 4` points and Team Blue has `blue := 9` points. Which condition is false?',
           mono: true,
           options: [
-            { t: 'a == b || b < 5', ok: true },
-            { t: 'a < b && b < 10', why: '4 is less than 9, and 9 is less than 10. Both sides are true, so `&&` is true.' },
-            { t: 'a > 5 || b > 5', why: '`a > 5` is false, but `b > 5` is true. `||` needs only one true side.' },
-            { t: 'a != b', why: '4 and 9 are different numbers, so "not equal" is true.' },
+            { t: 'red == blue || blue < 5', ok: true },
+            { t: 'red < blue && blue < 10', why: '4 is less than 9, and 9 is less than 10. Both sides are true, so `&&` is true.' },
+            { t: 'red > 5 || blue > 5', why: '`red > 5` is false, but `blue > 5` is true. `||` needs only one true side.' },
+            { t: 'red != blue', why: '4 and 9 are different numbers, so "not equal" is true.' },
           ],
           explain: '4 is not equal to 9, and 9 is not less than 5. Both sides are false, so `||` is false too.',
         },
@@ -449,7 +449,7 @@ export default {
       steps: [
         {
           kind: 'teach',
-          title: 'One loop to rule them all',
+          title: 'Go has one loop: for',
           text: 'A **loop** repeats a block of code. Go has only one loop keyword: `for`.\n\nThe classic `for` has three parts: `i := 1` runs once at the start, `i <= 3` is checked before each round, and `i++` adds 1 to `i` after each round.',
           code: ['for i := 1; i <= 3; i++ {', '    fmt.Println(i)', '}'],
           output: ['1', '2', '3'],

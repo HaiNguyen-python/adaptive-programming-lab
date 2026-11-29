@@ -165,7 +165,7 @@ export default {
           mono: true,
           options: [
             { t: 'SELECT * FROM orders;', ok: true },
-            { t: 'SELECT all FROM orders;', why: 'The word `all` does not choose the columns here. SQL has a special sign that means every column.' },
+            { t: 'SELECT all FROM orders;', why: '`ALL` is a keyword with another job in SQL. It does not name the columns, so this query cannot run. SQL has a special sign that means every column.' },
             { t: 'SELECT orders;', why: 'A table name goes after `FROM`. This query has no `FROM`, and it does not say which columns you want.' },
             { t: 'SELECT columns FROM orders;', why: 'The database looks for a column that is called `columns`, and the table has no column with that name.' },
           ],
@@ -446,10 +446,10 @@ export default {
           mono: true,
           options: [
             { t: 'stock >= 40', ok: true },
-            { t: 'stock > 40', why: '`>` means "more than". 40 is not more than 40, so the Flashlight is left out.' },
-            { t: 'stock < 40', why: '`<` means "less than", and 40 is not less than 40.' },
+            { t: 'stock > 40', why: '`>` means greater than. 40 is not greater than 40, so the Flashlight is left out.' },
+            { t: 'stock < 40', why: '`<` means less than, and 40 is not less than 40, so the Flashlight is left out.' },
           ],
-          explain: '`>=` means "more than or equal to", so the value 40 itself passes the test.',
+          explain: '`>=` means greater than or equal to, so the value 40 itself passes the test.',
         },
         {
           kind: 'spot',
@@ -459,7 +459,7 @@ export default {
           fix: 'WHERE price >= 45;',
           expect: ['Tent', 'Sleeping bag', 'Camp stove'],
           error: 'SqlError',
-          explain: 'The sign for "more than or equal to" is `>=`, with the `>` first. `=>` is not a sign SQL knows.',
+          explain: 'The sign for greater than or equal to is `>=`, with the `>` first. `=>` is not a sign SQL knows, so the query cannot run.',
         },
         {
           kind: 'predict',
@@ -682,7 +682,7 @@ export default {
           fix: "WHERE category IN ('Light', 'Cooking');",
           expect: ['Lantern', 'Flashlight', 'Camp stove', 'Cooking pot'],
           error: 'SqlError',
-          explain: 'The list after `IN` must be inside parentheses.',
+          explain: 'The list after `IN` must be inside parentheses. They show the database where the list starts and where it ends.',
         },
         {
           kind: 'predict',
@@ -886,7 +886,7 @@ export default {
           prompt: 'A query has `LIMIT 3` but no `ORDER BY`. Which three rows do you get?',
           options: [
             { t: 'Three rows, but the database chooses which ones', ok: true },
-            { t: 'Always the three largest values', why: 'Nothing says what "largest" means without `ORDER BY`. `LIMIT` only cuts the list.' },
+            { t: 'Always the first three rows that were added to the table', why: 'You may often see those rows, but nothing promises it. Without `ORDER BY`, the database may return the rows in any order.' },
             { t: 'No rows, because `LIMIT` needs `ORDER BY`', why: '`LIMIT` works on its own. It just cuts the list after 3 rows.' },
           ],
           explain: 'Without `ORDER BY`, the order of the rows is not fixed. Add `ORDER BY` when it matters which rows you keep.',

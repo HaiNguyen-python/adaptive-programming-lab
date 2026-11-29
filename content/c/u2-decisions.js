@@ -108,11 +108,11 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: 'What is the difference between `x = 5` and `x == 5`?',
+          prompt: 'What is the difference between `lives = 5` and `lives == 5`?',
           options: [
-            { t: '`x = 5` stores 5 in `x`. `x == 5` asks whether `x` is 5.', ok: true },
+            { t: '`lives = 5` stores 5 in `lives`. `lives == 5` asks whether `lives` is 5.', ok: true },
             { t: 'They do the same thing.', why: 'One equals sign changes the variable. Two equals signs only compare and leave the variable as it is.' },
-            { t: '`x == 5` stores 5 in `x` and then prints it.', why: '`==` never stores anything and never prints. It only compares and gives `1` or `0`.' },
+            { t: '`lives == 5` stores 5 in `lives` and then prints it.', why: '`==` never stores anything and never prints. It only compares and gives `1` or `0`.' },
           ],
           explain: '`=` stores a value. `==` compares two values and gives `1` for true or `0` for false.',
         },
@@ -187,10 +187,10 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['int a = 6;', 'int b = 6;', 'printf("%d %d\\n", a != b, a >= b);'],
+          code: ['int red = 6;', 'int blue = 6;', 'printf("%d %d\\n", red != blue, red >= blue);'],
           answer: '0 1',
           options: ['1 1', '0 0'],
-          explain: '`a` and `b` are the same, so `a != b` is false (0). 6 is greater than or equal to 6, so `a >= b` is true (1).',
+          explain: 'Both teams have 6 points, so `red != blue` is false (0). 6 is greater than or equal to 6, so `red >= blue` is true (1).',
         },
         {
           kind: 'spot',
@@ -411,13 +411,13 @@ export default {
         {
           kind: 'mcq',
           prompt: 'Which lines does this code print?',
-          code: ['int x = 5;', 'if (x > 3) {', '    printf("A\\n");', '} else {', '    printf("B\\n");', '}', 'printf("C\\n");'],
+          code: ['int guests = 5;', 'if (guests > 3) {', '    printf("Big table\\n");', '} else {', '    printf("Small table\\n");', '}', 'printf("Lunch\\n");'],
           options: [
-            { t: 'A, then C', ok: true },
-            { t: 'A, then B, then C', why: 'Only one of the two blocks runs. When the condition is true, the `else` block is skipped.' },
-            { t: 'Only A', why: 'The last `printf` is after the blocks, not inside them, so it always runs.' },
+            { t: 'Big table, then Lunch', ok: true },
+            { t: 'Big table, then Small table, then Lunch', why: 'Only one of the two blocks runs. When the condition is true, the `else` block is skipped.' },
+            { t: 'Only Big table', why: 'The last `printf` is after the blocks, not inside them, so it always runs.' },
           ],
-          explain: '5 > 3 is true, so `A` is printed and the `else` block is skipped. `C` comes after the `if`, so it is printed too.',
+          explain: '5 > 3 is true, so `Big table` is printed and the `else` block is skipped. `Lunch` comes after the `if`, so it is printed too.',
         },
       ],
     },
@@ -528,15 +528,15 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: 'Which condition is true when `x` is from `1` to `9`?',
+          prompt: 'A game has levels `1` to `9`. Which condition is true when `level` is from `1` to `9`?',
           mono: true,
           options: [
-            { t: 'x >= 1 && x <= 9', ok: true },
-            { t: 'x >= 1 || x <= 9', why: 'With `||` one true side is enough, so this is true for almost any number, for example 50.' },
-            { t: '1 <= x <= 9', why: 'C does not read this like math. It works out `1 <= x` first, gets `0` or `1`, and compares that with 9.' },
-            { t: 'x >= 1 && <= 9', why: 'Each side of `&&` must be a full comparison, with `x` on both sides.' },
+            { t: 'level >= 1 && level <= 9', ok: true },
+            { t: 'level >= 1 || level <= 9', why: 'With `||` one true side is enough, so this is true for every number, for example 50.' },
+            { t: '1 <= level <= 9', why: 'C does not read this like math. It works out `1 <= level` first, gets `0` or `1`, and that is always `<= 9`.' },
+            { t: 'level >= 1 && <= 9', why: 'Each side of `&&` must be a full comparison, with `level` on both sides. This does not compile.' },
           ],
-          explain: 'Both parts must be true: `x` is at least 1 and `x` is at most 9. That needs `&&` and two full comparisons.',
+          explain: 'Both parts must be true: `level` is at least 1 and `level` is at most 9. That needs `&&` and two full comparisons.',
         },
       ],
       worked: {
@@ -554,7 +554,7 @@ export default {
       pool: [
         {
           kind: 'predict',
-          code: ['int t = 8;', 'if (t > 20) {', '    printf("Hot\\n");', '} else if (t > 10) {', '    printf("Mild\\n");', '} else {', '    printf("Chilly\\n");', '}'],
+          code: ['int temp = 8;', 'if (temp > 20) {', '    printf("Hot\\n");', '} else if (temp > 10) {', '    printf("Mild\\n");', '} else {', '    printf("Chilly\\n");', '}'],
           answer: 'Chilly',
           explain: '8 is not greater than 20 and not greater than 10, so both conditions are false and the `else` block runs.',
         },

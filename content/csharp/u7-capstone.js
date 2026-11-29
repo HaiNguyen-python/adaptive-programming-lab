@@ -557,9 +557,9 @@ export default {
           { label: 'Describe each speller', code: 'record Kid(string Name, int Words, int Slips);' },
           { label: 'Sort by the main rule', text: 'Most words first, so sort descending by `Words`.', code: 'all.OrderByDescending(x => x.Words)' },
           { label: 'Break the tie', text: 'Here fewer slips is better, so the tie is broken from small to big with `ThenBy`.', code: '.ThenBy(x => x.Slips);' },
-          { label: 'Print with places', text: 'A counter starts at 1 and grows after each speller.', code: ['int place = 1;', 'foreach (Kid s in r)', '{', '    Console.WriteLine($"{place}. {s.Name}");', '    place++;', '}'] },
+          { label: 'Print with places', text: 'A counter starts at 1 and grows after each speller.', code: ['int place = 1;', 'foreach (Kid k in order)', '{', '    Console.WriteLine($"{place}. {k.Name}");', '    place++;', '}'] },
         ],
-        code: ['var all = new List<Kid>();', 'all.Add(new Kid("Ivo", 12, 2));', 'all.Add(new Kid("Mae", 15, 1));', 'all.Add(new Kid("Rui", 12, 0));', 'var r = all.OrderByDescending(x => x.Words)', '           .ThenBy(x => x.Slips);', 'int place = 1;', 'foreach (Kid s in r)', '{', '    Console.WriteLine($"{place}. {s.Name}");', '    place++;', '}', 'record Kid(string Name, int Words, int Slips);'],
+        code: ['var all = new List<Kid>();', 'all.Add(new Kid("Ivo", 12, 2));', 'all.Add(new Kid("Mae", 15, 1));', 'all.Add(new Kid("Rui", 12, 0));', 'var order = all.OrderByDescending(x => x.Words)', '               .ThenBy(x => x.Slips);', 'int place = 1;', 'foreach (Kid k in order)', '{', '    Console.WriteLine($"{place}. {k.Name}");', '    place++;', '}', 'record Kid(string Name, int Words, int Slips);'],
         output: ['1. Mae', '2. Rui', '3. Ivo'],
       },
       pool: [

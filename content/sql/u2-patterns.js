@@ -168,7 +168,7 @@ export default {
           fix: 'SELECT DISTINCT camper_id',
           expect: ['1', '2', '3', '4', '5', '6', '7'],
           error: 'SqlError',
-          explain: '`DISTINCT` must come right after `SELECT`, before the column name.',
+          explain: '`DISTINCT` must come right after `SELECT`, before the column name. It is not a column, so SQL cannot read it after one.',
         },
         {
           kind: 'predict',
@@ -279,7 +279,7 @@ export default {
             { t: 'WHERE rating = 0', why: '0 is a real value. A product without a rating has no value, not the value 0.' },
             { t: "WHERE rating = 'NULL'", why: "In quotes, 'NULL' is just a word of text. A missing value is not the word NULL." },
           ],
-          explain: '`IS NULL` is the only way to test for a missing value.',
+          explain: '`IS NULL` is the way to test for a missing value. `= NULL` is never true, and `0` or `\'NULL\'` are real values, not a missing one.',
         },
         {
           kind: 'fill',
@@ -821,7 +821,7 @@ export default {
             { t: 'SELECT, FROM, WHERE, ORDER BY, LIMIT', ok: true },
             { t: 'SELECT, FROM, ORDER BY, WHERE, LIMIT', why: 'The rows are filtered before they are sorted, so `WHERE` comes before `ORDER BY`.' },
             { t: 'SELECT, WHERE, FROM, ORDER BY, LIMIT', why: 'SQL must know the table before it can filter, so `FROM` comes right after the columns.' },
-            { t: 'SELECT, FROM, WHERE, LIMIT, ORDER BY', why: '`LIMIT` is always the last clause.' },
+            { t: 'SELECT, FROM, WHERE, LIMIT, ORDER BY', why: '`LIMIT` is always the last clause. It keeps the first rows only after they have been sorted.' },
           ],
           explain: 'Columns, table, filter, sorting and limit: this order never changes.',
         },
@@ -866,7 +866,7 @@ export default {
           options: [
             { t: '(30 - stock) * price', ok: true },
             { t: '30 - stock * price', why: 'Without parentheses, `stock * price` is worked out first, so this subtracts a large number from 30.' },
-            { t: '30 - (stock * price)', why: 'These parentheses only make the wrong order clear. The missing pieces must be found first.' },
+            { t: '30 - (stock * price)', why: 'These parentheses change nothing: `stock * price` is still worked out first. The number of missing pieces must be found before you multiply.' },
           ],
           explain: 'First find how many pieces are missing, `30 - stock`, then multiply by the price. The parentheses make the subtraction happen first.',
         },

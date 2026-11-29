@@ -870,12 +870,12 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'This program should print the average of `6` and `10`, which is `8.0`. It prints `11.0`. Tap the line with the bug.',
-          code: ['a = 6', 'b = 10', 'mean = a + b / 2', 'print(mean)'],
+          prompt: 'A bakery sold `6` cakes on Saturday and `10` on Sunday. This program should print the average per day, `8.0`. It prints `11.0`. Tap the line with the bug.',
+          code: ['sat = 6', 'sun = 10', 'mean = sat + sun / 2', 'print(mean)'],
           bugLine: 3,
-          fix: 'mean = (a + b) / 2',
+          fix: 'mean = (sat + sun) / 2',
           expect: '8.0',
-          explain: 'Division happens before addition, so only `b` is divided. The parentheses make Python add first, and then divide by 2.',
+          explain: 'Division happens before addition, so only `sun` is divided. The parentheses make Python add first, and then divide by 2.',
         },
         {
           kind: 'mcq',
@@ -903,7 +903,7 @@ export default {
           kind: 'predict',
           code: ['total = 0', 'for n in [3, 5, 1]:', '    total += n', '    print(f"after {n}: {total}")'],
           answer: ['after 3: 3', 'after 5: 8', 'after 1: 9'],
-          explain: 'The `print` inside the loop shows `n` and the total after every turn. This is how you look inside a program while it runs.',
+          explain: 'The `print` inside the loop shows `n` and the total after every round. This is how you look inside a program while it runs.',
         },
         {
           kind: 'fill',

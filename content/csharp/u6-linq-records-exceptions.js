@@ -192,20 +192,20 @@ export default {
         {
           kind: 'mcq',
           prompt: 'What does this program print?',
-          code: ['var words = new List<int> { 5, 1, 4 };', 'var x = words.OrderBy(w => w);', 'Console.WriteLine(string.Join(" ", words));'],
+          code: ['var places = new List<int> { 5, 1, 4 };', 'var sorted = places.OrderBy(p => p);', 'Console.WriteLine(string.Join(" ", places));'],
           options: [
             { t: '`5 1 4`', ok: true },
-            { t: '`1 4 5`', why: 'The sorted result is stored in `x`. LINQ does not change the list itself, and the program prints `words`.' },
+            { t: '`1 4 5`', why: 'The sorted result is stored in `sorted`. LINQ does not change the list itself, and the program prints `places`.' },
             { t: '`4 1 5`', why: 'Nothing reverses the list. `OrderBy` makes a new sorted sequence and leaves the list as it is.' },
           ],
-          explain: 'LINQ methods give a new result and never change the original list. To see the sorted numbers, print `x`.',
+          explain: 'LINQ methods give a new result and never change the original list. To see the sorted numbers, print `sorted`.',
         },
         {
           kind: 'spot',
           prompt: 'The program should print the names of the long songs, longer than 200 seconds: `Waves`. It does not compile. Tap the line with the bug.',
-          code: ['var all = new List<Song>();', 'all.Add(new Song { Name = "Waves", Sec = 240 });', 'all.Add(new Song { Name = "Hop", Sec = 150 });', 'var long1 = all.Where(s => s.Sec > 200);', 'var names = long1.Select(s => s.Title);', 'Console.WriteLine(string.Join(", ", names));', 'class Song', '{', '    public string Name { get; set; } = "";', '    public int Sec { get; set; }', '}'],
+          code: ['var all = new List<Song>();', 'all.Add(new Song { Name = "Waves", Sec = 240 });', 'all.Add(new Song { Name = "Hop", Sec = 150 });', 'var longOnes = all.Where(s => s.Sec > 200);', 'var names = longOnes.Select(s => s.Title);', 'Console.WriteLine(string.Join(", ", names));', 'class Song', '{', '    public string Name { get; set; } = "";', '    public int Sec { get; set; }', '}'],
           bugLine: 5,
-          fix: 'var names = long1.Select(s => s.Name);',
+          fix: 'var names = longOnes.Select(s => s.Name);',
           expect: 'Waves',
           error: 'CompileError',
           explain: 'The lambda gets a `Song`, and a song has the properties `Name` and `Sec`. There is no `Title`.',
@@ -346,7 +346,7 @@ export default {
         steps: [
           { label: 'Declare the record', text: 'One line gives the type, its two properties and a constructor.', code: 'record Member(string Name, int Books);' },
           { label: 'Create the first record', code: 'var ravi = new Member("Ravi", 2);' },
-          { label: 'Make a changed copy', text: 'Records cannot be changed, so `with` makes a copy with the new number.', code: 'var later = ravi with { Books = 3 };' },
+          { label: 'Make a changed copy', text: 'The values of this record cannot be changed, so `with` makes a copy with the new number.', code: 'var later = ravi with { Books = 3 };' },
           { label: 'Show both', text: 'Printing a record shows all its values.', code: ['Console.WriteLine(later);', 'Console.WriteLine(ravi.Books);'] },
         ],
         code: ['var ravi = new Member("Ravi", 2);', 'var later = ravi with { Books = 3 };', 'Console.WriteLine(later);', 'Console.WriteLine(ravi.Books);', '', 'record Member(string Name, int Books);'],
@@ -723,7 +723,7 @@ export default {
         {
           kind: 'teach',
           title: 'Step 3: borrowing and the shelf report',
-          text: 'When a book is borrowed, its `Out` value must become `true`. A record cannot change, so the desk removes the old record and adds a copy made with `with`.\n\n`Remove` finds the record to take away by its values, thanks to value equality. Then LINQ counts the books that are still on the shelf.',
+          text: 'When a book is borrowed, its `Out` value must become `true`. A record written in one line cannot change, so the desk removes the old record and adds a copy made with `with`.\n\n`Remove` finds the record to take away by its values, thanks to value equality. Then LINQ counts the books that are still on the shelf.',
           code: ['var books = new List<Book>();', 'books.Add(new Book("Moon Map", 120, false));', 'books.Add(new Book("Bug Club", 90, false));', 'var old = books[0];', 'books.Remove(old);', 'books.Add(old with { Out = true });', 'int free = books.Count(b => !b.Out);', 'Console.WriteLine($"On the shelf: {free}");', 'Console.WriteLine(books[1]);', 'record Book(string Title, int Pages, bool Out);'],
           output: ['On the shelf: 1', 'Book { Title = Moon Map, Pages = 120, Out = True }'],
         },
@@ -789,7 +789,7 @@ export default {
         {
           kind: 'predict',
           prompt: 'What does this program print? Type the output.',
-          code: ['var books = new List<Book>();', 'books.Add(new Book("Zip Line", 110, true));', 'books.Add(new Book("Pond Life", 75, false));', 'var out1 = books.Where(b => b.Out)', '                .Select(b => b.Title);', 'Console.WriteLine(string.Join(", ", out1));', 'record Book(string Title, int Pages, bool Out);'],
+          code: ['var books = new List<Book>();', 'books.Add(new Book("Zip Line", 110, true));', 'books.Add(new Book("Pond Life", 75, false));', 'var lent = books.Where(b => b.Out)', '               .Select(b => b.Title);', 'Console.WriteLine(string.Join(", ", lent));', 'record Book(string Title, int Pages, bool Out);'],
           answer: 'Zip Line',
           explain: '`Where` keeps the books where `b.Out` is true. Only `Zip Line` is out, and `Select` picks its title.',
         },
@@ -800,7 +800,7 @@ export default {
           blanks: ['with'],
           bank: ['with', 'new', 'and'],
           output: 'True',
-          explain: 'A record cannot be changed, so `with` makes a copy where `Out` is `true`.',
+          explain: 'The values of this record cannot be changed, so `with` makes a copy where `Out` is `true`.',
         },
         {
           kind: 'spot',

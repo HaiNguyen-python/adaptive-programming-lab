@@ -161,10 +161,10 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['int t[3] = {1, 2, 3};', 't[0] = t[2];', 't[2] = t[1];', 'printf("%d %d %d\\n", t[0], t[1], t[2]);'],
+          code: ['int line[3] = {1, 2, 3};', 'line[0] = line[2];', 'line[2] = line[1];', 'printf("%d %d %d\\n",', '       line[0], line[1], line[2]);'],
           answer: '3 2 2',
           options: ['3 2 1', '1 2 3'],
-          explain: 'The lines run in order. `t[0]` becomes 3. Then `t[2]` gets the value of `t[1]`, which is 2.',
+          explain: 'The lines run in order. `line[0]` becomes 3. Then `line[2]` gets the value of `line[1]`, which is 2. This is not a swap: the old 1 is gone.',
         },
         {
           kind: 'predict',
@@ -175,7 +175,7 @@ export default {
         {
           kind: 'fill',
           prompt: 'The middle seat is now free. Complete the code so it sets the second element to `0` and prints `11 0 9`.',
-          code: ['int s[] = {11, 14, 9};', 's[___] = 0;', 'printf("%d %d %d\\n", s[0], s[1], s[2]);'],
+          code: ['int seats[] = {11, 14, 9};', 'seats[___] = 0;', 'printf("%d %d %d\\n",', '       seats[0], seats[1], seats[2]);'],
           blanks: ['1'],
           bank: ['1', '2', '0'],
           output: '11 0 9',
@@ -183,10 +183,10 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['int r[3] = {4, 7, 2};', 'r[1] = r[0] * 2;', 'printf("%d %d\\n", r[1], r[2]);'],
+          code: ['int plants[3] = {4, 7, 2};', 'plants[1] = plants[0] * 2;', 'printf("%d %d\\n", plants[1], plants[2]);'],
           answer: '8 2',
           options: ['14 2', '8 7'],
-          explain: '`r[0]` is 4, so `r[1]` becomes 8. The old value 7 is replaced. `r[2]` is still 2.',
+          explain: '`plants[0]` is 4, so `plants[1]` becomes 8. The old value 7 is replaced. `plants[2]` is still 2.',
         },
         {
           kind: 'spot',
@@ -230,7 +230,7 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['int a[] = {5, 1, 9, 3};', 'int size = 4;', 'for (int i = 0; i < size; i++) {', '    printf("%d ", a[i]);', '}', 'printf("\\n");'],
+          code: ['int goals[] = {5, 1, 9, 3};', 'int size = 4;', 'for (int i = 0; i < size; i++) {', '    printf("%d ", goals[i]);', '}', 'printf("\\n");'],
           answer: '5 1 9 3',
           options: ['5 1 9', '1 9 3'],
           explain: '`i` goes 0, 1, 2 and 3, so all four elements are printed, from the first to the last.',
@@ -259,12 +259,12 @@ export default {
           kind: 'teach',
           title: 'The largest value',
           text: 'To find the largest element, keep the best value so far in a variable. Start with the first element. Then compare every other element with it, and keep the bigger one.\n\nThe loop can start at index 1, because index 0 is already the starting value.',
-          code: ['int h[] = {4, 9, 6, 2};', 'int size = 4;', 'int max = h[0];', 'for (int i = 1; i < size; i++) {', '    if (h[i] > max) {', '        max = h[i];', '    }', '}', 'printf("Max: %d\\n", max);'],
+          code: ['int jumps[] = {4, 9, 6, 2};', 'int size = 4;', 'int max = jumps[0];', 'for (int i = 1; i < size; i++) {', '    if (jumps[i] > max) {', '        max = jumps[i];', '    }', '}', 'printf("Max: %d\\n", max);'],
           output: 'Max: 9',
         },
         {
           kind: 'predict',
-          code: ['int t[] = {7, 3, 8, 5};', 'int size = 4;', 'int low = t[0];', 'for (int i = 1; i < size; i++) {', '    if (t[i] < low) {', '        low = t[i];', '    }', '}', 'printf("%d\\n", low);'],
+          code: ['int temps[] = {7, 3, 8, 5};', 'int size = 4;', 'int low = temps[0];', 'for (int i = 1; i < size; i++) {', '    if (temps[i] < low) {', '        low = temps[i];', '    }', '}', 'printf("%d\\n", low);'],
           answer: '3',
           explain: 'This time the comparison is `<`, so `low` keeps the smallest value seen so far: 7, then 3. Neither 8 nor 5 is smaller than 3.',
         },
@@ -277,7 +277,7 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['int n[] = {4, 7, 10, 3, 6};', 'int size = 5;', 'int even = 0;', 'for (int i = 0; i < size; i++) {', '    if (n[i] % 2 == 0) {', '        even++;', '    }', '}', 'printf("%d\\n", even);'],
+          code: ['int cards[] = {4, 7, 10, 3, 6};', 'int size = 5;', 'int even = 0;', 'for (int i = 0; i < size; i++) {', '    if (cards[i] % 2 == 0) {', '        even++;', '    }', '}', 'printf("%d\\n", even);'],
           answer: '3',
           options: ['2', '5'],
           explain: '4, 10 and 6 have no remainder when divided by 2, so the counter goes up 3 times.',
@@ -285,7 +285,7 @@ export default {
         {
           kind: 'spot',
           prompt: 'This program should add up all the scores and print `15`, but it prints `10`. Tap the line with the bug.',
-          code: ['int s[] = {5, 2, 8};', 'int size = 3;', 'int total = 0;', 'for (int i = 1; i < size; i++) {', '    total += s[i];', '}', 'printf("%d\\n", total);'],
+          code: ['int scores[] = {5, 2, 8};', 'int size = 3;', 'int total = 0;', 'for (int i = 1; i < size; i++) {', '    total += scores[i];', '}', 'printf("%d\\n", total);'],
           bugLine: 4,
           fix: 'for (int i = 0; i < size; i++) {',
           expect: '15',
@@ -293,8 +293,8 @@ export default {
         },
         {
           kind: 'order',
-          prompt: 'Put the lines in order so the program prints every element doubled on one line: `12 4 18`. Create the array first, then its size.',
-          lines: ['int s[] = {6, 2, 9};', 'int size = 3;', 'for (int i = 0; i < size; i++) {', '    printf("%d ", s[i] * 2);', '}', 'printf("\\n");'],
+          prompt: 'A recipe is made twice as big. Put the lines in order so the program prints every amount doubled on one line: `12 4 18`. Create the array first, then its size.',
+          lines: ['int cups[] = {6, 2, 9};', 'int size = 3;', 'for (int i = 0; i < size; i++) {', '    printf("%d ", cups[i] * 2);', '}', 'printf("\\n");'],
           strict: true,
           output: '12 4 18',
           hints: [
@@ -342,13 +342,13 @@ export default {
       pool: [
         {
           kind: 'predict',
-          code: ['int b[] = {2, 4, 6, 8};', 'int size = 4;', 'int sum = 0;', 'for (int i = 0; i < size; i++) {', '    sum += b[i];', '}', 'printf("%d\\n", sum);'],
+          code: ['int eggs[] = {2, 4, 6, 8};', 'int size = 4;', 'int sum = 0;', 'for (int i = 0; i < size; i++) {', '    sum += eggs[i];', '}', 'printf("%d\\n", sum);'],
           answer: '20',
           explain: 'The loop adds every element: 2 + 4 + 6 + 8 is 20.',
         },
         {
           kind: 'predict',
-          code: ['int v[] = {30, 80, 55, 50};', 'int size = 4;', 'int c = 0;', 'for (int i = 0; i < size; i++) {', '    if (v[i] > 50) {', '        c++;', '    }', '}', 'printf("%d\\n", c);'],
+          code: ['int speeds[] = {30, 80, 55, 50};', 'int size = 4;', 'int fast = 0;', 'for (int i = 0; i < size; i++) {', '    if (speeds[i] > 50) {', '        fast++;', '    }', '}', 'printf("%d\\n", fast);'],
           answer: '2',
           options: ['3', '1'],
           explain: 'Only 80 and 55 are greater than 50. 50 itself is not greater than 50.',
@@ -365,9 +365,9 @@ export default {
         {
           kind: 'spot',
           prompt: 'Three winter temperatures are stored. The program should print the highest, `-1`, but it prints `0`. Tap the line with the bug.',
-          code: ['int t[] = {-3, -8, -1};', 'int size = 3;', 'int max = 0;', 'for (int i = 1; i < size; i++) {', '    if (t[i] > max) {', '        max = t[i];', '    }', '}', 'printf("%d\\n", max);'],
+          code: ['int temps[] = {-3, -8, -1};', 'int size = 3;', 'int max = 0;', 'for (int i = 1; i < size; i++) {', '    if (temps[i] > max) {', '        max = temps[i];', '    }', '}', 'printf("%d\\n", max);'],
           bugLine: 3,
-          fix: 'int max = t[0];',
+          fix: 'int max = temps[0];',
           expect: '-1',
           explain: '`max` starts at 0, which is not in the array. Every temperature is below 0, so none of them replaces it. Start with the first element instead.',
         },
@@ -383,14 +383,14 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['int w[] = {3, 6, 1, 4};', 'int size = 4;', 'int total = 0;', 'for (int i = 0; i < size; i++) {', '    if (w[i] > 2) {', '        total += w[i];', '    }', '}', 'printf("%d\\n", total);'],
+          code: ['int bags[] = {3, 6, 1, 4};', 'int size = 4;', 'int total = 0;', 'for (int i = 0; i < size; i++) {', '    if (bags[i] > 2) {', '        total += bags[i];', '    }', '}', 'printf("%d\\n", total);'],
           answer: '13',
           explain: 'Only the elements greater than 2 are added: 3, 6 and 4. The 1 is skipped. 3 + 6 + 4 is 13.',
         },
         {
           kind: 'fill',
           prompt: 'Complete the code so it finds the smallest number and prints `4`.',
-          code: ['int q[] = {9, 4, 12, 6};', 'int size = 4;', 'int min = q[0];', 'for (int i = 1; i < size; i++) {', '    if (q[i] ___ min) {', '        min = q[i];', '    }', '}', 'printf("%d\\n", min);'],
+          code: ['int prices[] = {9, 4, 12, 6};', 'int size = 4;', 'int min = prices[0];', 'for (int i = 1; i < size; i++) {', '    if (prices[i] ___ min) {', '        min = prices[i];', '    }', '}', 'printf("%d\\n", min);'],
           blanks: ['<'],
           bank: ['<', '>', '=='],
           output: '4',
@@ -398,19 +398,19 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['int z[] = {5, 10, 15, 20, 25};', 'int size = 5;', 'for (int i = 0; i < size; i += 2) {', '    printf("%d\\n", z[i]);', '}'],
+          code: ['int stops[] = {5, 10, 15, 20, 25};', 'int size = 5;', 'for (int i = 0; i < size; i += 2) {', '    printf("%d\\n", stops[i]);', '}'],
           answer: ['5', '15', '25'],
           options: ['5\n10\n15', '10\n20'],
-          explain: 'The index grows by 2: 0, 2, 4. So the loop prints `z[0]`, `z[2]` and `z[4]`.',
+          explain: 'The index grows by 2: 0, 2, 4. So the loop prints `stops[0]`, `stops[2]` and `stops[4]`.',
         },
         {
           kind: 'spot',
           prompt: 'This program should add up the three prizes and print `60`, but it prints `3`. Tap the line with the bug.',
-          code: ['int k[] = {10, 20, 30};', 'int size = 3;', 'int total = 0;', 'for (int i = 0; i < size; i++) {', '    total += i;', '}', 'printf("%d\\n", total);'],
+          code: ['int prizes[] = {10, 20, 30};', 'int size = 3;', 'int total = 0;', 'for (int i = 0; i < size; i++) {', '    total += i;', '}', 'printf("%d\\n", total);'],
           bugLine: 5,
-          fix: '    total += k[i];',
+          fix: '    total += prizes[i];',
           expect: '60',
-          explain: '`i` is only the index: 0, 1 and 2. To add the values, use the element at that index, `k[i]`.',
+          explain: '`i` is only the index: 0, 1 and 2. To add the values, use the element at that index, `prizes[i]`.',
         },
         {
           kind: 'mcq',
@@ -453,7 +453,7 @@ export default {
         {
           kind: 'teach',
           title: 'Measure with strlen',
-          text: '`strlen` counts the characters of a string, up to the `\'\\0\'`. The null character itself is not counted. `strlen` comes from `string.h`, which the app adds for you.\n\nStore the result in an `int` and print it with `%d`.',
+          text: '`strlen` counts the characters of a string, up to the `\'\\0\'`. The null character itself is not counted. `strlen` comes from `string.h`, which the app adds for you.\n\n`strlen` gives back a whole number of a special type, `size_t`. For short texts you can store it in an `int` and print it with `%d`.',
           code: ['char word[] = "planet";', 'int len = strlen(word);', 'printf("%d\\n", len);'],
           output: '6',
         },
@@ -469,9 +469,9 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['char s[] = "pizza";', 'int n = strlen(s);', 'printf("%d %c\\n", n, s[n - 1]);'],
+          code: ['char food[] = "pizza";', 'int n = strlen(food);', 'printf("%d %c\\n", n, food[n - 1]);'],
           answer: '5 a',
-          explain: '`strlen` gives 5. The last letter is at index `n - 1`, which is 4, and `s[4]` is `a`.',
+          explain: '`strlen` gives 5. The last letter is at index `n - 1`, which is 4, and `food[4]` is `a`. Index 5 holds the `\'\\0\'`.',
         },
         {
           kind: 'teach',
@@ -548,13 +548,13 @@ export default {
       pool: [
         {
           kind: 'predict',
-          code: ['char c[] = "robot";', 'int n = strlen(c);', 'printf("%d\\n", n);'],
+          code: ['char toy[] = "robot";', 'int n = strlen(toy);', 'printf("%d\\n", n);'],
           answer: '5',
           explain: '`strlen` counts the 5 letters of `robot`. The null character at the end is not counted.',
         },
         {
           kind: 'predict',
-          code: ['char s[] = "kite";', 'printf("%c%c\\n", s[0], s[3]);'],
+          code: ['char word[] = "kite";', 'printf("%c%c\\n", word[0], word[3]);'],
           answer: 'ke',
           options: ['kt', 'ie'],
           explain: 'Index 0 is `k` and index 3 is the fourth letter, `e`.',
@@ -596,7 +596,7 @@ export default {
         {
           kind: 'fill',
           prompt: 'Complete the code so it counts the letter `o` in `voodoo` and prints `4`.',
-          code: ['char t[] = "voodoo";', 'int count = 0;', 'for (int i = 0; t[i] != \'\\0\'; i++) {', '    if (t[i] == ___) {', '        count++;', '    }', '}', 'printf("%d\\n", count);'],
+          code: ['char text[] = "voodoo";', 'int count = 0;', 'for (int i = 0; text[i] != \'\\0\'; i++) {', '    if (text[i] == ___) {', '        count++;', '    }', '}', 'printf("%d\\n", count);'],
           blanks: ['\'o\''],
           bank: ['\'o\'', '\'v\'', '\'d\''],
           output: '4',
@@ -768,7 +768,7 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['int p[] = {5, 9, 4};', 'int size = 3;', 'int total = 0;', 'int best = p[0];', 'for (int i = 0; i < size; i++) {', '    total += p[i];', '    if (p[i] > best) {', '        best = p[i];', '    }', '}', 'printf("Total %d, best %d\\n", total, best);'],
+          code: ['int darts[] = {5, 9, 4};', 'int size = 3;', 'int total = 0;', 'int best = darts[0];', 'for (int i = 0; i < size; i++) {', '    total += darts[i];', '    if (darts[i] > best) {', '        best = darts[i];', '    }', '}', 'printf("Total %d, best %d\\n", total, best);'],
           answer: 'Total 18, best 9',
           options: ['Total 18, best 4', 'Total 9, best 9'],
           explain: 'The total adds all three: 5 + 9 + 4 is 18. The best value changes from 5 to 9, and 4 does not beat it.',
@@ -818,7 +818,7 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['char t[] = "Quiz!";', 'int len = strlen(t);', 'printf("%s\\n", t);', 'for (int i = 0; i < len; i++) {', '    printf("*");', '}', 'printf("\\n");'],
+          code: ['char title[] = "Quiz!";', 'int len = strlen(title);', 'printf("%s\\n", title);', 'for (int i = 0; i < len; i++) {', '    printf("*");', '}', 'printf("\\n");'],
           answer: ['Quiz!', '*****'],
           options: ['Quiz!\n****', 'Quiz!\n******'],
           explain: '`strlen` counts every character, the `!` too: 5. The null character is not counted, so the line has 5 stars.',

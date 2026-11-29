@@ -13,7 +13,7 @@ export default {
         {
           kind: 'teach',
           title: 'A dividing line',
-          text: 'A **threshold** is a dividing line on one feature. Values on one side get one label, values on the other side get the other label.\n\nIn unit 1, we only imagined that a program found the limit. In this lesson, the program really finds the threshold from labelled examples.',
+          text: 'A **threshold** is a dividing line on one feature. Values on one side get one label, values on the other side get the other label. Here the feature is the hours a player has practised a game.\n\nIn unit 1, we only imagined that a program found the limit. In this lesson, the program really finds the threshold from labelled examples.',
           code: ['threshold = 30', '', 'def predict(hours):', '    if hours >= threshold:', '        return "expert"', '    return "beginner"', '', 'print(predict(42))'],
           output: 'expert',
         },

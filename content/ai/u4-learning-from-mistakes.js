@@ -335,7 +335,7 @@ export default {
         },
         {
           kind: 'write',
-          prompt: 'A water bottle starts with `10` sips and a helper adds `4` sips per minute. Write a function `predict(x, w, b)` that returns `w * x + b`. Then print `predict(5, 4, 10)`.',
+          prompt: 'A savings jar starts with `10` coins, and you add `4` coins every week. Write a function `predict(x, w, b)` that returns `w * x + b`. Then print the prediction for week 5: `predict(5, 4, 10)`.',
           starter: '',
           solution: ['def predict(x, w, b):', '    return w * x + b', '', 'print(predict(5, 4, 10))'],
           expectOutput: '30',

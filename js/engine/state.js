@@ -43,7 +43,7 @@ export function newState(profile) {
     concepts: {},            // lessonId -> mastery and memory-check record
     bandit: {},              // help policy beliefs
     decisions: [],           // help decisions with their outcomes
-    counters: { items: 0, firstTry: 0, comeback: 0, explains: 0, runs: 0, nudges: 0, helps: { hint: 0, explain: 0, worked: 0, walkthrough: 0 } },
+    counters: { items: 0, firstTry: 0, comeback: 0, explains: 0, runs: 0, nudges: 0, cleared: 0, helps: { hint: 0, explain: 0, worked: 0, walkthrough: 0 } },
     badges: {},
     placement: {},
     tests: {},               // unitId -> { pre, post, delayed: { t, right, total, items }, preSkipped }
@@ -51,6 +51,9 @@ export function newState(profile) {
     quickfire: {},           // courseId -> best Quick fire score (practice for fun, not in studies)
     tour: null,              // when the guided tour was finished or skipped (null: not yet)
     freeze: { have: 0, used: [], earnedAt: 0 }, // streak freezes (js/engine/rewards.js updateFreezes)
+    daily: { last: null, streak: 0, best: 0, total: 0 }, // daily challenge (js/engine/habits.js)
+    mistakes: [],            // mistake notebook: [{ itemId, lessonId, t, n }] (js/engine/habits.js)
+    league: { on: false },   // weekly league: joined on this device (js/leagues.js); the ranking itself is on the server
   };
 }
 
@@ -68,6 +71,9 @@ export function repairState(state) {
   }
   if (!Array.isArray(out.decisions)) out.decisions = [];
   if (!Array.isArray(out.recentItems)) out.recentItems = [];
+  if (!Array.isArray(out.mistakes)) out.mistakes = [];
+  if (!out.daily || typeof out.daily !== 'object') out.daily = { last: null, streak: 0, best: 0, total: 0 };
+  if (!out.league || typeof out.league !== 'object') out.league = { on: false };
   if (!out.freeze || typeof out.freeze !== 'object' || !Array.isArray(out.freeze.used)) out.freeze = { have: 0, used: [], earnedAt: 0 };
   // Version 2 made the bright day theme the default: learners still on the old default move to it once.
   if ((state.v || 1) < 2 && out.settings.theme === 'auto') out.settings.theme = 'day';

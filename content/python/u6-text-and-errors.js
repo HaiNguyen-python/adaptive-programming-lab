@@ -27,7 +27,7 @@ export default {
         {
           kind: 'teach',
           title: 'Clean and replace',
-          text: '`strip()` removes spaces from both ends of a string. Spaces in the middle stay.\n\n`replace(old, new)` gives back a copy where every `old` part is changed to `new`.',
+          text: '`strip()` removes spaces from both ends of a string (also tabs and new lines). Spaces in the middle stay.\n\n`replace(old, new)` gives back a copy where every `old` part is changed to `new`.',
           code: ['text = "  pizza  "', 'print(f"[{text.strip()}]")', 'print("I like cats".replace("cats", "dogs"))'],
           output: ['[pizza]', 'I like dogs'],
         },
@@ -495,7 +495,7 @@ export default {
           kind: 'teach',
           title: 'Only the type you name',
           text: 'An `except` block catches only the error type written after it. Other types still stop the program.\n\nA function can use `try` and `except` to return a safe value when something goes wrong.',
-          code: ['def ratio(a, b):', '    try:', '        return a / b', '    except ZeroDivisionError:', '        return 0', '', 'print(ratio(6, 3))', 'print(ratio(5, 0))'],
+          code: ['def share(cookies, kids):', '    try:', '        return cookies / kids', '    except ZeroDivisionError:', '        return 0', '', 'print(share(6, 3))', 'print(share(5, 0))'],
           output: ['2.0', '0'],
         },
         {
@@ -631,7 +631,7 @@ export default {
           kind: 'predict',
           code: ['for t in ["4", "x", "6"]:', '    try:', '        print(int(t) * 5)', '    except ValueError:', '        print("skip")'],
           answer: ['20', 'skip', '30'],
-          explain: '`int("x")` causes a ValueError, so that turn prints `skip`. The loop then goes on with the next item.',
+          explain: '`int("x")` causes a ValueError, so that round prints `skip`. The loop then goes on with the next item.',
         },
         {
           kind: 'fill',

@@ -115,6 +115,8 @@ open research study get everything free and never see prices.
 |---|---|---|
 | `progress` | only the learner who owns it | the learner's progress (cloud copy), for using the app on several devices |
 | `tutor_usage` | only the learner who owns it | messages and tokens per day, for the daily limit (kept 90 days) |
+| `league_players`, `league_weeks` | nobody directly: only through the functions `league_join`, `league_leave`, `league_sync` (signed in) | Weekly leagues: nickname, colour, current league, and each week's group and XP. Leaving deletes both. |
+| `certificates` | nobody directly: `issue_certificate` (signed in, Pro) and `verify_certificate` (anyone, shows name, course, lessons, date) | Shareable course certificates. |
 | `classes`, `class_members` | the teacher of the class, and its members (their own membership) | Classroom: classes and who joined them. A teacher can also read the `progress` of their own students. |
 | `subscriptions` | only the learner who owns it | Pro status from Paddle (written only by the paddle-webhook function) |
 | `events`, `snapshots` | only researchers | study data, from learners enrolled through a study link (see `docs/RESEARCH_DATA.md`) |

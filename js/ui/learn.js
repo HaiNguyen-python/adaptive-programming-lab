@@ -6,7 +6,8 @@ import { store, save } from '../store.js';
 import { now, log, emitChange } from '../app.js';
 import * as catalog from '../catalog.js';
 import { APP, PLANS } from '../config.js';
-import { startLesson, startReview, startPlacement, lessonStatus, nextLesson, courseProgress, isDone } from '../engine/tutor.js';
+import { startLesson, startReview, startPlacement, startDaily, startNotebook, lessonStatus, nextLesson, courseProgress, isDone } from '../engine/tutor.js';
+import { dailyPick, dailyStreak, dailyDoneToday, notebook, DAILY_XP } from '../engine/habits.js';
 import { needsPro, unitNeedsPro, proSheet } from './pro.js';
 import { startTour } from './tour.js';
 import { access } from '../billing.js';
@@ -16,6 +17,7 @@ import { openSheet, flamesEl, bar, codeBlock, resultTable, previewFrame } from '
 import { openQuickFire, quickFirePool } from './quickfire.js';
 import { openPlayer } from './player.js';
 import { teachView } from './items.js';
+import { sharePanel } from './certificate.js';
 import { testStatus, startUnitTest, skipPreTest, dueDelayedTests } from '../engine/unit-tests.js';
 
 export function currentCourse() {
@@ -65,6 +67,26 @@ export function launchLesson(course, lesson) {
 
 export function launchReview() {
   const session = startReview({ state: store.state, lessonIds: catalog.allLessonIds(), now: now(), log });
+  openPlayer({ session, course: null });
+}
+
+/** Today's daily challenge for a course (lessons with an unaided check due are left out). */
+export function launchDaily(course) {
+  const state = store.state;
+  const pick = dailyPick(course, state, now(), new Set(lockedLessonIds(state)));
+  if (!pick) return;
+  const session = startDaily({ pick, courseId: course.id, now: now(), log });
+  openPlayer({ session, course });
+}
+
+/** The notebook entries that can be redone now (not in lessons with an unaided check due). */
+export function notebookEntries(state) {
+  const locked = new Set(lockedLessonIds(state));
+  return notebook(state, catalog.findLesson).filter((e) => !locked.has(e.lessonId));
+}
+
+export function launchNotebook() {
+  const session = startNotebook({ entries: notebookEntries(store.state), now: now(), log });
   openPlayer({ session, course: null });
 }
 
@@ -214,7 +236,8 @@ export function certificate(course) {
       h('div.name', state.profile.name),
       h('p', `has completed all ${course.lessons.length} lessons of`),
       h('h2', `${course.title} foundations`),
-      h('p.small', formatDate(last))),
+      h('p.small', formatDate(last)),
+      sharePanel(state, course)),
     foot: [
       h('button.btn.btn--ghost', { type: 'button', onclick: () => sheet.close() }, 'Close'),
       h('button.btn.btn--primary', { type: 'button', onclick: () => window.print(), html: iconSvg('printer') }, 'Print'),
@@ -357,6 +380,41 @@ function noticeRow({ icon, title, text, action, onclick, tone = 'memory' }) {
     h('button.btn.btn--sm', { type: 'button', onclick }, action));
 }
 
+function dailyRow(course) {
+  const state = store.state;
+  if (state.study) return null;
+  const t = now();
+  const run = dailyStreak(state, t);
+  if (dailyDoneToday(state, t)) {
+    return h('div.notice.notice--daily.is-done', h('span.notice-ic', { html: iconSvg('check') }),
+      h('div.grow', h('h2.notice-title', 'Daily challenge solved'), h('p', run > 1 ? `${run} days in a row. A new one is ready tomorrow.` : 'A new one is ready tomorrow.')));
+  }
+  if (!dailyPick(course, state, t, new Set(lockedLessonIds(state)))) return null;
+  return noticeRow({
+    icon: h('span.notice-ic', { html: iconSvg('calendar') }),
+    title: 'Daily challenge',
+    text: run ? `One question from your lessons, +${DAILY_XP} bonus XP. Keep your ${run}-day run going.` : `One question from your lessons, new every day. +${DAILY_XP} bonus XP.`,
+    action: 'Solve',
+    tone: 'daily',
+    onclick: () => launchDaily(course),
+  });
+}
+
+function notebookRow() {
+  const state = store.state;
+  if (state.study) return null;
+  const n = notebookEntries(state).length;
+  if (!n) return null;
+  return noticeRow({
+    icon: h('span.notice-ic', { html: iconSvg('book') }),
+    title: 'Mistake notebook',
+    text: `${plural(n, 'question')} you missed in lessons. Get one right on the first try to clear it.`,
+    action: 'Redo',
+    tone: 'notebook',
+    onclick: launchNotebook,
+  });
+}
+
 function quickFireRow(course) {
   const state = store.state;
   if (state.study) return null;
@@ -434,6 +492,10 @@ export function learnPage(root) {
       notices.push(noticeRow({ icon: svgEl(lanternSvg(true)), title: `One-week test: ${unit.title}`, text: 'A week has passed since your unit test. What stayed with you?', action: 'Start', onclick: () => launchTest(c, unit, 'delayed') }));
     }
   }
+  const daily = dailyRow(course);
+  if (daily) notices.push(daily);
+  const nb = notebookRow();
+  if (nb) notices.push(nb);
   const qf = quickFireRow(course);
   if (qf) notices.push(qf);
   const main = h('div.learn-main',

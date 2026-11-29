@@ -73,7 +73,8 @@ export function decisionsCsv(state) {
 /**
  * One row for every unaided check (solo item): the data for durable learning (stage and gap in days)
  * and calibration (confidence against correctness). Built from the full event log, so it is not capped.
- * `afterHelp` is true when the learner had asked for help earlier in the same session on the same lesson.
+ * `afterHelp` is true when the learner had asked for help (or a walkthrough) earlier in the same session on the
+ * same lesson, the same rule as `afterHelp` in the concept record (js/engine/tutor.js).
  */
 export function checkRows(state, events) {
   const w = who(state);
@@ -81,6 +82,7 @@ export function checkRows(state, events) {
   const rows = [];
   for (const e of events) {
     if (e.type === 'help_decision') helped.add(`${e.sessionId}|${e.lessonId}`);
+    if (e.type === 'walkthrough') helped.add(`${e.session}|${e.lessonId}`);
     if (e.type !== 'item_result' || !e.solo || e.role === 'placement') continue;
     const m = e.memory || null;
     rows.push({

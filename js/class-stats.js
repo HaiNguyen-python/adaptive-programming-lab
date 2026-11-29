@@ -2,7 +2,7 @@
  * What a teacher sees about one student, worked out from the student's cloud progress (the same state the app
  * keeps). Pure functions, so they are easy to test.
  */
-import { dueConcepts, strength } from './engine/mastery.js';
+import { dueConcepts, strength, dayKey, daysLater } from './engine/mastery.js';
 import { keepLevels } from './progress-stats.js';
 
 /**
@@ -18,7 +18,8 @@ export function studentSummary(state, now, courses) {
   const concepts = s.concepts || {};
   const done = Object.keys(lessons).filter((id) => lessons[id] && lessons[id].done);
   const days = Object.entries(s.days || {}).filter(([, xp]) => xp > 0).map(([d]) => d).sort();
-  const weekAgo = new Date(now - 7 * 86400000).toISOString().slice(0, 10);
+  // The last 7 local days (today and the 6 before), the same window as the learner's week report.
+  const weekAgo = dayKey(daysLater(now, -6));
   const counters = s.counters || {};
   const byCourse = courses.map((c) => ({ id: c.id, title: c.title, done: c.lessons.filter((l) => done.includes(l.id)).length, total: c.lessons.length }))
     .filter((c) => c.done > 0)

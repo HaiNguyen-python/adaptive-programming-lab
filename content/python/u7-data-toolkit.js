@@ -13,7 +13,7 @@ export default {
         {
           kind: 'teach',
           title: 'A list that cannot change',
-          text: 'A **tuple** is like a list, but it cannot change after you make it. You write it with round brackets. Positions start at 0, and `len()` counts the items.\n\nTrying to give a tuple item a new value raises a `TypeError`.',
+          text: 'A **tuple** is like a list, but it cannot change after you make it. You usually write it with round brackets. Positions start at 0, and `len()` counts the items.\n\nTrying to give a tuple item a new value raises a `TypeError`.',
           code: ['point = (3, 7)', 'print(point[0])', 'print(len(point))', 'print(point)'],
           output: ['3', '2', '(3, 7)'],
         },
@@ -27,7 +27,7 @@ export default {
         {
           kind: 'teach',
           title: 'Unpack a tuple',
-          text: '**Unpacking** puts each item of a tuple into its own variable, in order. You need one name for each item. If the numbers do not match, Python raises a `ValueError`.',
+          text: '**Unpacking** puts each item of a tuple into its own variable, in order. You need one name for each item. If the number of names and the number of items do not match, Python raises a `ValueError`.',
           code: ['size = (4, 9)', 'width, height = size', 'print(width)', 'print(width * height)'],
           output: ['4', '36'],
         },
@@ -144,10 +144,10 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['a, b = (10, 4)', 'print(a - b)'],
+          code: ['seats, taken = (10, 4)', 'print(seats - taken)'],
           answer: '6',
           options: ['14', '4'],
-          explain: 'Unpacking gives `a` the first item, 10, and `b` the second item, 4. Then `10 - 4` is 6.',
+          explain: 'Unpacking gives `seats` the first item, 10, and `taken` the second item, 4. Then `10 - 4` is 6.',
         },
         {
           kind: 'fill',
@@ -254,7 +254,7 @@ export default {
           kind: 'trace',
           title: 'Add up values from dictionaries',
           text: 'Press Next to run one line at a time. Watch `p` become one dictionary at a time, and watch `total` grow.',
-          code: ['a = {"pts": 2}', 'b = {"pts": 5}', 'team = [a, b]', 'total = 0', 'for p in team:', '    total += p["pts"]', 'print(total)'],
+          code: ['ana = {"pts": 2}', 'ben = {"pts": 5}', 'team = [ana, ben]', 'total = 0', 'for p in team:', '    total += p["pts"]', 'print(total)'],
           watch: ['p', 'total'],
           steps: [
             {"line":1,"vars":{},"out":""},
@@ -282,7 +282,7 @@ export default {
           prompt: 'What does this code print? Type the output.',
           code: ['birds = [', '    {"kind": "owl", "n": 2},', '    {"kind": "jay", "n": 6},', '    {"kind": "wren", "n": 4},', ']', 'for b in birds:', '    if b["n"] > 3:', '        print(b["kind"])'],
           answer: ['jay', 'wren'],
-          explain: 'In each turn, `b` is one whole dictionary. `b["n"]` reads its number. Only the jay (6) and the wren (4) have more than 3, so only their kinds are printed.',
+          explain: 'In each round, `b` is one whole dictionary. `b["n"]` reads its number. Only the jay (6) and the wren (4) have more than 3, so only their kinds are printed.',
         },
         {
           kind: 'teach',
@@ -650,7 +650,7 @@ export default {
           options: [
             { t: '[n * 2 for n in nums]', ok: true },
             { t: '[n + 2 for n in nums]', why: 'This adds 2 to each item, which gives `[3, 4, 5]`.' },
-            { t: '[nums * 2 for n in nums]', why: 'This doubles the whole list in every turn, so each new item is a list, not a number.' },
+            { t: '[nums * 2 for n in nums]', why: 'This doubles the whole list in every round, so each new item is a list, not a number.' },
           ],
           explain: 'The part before `for` says what goes into the new list. `n * 2` doubles each item.',
         },

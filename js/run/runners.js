@@ -377,7 +377,10 @@ function reactDoc(js, probe = null) {
     var __lines = (${pageLines.toString()});
     // Effects (useEffect) run after the page is drawn and may update state again: let them finish, as the
     // checker does with act(), before reading the page.
-    var __settle = function () { return new Promise(function (r) { setTimeout(r, 0); }).then(function () { return new Promise(function (r) { setTimeout(r, 0); }); }); };
+    // A message-channel tick is not slowed down in background tabs (setTimeout is, to 1 s), and it runs after
+    // React's own scheduler tasks, which use the same mechanism.
+    var __tick = function () { return new Promise(function (r) { var c = new MessageChannel(); c.port1.onmessage = function () { r(); }; c.port2.postMessage(0); }); };
+    var __settle = function () { return __tick().then(__tick).then(__tick); };
     try {
       if (typeof App !== 'function') throw new Error('The code needs a component named App.');
       var __root = ReactDOM.createRoot(document.getElementById('root'));

@@ -426,7 +426,7 @@ export default {
           options: [
             { t: 'When the subquery can return more than one row', ok: true },
             { t: 'When the subquery uses `AVG` or `MAX`', why: 'Those give a single value, so `=` or `>` works fine with them.' },
-            { t: 'Never, they always do the same', why: 'With `=`, only one value of a longer list is used. `IN` checks the whole list.' },
+            { t: 'Never, they always do the same', why: 'They differ when the subquery gives several rows. Then `=` uses only one of the values, or stops with an error in some databases, while `IN` checks the whole list.' },
           ],
           explain: '`=` compares with one value. `IN` compares with every value of a list, which is what a subquery with many rows gives.',
         },
@@ -437,7 +437,7 @@ export default {
           bugLine: 4,
           fix: '  (SELECT AVG(age) FROM campers)',
           expect: ['Elsa', 'Mateo', 'Yuki', 'Zara'],
-          explain: 'Without `AVG`, the subquery gives all eight ages, and only the first one, 12, is used. `AVG(age)` turns them into one average.',
+          explain: 'Without `AVG`, the subquery gives all eight ages. This database then uses only the first age it finds, 12, and many other databases stop with an error. `AVG(age)` turns the eight ages into one average.',
         },
         {
           kind: 'predict',

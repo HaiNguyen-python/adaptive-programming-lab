@@ -232,7 +232,7 @@ export default {
         {
           kind: 'teach',
           title: 'Classes that hold data',
-          text: 'Many classes only hold some values together. Put `data` in front of such a class to make a **data class**. Kotlin then writes some useful functions for it.\n\nOne of them shows the object nicely when you print it: the class name and every property with its value. An ordinary class prints only its name and a strange code instead.',
+          text: 'Many classes only hold some values together. Put `data` in front of such a class to make a **data class**. Kotlin then writes some useful functions for it.\n\nOne of them shows the object nicely when you print it: the class name and every property with its value. An ordinary class prints only its name, an `@` sign and a code that can change from run to run.',
           code: ['data class Kite(val hue: String, val size: Int)', '', 'fun main() {', '    val k = Kite("red", 3)', '    println(k)', '}'],
           output: 'Kite(hue=red, size=3)',
         },
@@ -461,16 +461,16 @@ export default {
         {
           kind: 'teach',
           title: 'The safe call ?.',
-          text: 'You cannot write `b.length` when `b` is a `String?`, because `b` might be `null`. The program would not compile.\n\nUse the **safe call** `?.` instead. When the value is not `null`, it works like the dot. When the value is `null`, the result is simply `null`, and nothing crashes.',
-          code: ['val a: String? = "Mila"', 'val b: String? = null', 'println(a?.length)', 'println(b?.length)'],
+          text: 'Not everyone has a middle name. You cannot write `middle.length` when `middle` is a `String?`, because it might be `null`. The program would not compile.\n\nUse the **safe call** `?.` instead. When the value is not `null`, it works like the dot. When the value is `null`, the result is simply `null`, and nothing crashes.',
+          code: ['val first: String? = "Mila"', 'val middle: String? = null', 'println(first?.length)', 'println(middle?.length)'],
           output: ['4', 'null'],
         },
         {
           kind: 'predict',
           prompt: 'What does this program print? Type the output.',
-          code: ['val x: String? = "kayak"', 'val y: String? = null', 'println(y?.length)', 'println(x?.length)'],
+          code: ['val boat: String? = "kayak"', 'val trailer: String? = null', 'println(trailer?.length)', 'println(boat?.length)'],
           answer: ['null', '5'],
-          explain: '`y` is `null`, so `y?.length` gives `null`. `x` holds a word of 5 letters, so `x?.length` gives 5.',
+          explain: '`trailer` is `null`, so `trailer?.length` gives `null`. `boat` holds a word of 5 letters, so `boat?.length` gives 5.',
         },
         {
           kind: 'teach',

@@ -419,12 +419,12 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'This program should count the votes and print `cake 2`, but it prints `cake NaN`. Tap the line with the bug.',
+          prompt: 'This program should count the votes and print `cake 2`, but it prints `cake 1`. Tap the line with the bug.',
           code: ['const votes = ["cake", "pie", "cake"];', 'const counts = new Map();', 'for (const v of votes) {', '  if (counts.has(v)) {', '    counts.set(v, 0);', '  }', '  counts.set(v, counts.get(v) + 1);', '}', 'console.log(`cake ${counts.get("cake")}`);'],
           bugLine: 4,
           fix: '  if (!counts.has(v)) {',
           expect: 'cake 2',
-          explain: 'A new key must start at 0, so the test must be "not yet in the Map": `!counts.has(v)`. Without `!`, a new key reads `undefined`, and `undefined + 1` is `NaN`.',
+          explain: 'A new key must start at 0, so the test must be "not yet in the Map": `!counts.has(v)`. Without `!`, the first `cake` is skipped by the `if`, and the second `cake` sets the count back to 0 before adding 1.',
         },
         {
           kind: 'predict',
@@ -446,7 +446,7 @@ export default {
         {
           kind: 'teach',
           title: 'sort() puts items in order',
-          text: '`sort()` puts the items of an array in order. Words are sorted like in a dictionary. Here all words are in small letters.\n\n`sort()` **changes the array itself**. It does not make a new one.',
+          text: '`sort()` puts the items of an array in order. Words are sorted like in a dictionary, but every capital letter comes before every small letter. Here all words are in small letters.\n\n`sort()` **changes the array itself**. It does not make a new one.',
           code: ['const pets = ["lion", "cat", "emu"];', 'pets.sort();', 'console.log(pets);'],
           output: "[ 'cat', 'emu', 'lion' ]",
         },
@@ -516,7 +516,7 @@ export default {
           output: 'Maps, Owls, Stars',
           hints: [
             'Small to large means a negative answer when the first book has fewer pages. Think of the number rule for `a` and `b`.',
-            'For numbers, small to large is written `a - b`. Here the same rule is used on the property `pages`.',
+            'Say `a` has 40 pages and `b` has 90. The answer must be negative so that `a` goes first. Which order of subtraction gives a negative number?',
           ],
           explain: '`a.pages - b.pages` is negative when `a` has fewer pages, so that book goes first. This sorts from fewest to most pages.',
         },

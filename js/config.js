@@ -3,7 +3,7 @@ export const APP = {
   name: 'Adaptive Programming Lab',
   short: 'Adaptive',
   rest: 'Programming Lab',
-  version: '3.1.0',
+  version: '3.2.0',
   tagline: 'Learn to code. Make it stick.',
   mascot: 'Nova',
 };

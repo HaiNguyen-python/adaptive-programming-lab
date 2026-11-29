@@ -471,7 +471,7 @@ export default {
         {
           kind: 'teach',
           title: 'Copy a whole struct',
-          text: 'You can copy a whole struct with `=`: every field is copied at once. That makes a `swap` for two teams easy. It works like the `swap` for two `int` values in unit 6, with a `struct team` as the helper variable.',
+          text: 'You can copy a whole struct with `=`: every field is copied at once, even the `name` array. (Two plain arrays cannot be copied with `=`, but an array inside a struct can.) That makes a `swap` for two teams easy. It works like the `swap` for two `int` values in unit 6, with a `struct team` as the helper variable.',
           code: ['#include <stdio.h>', 'struct team { char name[8]; int w, d, l; };', 'void swap(struct team *a, struct team *b) {', '    struct team temp = *a;', '    *a = *b;', '    *b = temp;', '}', 'int main(void) {', '    struct team t[] = {{"Owls", 1, 0, 0},', '        {"Foxes", 2, 0, 0}};', '    swap(&t[0], &t[1]);', '    printf("%s %s\\n", t[0].name, t[1].name);', '    return 0;', '}'],
           output: 'Foxes Owls',
         },

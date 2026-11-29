@@ -13,7 +13,7 @@ export default {
         {
           kind: 'teach',
           title: 'Count while you loop: enumerate()',
-          text: 'Sometimes you need each item **and** its position. `enumerate()` gives you both. In each turn of the loop it gives a pair: the index and the item. Write two loop variables with a comma, like you did with `.items()` for dictionaries.\n\nThe index starts at 0. Write `start=1` inside the parentheses to count from 1 instead.',
+          text: 'Sometimes you need each item **and** its position. `enumerate()` gives you both. In each round of the loop it gives a pair: the index and the item. Write two loop variables with a comma, like you did with `.items()` for dictionaries.\n\nThe index starts at 0. Write `start=1` inside the parentheses to count from 1 instead.',
           code: ['snacks = ["chips", "nuts", "grapes"]', 'for i, snack in enumerate(snacks):', '    print(f"{i}: {snack}")'],
           output: ['0: chips', '1: nuts', '2: grapes'],
         },
@@ -27,7 +27,7 @@ export default {
         {
           kind: 'trace',
           title: 'Watch enumerate() count',
-          text: 'Press Next to run one line at a time. In each turn, `i` gets the next index and `day` gets the item at that index.',
+          text: 'Press Next to run one line at a time. In each round, `i` gets the next index and `day` gets the item at that index.',
           code: ['days = ["Mon", "Tue", "Wed"]', 'for i, day in enumerate(days):', '    print(f"Day {i}: {day}")'],
           watch: ['i', 'day'],
           steps: [
@@ -53,7 +53,7 @@ export default {
             'You need a helper that gives each song together with a number.',
             'That helper counts from 0 unless you tell it where to start.',
           ],
-          explain: '`enumerate()` gives a number and an item in each turn. `start=1` makes the numbers begin at 1.',
+          explain: '`enumerate()` gives a number and an item in each round. `start=1` makes the numbers begin at 1.',
         },
         {
           kind: 'teach',
@@ -93,7 +93,7 @@ export default {
         {
           kind: 'teach',
           title: 'Use them together',
-          text: 'You can put `zip()` inside `enumerate()`. Then each turn gives an index and a pair. Put parentheses around the two names for the pair: `i, (n, p)`.\n\nThis prints a numbered list made from two lists.',
+          text: 'You can put `zip()` inside `enumerate()`. Then each round gives an index and a pair. Put parentheses around the two names for the pair: `i, (n, p)`.\n\nThis prints a numbered list made from two lists.',
           code: ['names = ["Ana", "Ben"]', 'pts = [12, 8]', 'pairs = zip(names, pts)', 'for i, (n, p) in enumerate(pairs, start=1):', '    print(f"{i}. {n} has {p}")'],
           output: ['1. Ana has 12', '2. Ben has 8'],
         },
@@ -144,16 +144,16 @@ export default {
           kind: 'predict',
           code: ['for i, x in enumerate(["up", "down"]):', '    print(f"{i}-{x}")'],
           answer: ['0-up', '1-down'],
-          explain: 'Without `start`, `enumerate()` counts from 0. Each turn gives the index and the item.',
+          explain: 'Without `start`, `enumerate()` counts from 0. Each round gives the index and the item.',
         },
         {
           kind: 'fill',
-          prompt: 'Complete the code so it prints `x1` and then `y2`.',
-          code: ['a = ["x", "y"]', 'b = [1, 2]', 'for letter, num in ___(a, b):', '    print(f"{letter}{num}")'],
+          prompt: 'Each seat label is a row letter and a seat number. Complete the code so it prints `A1` and then `B2`.',
+          code: ['rows = ["A", "B"]', 'seats = [1, 2]', 'for row, seat in ___(rows, seats):', '    print(f"{row}{seat}")'],
           blanks: ['zip'],
           bank: ['zip', 'enumerate', 'range'],
-          output: ['x1', 'y2'],
-          explain: '`zip()` pairs the items of two lists by position: `"x"` with 1, and `"y"` with 2.',
+          output: ['A1', 'B2'],
+          explain: '`zip()` pairs the items of two lists by position: `"A"` with 1, and `"B"` with 2.',
         },
         {
           kind: 'mcq',
@@ -176,16 +176,17 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['xs = [2, 3]', 'ys = [10, 20]', 'for a, b in zip(xs, ys):', '    print(a + b)'],
+          prompt: 'A cafe counts the cups sold in the morning and in the evening of two days. What does this code print?',
+          code: ['morning = [2, 3]', 'evening = [10, 20]', 'for m, e in zip(morning, evening):', '    print(m + e)'],
           answer: ['12', '23'],
           options: ['5\n30', '12'],
-          explain: '`zip()` pairs 2 with 10 and 3 with 20. Each turn adds one pair: 12, then 23.',
+          explain: '`zip()` pairs 2 with 10 and 3 with 20. Each round adds one pair: 12, then 23.',
         },
         {
           kind: 'predict',
           code: ['birds = ["jay", "wren"]', 'for i, b in enumerate(birds, start=5):', '    print(f"{i}:{b}")'],
           answer: ['5:jay', '6:wren'],
-          explain: '`start=5` makes the count begin at 5 instead of 0. Each turn gives the count and the next item.',
+          explain: '`start=5` makes the count begin at 5 instead of 0. Each round gives the count and the next item.',
         },
         {
           kind: 'predict',
@@ -687,7 +688,7 @@ export default {
         {
           kind: 'trace',
           title: 'Watch the ranks',
-          text: 'Press Next to run one line at a time. In each turn, `r` grows by one, and the next pair is unpacked into `name` and `pts`.',
+          text: 'Press Next to run one line at a time. In each round, `r` grows by one, and the next pair is unpacked into `name` and `pts`.',
           code: ['top = [("Max", 75), ("Sol", 60), ("Ivy", 40)]', 'for r, (name, pts) in enumerate(top, start=1):', '    print(f"{r}. {name} {pts}")'],
           watch: ['r', 'name', 'pts'],
           steps: [
@@ -803,7 +804,7 @@ export default {
           blanks: ['enumerate', 'start=1'],
           bank: ['enumerate', 'start=1', 'zip', 'start=0', 'sorted'],
           output: ['1. Kim', '2. Ola'],
-          explain: '`enumerate()` gives a rank and a pair in each turn, and `start=1` makes the ranks begin at 1.',
+          explain: '`enumerate()` gives a rank and a pair in each round, and `start=1` makes the ranks begin at 1.',
         },
         {
           kind: 'mcq',

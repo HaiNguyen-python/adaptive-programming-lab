@@ -508,7 +508,7 @@ export default {
           options: [
             { t: '56', ok: true },
             { t: '70', why: '7 days is already a long stay, because `longStay()` checks `days >= 7`.' },
-            { t: '49', why: 'A long stay costs 8 coins a day, not 7.' },
+            { t: '49', why: 'That uses the 7 days as the price too. A long stay costs 8 coins a day, so 7 days cost 7 * 8.' },
           ],
           explain: '`days >= 7` is `true` for 7, so `bill()` returns 7 * 8, which is 56.',
         },
@@ -628,10 +628,10 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['String s = "Tea";', 's += " for ";', 's += 2;', 'System.out.println(s);'],
+          code: ['String order = "Tea";', 'order += " for ";', 'order += 2;', 'System.out.println(order);'],
           answer: 'Tea for 2',
           options: ['Tea', 'Tea for'],
-          explain: 'Each `+=` joins more text to the end of `s` and stores the result. The number 2 is joined as text.',
+          explain: 'Each `+=` joins more text to the end of `order` and stores the result back in `order`. The number 2 is joined as text.',
         },
         {
           kind: 'fill',

@@ -424,7 +424,7 @@ export default {
           prompt: 'What does `GROUP BY town` do in a query on `campers`?',
           options: [
             { t: 'It makes one result row for each town', ok: true },
-            { t: 'It sorts the campers by town', why: 'Sorting is the job of `ORDER BY`. `GROUP BY` puts the rows of each town together into one row.' },
+            { t: 'It sorts the campers by town', why: 'Sorting is the job of `ORDER BY`, and the result has no row for each camper. `GROUP BY` turns the rows of each town into one row.' },
             { t: 'It keeps only the campers of one town', why: 'Every town stays. Each town becomes one group.' },
           ],
           explain: 'All rows with the same town go into one group, and each group becomes one row. Functions like `COUNT` then work on each group.',
@@ -643,7 +643,7 @@ export default {
           options: [
             { t: '`WHERE` runs before the groups are made, so there is no count yet', ok: true },
             { t: '`COUNT(*)` cannot be compared with a number', why: 'A count can be compared with a number. It just has to happen after grouping, in `HAVING`.' },
-            { t: '`WHERE` only works with text', why: '`WHERE` works with numbers too, but it filters single rows, before any grouping.' },
+            { t: '`WHERE` cannot be used in a query that has `GROUP BY`', why: 'A query can have both. `WHERE` filters single rows first, and then `GROUP BY` groups the rows that are left.' },
           ],
           explain: '`WHERE` filters rows, then the groups are made, then `HAVING` filters the groups. A count of a group exists only at that last stage.',
         },
@@ -864,7 +864,7 @@ export default {
           bugLine: 1,
           fix: 'SELECT product_id, SUM(quantity) AS sold',
           expect: ['3 | 3', '11 | 3'],
-          explain: '`COUNT(*)` counts the order rows of each product. Items sold is the sum of the quantities.',
+          explain: '`COUNT(*)` counts the order rows of each product, not the items in them. The items sold are the sum of the quantities, so the function is `SUM(quantity)`.',
         },
         {
           kind: 'predict',

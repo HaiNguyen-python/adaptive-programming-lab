@@ -46,9 +46,9 @@ export default {
           bank: ['number', 'numeric', 'digits', 'age'],
           hints: [
             'The `type` value names the kind of information the box accepts.',
-            'The word you need is the plain English word for things like 7 or 42, in its singular form.',
+            'Look back at the card on input types. HTML uses one plain English word for this type, not a made-up short form, and the `id` is not a type.',
           ],
-          explain: '`type="number"` makes a box that accepts only numbers.',
+          explain: '`type="number"` makes a box that accepts only numbers. Words like `numeric` or `digits` are not types the browser knows, so it would show a plain text box.',
         },
         {
           id: 'x1',
@@ -281,9 +281,9 @@ export default {
           bank: ['var', 'use', 'get', 'url'],
           hints: [
             'You need the word that reads a stored value. It comes before the brackets.',
-            'This word is short, only three letters, and it is the name of the idea you are learning.',
+            'Look back at the card that used the stored color. The word is a short form of the name of the idea, and `url` has another job in CSS.',
           ],
-          explain: '`var(--accent)` reads the value stored in `--accent`.',
+          explain: '`var(--accent)` reads the value stored in `--accent`. CSS knows no `use()` or `get()`, so with those the browser would skip the declaration.',
         },
         {
           kind: 'spot',
@@ -301,7 +301,7 @@ export default {
           options: [
             { t: 'purple', ok: true },
             { t: 'green', why: '`--leaf` is stored too, but the rule reads `--berry`, not `--leaf`.' },
-            { t: 'black, because two variables cancel each other out', why: 'Each variable keeps its own value. The rule reads only the one named inside `var()`.' },
+            { t: 'black, because a variable cannot be used for `color`', why: 'A variable works anywhere a value fits, and `color` is one of those places. The rule reads only the one named inside `var()`.' },
           ],
           explain: 'The `p` rule reads `var(--berry)`, and `--berry` holds `purple`.',
         },
@@ -332,9 +332,9 @@ export default {
           bank: ['--space', 'space', '-space', '--padding'],
           hints: [
             'The name you store must match the name inside `var()` exactly.',
-            'Look at the name inside the brackets of `var()` in the next line. Copy it with its dashes.',
+            'Every variable name starts with the same two characters. Then check that the word after them is the one the `.box` rule asks for.',
           ],
-          explain: 'The stored name and the name inside `var()` must match, so the variable is `--space`.',
+          explain: 'The stored name and the name inside `var()` must match, so the variable is `--space`. `--padding` is a different name, and `space` or `-space` lack the two dashes.',
         },
         {
           kind: 'order',
@@ -507,10 +507,10 @@ export default {
           blanks: [':hover'],
           bank: [':hover', '.hover', 'hover', '::hover'],
           hints: [
-            'The part after `.card` has no space, and it starts with a colon.',
-            'The word you need is the name of the pointer state you learned in this lesson.',
+            'The rule should apply in one state of the element, not to a second class. Think about how a state is joined to a selector.',
+            'A dot would add a class name. Look at how the teach card joined the state to `.btn`, and count the signs in front of the word.',
           ],
-          explain: '`.card:hover` picks a `.card` element while the pointer is over it.',
+          explain: '`.card:hover` picks a `.card` element while the pointer is over it. A single colon joins the state. `.hover` would look for a class, and two colons mean something else in CSS.',
         },
         {
           kind: 'teach',
@@ -781,9 +781,9 @@ export default {
           bank: [':hover', ' hover', '.hover', ':over'],
           hints: [
             'The pointer state is added to the class name with no space.',
-            'It is a colon followed by the word you learned for the pointer being over an element.',
+            'A dot would add a class name, so check which sign joins a state. Then check the exact word: CSS uses the one from the last lesson, not a shorter one.',
           ],
-          explain: '`.join:hover` picks the button while the pointer is over it.',
+          explain: '`.join:hover` picks the button while the pointer is over it. With a space, `.hover` or `:over`, the rule would not look at the pointer at all.',
         },
         {
           id: 'x1',

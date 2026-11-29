@@ -163,7 +163,7 @@ export default {
           options: [
             { t: '5', ok: true },
             { t: '4', why: '`len` of a string counts bytes, not characters, and `ü` takes 2 bytes.' },
-            { t: '1', why: '`len` counts the parts of the string, not the number of words.' },
+            { t: '1', why: '`len` does not count words. For a string, it counts the bytes that store the text.' },
           ],
           explain: '`ü` uses 2 bytes and the other three letters 1 byte each: 5 bytes in total.',
         },
@@ -291,7 +291,7 @@ export default {
         {
           kind: 'teach',
           title: 'A rule for ties',
-          text: '`sort.Slice` does not keep equal items in their old order. If two players have the same score, they may come out either way. To get the same result every time, add a rule for ties.\n\nFirst compare the scores. Only when they are equal, compare the names.',
+          text: '`sort.Slice` does not promise to keep equal items in their old order. If two players have the same score, they may come out either way. To get the same result every time, add a rule for ties.\n\nFirst compare the scores. Only when they are equal, compare the names.',
           code: ['type P struct {', '    Name  string', '    Score int', '}', 'p := []P{{"Zoe", 5}, {"Ann", 8}, {"Max", 5}}', 'sort.Slice(p, func(i, j int) bool {', '    if p[i].Score != p[j].Score {', '        return p[i].Score > p[j].Score', '    }', '    return p[i].Name < p[j].Name', '})', 'fmt.Println(p)'],
           output: '[{Ann 8} {Max 5} {Zoe 5}]',
         },
@@ -801,7 +801,7 @@ export default {
           code: ['if a[i].Pts != a[j].Pts {', '    return a[i].Pts > a[j].Pts', '}', 'return a[i].Team < a[j].Team'],
           options: [
             { t: 'The names, from A to Z', ok: true },
-            { t: 'Their order in the slice before sorting', why: '`sort.Slice` does not keep the old order. That is why the last line compares names.' },
+            { t: 'Their order in the slice before sorting', why: '`sort.Slice` does not promise to keep the old order. That is why the last line compares names.' },
             { t: 'The points, from high to low', why: 'The points are equal, so the `if` does not return. The last line decides.' },
           ],
           explain: 'With equal points the `if` is skipped, and the last line compares the team names.',

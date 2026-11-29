@@ -28,7 +28,7 @@ export default {
           kind: 'teach',
           title: 'Each object has its own attributes',
           text: 'You can make many objects from one class. Each object keeps its own attributes. Changing an attribute of one object does not change the other objects.',
-          code: ['class Car:', '    pass', '', 'a = Car()', 'b = Car()', 'a.color = "red"', 'b.color = "blue"', 'a.color = "green"', 'print(a.color)', 'print(b.color)'],
+          code: ['class Car:', '    pass', '', 'mine = Car()', 'yours = Car()', 'mine.color = "red"', 'yours.color = "blue"', 'mine.color = "green"', 'print(mine.color)', 'print(yours.color)'],
           output: ['green', 'blue'],
         },
         {

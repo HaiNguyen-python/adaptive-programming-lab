@@ -39,9 +39,10 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['int[] n = {4, 1, 7};', 'n[0] = n[2] + 1;', 'System.out.println(n[0]);', 'System.out.println(n.length);'],
+          prompt: 'A shop counts its jars of jam on three shelves. What does this program print?',
+          code: ['int[] jars = {4, 1, 7};', 'jars[0] = jars[2] + 1;', 'System.out.println(jars[0]);', 'System.out.println(jars.length);'],
           answer: ['8', '3'],
-          explain: '`n[2]` is 7, so `n[0]` becomes 8. Changing an element does not change the length, which is still 3.',
+          explain: '`jars[2]` is 7, so `jars[0]` becomes 8. Changing an element does not change the length, which is still 3.',
         },
         {
           kind: 'teach',
@@ -98,17 +99,17 @@ export default {
           alt: [[0, 2, 1, 3, 4]],
           output: '10',
           hints: [
-            'An array must exist before you can put values into it.',
+            'An array must exist before you can put values into it. Which line makes the array?',
             'The sum can only be worked out after both elements have their values.',
           ],
           explain: 'First the array is made, then both elements are filled, and only then is the sum worked out. Filling `cups[1]` before `cups[0]` works too.',
         },
         {
           kind: 'predict',
-          code: ['int[] a = {2, 4, 6};', 'a[0] = a[1];', 'a[1] = 9;', 'System.out.println(a[0] + a[1]);'],
+          code: ['int[] goals = {2, 4, 6};', 'goals[0] = goals[1];', 'goals[1] = 9;', 'System.out.println(goals[0] + goals[1]);'],
           answer: '13',
           options: ['11', '18'],
-          explain: '`a[0] = a[1]` copies the value 4 into `a[0]`. Changing `a[1]` to 9 later does not change `a[0]`. So the sum is 4 + 9.',
+          explain: '`goals[0] = goals[1]` copies the value 4 into `goals[0]`. Changing `goals[1]` to 9 later does not change `goals[0]`. So the sum is 4 + 9.',
         },
       ],
       worked: {
@@ -159,10 +160,10 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['int[] r = new int[3];', 'r[2] = 7;', 'System.out.println(r[0] + r[2]);'],
+          code: ['int[] beds = new int[3];', 'beds[2] = 7;', 'System.out.println(beds[0] + beds[2]);'],
           answer: '7',
           options: ['14', 'It stops with an exception'],
-          explain: 'A new `int` array starts with 0 in every element. Only `r[2]` was changed, so the sum is 0 + 7.',
+          explain: 'A new `int` array starts with 0 in every element. Only `beds[2]` was changed, so the sum is 0 + 7.',
         },
         {
           kind: 'predict',
@@ -203,10 +204,10 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['int[] t = {9, 3};', 't[1] = t[0];', 't[0] = 1;', 'System.out.println(t[0] + " " + t[1]);'],
+          code: ['int[] cups = {9, 3};', 'cups[1] = cups[0];', 'cups[0] = 1;', 'System.out.println(cups[0] + " " + cups[1]);'],
           answer: '1 9',
           options: ['1 3', '9 9'],
-          explain: '`t[1] = t[0]` copies 9 into `t[1]`. Then `t[0]` gets 1. Changing `t[0]` later does not change the copy in `t[1]`.',
+          explain: '`cups[1] = cups[0]` copies 9 into `cups[1]`. Then `cups[0]` gets 1. Changing `cups[0]` later does not change the copy in `cups[1]`. This is not a swap: the old 3 is gone.',
         },
       ],
     },
@@ -303,10 +304,10 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['int[] p = {1, 2, 3};', 'for (int i = 0; i < p.length; i++) {', '    p[i] = p[i] * 10;', '}', 'System.out.println(p[0] + p[2]);'],
+          code: ['int[] fees = {1, 2, 3};', 'for (int i = 0; i < fees.length; i++) {', '    fees[i] = fees[i] * 10;', '}', 'System.out.println(fees[0] + fees[2]);'],
           answer: '40',
           options: ['4', '30'],
-          explain: 'With an index, the loop can change the array itself: it becomes 10, 20, 30. So `p[0] + p[2]` is 10 + 30.',
+          explain: 'With an index, the loop can change the array itself: it becomes 10, 20, 30. So `fees[0] + fees[2]` is 10 + 30.',
         },
       ],
       worked: {
@@ -330,10 +331,10 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['int[] a = {1, 2};', 'for (int x : a) {', '    x = x * 5;', '}', 'System.out.println(a[0]);'],
+          code: ['int[] coins = {1, 2};', 'for (int c : coins) {', '    c = c * 5;', '}', 'System.out.println(coins[0]);'],
           answer: '1',
           options: ['5', '10'],
-          explain: 'In a for-each loop, `x` holds a copy of each value. Changing `x` does not change the array, so `a[0]` is still 1.',
+          explain: 'In a for-each loop, `c` holds a copy of each value. Changing `c` does not change the array, so `coins[0]` is still 1.',
         },
         {
           kind: 'fill',
@@ -494,7 +495,7 @@ export default {
           lines: ['ArrayList<String> bag = new ArrayList<>();', 'bag.add("tent");', 'bag.add("rope");', 'System.out.println(bag.size());', 'bag.remove(0);', 'System.out.println(bag);'],
           output: ['2', '[rope]'],
           hints: [
-            'The list must exist before anything can be added to it.',
+            'The list must exist before anything can be added to it. Which line makes it?',
             '`remove(0)` takes out whatever is first. Which item must be first so that only the rope stays?',
           ],
           explain: 'The tent is added first, so it is at index 0. `remove(0)` takes it out, and the list holds only `rope`.',
@@ -522,7 +523,7 @@ export default {
       pool: [
         {
           kind: 'predict',
-          code: ['ArrayList<String> q = new ArrayList<>();', 'q.add("Ida");', 'q.add("Jon");', 'q.add("Kai");', 'q.remove(2);', 'q.add("Lu");', 'System.out.println(q);'],
+          code: ['ArrayList<String> queue = new ArrayList<>();', 'queue.add("Ida");', 'queue.add("Jon");', 'queue.add("Kai");', 'queue.remove(2);', 'queue.add("Lu");', 'System.out.println(queue);'],
           answer: '[Ida, Jon, Lu]',
           explain: '`remove(2)` takes out `Kai`, at index 2. Then `add` puts `Lu` at the end of the list.',
         },
@@ -558,7 +559,7 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['ArrayList<Integer> n = new ArrayList<>();', 'n.add(10);', 'n.add(20);', 'n.add(30);', 'n.remove(0);', 'System.out.println(n.get(0));'],
+          code: ['ArrayList<Integer> times = new ArrayList<>();', 'times.add(10);', 'times.add(20);', 'times.add(30);', 'times.remove(0);', 'System.out.println(times.get(0));'],
           answer: '20',
           options: ['10', '30'],
           explain: '`remove(0)` takes out 10. The other elements move one place to the front, so 20 is now at index 0.',
@@ -602,7 +603,7 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['ArrayList<Integer> c = new ArrayList<>();', 'c.add(4);', 'c.add(6);', 'c.add(8);', 'int t = 0;', 'for (int x : c) {', '    t += x;', '}', 'System.out.println(t / c.size());'],
+          code: ['ArrayList<Integer> tips = new ArrayList<>();', 'tips.add(4);', 'tips.add(6);', 'tips.add(8);', 'int sum = 0;', 'for (int tip : tips) {', '    sum += tip;', '}', 'System.out.println(sum / tips.size());'],
           answer: '6',
           options: ['18', '3'],
           explain: 'The loop adds 4 + 6 + 8, which is 18. The list has 3 elements, so 18 / 3 is 6.',
@@ -755,10 +756,10 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['int[] s = {2, 9, 4, 9};', 'int best = 0;', 'for (int i = 1; i < s.length; i++) {', '    if (s[i] > s[best]) {', '        best = i;', '    }', '}', 'System.out.println(best);'],
+          code: ['int[] rolls = {2, 9, 4, 9};', 'int best = 0;', 'for (int i = 1; i < rolls.length; i++) {', '    if (rolls[i] > rolls[best]) {', '        best = i;', '    }', '}', 'System.out.println(best);'],
           answer: '1',
           options: ['3', '9'],
-          explain: 'The first 9 is at index 1. The second 9 is not **bigger** than `s[best]`, so `best` stays 1. The program prints the index, not the score.',
+          explain: 'The first 9 is at index 1. The second 9 is not **bigger** than `rolls[best]`, so `best` stays 1. The program prints the index, not the score.',
         },
         {
           kind: 'predict',

@@ -197,7 +197,7 @@ export default {
           prompt: 'You want the same small card to appear on the page three times. What is the React way to do it?',
           options: [
             { t: 'Write the card once as a component and use its tag three times.', ok: true },
-            { t: 'Copy the function three times and give each copy a new name.', why: 'This works, but it repeats code. One component can be used as many times as you like.' },
+            { t: 'Copy the function three times and give each copy a new name.', why: 'Three copies of the same code are hard to keep the same: every change must be made three times. One component can be used as many times as you like.' },
             { t: 'Call the function three times with `console.log`.', why: '`console.log` writes to the console, not to the page. Components are used as tags inside JSX.' },
           ],
           explain: 'A component is written once and used like a tag as often as you need. Each tag shows its own copy.',
@@ -534,15 +534,15 @@ export default {
         },
         {
           kind: 'write',
-          prompt: 'Write a component `Planet` with the props `name` and `moons`. It returns a paragraph like `Zor has 3 moons.`\n\nIn `App`, show two planets: `Zor` with `3` moons, then `Pip` with `1` moon (the page shows `Pip has 1 moons.`).',
+          prompt: 'Write a component `Planet` with the props `name` and `moons`. It returns a paragraph like `Zor has 3 moons.`\n\nIn `App`, show two planets: `Zor` with `3` moons, then `Pip` with `2` moons.',
           starter: ['function App() {', '  return (', '    <div>', '    </div>', '  );', '}'],
-          solution: ['function Planet({ name, moons }) {', '  return <p>{name} has {moons} moons.</p>;', '}', '', 'function App() {', '  return (', '    <div>', '      <Planet name="Zor" moons={3} />', '      <Planet name="Pip" moons={1} />', '    </div>', '  );', '}'],
-          expectOutput: ['Zor has 3 moons.', 'Pip has 1 moons.'],
+          solution: ['function Planet({ name, moons }) {', '  return <p>{name} has {moons} moons.</p>;', '}', '', 'function App() {', '  return (', '    <div>', '      <Planet name="Zor" moons={3} />', '      <Planet name="Pip" moons={2} />', '    </div>', '  );', '}'],
+          expectOutput: ['Zor has 3 moons.', 'Pip has 2 moons.'],
           mustUse: [
             { re: 'function\\s+Planet\\s*\\(', msg: 'Write a component called `Planet`.' },
             { re: '<Planet[\\s\\S]*<Planet', msg: 'Use `<Planet />` two times, with different props.' },
           ],
-          mustNotUse: [{ re: 'has\\s+3|has\\s+1', msg: 'Do not type the numbers into the sentence. Pass them as props.' }],
+          mustNotUse: [{ re: 'has\\s+[0-9]', msg: 'Do not type the numbers into the sentence. Pass them as props.' }],
           hints: [
             'Write the sentence once, inside `Planet`, with the props in curly braces. Then use `Planet` twice in `App`.',
             'The parameter can be `{ name, moons }`. In each tag, the name goes in quotes and the number goes in curly braces.',

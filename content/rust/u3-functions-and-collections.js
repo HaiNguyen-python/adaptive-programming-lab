@@ -312,7 +312,7 @@ export default {
           output: '3 songs',
           hints: [
             'One method adds an item at the end. The other gives the number of items.',
-            'The method that counts items has a short name: three letters.',
+            'Look back at this lesson: the first card used the method that counts, and the card about growing used the method that adds at the end.',
           ],
           explain: '`push` adds `"Glow"` at the end, so there are three items. `len()` gives that number.',
         },

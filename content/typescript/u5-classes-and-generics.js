@@ -712,7 +712,7 @@ export default {
         },
         {
           kind: 'fill',
-          prompt: 'Complete the method so the code type-checks and prints `3`.',
+          prompt: 'Complete the method so the code type-checks and prints `2`.',
           code: ['interface Item { name: string; kg: number }', 'class Backpack {', '  private items: Item[] = [];', '  add(it: Item): void { this.items.push(it); }', '  size(): ___ { return this.items.length; }', '}', 'const b = new Backpack();', 'b.add({ name: "axe", kg: 3 });', 'b.add({ name: "pan", kg: 2 });', 'console.log(b.size());'],
           blanks: ['number'],
           bank: ['number', 'Item[]', 'boolean', 'void'],

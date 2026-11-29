@@ -65,7 +65,7 @@ export default {
           options: [
             { t: '"red"', ok: true },
             { t: 'color', why: 'This is the parameter: the name in the definition that receives the value.' },
-            { t: 'paint', why: 'This is the name of the function.' },
+            { t: 'paint', why: '`paint` is the name of the function. An argument is a value that you hand to the function when you call it.' },
           ],
           explain: 'The argument is the value written in the call. When `paint("red")` runs, the parameter `color` holds `"red"`.',
         },
@@ -163,8 +163,8 @@ export default {
           options: [
             { t: 'cake', ok: true },
             { t: '"lemon"', why: 'This is the argument: the value written in the call.' },
-            { t: 'bake', why: 'This is the name of the function.' },
-            { t: 'function', why: 'This is the keyword that starts a definition.' },
+            { t: 'bake', why: '`bake` is the name of the function. A parameter is a name that receives a value when the function is called.' },
+            { t: 'function', why: '`function` is the keyword that starts a definition. It does not receive any value.' },
           ],
           explain: 'A parameter is the name in the parentheses of the definition. When the function is called, `cake` holds `"lemon"`.',
         },
@@ -925,7 +925,7 @@ export default {
         {
           kind: 'spot',
           prompt: 'This program should count the items that cost more than `5` and print `1`, but it prints `2`. Tap the line with the bug.',
-          code: ['function countDear(items) {', '  let n = 0;', '  for (const item of items) {', '    if (item.price > 0) {', '      n++;', '    }', '  }', '  return n;', '}', 'const cart = [{ price: 9 }, { price: 2 }];', 'console.log(countDear(cart));'],
+          code: ['function countExpensive(items) {', '  let n = 0;', '  for (const item of items) {', '    if (item.price > 0) {', '      n++;', '    }', '  }', '  return n;', '}', 'const cart = [{ price: 9 }, { price: 2 }];', 'console.log(countExpensive(cart));'],
           bugLine: 4,
           fix: '    if (item.price > 5) {',
           expect: '1',

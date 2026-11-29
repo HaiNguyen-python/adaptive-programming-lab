@@ -58,10 +58,10 @@ export default {
         {
           id: 'x1',
           kind: 'predict',
-          prompt: 'What does this program print? Type the output.',
-          code: ['int a = 4;', 'int b = 9;', 'System.out.println(a != b);', 'System.out.println(a >= b);'],
+          prompt: 'Your team scored `4` goals and the other team scored `9`. What does this program print? Type the output.',
+          code: ['int ours = 4;', 'int theirs = 9;', 'System.out.println(ours != theirs);', 'System.out.println(ours >= theirs);'],
           answer: ['true', 'false'],
-          explain: '4 and 9 are different, so `a != b` is `true`. 4 is not greater than or equal to 9, so `a >= b` is `false`.',
+          explain: '4 and 9 are different, so `ours != theirs` is `true`. 4 is not greater than 9 and not equal to 9, so `ours >= theirs` is `false`.',
         },
         {
           kind: 'spot',
@@ -208,7 +208,7 @@ export default {
           options: [
             { t: 'temp >= 25', ok: true },
             { t: 'temp > 25', why: '`>` means strictly greater. 25 is not greater than 25, so this is `false`.' },
-            { t: 'temp < 25', why: '25 is not less than 25, so this is `false`.' },
+            { t: 'temp < 25', why: '`<` means strictly less. 25 is not less than itself, so this is `false`.' },
             { t: 'temp != 25', why: '`!=` asks whether the values are different. They are the same, so this is `false`.' },
           ],
           explain: '`>=` means "greater than or equal to". The "equal to" part makes it `true` for exactly 25.',
@@ -635,15 +635,15 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: '`x` is `7`. Which condition is `false`?',
+          prompt: '`day` is `7`. Which condition is `false`?',
           mono: true,
           options: [
-            { t: '!(x == 7)', ok: true },
-            { t: 'x > 5 && x < 10', why: '7 is greater than 5 and less than 10. Both parts are `true`, so this is `true`.' },
-            { t: 'x < 5 || x > 6', why: 'The first part is `false`, but 7 > 6 is `true`. With `||` one true part is enough.' },
-            { t: 'x != 3', why: '7 is different from 3, so this is `true`.' },
+            { t: '!(day == 7)', ok: true },
+            { t: 'day > 5 && day < 10', why: '7 is greater than 5 and less than 10. Both parts are `true`, so this is `true`.' },
+            { t: 'day < 5 || day > 6', why: 'The first part is `false`, but 7 > 6 is `true`. With `||` one true part is enough.' },
+            { t: 'day != 3', why: '`!=` asks whether the two values are different. 7 and 3 are different, so this is `true`.' },
           ],
-          explain: '`x == 7` is `true`, and `!` flips it to `false`.',
+          explain: '`day == 7` is `true`, because `day` holds 7. The `!` in front flips that answer to `false`.',
         },
         {
           kind: 'predict',

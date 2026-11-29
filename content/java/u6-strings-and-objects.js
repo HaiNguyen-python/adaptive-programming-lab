@@ -40,9 +40,9 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['String s = "planet";', 'System.out.println(s.charAt(2));'],
+          code: ['String world = "planet";', 'System.out.println(world.charAt(2));'],
           answer: 'a',
-          explain: 'Counting from 0: `p` is at 0, `l` at 1 and `a` at 2.',
+          explain: 'Counting from 0: `p` is at 0, `l` at 1 and `a` at 2. Index 2 is the third character, not the second.',
         },
         {
           kind: 'teach',
@@ -104,7 +104,7 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['String s = "Moonlight";', 'String end = s.substring(4);', 'System.out.println(end.toUpperCase());'],
+          code: ['String lamp = "Moonlight";', 'String end = lamp.substring(4);', 'System.out.println(end.toUpperCase());'],
           answer: 'LIGHT',
           options: ['MOON', 'NLIGHT'],
           explain: '`substring(4)` gives back everything from index 4: `light`. Then `toUpperCase()` turns that part into capital letters.',
@@ -203,10 +203,10 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['String a = "ice";', 'String b = a + " cream";', 'System.out.println(b.length());'],
+          code: ['String flavor = "ice";', 'String treat = flavor + " cream";', 'System.out.println(treat.length());'],
           answer: '9',
           options: ['8', '3'],
-          explain: '`b` is `ice cream`: 3 letters, a space and 5 letters. The space counts as a character, so the length is 9.',
+          explain: '`treat` is `ice cream`: 3 letters, a space and 5 letters. The space counts as a character, so the length is 9.',
         },
       ],
     },
@@ -255,15 +255,15 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['public class Main {', '    public static void main(String[] args) {', '        Ball x = new Ball();', '        x.size = 3;', '        Ball y = new Ball();', '        y.size = 5;', '        x.size = 4;', '        System.out.println(x.size + y.size);', '    }', '}', '', 'class Ball {', '    int size;', '}'],
+          code: ['public class Main {', '    public static void main(String[] args) {', '        Ball red = new Ball();', '        red.size = 3;', '        Ball tan = new Ball();', '        tan.size = 5;', '        red.size = 4;', '        System.out.println(red.size + tan.size);', '    }', '}', '', 'class Ball {', '    int size;', '}'],
           answer: '9',
           options: ['8', '10'],
-          explain: '`x` and `y` are two objects, each with its own `size`. Changing `x.size` to 4 leaves `y.size` at 5. So the sum is 9.',
+          explain: '`red` and `tan` are two objects, each with its own `size`. Changing `red.size` to 4 replaces its 3 and leaves `tan.size` at 5. So the sum is 4 + 5, which is 9.',
         },
         {
           kind: 'teach',
           title: 'Fields start with a value',
-          text: 'A field that is never given a value still has one. An `int` field starts at 0. Fields can be used like any variable, for example with `+=`.',
+          text: 'A field that is never given a value still has one. An `int` field starts at 0. A `String` field starts as `null`, which means "no value yet".\n\nFields can be used like any variable, for example with `+=`.',
           code: ['public class Main {', '    public static void main(String[] args) {', '        Score s = new Score();', '        System.out.println(s.points);', '        s.points += 10;', '        System.out.println(s.points);', '    }', '}', '', 'class Score {', '    int points;', '}'],
           output: ['0', '10'],
         },
@@ -297,7 +297,7 @@ export default {
           alt: [[0, 2, 1, 3, 4], [0, 1, 3, 2, 4]],
           norun: true,
           hints: [
-            'The object must exist before its fields can be set.',
+            'The object must exist before its fields can be set. Which line uses `new`?',
             'A field must get its value before it is printed. The output shows the color first.',
           ],
           explain: 'First `new` makes the tent. Each field is set before it is printed, and the color is printed before the beds.',
@@ -387,7 +387,7 @@ export default {
           fix: '        Train t = new Train();',
           expect: '6',
           error: 'CompileError',
-          explain: '`Train t;` only makes a variable. There is no object yet, so it has no field to change. `new Train()` makes the object.',
+          explain: '`Train t;` only makes a variable. It holds no object yet, and Java does not let you use a variable that was never given a value. `new Train()` makes the object.',
         },
         {
           kind: 'mcq',

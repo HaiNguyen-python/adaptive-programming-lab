@@ -206,9 +206,9 @@ export default {
             { t: 'console.log("Swim fast");', ok: true },
             { t: 'console.log(Swim fast);', why: 'Without quotes, JavaScript tries to read the words as code, so this stops with an error.' },
             { t: 'console.log("swim fast");', why: 'The text in quotes is shown exactly as written, so this shows a small `s` at the start.' },
-            { t: 'console.log"Swim fast";', why: 'The text must go inside round brackets after `console.log`. Without them the line is not valid.' },
+            { t: 'console.log"Swim fast";', why: 'The text must go inside parentheses after `console.log`. Without them the line is not valid.' },
           ],
-          explain: 'The text goes inside quotes, and the quotes go inside the round brackets of `console.log()`. The text is shown exactly as it is written.',
+          explain: 'The text goes inside quotes, and the quotes go inside the parentheses of `console.log()`. The text is shown exactly as it is written.',
         },
         {
           kind: 'predict',
@@ -650,7 +650,7 @@ export default {
           prompt: 'What does this code print? Type the exact output.',
           code: 'console.log((7 - 3) * 2);',
           answer: '8',
-          explain: 'The brackets go first: 7 - 3 is 4. Then 4 * 2 is 8.',
+          explain: 'The parentheses go first: 7 - 3 is 4. Then 4 * 2 is 8.',
         },
         {
           kind: 'mcq',
@@ -680,7 +680,7 @@ export default {
           bugLine: 3,
           fix: 'console.log(boxes * 6 + loose);',
           expect: '26',
-          explain: 'The brackets make JavaScript add 6 and 2 first, then multiply by 4. Without them, the multiplication happens first: 24 + 2 is 26.',
+          explain: 'The parentheses make JavaScript add 6 and 2 first, then multiply by 4. Without them, the multiplication happens first: 24 + 2 is 26.',
         },
         {
           kind: 'predict',

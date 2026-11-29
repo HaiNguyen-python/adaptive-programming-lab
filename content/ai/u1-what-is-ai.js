@@ -21,8 +21,8 @@ export default {
           kind: 'predict',
           code: ['points = 35', 'if points >= 50:', '    print("Level up")', 'else:', '    print("Keep playing")'],
           answer: 'Keep playing',
-          options: ['Level up', 'points >= 50'],
-          explain: 'The rule says `Level up` only from 50 points. 35 is less than 50, so the `else` branch runs.',
+          options: ['Level up', 'Level up\nKeep playing'],
+          explain: 'The rule says `Level up` only from 50 points. 35 is less than 50, so only the `else` branch runs. An `if` and its `else` never both run.',
         },
         {
           kind: 'teach',

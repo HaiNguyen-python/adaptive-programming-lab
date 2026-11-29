@@ -850,7 +850,7 @@ export default {
           bugLine: 2,
           fix: 'print(f"Hi {name}")',
           expect: 'Hi Ravi',
-          explain: 'Curly brackets only put in a value when the string starts with `f`. Without it, Python shows the brackets as they are.',
+          explain: 'Curly braces only put in a value when the string starts with `f`. Without the `f`, Python shows the braces as they are.',
         },
       ],
     },

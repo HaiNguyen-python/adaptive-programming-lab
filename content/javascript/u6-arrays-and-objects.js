@@ -295,7 +295,7 @@ export default {
         {
           kind: 'teach',
           title: 'Objects and chains',
-          text: 'The items can be objects. The function reads their properties with a dot.\n\nBoth methods give back an array, so you can chain them. Here `filter()` runs first and keeps the players with a high score. Then `map()` works on that shorter array and picks the names.',
+          text: 'The items can be objects. The function reads their properties with a dot.\n\nBoth methods give back an array, so you can chain them. Here `filter()` runs first and keeps the players with a high score. Then `map()` works on that shorter array and picks the names.\n\n`join(", ")` turns an array into one string, with `, ` between the items.',
           code: ['const players = [', '  { name: "Ana", score: 9 },', '  { name: "Ben", score: 4 },', '  { name: "Cy", score: 7 }', '];', 'const top = players', '  .filter((p) => p.score > 5)', '  .map((p) => p.name);', 'console.log(top.join(", "));'],
           output: 'Ana, Cy',
         },
@@ -879,7 +879,7 @@ export default {
         {
           kind: 'mcq',
           prompt: 'What does this program print?',
-          code: ['const items = [', '  { name: "cup", price: 3 },', '  { name: "bowl", price: 8 },', '  { name: "pan", price: 12 }', '];', 'const dear = items.filter((i) => i.price > 5);', 'console.log(dear.map((i) => i.name).join(", "));'],
+          code: ['const items = [', '  { name: "cup", price: 3 },', '  { name: "bowl", price: 8 },', '  { name: "pan", price: 12 }', '];', 'const pricey = items.filter((i) => i.price > 5);', 'const names = pricey.map((i) => i.name);', 'console.log(names.join(", "));'],
           options: [
             { t: 'bowl, pan', ok: true },
             { t: 'bowl', why: '`filter()` keeps every item that passes, not only the first one. That would be `find()`.' },

@@ -717,7 +717,7 @@ export default {
         {
           kind: 'teach',
           title: 'Rules for columns',
-          text: '`PRIMARY KEY` marks the column that names each row. No two rows may have the same value in it. Here, that is the `id`.\n\n`NOT NULL` means the column must always have a value.\n\nThe database checks these rules. This `INSERT` gives no `name`, so it would be `NULL`. The database refuses the row and stops with an error.',
+          text: '`PRIMARY KEY` marks the column that tells the rows apart. No two rows may have the same value in it. Here, that is the `id`.\n\n`NOT NULL` means the column must always have a value.\n\nThe database checks these rules. This `INSERT` gives no `name`, so it would be `NULL`. The database refuses the row and stops with an error.',
           code: ['CREATE TABLE pets (', '  id INTEGER PRIMARY KEY,', '  name TEXT NOT NULL,', '  weight REAL', ');', 'INSERT INTO pets (id, weight)', 'VALUES (1, 4.5);'],
           error: 'SqlError',
         },
@@ -812,7 +812,7 @@ export default {
         title: 'Worked example: a reading list',
         problem: 'Make a table `books` with an `id`, a `title` that must always have a value, and a number of `pages`. Add two books, then show the titles with the longest book first.',
         steps: [
-          { label: 'Choose the types and rules', text: 'The id names each row, so it is the `PRIMARY KEY`. A title is text and must exist: `TEXT NOT NULL`. Pages are whole numbers: `INTEGER`.' },
+          { label: 'Choose the types and rules', text: 'The id tells the rows apart, so it is the `PRIMARY KEY`. A title is text and must exist: `TEXT NOT NULL`. Pages are whole numbers: `INTEGER`.' },
           { label: 'Make the table', code: ['CREATE TABLE books (', '  id INTEGER PRIMARY KEY,', '  title TEXT NOT NULL,', '  pages INTEGER', ');'] },
           { label: 'Add the rows', code: ['INSERT INTO books (id, title, pages)', "VALUES (1, 'Moon Trip', 120),", "  (2, 'Forest Friends', 210);"] },
           { label: 'Query the new table', text: 'Sorting by `pages` with `DESC` puts the longest book first.', code: ['SELECT title, pages', 'FROM books', 'ORDER BY pages DESC;'] },
@@ -834,7 +834,7 @@ export default {
           blanks: ['TABLE', 'KEY'],
           bank: ['TABLE', 'KEY', 'ROW', 'LIST', 'ID'],
           output: 'Robin',
-          explain: 'A new table is made with `CREATE TABLE`. The column that names each row is marked `PRIMARY KEY`.',
+          explain: 'A new table is made with `CREATE TABLE`. The column that tells the rows apart is marked `PRIMARY KEY`.',
         },
         {
           kind: 'mcq',
@@ -888,7 +888,7 @@ export default {
           options: [
             { t: 'So that every row has its own number that no other row can have', ok: true },
             { t: 'So that the rows are always sorted', why: 'A primary key keeps the ids unique. Sorting is still the job of `ORDER BY`.' },
-            { t: 'Because a table cannot work without numbers', why: 'A table can hold only text. The key is there so each row can be found and linked.' },
+            { t: 'Because a table cannot work without numbers', why: 'A table works fine with only text columns. The key is there so that each row can be found and linked from other tables.' },
           ],
           explain: 'A primary key gives each row a unique id. Other tables can then point to that row, like `orders.camper_id` points to a camper.',
         },

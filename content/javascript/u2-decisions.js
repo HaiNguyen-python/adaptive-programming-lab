@@ -874,7 +874,7 @@ export default {
             { t: 'age >= 8 && age <= 12', ok: true },
             { t: 'age >= 8 || age <= 12', why: 'Every number is at least 8 or at most 12, so this is `true` for all ages.' },
             { t: 'age > 8 && age < 12', why: '`>` and `<` leave out the ends, so 8 and 12 themselves would give `false`.' },
-            { t: '8 <= age <= 12', why: 'JavaScript does not read this like math. A range needs two separate comparisons joined by an operator.' },
+            { t: '8 <= age <= 12', why: 'JavaScript does not read this like math. It works out `8 <= age` first, then compares that boolean with 12, so the answer is always `true`.' },
           ],
           explain: 'Two things must hold at the same time: `age` is 8 or more, and `age` is 12 or less. `&&` is `true` only when both sides are `true`.',
         },

@@ -216,10 +216,10 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['h := []int{3, 1, 4, 1, 5}', 'fmt.Println(len(h[1:4]))'],
+          code: ['rolls := []int{3, 1, 4, 1, 5}', 'fmt.Println(len(rolls[1:4]))'],
           answer: '3',
           options: ['4', '5'],
-          explain: '`h[1:4]` holds index 1, 2 and 3. The end index 4 is not included, so the part has 3 items.',
+          explain: '`rolls[1:4]` holds index 1, 2 and 3. The end index 4 is not included, so the part has 3 items.',
         },
       ],
     },

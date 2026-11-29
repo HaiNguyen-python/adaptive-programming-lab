@@ -76,9 +76,10 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['def minus(a, b):', '    print(a - b)', '', 'minus(10, 4)', 'minus(4, 10)'],
-          answer: ['6', '-6'],
-          explain: 'Arguments are matched by position. In the first call `a` is 10 and `b` is 4. In the second call they are the other way round, so the result is -6.',
+          prompt: 'A function shows the goal difference of a match. What does this code print?',
+          code: ['def goal_diff(home, away):', '    print(home - away)', '', 'goal_diff(3, 1)', 'goal_diff(1, 3)'],
+          answer: ['2', '-2'],
+          explain: 'Arguments are matched by position, not by meaning. In the first call `home` is 3 and `away` is 1. In the second call they are the other way round, so the result is 1 - 3, which is -2.',
         },
         {
           kind: 'spot',
@@ -452,10 +453,10 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'This program should print `12`, but it prints `None`. Tap the line with the bug.',
-          code: ['def litres(cups):', '    total = cups * 2', '', 'print(litres(6))'],
+          prompt: 'Each apple is cut into 2 halves. This program should print `12`, the halves from 6 apples, but it prints `None`. Tap the line with the bug.',
+          code: ['def halves(apples):', '    total = apples * 2', '', 'print(halves(6))'],
           bugLine: 2,
-          fix: '    return cups * 2',
+          fix: '    return apples * 2',
           expect: '12',
           explain: 'The function works out the total but never gives it back. A function without `return` gives back `None`.',
         },
@@ -722,7 +723,7 @@ export default {
           prompt: 'What does this code print? Type the output.',
           code: ['key = ["a", "c", "b"]', 'for i in range(len(key)):', '    print(f"{i}: {key[i]}")'],
           answer: ['0: a', '1: c', '2: b'],
-          explain: '`len(key)` is 3, so `range(3)` gives the indexes 0, 1 and 2. In each turn, `key[i]` is the item at that index.',
+          explain: '`len(key)` is 3, so `range(3)` gives the indexes 0, 1 and 2. In each round, `key[i]` is the item at that index.',
         },
         {
           kind: 'teach',
@@ -911,10 +912,10 @@ export default {
         {
           kind: 'mcq',
           prompt: 'What does this code print?',
-          code: ['def badge(points, most):', '    if points == most:', '        return "Star"', '    elif points >= most / 2:', '        return "Nice"', '    return "Practise more"', '', 'print(badge(3, 6))'],
+          code: ['def badge(points, most):', '    if points == most:', '        return "Star"', '    elif points >= most / 2:', '        return "Nice"', '    return "Practice more"', '', 'print(badge(3, 6))'],
           options: [
             { t: 'Nice', ok: true },
-            { t: 'Practise more', why: '`most / 2` is 3.0, and 3 is equal to 3.0, so `>=` is `True`.' },
+            { t: 'Practice more', why: '`most / 2` is 3.0, and 3 is equal to 3.0, so `>=` is `True`.' },
             { t: 'Star', why: '3 is not equal to 6, so the first condition is `False`.' },
           ],
           explain: '3 is not 6, so the first branch is skipped. 3 is at least half of 6, so the function returns `"Nice"`.',

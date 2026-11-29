@@ -99,10 +99,10 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['public class Main {', '    static void a() {', '        System.out.println("A");', '    }', '    static void b() {', '        System.out.println("B");', '        a();', '    }', '    public static void main(String[] args) {', '        b();', '        a();', '    }', '}'],
-          answer: ['B', 'A', 'A'],
-          options: ['A\nB\nA', 'B\nA'],
-          explain: 'The program starts at `main`, not at the top. `b()` prints `B` and then calls `a()`, which prints `A`. Then `main` calls `a()` once more.',
+          code: ['public class Main {', '    static void bark() {', '        System.out.println("Woof");', '    }', '    static void doorbell() {', '        System.out.println("Ding");', '        bark();', '    }', '    public static void main(String[] args) {', '        doorbell();', '        bark();', '    }', '}'],
+          answer: ['Ding', 'Woof', 'Woof'],
+          options: ['Woof\nDing\nWoof', 'Ding\nWoof'],
+          explain: 'The program starts at `main`, not at the top. `doorbell()` prints `Ding` and then calls `bark()`, which prints `Woof`. Then `main` calls `bark()` once more.',
         },
       ],
       worked: {
@@ -192,7 +192,7 @@ export default {
           options: [
             { t: '6', ok: true },
             { t: '2', why: 'Each call runs the whole method again, so the two lines are printed once per call.' },
-            { t: '3', why: 'Every call prints two lines, not one.' },
+            { t: '3', why: 'That counts the calls, not the lines. Every call runs the whole method, so it prints both of its lines.' },
             { t: '5', why: 'All three calls run the method completely, so no line is lost: 3 times 2.' },
           ],
           explain: 'Each call runs every statement of the method. Three calls of a method with two lines print 3 * 2 = 6 lines.',
@@ -399,10 +399,10 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['public class Main {', '    static void diff(int a, int b) {', '        System.out.println(a - b);', '    }', '    public static void main(String[] args) {', '        int b = 1;', '        int a = 10;', '        diff(b, a);', '        diff(a, 4);', '    }', '}'],
+          code: ['public class Main {', '    static void lead(int home, int away) {', '        System.out.println(home - away);', '    }', '    public static void main(String[] args) {', '        int away = 1;', '        int home = 10;', '        lead(away, home);', '        lead(home, 4);', '    }', '}'],
           answer: ['-9', '6'],
           options: [['9', '6'], ['-9', '-6']],
-          explain: 'Only the position counts, not the names. In `diff(b, a)` the parameter `a` gets 1 and `b` gets 10, so it prints 1 - 10. Then `diff(a, 4)` prints 10 - 4.',
+          explain: 'Only the position counts, not the names. In `lead(away, home)` the parameter `home` gets 1 and `away` gets 10, so it prints 1 - 10. Then `lead(home, 4)` prints 10 - 4.',
         },
       ],
     },
@@ -422,7 +422,7 @@ export default {
           kind: 'teach',
           title: 'A method that gives back a value',
           text: 'A method can work out a value and give it back. In the header, the type of that value replaces `void`: `static int twice(int n)` gives back an `int`. This is the **return type**.\n\nThe statement `return` sends the value back to the place of the call. So `twice(4)` is the value 8, which you can store or print.',
-          code: ['public class Main {', '    static int twice(int n) {', '        return n * 2;', '    }', '', '    public static void main(String[] args) {', '        int a = twice(4);', '        System.out.println(a);', '        System.out.println(twice(10));', '    }', '}'],
+          code: ['public class Main {', '    static int twice(int n) {', '        return n * 2;', '    }', '', '    public static void main(String[] args) {', '        int result = twice(4);', '        System.out.println(result);', '        System.out.println(twice(10));', '    }', '}'],
           output: ['8', '20'],
         },
         {
@@ -435,20 +435,20 @@ export default {
         {
           kind: 'teach',
           title: 'Return or print?',
-          text: 'A method that only prints shows a value, but gives nothing back. A method that returns gives the value back, so the program can keep working with it.\n\nHere `square` returns, so its results can be added. A `void` method has no value, so `int x = ...` with a `void` method does not compile.',
+          text: 'A method that only prints shows a value, but gives nothing back. A method that returns gives the value back, so the program can keep working with it.\n\nHere `square` returns, so its results can be added. A `void` method gives back no value, so storing its call in a variable does not compile.',
           code: ['public class Main {', '    static int square(int n) {', '        return n * n;', '    }', '', '    public static void main(String[] args) {', '        int total = square(3) + square(4);', '        System.out.println(total);', '    }', '}'],
           output: '25',
         },
         {
           kind: 'mcq',
           prompt: 'Why does this program not compile?',
-          code: ['public class Main {', '    static void triple(int n) {', '        System.out.println(n * 3);', '    }', '    public static void main(String[] args) {', '        int x = triple(2);', '    }', '}'],
+          code: ['public class Main {', '    static void triple(int n) {', '        System.out.println(n * 3);', '    }', '    public static void main(String[] args) {', '        int result = triple(2);', '    }', '}'],
           options: [
-            { t: '`triple` is `void`, so it gives back no value to store in `x`', ok: true },
+            { t: '`triple` is `void`, so it gives back no value to store in `result`', ok: true },
             { t: 'A method cannot contain `println`', why: 'A method can print. The problem is the line in `main` that tries to store a value that is never given back.' },
             { t: '`n` must be a `double`', why: '`2` is a whole number, so the `int` parameter fits. The problem is what the method gives back.' },
           ],
-          explain: 'Printing is not giving back. To store the result in `x`, the method must have the return type `int` and use `return n * 3;`.',
+          explain: 'Printing is not giving back. To store a value in `result`, the method must have the return type `int` and use `return n * 3;`.',
         },
         {
           kind: 'teach',
@@ -520,9 +520,9 @@ export default {
       pool: [
         {
           kind: 'predict',
-          code: ['public class Main {', '    static int half(int n) {', '        return n / 2;', '    }', '    public static void main(String[] args) {', '        int x = half(9);', '        System.out.println(x + half(4));', '    }', '}'],
+          code: ['public class Main {', '    static int half(int n) {', '        return n / 2;', '    }', '    public static void main(String[] args) {', '        int share = half(9);', '        System.out.println(share + half(4));', '    }', '}'],
           answer: '6',
-          explain: '`half(9)` is `9 / 2`, which is 4 with whole numbers. `half(4)` is 2. So `x + half(4)` is 4 + 2, which is 6.',
+          explain: '`half(9)` is `9 / 2`, which is 4 because both are `int` values. `half(4)` is 2. So `share + half(4)` is 4 + 2, which is 6.',
         },
         {
           kind: 'fill',
@@ -698,7 +698,7 @@ export default {
           alt: [[0, 2, 1, 3, 4, 5, 6], [0, 1, 3, 2, 4, 5, 6]],
           norun: true,
           hints: [
-            'A variable must get its value before a line can use it.',
+            'A variable must get its value before a line can use it. Which lines use `day1` and `day2`?',
             'The three `report` lines decide the order of the output: Day 1, Day 2, then the total.',
           ],
           explain: 'Each variable is created before it is used, and the `report` lines run in the order of the output. Now `km` is called only two times.',
@@ -724,9 +724,9 @@ export default {
       pool: [
         {
           kind: 'predict',
-          code: ['public class Main {', '    static int pages(int days, int perDay) {', '        return days * perDay;', '    }', '    public static void main(String[] args) {', '        int a = pages(3, 10);', '        int b = pages(2, 5);', '        System.out.println(a + b);', '    }', '}'],
+          code: ['public class Main {', '    static int pages(int days, int perDay) {', '        return days * perDay;', '    }', '    public static void main(String[] args) {', '        int week1 = pages(3, 10);', '        int week2 = pages(2, 5);', '        System.out.println(week1 + week2);', '    }', '}'],
           answer: '40',
-          explain: '`pages(3, 10)` returns 30 and `pages(2, 5)` returns 10. The variables keep these numbers, so `a + b` is 40.',
+          explain: '`pages(3, 10)` returns 30 and `pages(2, 5)` returns 10. The variables keep these numbers, so `week1 + week2` is 40.',
         },
         {
           kind: 'fill',

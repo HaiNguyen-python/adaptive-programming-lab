@@ -443,7 +443,7 @@ export default {
         {
           kind: 'teach',
           title: 'A closed family: sealed',
-          text: 'Put `sealed` in front of an interface to make a **sealed interface**. All classes that implement it must be in the same file, so Kotlin knows every one of them.\n\nThen a `when` can check that every case has a branch. Such a `when` is **exhaustive**, and it needs no `else`.',
+          text: 'Put `sealed` in front of an interface to make a **sealed interface**. All classes that implement it must be in the same **package**, a group of files that belong together (in these lessons, one file). So Kotlin knows every one of them.\n\nThen a `when` can check that every case has a branch. Such a `when` is **exhaustive**, and it needs no `else`.',
           code: ['sealed interface Move', 'class Walk(val steps: Int) : Move', 'class Jump(val height: Int) : Move', 'class Rest : Move', '', 'fun say(m: Move) = when (m) {', '    is Walk -> "walk ${m.steps}"', '    is Jump -> "jump ${m.height}"', '    is Rest -> "rest"', '}', '', 'fun main() {', '    println(say(Jump(2)))', '}'],
           output: 'jump 2',
         },
@@ -479,7 +479,7 @@ export default {
             { t: '`else` is never allowed in a `when`', why: '`else` is allowed, and a `when` over a normal interface needs it.' },
             { t: 'A sealed object can never be `null`', why: 'This is not about `null`. It is about knowing every possible class.' },
           ],
-          explain: 'All classes of a sealed type are in the same file. So Kotlin knows the full list and can check the branches.',
+          explain: 'All classes of a sealed type must be written next to it, in the same package. So Kotlin knows the full list and can check the branches.',
         },
         {
           kind: 'fill',

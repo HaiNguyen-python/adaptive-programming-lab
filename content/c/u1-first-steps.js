@@ -32,7 +32,7 @@ export default {
         {
           kind: 'teach',
           title: 'Statements end with ;',
-          text: 'Each instruction is called a **statement**. In C, every statement ends with a semicolon `;`.\n\nBefore a C program can run, it must be **compiled**: a tool called a compiler turns your code into a program the computer can run. If a semicolon is missing, the code does not compile and nothing runs.',
+          text: 'An instruction like a `printf` line is called a **statement**. In C, a statement like this ends with a semicolon `;`. (Lines that open or close a block with `{` or `}` do not.)\n\nBefore a C program can run, it must be **compiled**: a tool called a compiler turns your code into a program the computer can run. If a semicolon is missing, the code does not compile and nothing runs.',
         },
         {
           kind: 'spot',
@@ -497,8 +497,8 @@ export default {
         {
           kind: 'teach',
           title: 'Keeping the decimals',
-          text: 'If at least one of the two numbers is a `double`, C keeps the decimals. You can write `2.0` instead of `2`.\n\nCareful: `double a = 7 / 2;` still gives `3.00`. The division happens first, with two `int` values, and only then is the result stored.',
-          code: ['double a = 7 / 2;', 'double b = 7 / 2.0;', 'printf("%.2f\\n", a);', 'printf("%.2f\\n", b);'],
+          text: 'If at least one of the two numbers is a `double`, C keeps the decimals. You can write `2.0` instead of `2`.\n\nCareful: `double lost = 7 / 2;` still stores `3.0`. The division happens first, with two `int` values, and only then is the result stored.',
+          code: ['double lost = 7 / 2;', 'double kept = 7 / 2.0;', 'printf("%.2f\\n", lost);', 'printf("%.2f\\n", kept);'],
           output: ['3.00', '3.50'],
         },
         {
@@ -523,12 +523,12 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'This program should print the average of `3` and `4`, which is `3.50`. It prints `3.00` instead, because the division drops the decimals. Tap the line with the bug.',
-          code: ['int a = 3;', 'int b = 4;', 'double avg = (a + b) / 2;', 'printf("%.2f\\n", avg);'],
+          prompt: 'Mia scored `3` and `4` in two quizzes. The program should print her average, `3.50`, but it prints `3.00` because the division drops the decimals. Tap the line with the bug.',
+          code: ['int quiz1 = 3;', 'int quiz2 = 4;', 'double avg = (quiz1 + quiz2) / 2;', 'printf("%.2f\\n", avg);'],
           bugLine: 3,
-          fix: 'double avg = (a + b) / 2.0;',
+          fix: 'double avg = (quiz1 + quiz2) / 2.0;',
           expect: '3.50',
-          explain: '`a + b` and `2` are both `int`, so 7 / 2 gives `3` before it is stored. Dividing by `2.0` keeps the decimals.',
+          explain: '`quiz1 + quiz2` and `2` are both `int`, so 7 / 2 gives `3` before it is stored. Dividing by `2.0` keeps the decimals.',
         },
         {
           kind: 'order',

@@ -258,14 +258,14 @@ export default {
           kind: 'teach',
           title: 'Values out',
           text: '`return` sends a value back to the place where the function was called. The type before the name, here `int`, says what kind of value comes back.\n\nA call to such a function can be used like a value: store it in a variable, print it or use it in math.',
-          code: ['#include <stdio.h>', 'int square(int n) {', '    return n * n;', '}', 'int main(void) {', '    int a = square(4);', '    printf("%d\\n", a);', '    printf("%d\\n", square(3) + 1);', '    return 0;', '}'],
+          code: ['#include <stdio.h>', 'int square(int n) {', '    return n * n;', '}', 'int main(void) {', '    int tiles = square(4);', '    printf("%d\\n", tiles);', '    printf("%d\\n", square(3) + 1);', '    return 0;', '}'],
           output: ['16', '10'],
         },
         {
           kind: 'predict',
-          code: ['#include <stdio.h>', 'int add_bonus(int score) {', '    return score + 5;', '}', 'int main(void) {', '    int s = add_bonus(20);', '    printf("%d\\n", s);', '    return 0;', '}'],
+          code: ['#include <stdio.h>', 'int add_bonus(int score) {', '    return score + 5;', '}', 'int main(void) {', '    int final = add_bonus(20);', '    printf("%d\\n", final);', '    return 0;', '}'],
           answer: '25',
-          explain: '`add_bonus(20)` copies 20 into `score` and returns 25. That value is stored in `s` and printed.',
+          explain: '`add_bonus(20)` copies 20 into `score` and returns 25. That value is stored in `final` and printed.',
         },
         {
           kind: 'mcq',
@@ -282,7 +282,7 @@ export default {
           kind: 'teach',
           title: 'Several parameters',
           text: 'A function can have several parameters, separated by commas. Each one has its own type. The arguments are matched by position: the first argument goes into the first parameter, and so on.\n\n`return` also ends the function right away. Lines after it in the block do not run.',
-          code: ['#include <stdio.h>', 'int minus(int a, int b) {', '    return a - b;', '}', 'int main(void) {', '    printf("%d\\n", minus(10, 3));', '    printf("%d\\n", minus(3, 10));', '    return 0;', '}'],
+          code: ['#include <stdio.h>', 'int lead(int home, int away) {', '    return home - away;', '}', 'int main(void) {', '    printf("%d\\n", lead(10, 3));', '    printf("%d\\n", lead(3, 10));', '    return 0;', '}'],
           output: ['7', '-7'],
         },
         {
@@ -339,7 +339,7 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['#include <stdio.h>', 'int plus_one(int n) {', '    return n + 1;', '}', 'int main(void) {', '    int x = plus_one(plus_one(5));', '    printf("%d\\n", x);', '    return 0;', '}'],
+          code: ['#include <stdio.h>', 'int plus_one(int n) {', '    return n + 1;', '}', 'int main(void) {', '    int level = plus_one(plus_one(5));', '    printf("%d\\n", level);', '    return 0;', '}'],
           answer: '7',
           options: ['6', '5'],
           explain: 'The inner call runs first: `plus_one(5)` returns 6. Then `plus_one(6)` returns 7.',

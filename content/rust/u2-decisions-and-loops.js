@@ -41,9 +41,9 @@ export default {
         {
           kind: 'predict',
           prompt: 'What does this program print? Type the output.',
-          code: ['let age = 15;', 'if age > 10 {', '    println!("A");', '} else if age > 13 {', '    println!("B");', '} else {', '    println!("C");', '}'],
-          answer: 'A',
-          explain: '`15 > 10` is already true, so the first block runs and the rest is skipped. Rust never checks `age > 13`, even though it is also true.',
+          code: ['let level = 15;', 'if level > 10 {', '    println!("Expert");', '} else if level > 13 {', '    println!("Master");', '} else {', '    println!("Beginner");', '}'],
+          answer: 'Expert',
+          explain: '`15 > 10` is already true, so the first block runs and the rest is skipped. Rust never checks `level > 13`, even though it is also true.',
         },
         {
           kind: 'teach',
@@ -473,9 +473,9 @@ export default {
         {
           kind: 'predict',
           prompt: 'What does this program print? Type the output.',
-          code: ['let mut x = 3;', 'let found = loop {', '    x += 4;', '    if x > 12 {', '        break x * 10;', '    }', '};', 'println!("{}", found);'],
+          code: ['let mut stars = 3;', 'let points = loop {', '    stars += 4;', '    if stars > 12 {', '        break stars * 10;', '    }', '};', 'println!("{}", points);'],
           answer: '150',
-          explain: '`x` goes `7`, `11`, `15`. At `15`, `x > 12` is true, so the loop breaks with `15 * 10`, which is `150`.',
+          explain: '`stars` goes `7`, `11`, `15`. At `15`, `stars > 12` is true, so the loop breaks with `15 * 10`, which is `150`.',
         },
         {
           kind: 'teach',

@@ -46,7 +46,7 @@ export default {
           fix: '    fn glow(&self) -> &str { "bright" }',
           expect: 'bright',
           error: 'CompileError',
-          explain: 'The trait promises a method called `glow`, so the `impl` must define exactly that name. `shine` is the name of the trait, not of its method.',
+          explain: 'The trait promises a method called `glow`, so the `impl` must define exactly that name. `shine` looks like the trait name `Shine`, but a trait name is not a method name.',
         },
         {
           kind: 'predict',
@@ -558,7 +558,7 @@ export default {
           options: [
             { t: '`T` could be a type that cannot be compared, so `>` needs the bound `T: PartialOrd`.', ok: true },
             { t: 'A generic function cannot return a value.', why: 'Generic functions can return values, even values of type `T`, like `pair` returns `Vec<T>`.' },
-            { t: 'The letter `T` is not allowed; the parameter must be called `Type`.', why: '`T` is just the usual name. Any name works, but `T` is the common choice.' },
+            { t: 'The function must say which type `T` is, for example `<T = i32>`.', why: 'The type of `T` is chosen at each call. What is missing is a promise about what every `T` can do.' },
           ],
           explain: 'Rust checks the body for every possible `T`. A bound tells it which abilities `T` is sure to have.',
         },

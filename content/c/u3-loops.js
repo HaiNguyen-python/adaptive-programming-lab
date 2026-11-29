@@ -33,14 +33,14 @@ export default {
           kind: 'teach',
           title: 'Short ways to change a value',
           text: '`n = n + 1` is so common that C has short forms. `n++` adds 1, and `n--` takes away 1. `n += 10` adds 10, and `n -= 10` takes away 10.',
-          code: ['int x = 5;', 'x++;', 'printf("%d\\n", x);', 'x += 10;', 'printf("%d\\n", x);', 'x--;', 'printf("%d\\n", x);'],
+          code: ['int score = 5;', 'score++;', 'printf("%d\\n", score);', 'score += 10;', 'printf("%d\\n", score);', 'score--;', 'printf("%d\\n", score);'],
           output: ['6', '16', '15'],
         },
         {
           kind: 'predict',
-          code: ['int t = 3;', 't += 4;', 't--;', 'printf("%d\\n", t);'],
+          code: ['int apples = 3;', 'apples += 4;', 'apples--;', 'printf("%d\\n", apples);'],
           answer: '6',
-          explain: '`t` starts at 3. `t += 4` makes it 7, and `t--` takes away 1, so it is 6.',
+          explain: '`apples` starts at 3. `apples += 4` makes it 7, and `apples--` takes away 1, so it is 6.',
         },
         {
           kind: 'teach',
@@ -123,25 +123,25 @@ export default {
       pool: [
         {
           kind: 'predict',
-          code: ['int a = 5;', 'while (a < 8) {', '    printf("%d\\n", a);', '    a++;', '}'],
+          code: ['int seat = 5;', 'while (seat < 8) {', '    printf("%d\\n", seat);', '    seat++;', '}'],
           answer: ['5', '6', '7'],
-          explain: 'The block runs for 5, 6 and 7. When `a` becomes 8, `a < 8` is false.',
+          explain: 'The block runs for 5, 6 and 7. When `seat` becomes 8, `seat < 8` is false.',
         },
         {
           kind: 'predict',
-          code: ['int b = 20;', 'while (b > 5) {', '    b -= 5;', '}', 'printf("%d\\n", b);'],
+          code: ['int water = 20;', 'while (water > 5) {', '    water -= 5;', '}', 'printf("%d\\n", water);'],
           answer: '5',
           options: ['0', '10'],
-          explain: '`b` goes 20, 15, 10, 5. When it is 5, `b > 5` is false, so the loop stops and 5 is printed.',
+          explain: '`water` goes 20, 15, 10, 5. When it is 5, `water > 5` is false, so the loop stops and 5 is printed.',
         },
         {
           kind: 'fill',
-          prompt: 'Complete the loop so it prints `1`, `5` and `9`.',
-          code: ['int s = 1;', 'while (s ___ 9) {', '    printf("%d\\n", s);', '    s += 4;', '}'],
+          prompt: 'A bus stops at every fourth stop. Complete the loop so it prints the stops `1`, `5` and `9`.',
+          code: ['int stop = 1;', 'while (stop ___ 9) {', '    printf("%d\\n", stop);', '    stop += 4;', '}'],
           blanks: ['<='],
           bank: ['<=', '<', '>'],
           output: ['1', '5', '9'],
-          explain: 'The block must still run when `s` is 9. `s <= 9` is true for 1, 5 and 9, and false for 13.',
+          explain: 'The block must still run when `stop` is 9. `stop <= 9` is true for 1, 5 and 9, and false for 13.',
         },
         {
           kind: 'spot',
@@ -166,9 +166,9 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['int m = 2;', 'while (m < 20) {', '    m = m * 3;', '}', 'printf("%d\\n", m);'],
+          code: ['int likes = 2;', 'while (likes < 20) {', '    likes = likes * 3;', '}', 'printf("%d\\n", likes);'],
           answer: '54',
-          explain: '`m` goes 2, 6, 18. 18 is still less than 20, so the loop runs once more: 18 * 3 is 54. Now the condition is false.',
+          explain: '`likes` goes 2, 6, 18. 18 is still less than 20, so the loop runs once more: 18 * 3 is 54. Now the condition is false.',
         },
         {
           kind: 'fill',
@@ -181,10 +181,10 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['int x = 7;', 'x -= 2;', 'x++;', 'x += x;', 'printf("%d\\n", x);'],
+          code: ['int gems = 7;', 'gems -= 2;', 'gems++;', 'gems += gems;', 'printf("%d\\n", gems);'],
           answer: '12',
           options: ['6', '10'],
-          explain: '7 - 2 is 5, and `x++` makes it 6. `x += x` adds `x` to itself: 6 + 6 is 12.',
+          explain: '7 - 2 is 5, and `gems++` makes it 6. `gems += gems` adds `gems` to itself: 6 + 6 is 12.',
         },
         {
           kind: 'spot',
@@ -716,7 +716,7 @@ export default {
           prompt: 'An outer loop runs `4` times. Inside it, an inner loop runs `3` times in every round. How many times does the inner block run in total?',
           options: [
             { t: '12', ok: true },
-            { t: '7', why: 'The inner loop does not run once in total. It runs all 3 rounds again for each of the 4 outer rounds.' },
+            { t: '7', why: '7 is 4 + 3, but the rounds are not added. The inner loop runs all 3 of its rounds again in each of the 4 outer rounds.' },
             { t: '3', why: 'The inner loop runs 3 times in every round of the outer loop, and there are 4 outer rounds.' },
           ],
           explain: 'The inner loop runs 3 times for each of the 4 outer rounds: 4 * 3 is 12.',

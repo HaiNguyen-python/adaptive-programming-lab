@@ -19,6 +19,7 @@ import { current, needsConfidence, requestHelp, recordItem, advance, summarize, 
 import { availableArms, helpSeekingFlags, explainChoice, HELP_NAME } from '../engine/help-policy.js';
 import { CONF_LEVELS, checkFeedback } from '../engine/calibration.js';
 import { getConcept, flames } from '../engine/mastery.js';
+import { dailyStreak, dailyState } from '../engine/habits.js';
 import { warmUp, run } from '../run/runners.js';
 import { aiActive, aiModel, generateHelp, feedbackOnExplanation } from '../ai.js';
 import { isTestRole, learningGain } from '../engine/unit-tests.js';
@@ -35,6 +36,8 @@ const ROLE = {
   retry: { tag: 'Solo check', title: 'One more on this idea' },
   extra: { tag: 'Practice', title: 'Quick practice' },
   practice: { tag: 'Question', title: 'Next question' },
+  daily: { tag: 'Daily challenge', title: '' },
+  notebook: { tag: 'Mistake notebook', title: '' },
   placement: { tag: 'Placement check', title: '' },
   'test-pre': { tag: 'Starting check', title: 'What do you know already?' },
   'test-post': { tag: 'Unit test', title: 'Show what you learned' },
@@ -227,6 +230,8 @@ export function openPlayer({ session, course, onClose }) {
       const role = ROLE[entry.role] || ROLE.practice;
       tags.push(h('span.tag.tag--solo', { html: iconSvg('solo') }, entry.role === 'placement' ? role.tag : `${role.tag}: one try, no help`));
       if (entry.role === 'memory' || entry.role === 'warmup' || entry.role === 'extra') tags.push(h('span.tag', it.lesson.title));
+    } else if (entry.role === 'daily' || entry.role === 'notebook') {
+      tags.push(h('span.tag.tag--solo', { html: iconSvg(entry.role === 'daily' ? 'calendar' : 'book') }, ROLE[entry.role].tag), h('span.tag', it.lesson.title));
     }
     stage.replaceChildren(h('div.stage',
       tags.length ? h('div.stage-tags', tags) : null,
@@ -239,7 +244,8 @@ export function openPlayer({ session, course, onClose }) {
 
   function helpState() {
     const { entry, item, lesson } = it;
-    if (entry.solo || !isBuildItem(item)) return { show: false };
+    // The daily challenge and the mistake notebook have no Nova help (so the help-policy data stays clean).
+    if (entry.solo || !isBuildItem(item) || entry.role === 'daily' || entry.role === 'notebook') return { show: false };
     const allow = state.settings.allow;
     const arms = availableArms(item, lesson, { hints: it.hintsUsed, worked: it.workedUsed }, allow);
     if (it.walkthrough) return { show: true, enabled: true, label: 'Show the walkthrough', again: 'walk' };
@@ -644,6 +650,23 @@ export function openPlayer({ session, course, onClose }) {
         h('p.muted', passed >= course.units.length ? 'Every unit is open. Nova will still check these ideas in a week.' : passed ? `${start.title}. Nova will check the units you skipped in a week, to make sure they are solid.` : 'A good place to start. Every lesson here is short.'),
         h('div.check-list', session.unitScores.map((u) => h(`div.check-row.${u.passed ? 'is-ok' : 'is-bad'}`, { html: iconSvg(u.passed ? 'check' : 'x', 'state') },
           h('div.grow', h('b', u.title), h('span.small.muted', `${u.right} of ${u.total} right`)), h('span.tag', u.passed ? 'Skipped' : 'Start here')))));
+    } else if (session.type === 'daily') {
+      const r = session.results[0];
+      const ok = !!(r && r.correct && !r.skipped);
+      const run = dailyStreak(state, now());
+      box.append(
+        nova(ok ? 'cheer' : 'oops', state.profile.color),
+        h('h1', ok ? 'Daily challenge solved!' : 'Not this time'),
+        h('p.muted', ok ? (run > 1 ? `${run} days in a row. Come back tomorrow for a new one.` : 'Come back tomorrow for a new one.') : 'You can try again: open the daily challenge from the Learn screen.'),
+        h('div.tiles', tile(`+${s.xp}`, 'XP earned', 'tile--xp'), tile(String(run), run === 1 ? 'day in a row' : 'days in a row'), tile(String(dailyState(state).best || 0), 'best run')));
+    } else if (session.type === 'notebook') {
+      const cleared = session.results.filter((r) => r.cleared).length;
+      const left = (state.mistakes || []).length;
+      box.append(
+        nova(cleared === session.results.length ? 'cheer' : 'proud', state.profile.color),
+        h('h1', 'Notebook practice done'),
+        h('p.muted', cleared ? `You cleared ${plural(cleared, 'question')} from your notebook.` : 'Questions you miss stay in the notebook, so you can try again later.'),
+        h('div.tiles', tile(`+${s.xp}`, 'XP earned', 'tile--xp'), tile(`${cleared}/${session.results.length}`, 'cleared'), tile(String(left), left === 1 ? 'question left' : 'questions left')));
     } else {
       const all = s.checks.total;
       const right = s.checks.right;

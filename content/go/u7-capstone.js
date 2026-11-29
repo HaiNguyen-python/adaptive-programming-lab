@@ -258,7 +258,7 @@ export default {
           output: '<nil> only 2',
           hints: [
             'The method changes a field, so think about copies. The second blank is the value that means "no error".',
-            'A receiver that works on the original has a mark in front of the type. "Nothing" in Go is a three-letter word.',
+            'A receiver that works on the original has a mark in front of the type. For the second blank, think of what the caller compares `err` with.',
           ],
           explain: 'With `*Snack`, the first sale really leaves 2 buns, so the second is refused. `nil` means the sale worked.',
         },
@@ -402,11 +402,11 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'A refused order should only be printed, and then the next order handled. This program should print `refused: x` and then `sold: y`, but it stops after the first line. Tap the line with the bug.',
-          code: ['for _, o := range []string{"x", "y"} {', '    if o == "x" {', '        fmt.Println("refused:", o)', '        return', '    }', '    fmt.Println("sold:", o)', '}'],
+          prompt: 'A refused order should only be printed, and then the next order handled. The shop has no gum, so this program should print `refused: gum` and then `sold: bun`, but it stops after the first line. Tap the line with the bug.',
+          code: ['for _, o := range []string{"gum", "bun"} {', '    if o == "gum" {', '        fmt.Println("refused:", o)', '        return', '    }', '    fmt.Println("sold:", o)', '}'],
           bugLine: 4,
           fix: '        continue',
-          expect: ['refused: x', 'sold: y'],
+          expect: ['refused: gum', 'sold: bun'],
           explain: '`return` inside `main` ends the whole program. `continue` skips only the rest of this turn and goes on with the next order.',
         },
         {
@@ -527,7 +527,7 @@ export default {
             { t: 'The program would not compile', why: 'A less function with one comparison compiles fine. Only the order of equal items is not fixed.' },
             { t: 'The coins would be counted wrongly', why: 'The coins do not depend on the order of the lines. Only the look of the report changes.' },
           ],
-          explain: '`sort.Slice` does not keep equal items in a fixed order, so a tie rule makes the report the same every time.',
+          explain: '`sort.Slice` does not promise a fixed order for equal items, so a tie rule makes the report the same every time.',
         },
       ],
       worked: {

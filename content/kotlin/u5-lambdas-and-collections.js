@@ -369,10 +369,10 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'This program should print only the even numbers, `[4, 8]`, but it prints `[false, true, false, true]`. Tap the line with the bug.',
-          code: ['val n = listOf(3, 4, 7, 8)', 'println(n.map { it % 2 == 0 })'],
+          prompt: 'This program should print only the even seat numbers, `[4, 8]`, but it prints `[false, true, false, true]`. Tap the line with the bug.',
+          code: ['val seats = listOf(3, 4, 7, 8)', 'println(seats.map { it % 2 == 0 })'],
           bugLine: 2,
-          fix: 'println(n.filter { it % 2 == 0 })',
+          fix: 'println(seats.filter { it % 2 == 0 })',
           expect: '[4, 8]',
           explain: '`map` turns every item into the result of the lambda, here `true` or `false`. To keep only some items, use `filter`.',
         },
@@ -457,7 +457,7 @@ export default {
         {
           kind: 'teach',
           title: 'Sorting objects',
-          text: 'Lists often hold objects. In the lambda, `it` is the whole object, so `it.pts` is its points.\n\nHere the teams are sorted from most to fewest points. A long line may go on, starting with the dot. The `for` loop then prints the teams in that order.',
+          text: 'Lists often hold objects. In the lambda, `it` is the whole object, so `it.pts` is its points.\n\nHere the teams are sorted from most to fewest points. A long line can go on in the next line, which then starts with the dot. The `for` loop then prints the teams in that order.',
           code: ['data class Team(val name: String, val pts: Int)', '', 'fun main() {', '    val league = listOf(', '        Team("Owls", 7),', '        Team("Bees", 12),', '        Team("Cats", 9)', '    )', '    val table = league', '        .sortedByDescending { it.pts }', '    for (t in table) {', '        println("${t.name} ${t.pts}")', '    }', '}'],
           output: ['Bees 12', 'Cats 9', 'Owls 7'],
         },

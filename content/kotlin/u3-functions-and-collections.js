@@ -393,17 +393,17 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['val f = listOf("lime", "pear", "plum", "date")', 'println(f[f.size - 1])'],
+          code: ['val box = listOf("lime", "pear", "plum", "date")', 'println(box[box.size - 1])'],
           answer: 'date',
           options: ['plum', 'lime'],
-          explain: 'The list has 4 items, so `f.size - 1` is 3. Index 3 is the last item, `date`.',
+          explain: 'The list has 4 items, so `box.size - 1` is 3. Index 3 is the last item, `date`.',
         },
         {
           kind: 'predict',
           prompt: 'What does this program print? Type the output.',
-          code: ['val q = mutableListOf(3, 1)', 'q.add(5)', 'q[1] = 8', 'println(q)', 'println(q.sum())'],
+          code: ['val goals = mutableListOf(3, 1)', 'goals.add(5)', 'goals[1] = 8', 'println(goals)', 'println(goals.sum())'],
           answer: ['[3, 8, 5]', '16'],
-          explain: '`add` puts 5 at the end. `q[1] = 8` replaces the item at index 1, the second item. Then 3 + 8 + 5 is 16.',
+          explain: '`add` puts 5 at the end. `goals[1] = 8` replaces the item at index 1, the second item. Then 3 + 8 + 5 is 16.',
         },
         {
           kind: 'fill',
@@ -565,7 +565,7 @@ export default {
       pool: [
         {
           kind: 'predict',
-          code: ['val capitals = mapOf("A" to "Ant", "B" to "Bee")', 'println(capitals["B"])'],
+          code: ['val words = mapOf("A" to "Ant", "B" to "Bee")', 'println(words["B"])'],
           answer: 'Bee',
           options: ['B', 'Ant'],
           explain: 'The key `"B"` is paired with `"Bee"`, so the lookup gives `Bee`.',
@@ -639,13 +639,13 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: 'What does `mapOf("x" to 1, "y" to 2).size` give?',
+          prompt: 'A camp packing list is `mapOf("tent" to 1, "rope" to 2)`. What does its `size` give?',
           options: [
             { t: '2', ok: true },
             { t: '4', why: 'A key and its value form one pair, and `size` counts the pairs.' },
             { t: '3', why: '`size` counts the pairs. It does not add up the values.' },
           ],
-          explain: 'The map has two pairs, `x` with 1 and `y` with 2, so its size is 2.',
+          explain: 'The map has two pairs, `tent` with 1 and `rope` with 2, so its size is 2.',
         },
       ],
     },

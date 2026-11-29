@@ -573,7 +573,7 @@ export default {
           prompt: 'Two teams both have 4 points. Owls have a goal difference of `+1`, Elks of `+3`. Where does the sort put them?',
           options: [
             { t: 'Elks above Owls, because `then` compares the goal difference when points are equal', ok: true },
-            { t: 'Owls above Elks, because O comes after E', why: 'The sort compares points, then goal difference. Names are not compared.' },
+            { t: 'Owls above Elks, if Owls came first in the vector', why: 'Only items that compare as equal keep their old order. `then` makes these two unequal by their goal difference.' },
             { t: 'In any order, because they have the same points', why: '`then` breaks the tie with the goal difference, and `+3` is more than `+1`.' },
           ],
           explain: '`b.pts.cmp(&a.pts)` finds the two teams equal, so `then(b.gd.cmp(&a.gd))` decides: the bigger goal difference goes higher.',

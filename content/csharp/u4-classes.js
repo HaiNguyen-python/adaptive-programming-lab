@@ -344,9 +344,9 @@ export default {
         {
           kind: 'predict',
           prompt: 'What does this program print? Type the output.',
-          code: ['Rug r = new Rug { W = 2, L = 3 };', 'r.L = 4;', 'Console.WriteLine(r.Size);', '', 'class Rug', '{', '    public int W { get; set; }', '    public int L { get; set; }', '    public int Size => W * L;', '}'],
+          code: ['Rug r = new Rug { Width = 2, Length = 3 };', 'r.Length = 4;', 'Console.WriteLine(r.Size);', '', 'class Rug', '{', '    public int Width { get; set; }', '    public int Length { get; set; }', '    public int Size => Width * Length;', '}'],
           answer: '8',
-          explain: '`Size` is calculated when it is read. At that moment `L` is 4, so `Size` is 2 * 4, which is 8.',
+          explain: '`Size` is calculated when it is read. At that moment `Length` is 4, so `Size` is 2 * 4, which is 8.',
         },
         {
           kind: 'fill',

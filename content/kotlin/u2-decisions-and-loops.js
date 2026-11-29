@@ -73,16 +73,16 @@ export default {
         },
         {
           kind: 'fill',
-          prompt: 'Complete the code so it prints `big` for numbers greater than 10.',
-          code: ['val n = 14', 'val size = if (n ___ 10) "big" ___ "small"', 'println(size)'],
+          prompt: 'A parcel that weighs more than 10 kg goes in a big box. Complete the code so it prints `big` for this parcel.',
+          code: ['val kg = 14', 'val size = if (kg ___ 10) "big" ___ "small"', 'println(size)'],
           blanks: ['>', 'else'],
           bank: ['>', '<', 'else', 'then'],
           output: 'big',
           hints: [
-            'The first blank compares `n` with 10. The second blank starts the part used when the test is false.',
+            'The first blank compares `kg` with 10. The second blank starts the part used when the test is false.',
             'An `if` expression needs a value for both cases. Kotlin has no `then` keyword.',
           ],
-          explain: '`n > 10` is `true` for 14, so the value is `"big"`. The `else` part gives the value for the other case.',
+          explain: '`kg > 10` is `true` for 14, so the value is `"big"`. The `else` part gives the value for the other case.',
         },
         {
           kind: 'teach',
@@ -266,8 +266,8 @@ export default {
         },
         {
           kind: 'fill',
-          prompt: 'Complete the code so it prints `many` for any number that is not 1.',
-          code: ['val n = 5', 'val word = when (n) {', '    1 ___ "one"', '    ___ -> "many"', '}', 'println(word)'],
+          prompt: 'A pet shop label says `one` for 1 puppy and `many` for any other number. Complete the code so it prints `many`.',
+          code: ['val puppies = 5', 'val word = when (puppies) {', '    1 ___ "one"', '    ___ -> "many"', '}', 'println(word)'],
           blanks: ['->', 'else'],
           bank: ['->', 'else', '=', 'default'],
           output: 'many',
@@ -422,13 +422,13 @@ export default {
         {
           kind: 'mcq',
           prompt: 'What does this program print?',
-          code: ['val n = 12', 'val tag = when {', '    n > 5 -> "big"', '    n > 10 -> "huge"', '    else -> "small"', '}', 'println(tag)'],
+          code: ['val guests = 12', 'val party = when {', '    guests > 5 -> "big"', '    guests > 10 -> "huge"', '    else -> "small"', '}', 'println(party)'],
           options: [
             { t: 'big', ok: true },
             { t: 'huge', why: 'Both tests are true for 12, but Kotlin stops at the first true branch.' },
             { t: 'small', why: '`else` runs only when no branch above it is true.' },
           ],
-          explain: '12 is greater than 5, so the first branch is already true. Kotlin stops there and never checks `n > 10`.',
+          explain: '12 is greater than 5, so the first branch is already true. Kotlin stops there and never checks `guests > 10`.',
         },
       ],
     },
@@ -532,10 +532,11 @@ export default {
         },
         {
           kind: 'predict',
-          code: ['var n = 1', 'while (n < 20) {', '    n = n * 2', '}', 'println(n)'],
+          prompt: 'A savings jar doubles every week until it holds at least 20 coins. What does this program print?',
+          code: ['var coins = 1', 'while (coins < 20) {', '    coins = coins * 2', '}', 'println(coins)'],
           answer: '32',
           options: ['16', '20'],
-          explain: '`n` goes 1, 2, 4, 8, 16, 32. At 16 the condition is still `true`, so one more round makes 32. Then `32 < 20` is `false` and the loop stops.',
+          explain: '`coins` goes 1, 2, 4, 8, 16, 32. At 16 the condition is still `true`, so one more round makes 32. Then `32 < 20` is `false` and the loop stops.',
         },
         {
           kind: 'spot',

@@ -99,7 +99,7 @@ export default {
           bugLine: 9,
           fix: '    setText("");',
           expect: 'Saved: Sun',
-          explain: 'Line 10 clears the wrong state. It empties `saved` right after it was set. To empty the input, set the input state: `setText("")`.',
+          explain: 'The last line of `save` clears the wrong state: it empties `saved` right after it was set. To empty the input, set the state the input shows: `setText("")`.',
         },
         {
           kind: 'mcq',
@@ -331,7 +331,7 @@ export default {
         {
           kind: 'teach',
           title: 'Work out values from the choices',
-          text: 'Choices are state, and other values can be worked out from them on every render, as you learned before. Here the price depends on the size menu and the cheese checkbox.\n\nThe size is `"large"` and someone ticked the cheese box.',
+          text: 'Choices are state, and other values can be worked out from them on every render, as you learned before. Here the price depends on the size and the cheese checkbox.\n\nTo keep the code short, the size menu is left out: the `size` state is `"large"`. Someone ticked the cheese box.',
           code: ['import { useState } from "react";', 'function App() {', '  const [size, setSize] = useState("large");', '  const [cheese, setCheese] = useState(false);', '  const base = size === "large" ? 8 : 5;', '  const price = cheese ? base + 1 : base;', '  const tick = (e) =>', '    setCheese(e.target.checked);', '  return (', '    <div>', '      <input type="checkbox" checked={cheese}', '        onChange={tick} />', '      <p>Price: {price}</p>', '    </div>', '  );', '}'],
           actions: [{ click: 'input' }],
           show: 'p',
@@ -436,7 +436,7 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'The paragraph should show the code of the planet in state: `Planet: v`. But it shows `Planet: e`. Tap the line with the bug.',
+          prompt: 'When the page opens, the menu should already show Venus, and the paragraph `Planet: v`. But it shows Earth and `Planet: e`. Tap the line with the bug.',
           code: ['import { useState } from "react";', 'function App() {', '  const [planet, setPlanet] = useState("e");', '  const change = (e) =>', '    setPlanet(e.target.value);', '  return (', '    <div>', '      <select value={planet} onChange={change}>', '        <option value="e">Earth</option>', '        <option value="v">Venus</option>', '      </select>', '      <p>Planet: {planet}</p>', '    </div>', '  );', '}'],
           show: 'p',
           bugLine: 3,
@@ -535,7 +535,7 @@ export default {
         {
           kind: 'teach',
           title: 'Watch an effect run',
-          text: 'To see when an effect runs, the examples in this lesson count its runs in state. The array at the end, `[n]`, is the **dependency array**: the effect runs after the first render, and after every render where `n` has changed.\n\nHere `Add` was clicked two times: one run at the start, plus one for each change of `n`.',
+          text: 'To let you see when an effect runs, the examples in this lesson count its runs in state. Real apps rarely set state in an effect like this. The array at the end, `[n]`, is the **dependency array**: the effect runs after the first render, and after every render where `n` has changed.\n\nHere `Add` was clicked two times: one run at the start, plus one for each change of `n`.',
           code: ['import { useState, useEffect } from "react";', 'function App() {', '  const [n, setN] = useState(0);', '  const [runs, setRuns] = useState(0);', '  useEffect(() => {', '    setRuns((r) => r + 1);', '  }, [n]);', '  const add = () => setN(n + 1);', '  return (', '    <div>', '      <p>Effect runs: {runs}</p>', '      <button onClick={add}>Add</button>', '    </div>', '  );', '}'],
           actions: [{ click: 'button' }, { click: 'button' }],
           show: 'p',

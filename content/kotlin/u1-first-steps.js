@@ -172,7 +172,7 @@ export default {
           fix: 'println("Tock")',
           expect: ['Tick', 'Tock'],
           error: 'CompileError',
-          explain: 'The name must be spelled exactly `println`. Kotlin does not know `printn`, so the program does not run.',
+          explain: 'The name must be spelled exactly `println`. Kotlin does not know `printn`, so the program does not compile.',
         },
         {
           kind: 'mcq',
@@ -244,7 +244,7 @@ export default {
         {
           kind: 'teach',
           title: 'A name for a value',
-          text: 'A **variable** stores a value so you can use it later. `val score = 10` creates a variable called `score` that holds `10`. Read `=` as "gets": `score` gets `10`.\n\nA variable made with `val` keeps its value forever. It is **read-only**: you cannot give it a new value later.',
+          text: 'A **variable** stores a value so you can use it later. `val score = 10` creates a variable called `score` that holds `10`. Read `=` as "gets": `score` gets `10`.\n\nA variable made with `val` keeps the value it was given. It is **read-only**: you cannot give it a new value later.',
           code: ['val score = 10', 'println(score)'],
           output: '10',
         },
@@ -656,14 +656,14 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: 'What does this program print?',
-          code: ['val x = 8 / 3 * 3', 'println(x)'],
+          prompt: 'Eggs are packed in boxes of 3. This program works out how many eggs fit in full boxes. What does it print?',
+          code: ['val eggs = 8', 'val packed = eggs / 3 * 3', 'println(packed)'],
           options: [
             { t: '6', ok: true },
-            { t: '8', why: 'Multiplying by 3 does not undo the division here. `8 / 3` is integer division, so the decimal part is already lost.' },
+            { t: '8', why: 'Multiplying by 3 does not undo the division here. `eggs / 3` is integer division, so the decimal part is already lost.' },
             { t: '0', why: '`*` does not come before `/`. They have the same rank, so Kotlin works from left to right.' },
           ],
-          explain: 'Kotlin works from left to right: `8 / 3` is 2, because the decimal part is dropped. Then 2 * 3 is 6.',
+          explain: 'Kotlin works from left to right: `eggs / 3` is 2 full boxes, because the decimal part is dropped. Then 2 * 3 is 6 eggs.',
         },
       ],
     },

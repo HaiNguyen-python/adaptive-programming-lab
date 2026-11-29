@@ -264,7 +264,7 @@ export default {
           bank: ['A glowing lantern', 'lantern.svg', 'image', 'picture'],
           hints: [
             'The alt text is a short phrase for a person who cannot see the picture.',
-            'Look at the file name. It names the thing in the picture. Pick the choice that describes that thing in words.',
+            'Imagine hearing each choice read aloud. Does it tell you what is in the picture, or only that there is a picture or a file?',
           ],
           explain: 'The alt text describes what the picture shows, so a listener can picture it.',
         },
@@ -567,7 +567,7 @@ export default {
           bank: ['padding', 'margin', 'gap', 'spacing'],
           hints: [
             'You need a property from the box model that adds space between the content and the border.',
-            'It starts with the letter p. It is not `margin`, which adds space outside the border.',
+            'Think of the layers: `margin` is space outside the border, and `gap` is space between flex children. You need the space inside the border.',
           ],
           explain: '`padding` adds space inside a cell, between its text and its border.',
         },
@@ -746,7 +746,7 @@ export default {
           bank: ['alt', 'title', 'src', 'name'],
           hints: [
             'The text in quotes describes the picture. You need the name of the attribute that holds such a description.',
-            'It is a short word of three letters. It also shows when the picture cannot load.',
+            '`src` already names the file. Think back to the attribute a screen reader reads aloud, from the lesson on making pages for everyone.',
           ],
           explain: 'The `alt` attribute holds the description of the picture.',
         },

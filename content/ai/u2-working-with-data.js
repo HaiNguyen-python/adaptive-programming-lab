@@ -260,7 +260,7 @@ export default {
           prompt: 'The mean of `[2, 3, 3, 4, 100]` is `22.4`. Why is it so much bigger than most of the values?',
           options: [
             { t: 'One very large value pulls the mean up.', ok: true },
-            { t: 'The mean is always the largest value.', why: 'The mean is the total divided by the count. It equals the largest value only when all values are the same.' },
+            { t: 'The mean is the middle value, and 100 is in the middle.', why: 'The middle value of a sorted list is a different summary, and here it is 3. The mean adds up every value, so one big value counts in full.' },
             { t: '`sum()` made a mistake.', why: '`sum()` adds correctly: the total is 112, and 112 divided by 5 is 22.4.' },
           ],
           explain: 'A single unusual value can move the mean a lot. That is why it helps to look at `min()` and `max()` as well.',

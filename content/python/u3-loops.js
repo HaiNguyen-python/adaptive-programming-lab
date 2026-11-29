@@ -211,7 +211,7 @@ export default {
           kind: 'predict',
           code: ['t = 1', 'while t <= 8:', '    print(t)', '    t = t * 2'],
           answer: ['1', '2', '4', '8'],
-          explain: 'Each turn prints `t` and then doubles it. After 8 is printed, `t` becomes 16, and `16 <= 8` is `False`.',
+          explain: 'Each round prints `t` and then doubles it. After 8 is printed, `t` becomes 16, and `16 <= 8` is `False`.',
         },
         {
           kind: 'fill',
@@ -220,7 +220,7 @@ export default {
           blanks: ['<'],
           bank: ['<', '<=', '>', '=='],
           output: '4',
-          explain: 'With `<`, the loop runs while `cups` is 0, 1, 2 or 3. The last turn makes it 4, and then `4 < 4` is `False`. With `<=` it would go on to 5.',
+          explain: 'With `<`, the loop runs while `cups` is 0, 1, 2 or 3. The last round makes it 4, and then `4 < 4` is `False`. With `<=` it would go on to 5.',
         },
         {
           kind: 'mcq',
@@ -228,10 +228,10 @@ export default {
           code: ['b = 2', 'while b < 7:', '    print("Beep")', '    b += 2'],
           options: [
             { t: '3', ok: true },
-            { t: '5', why: 'That counts every number from 2 to 6. But `b` grows by 2 each turn, not by 1.' },
-            { t: '4', why: 'After three turns `b` is 8, and `8 < 7` is `False`, so there is no fourth turn.' },
+            { t: '5', why: 'That counts every number from 2 to 6. But `b` grows by 2 each round, not by 1.' },
+            { t: '4', why: 'After three rounds `b` is 8, and `8 < 7` is `False`, so there is no fourth round.' },
           ],
-          explain: '`b` is 2, then 4, then 6 when the condition is checked. Each of those turns prints once. Then `b` is 8 and the loop stops.',
+          explain: '`b` is 2, then 4, then 6 when the condition is checked. Each of those rounds prints once. Then `b` is 8 and the loop stops.',
         },
         {
           kind: 'spot',
@@ -433,7 +433,7 @@ export default {
           kind: 'predict',
           code: ['for k in range(3, 6):', '    print(k * 7)'],
           answer: ['21', '28', '35'],
-          explain: '`range(3, 6)` gives 3, 4 and 5. It stops before 6. Each turn prints `k` times 7.',
+          explain: '`range(3, 6)` gives 3, 4 and 5. It stops before 6. Each round prints `k` times 7.',
         },
         {
           kind: 'predict',
@@ -702,7 +702,7 @@ export default {
           bugLine: 4,
           fix: 'print(laps)',
           expect: '12',
-          explain: 'The indented `print` is inside the loop, so it runs every turn. Without the indent it runs once, after the loop.',
+          explain: 'The indented `print` is inside the loop, so it runs every round. Without the indent it runs once, after the loop.',
         },
       ],
     },

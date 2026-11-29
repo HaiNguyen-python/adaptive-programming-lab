@@ -625,11 +625,11 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: 'The reducer starts with `if (said === "again") return zero;`. Why must this line come before `const right = ...`?',
+          prompt: 'The reducer starts with `if (said === "again") return zero;`. Why is this line placed first, before `const right = ...`?',
           options: [
-            { t: '`"again"` is not an answer. The restart must be handled before the reducer treats the action as an answer.', ok: true },
+            { t: '`"again"` is not an answer. Checking it first ends the reducer early, so it is never treated as an answer.', ok: true },
             { t: 'Because `zero` is not known after the first line.', why: '`zero` is defined outside the reducer, so every line can use it. The order matters because of what the action means.' },
-            { t: 'It does not matter where the line goes.', why: 'If it came after the score is worked out, a restart would still count as a wrong answer first. The first `return` wins.' },
+            { t: 'It does not matter where the line goes.', why: 'It does matter: below the last `return` it would never be reached, and the restart would count as a wrong answer instead.' },
           ],
           explain: 'Special actions are checked first and end the reducer early. Only real answers reach the scoring.',
         },

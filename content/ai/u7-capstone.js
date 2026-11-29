@@ -614,12 +614,12 @@ export default {
         },
         {
           kind: 'fill',
-          prompt: 'A homework helper was tested on maths and art questions. Complete the code so it prints the accuracy for art: `0.5`.',
-          code: ['groups = ["maths", "art", "maths", "art"]', 'ok = [True, False, True, True]', 'total = 0', 'right = 0', 'for i in range(4):', '    if groups[i] == "art":', '        total += 1', '        if ok[i]:', '            right ___ 1', 'print(right / ___)'],
+          prompt: 'A homework helper was tested on math and art questions. Complete the code so it prints the accuracy for art: `0.5`.',
+          code: ['groups = ["math", "art", "math", "art"]', 'ok = [True, False, True, True]', 'total = 0', 'right = 0', 'for i in range(4):', '    if groups[i] == "art":', '        total += 1', '        if ok[i]:', '            right ___ 1', 'print(right / ___)'],
           blanks: ['+=', 'total'],
           bank: ['+=', '-=', 'total', '4'],
           output: '0.5',
-          explain: 'There are 2 art rows and 1 is right, so 1 / 2 is 0.5. Dividing by 4 would mix in the maths rows.',
+          explain: 'There are 2 art rows and 1 is right, so 1 / 2 is 0.5. Dividing by 4 would mix in the math rows.',
         },
         {
           kind: 'predict',

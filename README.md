@@ -5,7 +5,8 @@ Learn to code. Make it stick.
 Adaptive Programming Lab is an adaptive programming-learning app for all ages: short, game-like lessons in
 **Python, JavaScript, TypeScript, React, SQL, HTML & CSS, Java, C, Swift, Go, Rust, Kotlin and C#**, plus an **AI
 Foundations** course that builds the main ideas of machine learning in small Python programs, with a guide called
-Nova. Real Python (Pyodide), real SQLite (sql.js), sandboxed JavaScript, the real TypeScript compiler and React 18
+Nova. The first unit of every course is free; **Pro** (€5 a month or €29.99 a year, 7-day free trial, sold through
+Paddle) opens every unit and Nova, the AI tutor. Real Python (Pyodide), real SQLite (sql.js), sandboxed JavaScript, the real TypeScript compiler and React 18
 run the learner's code in the browser, so every output is exactly what the real language produces. Java, C, Swift,
 Go, Rust, Kotlin and C# lessons are checked with the real compilers when they are written; in the browser they use
 tasks that need no live runtime (predict, complete, order, find the bug).

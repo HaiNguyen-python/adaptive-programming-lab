@@ -18,7 +18,7 @@ export default {
         {
           kind: 'teach',
           title: 'A named block of code',
-          text: 'A **method** is a block of code with a name. You write it once and **call** it as often as you like, by writing its name and `()`.\n\nIn a program like ours, write your methods below the other statements. C# calls a method written there a **local function**, and you can call it from anywhere in the statements. `void` means the method gives nothing back.',
+          text: 'A **method** is a block of code with a name. You write it once and **call** it as often as you like, by writing its name and `()`.\n\nIn a program like ours, a method written among the statements is called a **local function**. This course puts methods below the other statements, and you can call them from anywhere in the statements. `void` means the method gives nothing back.',
           code: ['SayHi();', 'SayHi();', '', 'void SayHi()', '{', '    Console.WriteLine("Hi there!");', '}'],
           output: ['Hi there!', 'Hi there!'],
         },
@@ -406,7 +406,7 @@ export default {
           options: [
             { t: 'points.Count', ok: true },
             { t: 'points.Length', why: '`Length` is for arrays. A list tells its size with `Count`.' },
-            { t: 'points.Count()', why: 'For a list, `Count` is written without parentheses, like the `Length` of an array.' },
+            { t: 'points.Size', why: 'C# lists have no `Size`. The number of items in a list has another name.' },
           ],
           explain: 'A list has `Count`, an array has `Length`. Neither needs parentheses.',
         },
@@ -586,7 +586,7 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'This program should print `7.5`, the average of 7 and 8, but it prints `7`. Tap the line with the bug.',
+          prompt: 'This program should print `7.5`, the average of 7 and 8, but it prints `7`. Tap the line where the decimal part is lost.',
           code: ['int[] pts = { 7, 8 };', 'int total = pts[0] + pts[1];', 'double avg = total / pts.Length;', 'Console.WriteLine(avg);'],
           bugLine: 3,
           fix: 'double avg = (double)total / pts.Length;',

@@ -94,7 +94,7 @@ export default {
           options: [
             { t: 'age < 6 || age >= 65', ok: true },
             { t: 'age < 6 && age >= 65', why: '`&&` needs both parts to be true, and no age is both under 6 and 65 or more.' },
-            { t: 'age > 6 || age <= 65', why: 'The comparisons point the wrong way, so this is true for almost every age.' },
+            { t: 'age > 6 || age <= 65', why: 'The comparisons point the wrong way. Every age is over 6 or at most 65, so this is true for every age.' },
           ],
           explain: 'The ride is free when one of the two parts is true, so the parts are joined with `||`.',
         },
@@ -207,7 +207,7 @@ export default {
         {
           kind: 'teach',
           title: 'No falling through',
-          text: 'In C#, the code of a case may not run on into the next case. Every case must end with `break`, or the program does not compile.\n\nIf several values should do the same thing, write their `case` lines right below each other with no code between them.',
+          text: 'In C#, the code of a case may not run on into the next case. A case with code must end with a statement that leaves the switch, usually `break`. Otherwise the program does not compile.\n\nIf several values should do the same thing, write their `case` lines right below each other with no code between them.',
           code: ['int day = 7;', 'switch (day)', '{', '    case 6:', '    case 7:', '        Console.WriteLine("Weekend");', '        break;', '    default:', '        Console.WriteLine("School day");', '        break;', '}'],
           output: 'Weekend',
         },
@@ -332,7 +332,7 @@ export default {
           fix: '        Console.WriteLine("Fly"); break;',
           expect: 'Fly',
           error: 'CompileError',
-          explain: 'Even the last case of a switch statement must end with `break`. Without it, C# refuses the program.',
+          explain: 'Even the last case of a switch statement must end with a statement that leaves the switch, such as `break`. Without it, C# refuses the program.',
         },
         {
           kind: 'mcq',
@@ -342,7 +342,7 @@ export default {
             { t: 'The code of the next case runs too', why: 'Some other languages do that, but C# never lets one case run on into the next.' },
             { t: 'C# adds the `break` by itself', why: 'C# does not fix the code for you. It reports the missing `break` instead.' },
           ],
-          explain: 'C# refuses code where one case could run on into the next. Every case with code must end with `break`.',
+          explain: 'C# refuses code where one case could run on into the next. Every case with code must end with a statement that leaves the switch, usually `break`.',
         },
       ],
     },
@@ -361,7 +361,7 @@ export default {
         {
           kind: 'teach',
           title: 'The while loop',
-          text: 'A **loop** runs a block of code again and again. A `while` loop checks its condition, runs the block if it is true, and then checks again. It stops as soon as the condition is false.\n\n`count++` adds 1 to `count`, and `count--` takes 1 away. Without a change like this, the condition would stay true for ever.',
+          text: 'A **loop** runs a block of code again and again. A `while` loop checks its condition, runs the block if it is true, and then checks again. It stops as soon as the condition is false.\n\n`count++` adds 1 to `count`, and `count--` takes 1 away. Without a change like this, the condition would stay true forever.',
           code: ['int count = 1;', 'while (count <= 3)', '{', '    Console.WriteLine(count);', '    count++;', '}'],
           output: ['1', '2', '3'],
         },
@@ -411,7 +411,7 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'This program should print `1`, `2` and `3`, but it prints `0`, `1` and `2`. Tap the line with the bug.',
+          prompt: 'In this loop, `i` should count from `1` to `3`, and the program should print each value. It prints `0`, `1` and `2`. Tap the line with the bug.',
           code: ['for (int i = 0; i < 3; i++)', '{', '    Console.WriteLine(i);', '}'],
           bugLine: 1,
           fix: 'for (int i = 1; i <= 3; i++)',

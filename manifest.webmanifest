@@ -1,10 +1,14 @@
 {
   "name": "Adaptive Programming Lab",
   "short_name": "Adaptive Lab",
-  "description": "Learn Python, JavaScript, SQL, HTML and CSS in short lessons that adapt to you.",
+  "description": "Learn to code in short lessons that adapt to you: 14 courses from Python to Rust, plus AI Foundations.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0b0e1a",
   "theme_color": "#0b0e1a",
-  "icons": [{ "src": "assets/img/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+  "icons": [
+    { "src": "assets/img/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
 }

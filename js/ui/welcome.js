@@ -19,7 +19,7 @@ const HOW = [
 ];
 
 export function openWelcome({ onDone, onCancel }) {
-  const list = catalog.courses();
+  const list = catalog.courseMetas();
   const data = { name: '', color: 'ember', course: list[0] ? list[0].id : null, knows: false, goal: 50, helpMode: 'adaptive', study: getPendingStudy(), agreed: false };
   // A study link adds an information-and-consent step and takes the help choice out of the learner's hands.
   const stepNames = () => (data.study ? ['hero', 'consent', 'name', 'course', 'goal', 'how'] : ['hero', 'name', 'course', 'goal', 'how']);

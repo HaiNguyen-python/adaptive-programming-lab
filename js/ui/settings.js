@@ -4,6 +4,7 @@ import { iconSvg } from '../lib/icons.js';
 import { novaSvg, NOVA_COLORS } from '../lib/art.js';
 import { store, save, saveNow, updateProfile, switchProfile, deleteProfile, resetProgress, importProfile } from '../store.js';
 import { parseBackup } from '../backup.js';
+import { account } from '../account.js';
 import { applyLook, emitChange, clockShift, setClockShift, log } from '../app.js';
 import { setEffects, play } from '../lib/effects.js';
 import { APP, RESEARCH } from '../config.js';
@@ -73,7 +74,9 @@ export function settingsPage(root) {
     row('Walkthrough as a last step', 'When every hint is used and you are still stuck, Nova can show the solution, and you then build it yourself.', switchEl(s.allow.walkthrough, (v) => { set(() => { s.allow.walkthrough = v; }); log('setting', { name: 'allow.walkthrough', value: v }); }, 'Walkthrough'))));
 
   // ---- AI tutor (optional)
-  if (!study || study.ai) page.append(aiGroup(state, study, set));
+  // The older bring-your-own-key AI option stays for studies that use it and for anyone who already saved a key;
+  // everyone else uses Nova (Pro).
+  if (study ? study.ai : getKey()) page.append(aiGroup(state, study, set));
 
   // ---- learners
   const nameInput = h('input.input', { type: 'text', maxlength: '24', value: state.profile.name, 'aria-label': 'Your name' });
@@ -111,7 +114,7 @@ export function settingsPage(root) {
   });
   page.append(group('Backup',
     h('div.set-row.set-row--col', h('div.grow', h('b', 'Keep your progress safe'),
-      h('span', 'Progress lives only in this browser. Download a backup to move it to another device, or to keep it if the browser data is cleared. Restoring adds the backup as a new learner.')),
+      h('span', account() ? 'Your progress is saved in your account. A backup file is an extra copy you keep yourself. Restoring adds the backup as a new learner.' : 'Without an account, progress lives only in this browser. Download a backup to move it to another device, or to keep it if the browser data is cleared. Restoring adds the backup as a new learner.')),
       h('div.row-wrap',
         h('button.btn.btn--ghost.btn--sm', { type: 'button', html: iconSvg('download'), onclick: async () => { await exportBackup(state); toast(`Backup of ${state.profile.name} downloaded.`, 'download'); } }, 'Download backup'),
         h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => fileInput.click() }, 'Restore from file'),
@@ -125,8 +128,8 @@ export function settingsPage(root) {
   const shiftLabel = h('span.small.muted', clockShift() ? `The app thinks it is ${clockShift()} day${clockShift() === 1 ? '' : 's'} later than it is.` : 'The clock is normal.');
   const shift = (d) => { setClockShift(d === 0 ? 0 : clockShift() + d); emitChange(); };
   page.append(group('Research and data',
-    h('div.set-row.set-row--col', h('div.grow', h('b', 'Your data stays with you'),
-      h('span', 'Progress, answers, help requests and confidence ratings are saved on this device only. Nothing is sent anywhere. You can download a copy, for example to share with a teacher or a researcher.')),
+    h('div.set-row.set-row--col', h('div.grow', h('b', 'Your learning record'),
+      h('span', 'Every answer, help request and confidence rating is recorded on this device. You can download a copy, for example to share with a teacher or a researcher. What is stored in your account or sent to Nova is explained in the privacy policy.')),
       h('div.row-wrap',
         h('button.btn.btn--ghost.btn--sm', { type: 'button', html: iconSvg('download'), onclick: async () => { const n = await exportJson(state); toast(`Downloaded ${n} events as JSON.`, 'download'); } }, 'Download (JSON)'),
         h('button.btn.btn--ghost.btn--sm', { type: 'button', html: iconSvg('table'), onclick: async () => { const n = await exportCsv(state); toast(`Downloaded ${n} events as three CSV files.`, 'download'); } }, 'Download (CSV)')),
@@ -170,7 +173,8 @@ export function settingsPage(root) {
         h('li', 'Prather, J., et al. (2024). The widening gap: The benefits and harms of generative AI for novice programmers. ICER 2024.'),
         h('li', 'Klasnja, P., et al. (2015). Microrandomized trials: An experimental design for developing just-in-time adaptive interventions. Health Psychology, 34.'),
         h('li', 'Corbett, A. T., & Anderson, J. R. (1994). Knowledge tracing: Modeling the acquisition of procedural knowledge. User Modeling and User-Adapted Interaction, 4(4).')),
-      md('Python runs on Pyodide and SQL on sql.js (SQLite). Both are open-source and are fetched from public content networks the first time you run code, as are the Lexend and JetBrains Mono fonts. No learning data is sent with those requests.', 'small.muted'))));
+      md('Python runs on Pyodide and SQL on sql.js (SQLite). Both are open-source and are fetched from public content networks the first time you run code, as are the Instrument Sans and JetBrains Mono fonts. No learning data is sent with those requests.', 'small.muted'),
+      h('p.small', h('a', { href: '#/terms' }, 'Terms'), ' · ', h('a', { href: '#/privacy' }, 'Privacy'), ' · ', h('a', { href: '#/contact' }, 'Contact'), ' · ', h('a', { href: '#/help' }, 'Help')))));
 
   root.append(page);
 }

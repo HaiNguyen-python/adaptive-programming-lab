@@ -290,7 +290,7 @@ export default {
           strict: true,
           norun: true,
           hints: [
-            'The state comes first inside the component, because the handler uses its setter.',
+            'By habit, the state comes first inside the component. The handler that uses its setter comes after it.',
             'The handler is a function inside `App` with one line in it. The `return` comes last.',
           ],
           explain: 'State first, then the handler that uses the setter, then the JSX that passes the handler down as a prop.',
@@ -489,12 +489,12 @@ export default {
         },
         {
           kind: 'write',
-          prompt: 'Connect the input to the `fruit` state: give it `value` and `onChange`. Then show the fruit in the paragraph.\n\nAfter typing `Plum`, the paragraph should show `Favourite fruit: Plum`.',
-          starter: ['import { useState } from "react";', '', 'function App() {', '  const [fruit, setFruit] = useState("");', '  return (', '    <div>', '      <input />', '      <p>Favourite fruit:</p>', '    </div>', '  );', '}'],
-          solution: ['import { useState } from "react";', '', 'function App() {', '  const [fruit, setFruit] = useState("");', '  function handleChange(e) {', '    setFruit(e.target.value);', '  }', '  return (', '    <div>', '      <input', '        value={fruit}', '        onChange={handleChange}', '      />', '      <p>Favourite fruit: {fruit}</p>', '    </div>', '  );', '}'],
+          prompt: 'Connect the input to the `fruit` state: give it `value` and `onChange`. Then show the fruit in the paragraph.\n\nAfter typing `Plum`, the paragraph should show `Favorite fruit: Plum`.',
+          starter: ['import { useState } from "react";', '', 'function App() {', '  const [fruit, setFruit] = useState("");', '  return (', '    <div>', '      <input />', '      <p>Favorite fruit:</p>', '    </div>', '  );', '}'],
+          solution: ['import { useState } from "react";', '', 'function App() {', '  const [fruit, setFruit] = useState("");', '  function handleChange(e) {', '    setFruit(e.target.value);', '  }', '  return (', '    <div>', '      <input', '        value={fruit}', '        onChange={handleChange}', '      />', '      <p>Favorite fruit: {fruit}</p>', '    </div>', '  );', '}'],
           actions: [{ type: 'input', text: 'Plum' }],
           show: 'p',
-          expectOutput: 'Favourite fruit: Plum',
+          expectOutput: 'Favorite fruit: Plum',
           mustUse: [
             { re: 'value\\s*=\\s*\\{\\s*fruit\\s*\\}', msg: 'Give the input `value={fruit}`.' },
             { re: 'onChange', msg: 'Give the input an `onChange` handler.' },

@@ -34,13 +34,13 @@ export default {
         {
           kind: 'teach',
           title: 'The compiler checks moves',
-          text: 'Using a variable after its value has moved is a mistake, and the compiler stops it. The program below does not compile. If you really need two separate copies of a `String`, write `.clone()`.\n\nSimple values like `i32`, `f64`, `bool` and `char` are small, so they are **copied** instead of moved. After `let y = x;` you can use both.',
+          text: 'Using a variable after its value has moved is a mistake, and the compiler stops it. The program below does not compile. If you really need two separate copies of a `String`, write `.clone()`.\n\nSimple values like `i32`, `f64`, `bool` and `char` work differently: they are **copied** instead of moved. After `let y = x;` you can use both.',
           code: ['let a = String::from("map");', 'let b = a;', 'println!("{}", a);'],
           error: 'CompileError',
         },
         {
           kind: 'spot',
-          prompt: 'This program should print `Echo and Echo`, but it does not compile. Tap the line with the bug.',
+          prompt: 'This program should print `Echo and Echo`, using both `song` and `copy`, but it does not compile. Tap the line with the bug.',
           code: ['let song = String::from("Echo");', 'let copy = song;', 'println!("{} and {}", song, copy);'],
           bugLine: 2,
           fix: 'let copy = song.clone();',
@@ -158,7 +158,7 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'This program should print `Kai` and then `Kai`, but it does not compile. Tap the line with the bug.',
+          prompt: 'This program should print `Kai` two times, once from `other` and once from `name`, but it does not compile. Tap the line with the bug.',
           code: ['let name = String::from("Kai");', 'let other = name;', 'println!("{}", other);', 'println!("{}", name);'],
           bugLine: 2,
           fix: 'let other = name.clone();',

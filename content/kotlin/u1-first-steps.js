@@ -272,7 +272,7 @@ export default {
             'Look at each value. One is text in quotes, and one is a whole number.',
             'Kotlin types start with a capital letter. The whole number has no decimal point.',
           ],
-          explain: '`"Rex"` is text, so its type is `String`. `4` is a whole number, so its type is `Int`. Kotlin does not accept `4` as a `Double`; that would need `4.0`.',
+          explain: '`"Rex"` is text, so its type is `String`. `4` is a whole number, so its type is `Int`. Kotlin does not accept `4` as a `Double`. That would need `4.0`.',
         },
         {
           kind: 'spot',

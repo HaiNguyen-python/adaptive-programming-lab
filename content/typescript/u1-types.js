@@ -29,7 +29,7 @@ export default {
         {
           kind: 'teach',
           title: 'Checked before it runs',
-          text: 'Before your code runs, the **type checker** reads all of it. If a value does not fit its type, it reports a **type error**, and the code does not run at all.\n\nHere line 2 puts the text `"ten"` into `score`, but `score` must hold a number. A string cannot go where a number is expected, so nothing runs.',
+          text: 'Before your code runs, the **type checker** reads all of it. If a value does not fit its type, it reports a **type error**. In this course, code with a type error does not run at all.\n\nHere line 2 puts the text `"ten"` into `score`, but `score` must hold a number. A string cannot go where a number is expected, so nothing runs.',
           code: ['let score: number = 10;', 'score = "ten";', 'console.log(score);'],
           error: 'CompileError',
         },
@@ -40,14 +40,14 @@ export default {
           options: [
             { t: 'Nothing is printed. The checker finds a type error before any line runs.', ok: true },
             { t: 'It prints `Start` and then stops with an error.', why: 'Type errors are found before the code runs, so not even the first line runs.' },
-            { t: 'It prints `Start` and then `nine`.', why: 'Plain JavaScript would do that. TypeScript checks the types first and refuses to run code with a type error.' },
+            { t: 'It prints `Start` and then `nine`.', why: 'Plain JavaScript would do that. Here the types are checked first, and code with a type error is not run.' },
           ],
           explain: 'The checker reads the whole program first. Line 3 puts a string into a number variable, so the program never starts and nothing is printed.',
         },
         {
           kind: 'teach',
           title: 'Types disappear when it runs',
-          text: 'When there are no type errors, TypeScript removes all the types and runs the plain JavaScript that is left.\n\nSo types never change what a program prints. They are only there to help you find mistakes before the code runs.',
+          text: 'When there are no type errors, all the types are removed, and the plain JavaScript that is left runs.\n\nSo types never change what a program prints. They are only there to help you find mistakes before the code runs.',
           code: ['const pet: string = "cat";', 'const legs: number = 4;', 'console.log(`${pet} has ${legs} legs`);'],
           output: 'cat has 4 legs',
         },
@@ -563,8 +563,8 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: 'Which types does TypeScript infer in the profile above?',
-          code: ['const player = "Zara";', 'let level = 1;', 'let online = false;'],
+          prompt: 'Which types does TypeScript infer for these three variables?',
+          code: ['let player = "Zara";', 'let level = 1;', 'let online = false;'],
           options: [
             { t: '`player` is a string, `level` is a number and `online` is a boolean.', ok: true },
             { t: 'None of them has a type, because there are no annotations.', why: 'TypeScript infers each type from the first value, even without an annotation.' },

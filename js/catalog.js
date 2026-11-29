@@ -18,11 +18,35 @@ async function loadCourse(meta) {
   }
 }
 
-/** Load every course. A course that fails to load, or has no lessons, is simply not offered. */
-export async function loadCatalog() {
+const listeners = new Set();
+/** Called once the courses loaded in the background have arrived. */
+export function onCatalogChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+let rest = null;
+
+/** Load every course now. A course that fails to load, or has no lessons, is simply not offered. */
+export async function loadAll() {
   await Promise.all(COURSES.map(loadCourse));
   return courses();
 }
+
+/**
+ * Load the courses the learner needs first (for example the current course), show the app, and load the other
+ * courses a moment later in the background (14 courses are a few megabytes). Without `first`, load everything.
+ */
+export async function loadCatalog(first = null) {
+  const wanted = (first || []).filter(Boolean);
+  if (!wanted.length) return loadAll();
+  await Promise.all(COURSES.filter((m) => wanted.includes(m.id)).map(loadCourse));
+  if (!rest) {
+    rest = new Promise((resolve) => setTimeout(resolve, 800))
+      .then(() => loadAll())
+      .then(() => { for (const fn of listeners) { try { fn(); } catch { /* ignore */ } } });
+  }
+  return courses();
+}
+
+/** Course names, colours and taglines, available without loading any lessons (for the welcome screen). */
+export const courseMetas = () => COURSES;
 
 export const courses = () => COURSES.map((m) => cache.get(m.id)).filter((c) => c && c.lessons.length);
 export const getCourse = (id) => { const c = cache.get(id); return c && c.lessons.length ? c : null; };

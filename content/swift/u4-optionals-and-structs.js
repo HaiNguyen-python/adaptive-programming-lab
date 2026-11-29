@@ -193,7 +193,7 @@ export default {
         {
           kind: 'teach',
           title: 'Unwrap with if let',
-          text: '`if let n = Int(text)` checks the optional. If it holds a value, the value goes into `n` and the block runs. Inside the block, `n` is a plain `Int`. If the optional is `nil`, the `else` block runs instead.\n\nWhen the optional already has a name, you can write `if let score {`.',
+          text: '`if let n = Int(text)` checks the optional. If it holds a value, the value goes into `n` and the block runs. Inside the block, `n` is a plain `Int`. If the optional is `nil`, the `else` block runs instead.\n\nWhen the optional already has a name, like `score`, you can write `if let score {` to unwrap it under the same name.',
           code: ['let text = "8"', 'if let n = Int(text) {', '    print(n * 2)', '} else {', '    print("Not a number")', '}'],
           output: '16',
         },
@@ -202,7 +202,7 @@ export default {
           code: ['let input = "ten"', 'if let n = Int(input) {', '    print(n)', '} else {', '    print("Oops")', '}'],
           answer: 'Oops',
           options: ['10', 'nil'],
-          explain: '`Int("ten")` is `nil`, because Swift reads only digits as numbers. So the `else` block runs.',
+          explain: '`Int("ten")` is `nil`, because `"ten"` is written in letters, not digits. So the `else` block runs.',
         },
         {
           kind: 'predict',
@@ -244,7 +244,7 @@ export default {
         {
           kind: 'teach',
           title: 'Leave early with guard let',
-          text: 'In a function, `guard let` unwraps a value or leaves the function. If the optional is `nil`, the `else` block runs, and it must end with `return`.\n\nAfter the `guard`, the unwrapped value can be used in the rest of the function.',
+          text: 'In a function, `guard let` unwraps a value or leaves the function. If the optional is `nil`, the `else` block runs, and it must leave the function, usually with `return`.\n\nAfter the `guard`, the unwrapped value can be used in the rest of the function.',
           code: ['func greet(_ name: String?) {', '    guard let name = name else {', '        print("Hello, stranger")', '        return', '    }', '    print("Hello, \\(name)")', '}', 'greet("Lupe")', 'greet(nil)'],
           output: ['Hello, Lupe', 'Hello, stranger'],
         },
@@ -361,7 +361,7 @@ export default {
         {
           kind: 'teach',
           title: 'A type of your own',
-          text: 'A **struct** makes a new type that groups values together. The values inside are called **properties**. Type names start with a capital letter.\n\nSwift gives every struct a way to make a value: the type name with a label for each property.',
+          text: 'A **struct** makes a new type that groups values together. The values inside are called **properties**. Type names start with a capital letter.\n\nSwift gives a struct like this a way to make a value: the type name with a label for each property.',
           code: ['struct Pet {', '    var name: String', '    var age: Int', '}', 'let milo = Pet(name: "Milo", age: 3)', 'print(milo.name)', 'print(milo.age + 1)'],
           output: ['Milo', '4'],
         },

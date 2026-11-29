@@ -271,7 +271,7 @@ export default {
         {
           kind: 'teach',
           title: 'Go refuses unused variables',
-          text: 'Go is strict: if you create a variable and never use it, the program does not compile. This rule keeps programs tidy and catches mistakes early.\n\nHere `name` is created but never used, so the compiler stops.',
+          text: 'Go is strict: if you create a variable inside a function and never use it, the program does not compile. This rule keeps programs tidy and catches mistakes early.\n\nHere `name` is created but never used, so the compiler stops.',
           code: ['age := 11', 'name := "Ana"', 'fmt.Println(age)'],
           error: 'CompileError',
         },
@@ -424,7 +424,7 @@ export default {
         {
           kind: 'teach',
           title: 'Go never mixes types',
-          text: 'Go does not mix an `int` variable with a `float64` variable. `pizza / kids` below would not compile if `kids` stayed an `int`.\n\nTo mix them, turn the `int` into a `float64` with `float64(...)`. This is called a **conversion**. It works the other way too: `int(2.9)` drops the decimal part and gives `2`.',
+          text: 'Go does not mix an `int` variable with a `float64` variable. Plain numbers like `7.0 / 2` are fine, but `pizza / kids` below would not compile if `kids` stayed an `int`.\n\nTo mix them, turn the `int` into a `float64` with `float64(...)`. This is called a **conversion**. It works the other way too: if `x` is a `float64` that holds `2.9`, `int(x)` drops the decimal part and gives `2`.',
           code: ['pizza := 10.0', 'kids := 4', 'fmt.Println(pizza / float64(kids))'],
           output: '2.5',
         },
@@ -526,7 +526,7 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'A step is `1.5` meters long. This program should print how far `5` steps go, `7.5`, but it does not compile. Tap the line with the bug.',
+          prompt: 'A step is `1.5` meters long. This program should print how far `5` steps go, `7.5`, but it does not compile. The number of steps stays an `int`. Tap the line with the bug.',
           code: ['steps := 5', 'stepLength := 1.5', 'fmt.Println(steps * stepLength)'],
           bugLine: 3,
           fix: 'fmt.Println(float64(steps) * stepLength)',

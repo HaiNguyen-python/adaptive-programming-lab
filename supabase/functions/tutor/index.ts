@@ -1,6 +1,7 @@
 // Nova, the chatbot tutor of Adaptive Programming Lab (Supabase Edge Function "tutor").
 //
 // - Only signed-in learners can use it (their Supabase Auth token is checked here).
+// - Only Pro subscribers (public.subscriptions) and learners in an open research study may use it.
 // - Each learner has a daily message limit (TUTOR_DAILY_LIMIT, default 40), counted in public.tutor_usage.
 // - The Anthropic API key is the secret ANTHROPIC_API_KEY (set in the Supabase dashboard). It never reaches a browser.
 // - Replies stream back as server-sent events: data: {"t": "..."} ... data: {"done": true, ...}.
@@ -84,13 +85,23 @@ Deno.serve(async (req: Request) => {
   const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
   if (!apiKey) return json(503, { error: "not_configured" }, headers);
 
-  let body: { messages?: unknown; profile?: unknown; study?: boolean };
+  let body: { messages?: unknown; profile?: unknown; study?: boolean; studyId?: string };
   try { body = await req.json(); } catch { return json(400, { error: "body" }, headers); }
   const messages = cleanMessages(body.messages);
   if (!messages) return json(400, { error: "messages" }, headers);
   const profile = JSON.stringify(body.profile || {}).slice(0, 6000);
 
   const admin = createClient(url, secret, { auth: { persistSession: false } });
+  // Access: a Pro subscription, or taking part in a study that is open right now (checked here, not trusted from the app).
+  let inStudy = false;
+  if (body.study && typeof body.studyId === "string" && body.studyId.length <= 64) {
+    const { data: open } = await admin.rpc("study_is_open", { sid: body.studyId });
+    inStudy = open === true;
+  }
+  if (!inStudy) {
+    const { data: pro } = await admin.rpc("has_pro", { p_user: userId });
+    if (pro !== true) return json(402, { error: "pro" }, headers);
+  }
   const limit = Math.max(1, Number(Deno.env.get("TUTOR_DAILY_LIMIT") || 40));
   const { data: used, error: useError } = await admin.rpc("tutor_use", { p_user: userId, p_limit: limit });
   if (useError) return json(500, { error: "usage" }, headers);
@@ -98,7 +109,7 @@ Deno.serve(async (req: Request) => {
 
   const client = new Anthropic({ apiKey });
   const model = Deno.env.get("TUTOR_MODEL") || "claude-opus-5-5";
-  const system = `${SYSTEM}${body.study ? STUDY_RULES : ""}\n\nLearner profile (from the app, as JSON):\n${profile}`;
+  const system = `${SYSTEM}${inStudy ? STUDY_RULES : ""}\n\nLearner profile (from the app, as JSON):\n${profile}`;
   const enc = new TextEncoder();
   const send = (ctrl: ReadableStreamDefaultController, obj: unknown) => ctrl.enqueue(enc.encode(`data: ${JSON.stringify(obj)}\n\n`));
 

@@ -55,7 +55,7 @@ export default {
             'The area of a rectangle is width times height. The second blank makes a new object.',
             'In Kotlin you make an object by calling the class like a function, with no extra word in front.',
           ],
-          explain: 'The area is `width * height`. `Box(3, 4)` makes the object; Kotlin has no `new` keyword.',
+          explain: 'The area is `width * height`. `Box(3, 4)` makes the object. Kotlin has no `new` keyword.',
         },
         {
           kind: 'teach',
@@ -188,7 +188,7 @@ export default {
         {
           kind: 'teach',
           title: 'Classes that hold data',
-          text: 'Many classes only hold some values together. Put `data` in front of such a class to make a **data class**. Kotlin then writes some useful functions for it.\n\nOne of them shows the object nicely when you print it: the class name and every property with its value. An ordinary class prints only a strange code instead.',
+          text: 'Many classes only hold some values together. Put `data` in front of such a class to make a **data class**. Kotlin then writes some useful functions for it.\n\nOne of them shows the object nicely when you print it: the class name and every property with its value. An ordinary class prints only its name and a strange code instead.',
           code: ['data class Kite(val hue: String, val size: Int)', '', 'fun main() {', '    val k = Kite("red", 3)', '    println(k)', '}'],
           output: 'Kite(hue=red, size=3)',
         },
@@ -440,7 +440,7 @@ export default {
             'Each line uses a variable made on the line before it.',
             'The saved name is `null`, so you need the line that gives a default, not the one that promises a value.',
           ],
-          explain: 'Each line needs the variable from the line before. `?:` gives `"Player"` because `saved` is `null`; `!!` would stop the program.',
+          explain: 'Each line needs the variable from the line before. `?:` gives `"Player"` because `saved` is `null`. `!!` would stop the program.',
         },
         {
           kind: 'mcq',

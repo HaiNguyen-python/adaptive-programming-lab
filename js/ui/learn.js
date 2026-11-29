@@ -5,8 +5,11 @@ import { nova, novaSvg, lanternSvg, svgEl } from '../lib/art.js';
 import { store, save } from '../store.js';
 import { now, log, emitChange } from '../app.js';
 import * as catalog from '../catalog.js';
-import { APP } from '../config.js';
+import { APP, PLANS } from '../config.js';
 import { startLesson, startReview, startPlacement, lessonStatus, nextLesson, courseProgress, isDone } from '../engine/tutor.js';
+import { needsPro, unitNeedsPro, proSheet } from './pro.js';
+import { startTour } from './tour.js';
+import { access } from '../billing.js';
 import { dueConcepts, flames, isDue, daysBetween, strength } from '../engine/mastery.js';
 import { levelInfo, streak, xpToday } from '../engine/rewards.js';
 import { openSheet, flamesEl, bar, codeBlock, resultTable, previewFrame } from './common.js';
@@ -38,6 +41,9 @@ function startNow(course, lesson) {
 /** Start a lesson. Before the first lesson of a unit, offer the starting check (the unit's pre-test). */
 export function launchLesson(course, lesson) {
   const state = store.state;
+  // Units after the first are part of Pro (lessons already finished stay open for practice).
+  const rec = state.lessons[lesson.id];
+  if (needsPro(course, lesson, state) && (!isDone(state, lesson.id) || (rec && rec.testedOut))) { proSheet(); return; }
   const unit = course.units.find((u) => u.id === lesson.unitId);
   if (!unit || !testsOn(state) || testStatus(state, unit, now()).next !== 'pre') { startNow(course, lesson); return; }
   const n = unit.lessons.filter((l) => l.pool.length).length;
@@ -106,14 +112,18 @@ function lessonSheet(course, lesson) {
       md(due ? 'A memory check for this lesson is **ready now**.' : days !== null ? `Next memory check: **${relDay(days)}**.` : '', 'small.muted'),
       state.lessons[lesson.id].testedOut ? md('You skipped this lesson in the placement check. You can still do it any time.', 'small.muted') : null));
   }
-  if (status === 'locked') {
+  if (status === 'locked' && !needsPro(course, lesson, state)) {
     const prev = course.lessons[lesson.index - 1];
     body.append(h('div.callout', md(`Finish **${prev.title}** to open this lesson.`)));
   }
   const lock = status === 'done' ? lockedFor(state, lesson) : null;
   const unitOf = course.units.find((u) => u.id === lesson.unitId);
+  const pro = needsPro(course, lesson, state) && (status !== 'done' || !!(state.lessons[lesson.id] && state.lessons[lesson.id].testedOut));
   let foot;
-  if (status === 'locked') foot = [h('button.btn.btn--primary', { type: 'button', onclick: () => sheet.close() }, 'OK')];
+  if (pro) {
+    body.append(h('div.callout.callout--pro', md(`This lesson is part of **Pro**. The first unit of every course is free; Pro opens every unit and Nova, your tutor. Try it free for ${PLANS.trialDays} days.`)));
+    foot = [h('button.btn.btn--ghost', { type: 'button', onclick: () => sheet.close() }, 'Not now'), h('a.btn.btn--primary', { href: '#/pro', onclick: () => sheet.close() }, 'See Pro')];
+  } else if (status === 'locked') foot = [h('button.btn.btn--primary', { type: 'button', onclick: () => sheet.close() }, 'OK')];
   else if (lock === 'memory') {
     body.append(h('div.callout', md('Take the **memory check** for this lesson first, from memory. Practice and notes open again right after.')));
     foot = [h('button.btn.btn--primary', { type: 'button', onclick: () => { sheet.close(); launchReview(); } }, 'Take the memory check')];
@@ -258,7 +268,7 @@ function unitBlock(course, unit, unitIndex, openId) {
     h('header.unit-head',
       h('span.unit-n', { 'aria-hidden': 'true' }, String(unitIndex + 1).padStart(2, '0')),
       h('div.unit-text',
-        h('h2', unit.title),
+        h('h2', unit.title, unitNeedsPro(unitIndex, state) ? h('span.pro-badge.pro-badge--sm', { title: 'Part of Pro' }, 'PRO') : null),
         h('p', unit.blurb)),
       h('div.unit-side',
         h('span.unit-count', `${doneCount} of ${n}`),
@@ -366,12 +376,37 @@ function quickFireRow(course) {
   });
 }
 
+/**
+ * Today's plan, from the learner's own memory model: memory checks that are due first (they measure and
+ * strengthen what was learned), then the next lesson, then the finished lesson that is fading the most.
+ */
+function todayPlan(course) {
+  const state = store.state;
+  const t = now();
+  const items = [];
+  const due = dueCount();
+  if (due) items.push({ icon: 'memory', title: `${plural(due, 'memory check')} ready`, sub: 'From memory, about a minute each', go: () => launchReview() });
+  const next = nextLesson(state, course);
+  if (next) items.push({ icon: needsPro(course, next, state) ? 'lock' : 'play', title: next.title, sub: needsPro(course, next, state) ? 'Next lesson: part of Pro' : 'Next lesson', go: () => launchLesson(course, next) });
+  const fading = course.lessons
+    .filter((l) => isDone(state, l.id) && state.concepts[l.id] && !isDue(state.concepts[l.id], t) && !lockedFor(state, l))
+    .map((l) => ({ l, s: strength(state.concepts[l.id], t) }))
+    .filter((x) => x.s < 0.6)
+    .sort((a, b) => a.s - b.s)[0];
+  if (fading) items.push({ icon: 'reset', title: fading.l.title, sub: `Fading: ${Math.round(fading.s * 100)}% remembered. A quick practice helps.`, go: () => lessonSheet(course, fading.l) });
+  if (!items.length) return null;
+  return h('div.side-card.today',
+    h('h3', "Today's plan"),
+    h('ol.today-list', items.slice(0, 3).map((it) => h('li', h('button.today-item', { type: 'button', onclick: it.go, html: iconSvg(it.icon) }, h('span', h('b', it.title), h('small', it.sub)))))));
+}
+
 function sideCards(course) {
   const state = store.state;
   const lv = levelInfo(state.xp);
   const p = courseProgress(state, course);
   const lasting = Object.values(state.concepts).filter((c) => c.best >= 3).length;
   return [
+    todayPlan(course),
     h('div.side-card',
       h('div.side-row', h('span', 'Level'), h('b', String(lv.level))), bar(lv.progress), h('p', `${lv.to - state.xp} XP to level ${lv.level + 1}`)),
     h('div.side-card',
@@ -405,6 +440,7 @@ export function learnPage(root) {
     h('div.topbar',
       h('button.course-btn', { type: 'button', 'aria-label': `Course: ${course.title}. Change course.`, onclick: coursePicker, html: `<span class="glyph">${course.glyph}</span><span>${course.title}</span>${iconSvg('down')}` }),
       h('span.grow'),
+      access(state) === 'free' ? h('a.pill.pill--pro', { href: '#/pro', title: 'Try Pro free for 7 days' }, 'PRO') : null,
       h(`span.pill.pill--streak${st.doneToday ? '' : '.is-dim'}`, { title: st.doneToday ? 'Streak: days in a row' : 'Learn today to keep your streak', html: iconSvg('flame') }, h('span', String(st.count)), h('span.sr', ' day streak')),
       h('span.pill.pill--xp', { title: `Level ${levelInfo(state.xp).level}`, html: iconSvg('bolt') }, h('span', String(state.xp)), h('span.sr', ' XP'))),
     nextPanel(course),
@@ -419,5 +455,7 @@ export function learnPage(root) {
         h('li', h('b', 'Keep it. '), 'Nova checks again the next day and one week later.')),
       h('a.side-link', { href: '#/method' }, 'Why it works: the research')))));
   root.append(page);
+  // First visit after the welcome: a short guided tour (once; Help can start it again).
+  if (!state.tour) setTimeout(() => { if (page.isConnected && !document.querySelector('.sheet, .player, .welcome')) startTour(); }, 900);
   return { scrollTo: null };
 }

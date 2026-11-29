@@ -14,7 +14,7 @@ export default {
         {
           kind: 'teach',
           title: 'Types for parameters',
-          text: 'A parameter gets its value later, from each call. So TypeScript cannot work out its type from a value. You write it, just like for a variable: `name: string`.\n\nIf you leave out the type of a parameter, the checker reports an error. Parameters are the main place where you always write types.',
+          text: 'A parameter gets its value later, from each call. So TypeScript cannot work out its type from a value. You write it, just like for a variable: `name: string`.\n\nIn strict mode, as in this course, a parameter with no type and no default value is an error. Parameters are the main place where you write types.',
           code: ['function greet(name: string) {', '  console.log(`Hello, ${name}!`);', '}', 'greet("Ana");'],
           output: 'Hello, Ana!',
         },
@@ -300,7 +300,7 @@ export default {
           ],
           mustNotUse: [{ re: '=\\s*\\[\\s*6', msg: 'Start with an empty array and use `push` to add the numbers.' }],
           hints: [
-            'An empty array gives TypeScript nothing to infer from, so the type must be written.',
+            'An empty array gives TypeScript nothing to infer from, so write the type yourself.',
             'Write the name, a colon, the array type and `= []`. Then call `push` two times and print the array.',
           ],
           explain: 'The annotation `number[]` tells the checker what may go in. Both pushed values are numbers, so the code type-checks.',
@@ -310,7 +310,7 @@ export default {
         title: 'Worked example: a song list',
         problem: 'Start an empty list of song titles with the right type. Add `"Wave"` and `"Echo"`, then print how many songs there are.',
         steps: [
-          { label: 'Choose the type', text: 'Song titles are text, so the list is a `string[]`. It starts empty, so the type must be written.', code: 'const songs: string[] = [];' },
+          { label: 'Choose the type', text: 'Song titles are text, so the list is a `string[]`. It starts empty, so we write the type.', code: 'const songs: string[] = [];' },
           { label: 'Add the songs', text: 'Both titles are strings, so they fit.', code: ['songs.push("Wave");', 'songs.push("Echo");'] },
           { label: 'Show how many', text: '`length` gives the number of items.', code: 'console.log(songs.length);' },
         ],

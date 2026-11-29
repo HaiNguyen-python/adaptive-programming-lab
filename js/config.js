@@ -3,7 +3,7 @@ export const APP = {
   name: 'Adaptive Programming Lab',
   short: 'Adaptive',
   rest: 'Programming Lab',
-  version: '2.2.0',
+  version: '3.0.0',
   tagline: 'Learn to code. Make it stick.',
   mascot: 'Nova',
 };
@@ -48,4 +48,37 @@ export const RESEARCH = {
   subtitle: 'Adaptive help from large language model tutors for durable learning and accurate self-assessment in programming education',
   author: 'Hai Nguyen',
   place: 'Aalto University, Computing Education Research',
+};
+
+/**
+ * Subscriptions are sold through Paddle (the merchant of record: Paddle is the seller, handles EU VAT, invoices
+ * and refunds). Fill these in from the Paddle dashboard (docs/SETUP.md, "Subscriptions with Paddle"). While
+ * `clientToken` is empty the app shows the prices but says subscriptions open soon, and nobody can be charged.
+ *   env:         'sandbox' for testing with Paddle's test cards, 'production' for real payments
+ *   clientToken: Developer tools > Authentication > client-side token (starts with test_ or live_; public)
+ *   prices:      the price ids (pri_...) of the monthly and yearly prices, each with a 7-day free trial
+ */
+export const PADDLE = {
+  env: 'sandbox',
+  clientToken: '',
+  prices: { month: '', year: '' },
+};
+
+/** What Pro costs, as shown in the app. Keep it the same as the prices in Paddle. Prices include VAT. */
+export const PLANS = {
+  month: { price: '€5', per: 'month', note: 'Billed every month' },
+  year: { price: '€29.99', per: 'year', note: 'Billed once a year, about €2.50 a month' },
+  trialDays: 7,
+};
+
+/**
+ * The seller details shown on the terms, privacy and contact pages. EU consumer law requires them.
+ * FILL IN BEFORE LAUNCH: tools/launch-check.mjs refuses to pass while any of these is empty.
+ */
+export const SELLER = {
+  name: '',        // legal name of the person or company, for example 'Hai Nguyen' or 'Example Oy'
+  businessId: '',  // Finnish Y-tunnus, for example '1234567-8'
+  address: '',     // postal address
+  email: '',       // support and privacy contact address
+  country: 'Finland',
 };

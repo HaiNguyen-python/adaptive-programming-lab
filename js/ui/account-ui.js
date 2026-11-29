@@ -2,6 +2,8 @@
 import { h, md } from '../lib/dom.js';
 import { account, signIn, signUp, signOut, reconcile, pushProgress, deleteCloudCopy, onAccountChange, PROVIDERS, enabledProviders, signInWithProvider } from '../account.js';
 import { openSheet, confirmSheet, toast } from './common.js';
+import { access, subscription, subIsLive, openPortal, deleteAccountOnServer, onAccessChange } from '../billing.js';
+import { PLANS } from '../config.js';
 import { emitChange, log } from '../app.js';
 
 // The providers' own marks, as their sign-in button guidelines ask for.
@@ -15,7 +17,10 @@ const SOCIAL_MARKS = {
  * The sign-in sheet. `mode` 'in' or 'up'. After signing in, progress is reconciled with the cloud copy and
  * `onDone(result)` runs ('cloud', 'local' or 'new').
  */
-export function signInSheet({ mode = 'in', onDone } = {}) {
+export function signInSheet({ mode = 'in', onDone, reason } = {}) {
+  // Remember why the sheet opened, so a sign-in through Google, Apple or Facebook (which leaves the page) can
+  // bring the learner back to the right place.
+  if (reason) { try { sessionStorage.setItem('hcl.afterSignIn', location.hash || '#/learn'); } catch { /* ignore */ } }
   let kind = mode;
   const email = h('input.input', { type: 'email', autocomplete: 'email', placeholder: 'Email', 'aria-label': 'Email' });
   const pass = h('input.input', { type: 'password', autocomplete: kind === 'up' ? 'new-password' : 'current-password', placeholder: 'Password (at least 8 characters)', 'aria-label': 'Password' });
@@ -80,13 +85,35 @@ export function signInSheet({ mode = 'in', onDone } = {}) {
       h('div.or-line', h('span', 'or use your email')));
   });
   const body = h('div.stack.account-form',
-    md('With an account your progress is saved in the cloud, so you can continue on any device, and you can talk to **Nova, your tutor**.', 'small.muted'),
+    md(reason || 'With an account your progress is saved in the cloud, so you can continue on any device.', 'small.muted'),
     social, email, pass, note,
     md('Your email is used only to sign in. Your progress is visible only to you.', 'tiny.muted'));
   const sheet = openSheet({ title: 'Your account', body: h('div.stack', title, body), foot: [swap, main] });
   title.className = 'account-mode';
   setTimeout(() => email.focus(), 50);
   return sheet;
+}
+
+/** Pro status, with a way to manage the subscription (Paddle's portal) or to get Pro. */
+function subscriptionRow() {
+  const lvl = access();
+  if (lvl === 'study') return null;
+  const sub = subscription();
+  const date = (d) => new Date(d).toLocaleDateString([], { dateStyle: 'medium' });
+  if (lvl === 'pro' && sub) {
+    const text = sub.status === 'trialing' && sub.trial_end ? `Free trial until ${date(sub.trial_end)}.`
+      : sub.cancel_at ? `Cancelled. Pro stays open until ${date(sub.cancel_at)}.`
+        : sub.status === 'past_due' ? 'The last payment did not go through. Update your card to keep Pro.'
+          : sub.current_period_end ? `${sub.plan === 'year' ? 'Yearly' : 'Monthly'} plan. Renews on ${date(sub.current_period_end)}.` : 'Pro is active.';
+    return h('div.set-row', h('div.grow', h('b', h('span.pro-badge.pro-badge--sm', 'PRO'), ' Your subscription'), h('span', text)),
+      h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: async (e) => {
+        e.currentTarget.disabled = true;
+        try { await openPortal(); } catch (err) { toast(err.message, 'x'); }
+        e.currentTarget.disabled = false;
+      } }, 'Manage subscription'));
+  }
+  return h('div.set-row', h('div.grow', h('b', 'Pro'), h('span', `Every unit of every course and Nova, your tutor. ${PLANS.trialDays}-day free trial.`)),
+    h('a.btn.btn--primary.btn--sm', { href: '#/pro' }, 'See Pro'));
 }
 
 /** The Account card at the top of Settings. */
@@ -96,7 +123,7 @@ export function accountCard() {
     const a = account();
     if (!a) {
       box.replaceChildren(h('h2', 'Account'),
-        h('div.set-row', h('div.grow', h('b', 'Save your progress in the cloud'), h('span', 'Continue on any device, and chat with Nova, your tutor. The app also works without an account.')),
+        h('div.set-row', h('div.grow', h('b', 'Save your progress in the cloud'), h('span', 'Continue on any device. You also need an account for Pro. The app works without one.')),
           h('div.row-wrap',
             h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => signInSheet({ mode: 'in' }) }, 'Sign in'),
             h('button.btn.btn--primary.btn--sm', { type: 'button', onclick: () => signInSheet({ mode: 'up' }) }, 'Create account'))));
@@ -108,7 +135,21 @@ export function accountCard() {
         h('div.row-wrap',
           h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: async () => { try { await pushProgress(); toast('Saved.', 'check'); } catch (e) { toast(e.message, 'x'); } } }, 'Save now'),
           h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: async () => { await signOut(); toast('Signed out. Your progress stays on this device.', 'check'); emitChange(); } }, 'Sign out'))),
-      h('div.set-row', h('div.grow', h('b', 'Delete the cloud copy'), h('span', 'Removes your saved progress from the server. Progress on this device stays.')),
+      subscriptionRow(),
+      h('div.set-row', h('div.grow', h('b', 'Delete account'), h('span', 'Deletes your account and everything stored with it on our server, and cancels Pro. Progress on this device stays.')),
+        h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: async () => {
+          const sub = subscription();
+          const paying = subIsLive(sub);
+          if (!(await confirmSheet({ title: 'Delete your account?', text: `This permanently deletes the account **${a.email || ''}** and your saved progress on our server.${paying ? ' Your Pro subscription is cancelled now, and you are not charged again.' : ''} Progress on this device stays. This cannot be undone.`, yes: 'Delete my account', danger: true }))) return;
+          try {
+            await deleteAccountOnServer();
+            log('account_deleted', {});
+            await signOut({ skipPush: true });
+            emitChange();
+            toast('Your account was deleted.', 'check');
+          } catch (e) { toast(e.message, 'x'); }
+        } }, 'Delete account')),
+      h('div.set-row', h('div.grow', h('b', 'Delete the cloud copy'), h('span', 'Removes your saved progress from the server but keeps the account. Progress on this device stays.')),
         h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: async () => {
           if (!(await confirmSheet({ title: 'Delete the cloud copy?', text: 'Your progress on the server is deleted and cannot be brought back. Progress on this device stays.', yes: 'Delete', danger: true }))) return;
           try { await deleteCloudCopy(); toast('Cloud copy deleted.', 'check'); } catch (e) { toast(e.message, 'x'); }
@@ -116,5 +157,6 @@ export function accountCard() {
   };
   paint();
   const off = onAccountChange(() => { if (!box.isConnected) { off(); return; } paint(); });
+  const off2 = onAccessChange(() => { if (!box.isConnected) { off2(); return; } paint(); });
   return box;
 }

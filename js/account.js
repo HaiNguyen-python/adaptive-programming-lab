@@ -149,10 +149,11 @@ export async function finishProviderSignIn() {
   }
 }
 
-export async function signOut() {
+export async function signOut({ skipPush = false } = {}) {
   const s = load();
   if (s) {
-    try { await pushProgress(); } catch { /* keep the local copy anyway */ }
+    // After deleting the account there is nothing to save to.
+    if (!skipPush) { try { await pushProgress(); } catch { /* keep the local copy anyway */ } }
     try { await fetch(`${RESEARCH_DB.url}/auth/v1/logout`, { method: 'POST', headers: { apikey: RESEARCH_DB.key, Authorization: `Bearer ${s.access}` } }); } catch { /* offline */ }
   }
   keep(null);

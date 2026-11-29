@@ -501,7 +501,7 @@ export default {
           options: [
             { t: 'The property can be read, but it cannot get a new value.', ok: true },
             { t: 'The property can be read only one time.', why: 'You can read a `readonly` property as often as you like. Only giving it a new value is stopped.' },
-            { t: 'The property is hidden when the object is printed.', why: '`readonly` is a type. Types are removed before running and do not change what is printed.' },
+            { t: 'The property is hidden when the object is printed.', why: '`readonly` is only for the checker. It is removed before the code runs and does not change what is printed.' },
           ],
           explain: 'The checker reports an error when code gives a `readonly` property a new value.',
         },

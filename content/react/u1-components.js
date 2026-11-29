@@ -248,11 +248,11 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: 'Which line gives the paragraph the CSS class `note`?',
+          prompt: 'In JSX, which line is the right way to give the paragraph the CSS class `note`?',
           mono: true,
           options: [
             { t: '<p className="note">Hi</p>', ok: true },
-            { t: '<p class="note">Hi</p>', why: 'This is how HTML writes it, but `class` is a JavaScript word. In JSX the attribute is called `className`.' },
+            { t: '<p class="note">Hi</p>', why: 'This is how HTML writes it. React may still use it, but it warns you: in JSX the attribute is called `className`.' },
             { t: '<p classname="note">Hi</p>', why: 'JSX attribute names are case-sensitive. The N must be a capital letter.' },
             { t: '<p className={note}>Hi</p>', why: 'Curly braces mean JavaScript, so this looks for a variable called `note`. A fixed class name goes in quotes.' },
           ],
@@ -332,10 +332,10 @@ export default {
           options: [
             { t: 'return <div><h2>A</h2><p>B</p></div>;', ok: true },
             { t: 'return <h2>A</h2><p>B</p>;', why: 'Two elements next to each other need one parent element around them.' },
-            { t: 'return <div class="box"><p>B</p></div>;', why: 'In JSX the attribute is `className`, because `class` is a JavaScript word.' },
+            { t: 'return <div><br></div>;', why: 'Every tag in JSX must be closed. A tag with nothing inside closes itself: `<br />`.' },
             { t: 'return <div><p>B</div>;', why: 'Every tag in JSX must be closed. The `<p>` is never closed.' },
           ],
-          explain: 'Correct JSX has one parent element, closes every tag and uses `className` for classes.',
+          explain: 'Correct JSX has one parent element and closes every tag, including empty tags like `<br />`.',
         },
         {
           kind: 'spot',
@@ -444,7 +444,7 @@ export default {
           bugLine: 6,
           fix: '  return <Dog name="Rex" />;',
           expect: 'Rex says woof',
-          explain: '`Dog` reads a prop called `name`, but `App` passes one called `title`. So `name` is empty. The prop names must match.',
+          explain: '`Dog` reads a prop called `name`, but `App` passes one called `title`. So `name` is `undefined`, and React shows nothing for it. The prop names must match.',
         },
         {
           kind: 'write',
@@ -660,7 +660,7 @@ export default {
           options: [
             { t: 'One. The same component shows different data through its props.', ok: true },
             { t: 'Two, one for each name.', why: 'Props let one component show different data. You do not copy the component for each name.' },
-            { t: 'None, because `Card` is built into React.', why: 'React only knows HTML tags. Every component with a capital letter is one you write yourself.' },
+            { t: 'None, because `Card` is built into React.', why: 'React has no `Card` component. You write `Card` yourself, once, and then use it as often as you like.' },
           ],
           explain: 'You write a component once and use it as often as you like, each time with its own props.',
         },

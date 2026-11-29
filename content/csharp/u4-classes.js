@@ -535,7 +535,7 @@ export default {
         {
           kind: 'teach',
           title: 'Step 2: feeding with a limit',
-          text: 'Feeding lowers hunger by 3. But hunger below 0 makes no sense, so the method keeps it at 0 or more. Putting this rule inside the class means it can never be forgotten.\n\nTo keep the snippets short, the next pets have no name and no constructor.',
+          text: 'Feeding lowers hunger by 3. But hunger below 0 makes no sense, so the method keeps it at 0 or more. Putting this rule inside the method means every feeding follows it.\n\nTo keep the snippets short, the next pets have no name and no constructor.',
           code: ['Pet pet = new Pet();', 'pet.Feed();', 'pet.Feed();', 'Console.WriteLine(pet.Hunger);', 'class Pet', '{', '    public int Hunger { get; set; } = 5;', '    public void Feed()', '    {', '        Hunger -= 3;', '        if (Hunger < 0)', '            Hunger = 0;', '    }', '}'],
           output: '0',
         },
@@ -590,7 +590,7 @@ export default {
             { t: 'Because statements at the top cannot use `if`', why: 'The top statements can use `if`. The point is to keep the rule in one place so it is never forgotten.' },
             { t: 'Because properties can only be changed inside methods', why: 'This property has `set`, so the top statements could change it too. Keeping the rule in the method is a choice for safety.' },
           ],
-          explain: 'When the class looks after its own rules, code that uses the class cannot break them by accident.',
+          explain: 'When the class looks after its own rules, code that calls `Feed` cannot break them by accident.',
         },
         {
           kind: 'order',

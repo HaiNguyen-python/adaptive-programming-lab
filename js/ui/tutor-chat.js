@@ -10,7 +10,8 @@
 import { h, md } from '../lib/dom.js';
 import { iconSvg } from '../lib/icons.js';
 import { novaSvg } from '../lib/art.js';
-import { RESEARCH_DB } from '../config.js';
+import { RESEARCH_DB, PLANS } from '../config.js';
+import { access, onAccessChange } from '../billing.js';
 import { store } from '../store.js';
 import { now, log } from '../app.js';
 import * as catalog from '../catalog.js';
@@ -46,7 +47,7 @@ async function ask(messages, onText) {
   const res = await fetch(`${RESEARCH_DB.url}/functions/v1/tutor`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${tk}`, apikey: RESEARCH_DB.key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messages, profile: tutorProfile(store.state, catalog, now()), study: !!store.state.study }),
+    body: JSON.stringify({ messages, profile: tutorProfile(store.state, catalog, now()), study: !!store.state.study, studyId: store.state.study ? store.state.study.id : undefined }),
   });
   if (!res.ok) {
     const j = await res.json().catch(() => ({}));
@@ -82,6 +83,7 @@ const ERRORS = {
   limit: (e) => `You have used all ${e.limit || ''} messages for today. Nova is back tomorrow. Until then, try the Playground or a memory check.`,
   not_configured: () => 'The tutor is not switched on yet. The person who runs this app needs to add its AI key.',
   signin: () => 'Sign in again to keep chatting.',
+  pro: () => 'Nova is part of Pro. Open the Pro page to start a free trial.',
 };
 
 export function mountTutor() {
@@ -101,6 +103,7 @@ export function mountTutor() {
   fab.addEventListener('click', () => toggle());
   document.addEventListener('keydown', (e) => { if (open && e.key === 'Escape' && !document.querySelector('.sheet')) { toggle(false); fab.focus(); } });
   onAccountChange(() => { if (open) render(); });
+  onAccessChange(() => { if (open) render(); });
 
   function render() {
     if (!store.state) { toggle(false); return; }
@@ -116,6 +119,13 @@ export function mountTutor() {
         md('The tutor needs a free account, so your progress can guide it.', 'small.muted'),
         h('button.btn.btn--primary', { type: 'button', onclick: () => signInSheet({ mode: 'up' }) }, 'Create an account'),
         h('button.btn.btn--ghost', { type: 'button', onclick: () => signInSheet({ mode: 'in' }) }, 'Sign in')));
+      return;
+    }
+    if (access() === 'free') {
+      panel.replaceChildren(head, h('div.tutor-empty',
+        md('**Nova is part of Pro.** Ask about an idea you did not get, an error message, or what to practise next. Nova gives hints and questions, so you still do the thinking.'),
+        md(`Try Pro free for ${PLANS.trialDays} days.`, 'small.muted'),
+        h('a.btn.btn--primary', { href: '#/pro', onclick: () => toggle(false) }, 'See Pro')));
       return;
     }
     const history = loadHistory();

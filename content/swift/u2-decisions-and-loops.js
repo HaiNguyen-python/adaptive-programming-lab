@@ -71,7 +71,7 @@ export default {
           output: 'Small slide',
           hints: [
             'The first word starts a choice. The second word catches every other case.',
-            'Both words are short Swift keywords in lowercase. One of the chips is a word from a different language.',
+            'Both words are short Swift keywords in lowercase. Some chips are words from other languages.',
           ],
           explain: '`if` starts the choice and `else` runs when the condition is `false`. The ticket is not `"adult"`, so `Small slide` is shown.',
         },
@@ -534,7 +534,7 @@ export default {
         {
           kind: 'teach',
           title: 'A rule for each number',
-          text: 'Start with a short loop over two numbers. For each number, an `if` and `else if` chain decides what to say. If the number is not a multiple of 3 or 5, show the number itself.\n\nThe whole chain is inside the loop, so its lines are indented by 8 spaces.',
+          text: 'Start with a short loop over two numbers. For each number, an `if` and `else if` chain decides what to say. If the number is not a multiple of 3 or 5, show the number itself.\n\nThe whole chain is inside the loop, so it is indented by 4 spaces, and the lines inside its blocks by 8 spaces.',
           code: ['for n in 9...10 {', '    if n % 3 == 0 {', '        print("Fizz")', '    } else if n % 5 == 0 {', '        print("Buzz")', '    } else {', '        print(n)', '    }', '}'],
           output: ['Fizz', 'Buzz'],
         },

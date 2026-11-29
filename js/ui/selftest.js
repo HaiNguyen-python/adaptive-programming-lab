@@ -33,6 +33,7 @@ export async function selftestPage(root) {
     report.passed++;
   };
 
+  await catalog.loadAll();
   for (const course of catalog.courses()) {
     const lang = course.lang;
     if (NATIVE_LANGS.includes(lang)) continue; // checked with the real compilers by tools/verify-content.mjs

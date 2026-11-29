@@ -1,6 +1,6 @@
 /** App start-up, navigation and the frame around every screen. */
 import { initStore, store } from './store.js';
-import { loadCatalog } from './catalog.js';
+import { loadCatalog, onCatalogChange } from './catalog.js';
 import { applyLook, onAppChange, log, emitChange } from './app.js';
 import { setEffects } from './lib/effects.js';
 import { h, md } from './lib/dom.js';
@@ -18,6 +18,8 @@ import { startSync } from './sync.js';
 import { startCloudSync, finishProviderSignIn, reconcile } from './account.js';
 import { setScreenContext } from './tutor-profile.js';
 import { mountTutor } from './ui/tutor-chat.js';
+import { startBilling, access, onAccessChange } from './billing.js';
+import { proPage } from './ui/pro.js';
 import { confirmSheet, openSheet, toast } from './ui/common.js';
 
 const ROUTES = [
@@ -35,8 +37,21 @@ let welcomeOpen = false;
 
 function routeId() {
   const id = location.hash.replace(/^#\/?/, '').split('/')[0];
-  if (id === 'selftest' || id === 'researcher' || id === 'method') return id;
+  if (EXTRA_PAGES.includes(id)) return id;
   return ROUTES.some((r) => r.id === id) ? id : 'learn';
+}
+
+/** Pages outside the main navigation. Legal pages and help can be read before signing up (no app frame then). */
+const EXTRA_PAGES = ['selftest', 'researcher', 'method', 'pro', 'terms', 'privacy', 'contact', 'help'];
+const OPEN_PAGES = ['terms', 'privacy', 'contact', 'help'];
+
+function extraPage(id, el) {
+  if (id === 'selftest') import('./ui/selftest.js').then((m) => m.selftestPage(el));
+  else if (id === 'researcher') import('./ui/researcher.js').then((m) => m.researcherPage(el));
+  else if (id === 'method') import('./ui/method.js').then((m) => m.methodPage(el));
+  else if (id === 'pro') proPage(el);
+  else if (id === 'help') import('./ui/help.js').then((m) => m.helpPage(el));
+  else import('./ui/legal.js').then((m) => m.legalPage(el, id));
 }
 
 function render() {
@@ -45,6 +60,15 @@ function render() {
   setEffects({ sound: state ? state.settings.sound : true, motion: state ? !state.settings.reduceMotion : true });
   document.title = `${APP.name}: learn to code and make it stick`;
 
+  if ((!state || !state.onboarded) && OPEN_PAGES.includes(routeId())) {
+    // Terms, privacy, contact and help: readable before an account or a learner exists.
+    app.className = 'standalone';
+    mainEl = h('main.main.main--standalone', { id: 'main' });
+    app.replaceChildren(mainEl);
+    shown = null;
+    extraPage(routeId(), mainEl);
+    return;
+  }
   if (!state || !state.onboarded) {
     app.className = '';
     app.replaceChildren();
@@ -53,8 +77,9 @@ function render() {
     if (!welcomeOpen) {
       welcomeOpen = true;
       openWelcome({
-        onDone: ({ placement }) => {
+        onDone: async ({ placement }) => {
           welcomeOpen = false;
+          await loadCatalog([store.state && store.state.course]);
           if (location.hash !== '#/learn') history.replaceState(null, '', '#/learn');
           render();
           const course = currentCourse();
@@ -75,13 +100,13 @@ function render() {
     ROUTES.map((r) => h(`a.rail-link${r.id === id ? '.is-on' : ''}`, { href: `#/${r.id}`, 'aria-current': r.id === id ? 'page' : null, html: iconSvg(r.icon) },
       h('span', r.label),
       r.id === 'review' && due ? h('span.dot', { 'aria-label': `${due} memory checks ready` }, String(due)) : null)),
+    access(state) === 'free' ? h(`a.rail-pro${id === 'pro' ? '.is-on' : ''}`, { href: '#/pro' }, h('span.pro-badge', 'PRO'), h('span', 'Try Pro free')) : null,
+    h(`a.rail-link.rail-link--small${id === 'help' ? '.is-on' : ''}`, { href: '#/help', html: iconSvg('info') }, h('span', 'Help')),
     h('div.rail-foot', `${APP.name} ${APP.version}`));
   app.className = 'shell';
   app.replaceChildren(rail, mainEl);
   setScreenContext({ screen: id });
-  if (id === 'selftest') import('./ui/selftest.js').then((m) => m.selftestPage(mainEl));
-  else if (id === 'researcher') import('./ui/researcher.js').then((m) => m.researcherPage(mainEl));
-  else if (id === 'method') import('./ui/method.js').then((m) => m.methodPage(mainEl));
+  if (EXTRA_PAGES.includes(id)) extraPage(id, mainEl);
   else ROUTES.find((r) => r.id === id).page(mainEl);
   mainEl.scrollTop = scroll;
 }
@@ -101,7 +126,9 @@ async function boot() {
     if (!(st && st.id === study.id && st.pid === study.pid)) lateStudy = study;
   }
   applyLook();
-  await loadCatalog();
+  // The current course first, so the app shows quickly; the others load in the background.
+  await loadCatalog(store.state && store.state.onboarded ? [store.state.course] : ['python']);
+  onCatalogChange(() => render());
   window.addEventListener('hashchange', render);
   // Another tab of the app saved progress for this learner: two tabs would overwrite each other's data.
   let warned = false;
@@ -118,6 +145,8 @@ async function boot() {
   onAppChange(render);
   startSync();
   startCloudSync();
+  startBilling();
+  onAccessChange(() => render());
   mountTutor();
   window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => applyLook());
   render();
@@ -129,6 +158,12 @@ async function boot() {
       emitChange();
       toast(result === 'cloud' ? 'Signed in. Your saved progress is back.' : 'Signed in. Your progress is saved in the cloud.', 'check');
     } catch (e) { toast(e.message, 'x'); }
+    // Back to where the learner was when they chose to sign in (for example the Pro page).
+    try {
+      const back = sessionStorage.getItem('hcl.afterSignIn');
+      sessionStorage.removeItem('hcl.afterSignIn');
+      if (back && back !== location.hash) location.hash = back;
+    } catch { /* ignore */ }
   }
   if (lateStudy) {
     const join = await confirmSheet({

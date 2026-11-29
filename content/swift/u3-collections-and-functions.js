@@ -163,7 +163,7 @@ export default {
           options: [
             { t: '`0`', ok: true },
             { t: '`1`', why: 'People often count from 1, but array indexes start at 0.' },
-            { t: 'The same as `count`', why: '`count` is one more than the last index. The first index is always the same.' },
+            { t: 'The same as `count`', why: '`count` is one more than the last index. The first index does not depend on how many items there are.' },
           ],
           explain: 'Indexes start at 0, so the first item is at index 0 and the last at `count - 1`.',
         },
@@ -290,7 +290,7 @@ export default {
         steps: [
           { label: 'Start an empty counter', code: ['let basket = ["pear", "fig", "pear"]', 'var counts: [String: Int] = [:]'] },
           { label: 'Count each fruit', text: 'A new fruit starts at the default `0`, then goes up by 1.', code: ['for fruit in basket {', '    counts[fruit, default: 0] += 1', '}'] },
-          { label: 'Show in a fixed order', text: 'Loop over the sorted keys, never over the dictionary itself.', code: ['for name in counts.keys.sorted() {', '    print(name, counts[name, default: 0])', '}'] },
+          { label: 'Show in a fixed order', text: 'Loop over the sorted keys, not over the dictionary itself.', code: ['for name in counts.keys.sorted() {', '    print(name, counts[name, default: 0])', '}'] },
         ],
         code: ['let basket = ["pear", "fig", "pear"]', 'var counts: [String: Int] = [:]', 'for fruit in basket {', '    counts[fruit, default: 0] += 1', '}', 'for name in counts.keys.sorted() {', '    print(name, counts[name, default: 0])', '}'],
         output: ['fig 1', 'pear 2'],

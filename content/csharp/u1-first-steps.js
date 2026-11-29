@@ -172,7 +172,7 @@ export default {
           options: [
             { t: 'It skips the line, because it is a comment', ok: true },
             { t: 'It prints the line on the screen', why: 'Only `Console.WriteLine` and `Console.Write` show text. A comment is never shown.' },
-            { t: 'It stops the program with an error', why: 'Comments are allowed anywhere. They are notes for people, and C# simply skips them.' },
+            { t: 'It stops the program with an error', why: 'Comments are allowed in any program. They are notes for people, and C# simply skips them.' },
           ],
           explain: '`//` starts a comment. C# skips everything after it on that line.',
         },
@@ -289,7 +289,7 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'This program should print `three`, but it does not compile. Tap the line with the bug.',
+          prompt: 'This program should print `three`, but it does not compile. Changing one line fixes it. Tap the line that must be changed.',
           code: ['var lives = 3;', 'lives = "three";', 'Console.WriteLine(lives);'],
           bugLine: 1,
           fix: 'var lives = "three";',
@@ -672,12 +672,12 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'This program should print `Change: 7`, but it prints `Change: -7`. Tap the line with the bug.',
-          code: ['int total = 13;', 'int paid = 20;', 'int change = total - paid;', 'Console.WriteLine($"Change: {change}");'],
+          prompt: 'A reader was on page 35 and is now on page 50. The program should print `Pages read: 15`, but it prints `Pages read: -15`. Tap the line with the bug.',
+          code: ['int start = 35;', 'int end = 50;', 'int read = start - end;', 'Console.WriteLine($"Pages read: {read}");'],
           bugLine: 3,
-          fix: 'int change = paid - total;',
-          expect: 'Change: 7',
-          explain: 'The change is the money paid minus the total: 20 - 13 is 7. The other way round gives a negative number.',
+          fix: 'int read = end - start;',
+          expect: 'Pages read: 15',
+          explain: 'The pages read are the end page minus the start page: 50 - 35 is 15. The other way round gives a negative number.',
         },
         {
           kind: 'mcq',

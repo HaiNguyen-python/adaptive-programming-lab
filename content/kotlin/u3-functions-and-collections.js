@@ -126,7 +126,7 @@ export default {
         steps: [
           { label: 'Name the inputs', text: 'The function needs the hours and the extra minutes. Both are whole numbers, so both are `Int`, and `extra` gets `= 0`.' },
           { label: 'Plan the math', text: 'One hour is 60 minutes, so the result is `hours * 60 + extra`.' },
-          { label: 'Write the function', text: 'It gives back one expression, so an expression body fits.', code: 'fun toMinutes(hours: Int, extra: Int = 0) =\n    hours * 60 + extra' },
+          { label: 'Write the function', text: 'It gives back one expression, so an expression body fits.', code: ['fun toMinutes(hours: Int, extra: Int = 0) =', '    hours * 60 + extra'] },
           { label: 'Call it', code: ['println(toMinutes(2))', 'println(toMinutes(3, 15))'] },
         ],
         code: ['fun toMinutes(hours: Int, extra: Int = 0) =', '    hours * 60 + extra', '', 'fun main() {', '    println(toMinutes(2))', '    println(toMinutes(3, 15))', '}'],
@@ -258,7 +258,7 @@ export default {
         {
           kind: 'teach',
           title: 'Handy list tools',
-          text: '`sum()` adds up all the numbers, and `max()` gives the biggest. `sorted()` gives a **new** list in order, from small to big. The old list stays as it was. `x in list` asks if a value is in the list.\n\nAsking for an index that does not exist stops the program with an `IndexOutOfBoundsException`.',
+          text: '`sum()` adds up all the numbers, and `max()` gives the biggest. `sorted()` gives a **new** list in order, from small to big. The old list stays as it was. `x in list` asks if a value is in the list.\n\nAsking for an index that does not exist stops the program with an index error, such as an `IndexOutOfBoundsException`.',
           code: ['val nums = listOf(5, 2, 8)', 'println(nums.sum())', 'println(nums.max())', 'println(nums.sorted())', 'println(2 in nums)'],
           output: ['15', '8', '[2, 5, 8]', 'true'],
         },

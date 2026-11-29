@@ -210,7 +210,7 @@ export default {
         {
           kind: 'teach',
           title: 'when gives back a value',
-          text: 'Like `if`, `when` can give back a value that you store. Then it must have an `else` branch, so there is a value in every case.\n\nA branch can list several values with commas. `in 3..5` matches any number from 3 to 5. You will learn more about `..` in the next lesson.',
+          text: 'Like `if`, `when` can give back a value that you store. Then every case must be covered, so with numbers or text it needs an `else` branch.\n\nA branch can list several values with commas. `in 3..5` matches any number from 3 to 5. You will learn more about `..` in the next lesson.',
           code: ['val month = 7', 'val season = when (month) {', '    12, 1, 2 -> "winter"', '    in 3..5 -> "spring"', '    in 6..8 -> "summer"', '    else -> "autumn"', '}', 'println(season)'],
           output: 'summer',
         },

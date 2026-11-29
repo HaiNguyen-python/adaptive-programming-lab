@@ -73,12 +73,49 @@ first, or people land on the wrong page after signing in.
 Learners who sign in with a provider get the same account features as email accounts. Apple may give the app a
 private relay email address instead of the learner's real one; that is fine, the app only shows it.
 
+## 5. Subscriptions with Paddle (Pro: €5 a month or €29.99 a year, 7-day trial)
+
+Paddle is the **merchant of record**: it sells Pro in its own name, charges and pays EU VAT for every country,
+sends receipts, and handles refunds and chargebacks. You receive payouts.
+
+1. **Sign up** at paddle.com and complete the business verification. Paddle reviews the website: the live site must
+   show the terms (#/terms), privacy policy (#/privacy), the refund policy (in the terms) and prices (#/pro).
+   Fill in `SELLER` in `js/config.js` first.
+2. **Test in the sandbox first** (sandbox-vendors.paddle.com). Everything below exists in both; do it in the sandbox,
+   test, then repeat in the live account.
+3. **Catalog > Products**: create a product "Adaptive Programming Lab Pro" with two prices:
+   - €5.00, billing every 1 month, trial 7 days, tax: *included in price*
+   - €29.99, billing every 1 year, trial 7 days, tax: *included in price*
+
+   Copy the two price ids (`pri_...`).
+4. **Developer tools > Authentication**: create a **client-side token** (`test_...` in the sandbox, `live_...` live) and
+   an **API key** with permission to read and write subscriptions and customer portal sessions.
+5. **Developer tools > Notifications**: add a destination
+   `https://bvnufhwtwhozcbrpdxdf.supabase.co/functions/v1/paddle-webhook` for the events `subscription.created`,
+   `subscription.updated`, `subscription.activated`, `subscription.trialing`, `subscription.past_due`,
+   `subscription.paused`, `subscription.resumed` and `subscription.canceled`. Copy its **secret key**.
+6. **Checkout > Checkout settings**: set the default payment link to the live site address.
+7. In `js/config.js` set `PADDLE.env` (`'sandbox'` or `'production'`), `PADDLE.clientToken` and `PADDLE.prices`.
+8. Supabase > **Edge Functions > Secrets**: `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`, and `PADDLE_ENV`
+   (`sandbox` or `production`).
+9. Test: sign in with a test account, open #/pro, start the trial with Paddle's test card `4242 4242 4242 4242`
+   (any future date, any CVC). Pro opens within seconds. Settings > Manage subscription opens Paddle's portal; cancel
+   there and check that Settings shows the end date. Refund the test payment in Paddle.
+10. Run `node tools/launch-check.mjs`. When everything it can check is OK and you have done the YOU items, switch
+    `PADDLE.env` to `'production'` with the live token and live price ids, set the live secrets, push, and launch.
+
+How access works: the paddle-webhook function writes each subscription to the table `subscriptions` (only the
+learner can read their own row). Pro is open while the status is `trialing`, `active` or `past_due` (Paddle retries
+a failed payment for a few days). The tutor function checks Pro on the server before Nova answers. Learners in an
+open research study get everything free and never see prices.
+
 ## What each table holds
 
 | Table | Who can read it | What it holds |
 |---|---|---|
 | `progress` | only the learner who owns it | the learner's progress (cloud copy), for using the app on several devices |
-| `tutor_usage` | only the learner who owns it | messages and tokens per day, for the daily limit |
+| `tutor_usage` | only the learner who owns it | messages and tokens per day, for the daily limit (kept 90 days) |
+| `subscriptions` | only the learner who owns it | Pro status from Paddle (written only by the paddle-webhook function) |
 | `events`, `snapshots` | only researchers | study data, from learners enrolled through a study link (see `docs/RESEARCH_DATA.md`) |
 | `studies` | only researchers | the studies you opened |
 

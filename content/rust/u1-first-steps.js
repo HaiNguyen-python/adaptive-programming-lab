@@ -214,13 +214,13 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'This program should print `9`, but it does not compile. Tap the line with the bug.',
+          prompt: 'This program should change the variable `points` and then print `9`, but it does not compile. Tap the line with the bug.',
           code: ['let points = 7;', 'points = points + 2;', 'println!("{}", points);'],
           bugLine: 1,
           fix: 'let mut points = 7;',
           expect: '9',
           error: 'CompileError',
-          explain: 'The second line changes `points`, but the variable was made without `mut`. The fix is where the variable is created: `let mut points = 7;`.',
+          explain: 'The second line changes `points`, but the variable was made without `mut`. The fix is where the variable is created: `let mut points = 7;`. A second `let` would make a new variable instead of changing this one.',
         },
         {
           kind: 'predict',
@@ -344,7 +344,7 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'This program should print `2`, but it does not compile. Tap the line with the bug.',
+          prompt: 'This program should change the variable `lap` and then print `2`, but it does not compile. Tap the line with the bug.',
           code: ['let lap = 1;', 'lap = lap + 1;', 'println!("{}", lap);'],
           bugLine: 1,
           fix: 'let mut lap = 1;',
@@ -620,7 +620,7 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'This receipt should print `Total: 18`, but it does not compile. Tap the line with the bug.',
+          prompt: 'This receipt should change the running total `total` and print `Total: 18`, but it does not compile. Tap the line with the bug.',
           code: ['let total = 0;', 'let lemonade = 3;', 'total = total + lemonade * 6;', 'println!("Total: {}", total);'],
           bugLine: 1,
           fix: 'let mut total = 0;',

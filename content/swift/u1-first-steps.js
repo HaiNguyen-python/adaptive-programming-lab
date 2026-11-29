@@ -159,7 +159,7 @@ export default {
           options: [
             { t: 'It skips the line. It is a note for people.', ok: true },
             { t: 'It shows the line on the screen', why: 'Only `print` shows things. A line with `//` is a comment, and Swift does not run it.' },
-            { t: 'It stops the program', why: 'A comment is allowed anywhere. It never stops a program.' },
+            { t: 'It stops the program', why: 'Swift skips comments, so a comment never stops a program.' },
           ],
           explain: 'A line that starts with `//` is a comment. Swift skips it, so you can write notes in your code.',
         },
@@ -401,7 +401,7 @@ export default {
         {
           kind: 'teach',
           title: 'Int and Double do not mix',
-          text: 'Swift does not mix an `Int` and a `Double` in one calculation. It wants you to decide.\n\nWrite `Double(laps)` to make a `Double` from the `Int` value of `laps`. Then both sides are `Double`.',
+          text: 'Swift does not mix an `Int` value and a `Double` value in one calculation. It wants you to decide.\n\nA number written directly, like the `2` in `7.0 / 2`, can become a `Double` by itself. A name that already holds an `Int` cannot. Write `Double(laps)` to make a `Double` from the `Int` value of `laps`. Then both sides are `Double`.',
           code: ['let laps = 3', 'let km = 1.5', 'print(Double(laps) * km)'],
           output: '4.5',
         },
@@ -624,7 +624,7 @@ export default {
           code: ['let tea = 1.5', 'var total = 0.0', 'total += tea', 'total += tea', 'print(total)'],
           answer: '3.0',
           options: ['3', '1.5'],
-          explain: '`0.0` makes `total` a `Double`. Two teas make `3.0`. A `Double` is always shown with a decimal point, even when it is whole.',
+          explain: '`0.0` makes `total` a `Double`. Two teas make `3.0`. `print` shows a whole `Double` like this one with `.0` at the end.',
         },
       ],
       worked: {

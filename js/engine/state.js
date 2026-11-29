@@ -47,6 +47,7 @@ export function newState(profile) {
     tests: {},               // unitId -> { pre, post, delayed: { t, right, total, items }, preSkipped }
     recentItems: [],
     quickfire: {},           // courseId -> best Quick fire score (practice for fun, not in studies)
+    tour: null,              // when the guided tour was finished or skipped (null: not yet)
   };
 }
 

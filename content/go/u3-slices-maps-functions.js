@@ -51,7 +51,7 @@ export default {
           fix: 'list = append(list, "eggs")',
           expect: '[milk eggs]',
           error: 'CompileError',
-          explain: '`append` gives back a new slice. If you do not store it, the result is lost, and Go refuses code that throws the result of `append` away.',
+          explain: '`append` gives back the longer slice. If you do not store it, the result is lost, and Go refuses code that throws the result of `append` away.',
         },
         {
           kind: 'teach',

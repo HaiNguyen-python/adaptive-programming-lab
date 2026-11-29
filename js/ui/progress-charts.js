@@ -20,7 +20,7 @@ export function activityCalendar(state, now, goal) {
   const height = 7 * (cell + gap) - gap;
   const activeDays = weeks.flat().filter((d) => d.xp > 0).length;
   return h('div.card.stack.span-2.chart-card',
-    h('div.row', h('h2.h3.grow', 'Your learning calendar'), h('span.small.muted', `${activeDays} active days in 16 weeks`)),
+    h('div.row', h('h2.h3.grow', 'Your learning calendar'), h('span.small.muted', `${activeDays} active ${activeDays === 1 ? "day" : "days"} in 16 weeks`)),
     h('div.hm-wrap', { html: `<svg class="hm-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="XP per day for the last 16 weeks. ${activeDays} active days.">${rects}</svg>` }),
     h('div.hm-legend', h('span', 'Less'), ...[0, 1, 2, 3, 4].map((l) => h(`i.hm-${l}`)), h('span', 'More (daily goal reached = darker)')));
 }
@@ -72,7 +72,7 @@ export function skillMap(state, course) {
   return h('div.card.stack.chart-card', { 'data-accent': course.accent },
     h('div.row', h('span.glyph', course.glyph), h('h2.h3.grow', `${course.title} skill map`)),
     h('div.skillmap', rows.map((r) => h('div.sm-row',
-      h('span.sm-title', r.title),
+      h('span.sm-title', { title: r.title }, r.title),
       h('span.sm-bar', { role: 'img', 'aria-label': `${r.done} of ${r.n} lessons done, ${r.kept} kept a week` },
         h('i.sm-done', { style: { width: `${(r.done / r.n) * 100}%` } }),
         h('i.sm-kept', { style: { width: `${(r.kept / r.n) * 100}%` } })),

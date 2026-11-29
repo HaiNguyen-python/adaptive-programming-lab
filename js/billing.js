@@ -10,7 +10,7 @@
  * function. The app reads the learner's own row and keeps a copy for offline use. The server also checks Pro
  * before Nova answers, so the copy in the browser is only for showing the right screens.
  */
-import { RESEARCH_DB, PADDLE } from './config.js';
+import { RESEARCH_DB, PADDLE, PRO_ENABLED } from './config.js';
 import { store } from './store.js';
 import { account, accessToken, api, onAccountChange } from './account.js';
 
@@ -38,8 +38,10 @@ export function subIsLive(sub, now = Date.now()) {
   return Date.parse(sub.current_period_end) > now - 3 * 86400000;
 }
 
-export function access(state = store.state) {
+/** 'study' (participants get everything), 'pro', 'free', or 'open' (Pro is switched off: everything is open). */
+export function access(state = store.state, proEnabled = PRO_ENABLED) {
   if (state && state.study) return 'study';
+  if (!proEnabled) return 'open';
   return subIsLive(subscription()) ? 'pro' : 'free';
 }
 export const hasFullAccess = (state = store.state) => access(state) !== 'free';

@@ -239,6 +239,11 @@ export function openPlayer({ session, course, onClose }) {
       it.view.el));
     stage.scrollTop = 0;
     log('item_shown', { session: session.id, itemId: item.id, lessonId: entry.lessonId, kind: item.kind, role: entry.role, solo: entry.solo });
+    // Typed answers: put the cursor in the box (with a mouse only; on phones it would pop up the keyboard).
+    if (item.kind === 'predict' && item.mode !== 'choose' && it.view.focus && window.matchMedia('(pointer: fine)').matches) {
+      const view = it.view;
+      setTimeout(() => { if (it && it.view === view && !document.querySelector('#layer .backdrop')) view.focus(); }, 60);
+    }
     paintBar();
   }
 

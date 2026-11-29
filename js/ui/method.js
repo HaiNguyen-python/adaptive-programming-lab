@@ -85,6 +85,6 @@ export function methodPage(root) {
       h('h2', 'The research behind this app'),
       md(`This app is part of the doctoral research **${RESEARCH.title}**: ${RESEARCH.subtitle.charAt(0).toLowerCase()}${RESEARCH.subtitle.slice(1)} (${RESEARCH.author}, ${RESEARCH.place}).`),
       md('The question is which kind of help leaves the thinking to the learner and leads to learning that lasts. In a study, the kind of help is chosen in a controlled way and every choice is recorded with its probability, so the kinds can be compared fairly. What counts is not whether you finish a task with help, but whether you can do it **on your own**, the next day and a week later.'),
-      md('Outside a study, your progress stays on this device. The one exception is the optional AI tutor, which a teacher can switch on in Settings.', 'small.muted')));
+      md('Outside a study, your progress stays on this device unless you create a free account, which saves it in the cloud so you can continue on any device. When you chat with Nova, your message and a short summary of your progress are sent to the AI model that writes the answer. Leagues are optional and show only a nickname. The [privacy policy](#/privacy) has the details.', 'small.muted')));
   root.append(page);
 }

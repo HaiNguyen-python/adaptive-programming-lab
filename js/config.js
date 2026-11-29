@@ -3,7 +3,7 @@ export const APP = {
   name: 'Adaptive Programming Lab',
   short: 'Adaptive',
   rest: 'Programming Lab',
-  version: '3.2.0',
+  version: '3.2.1',
   tagline: 'Learn to code. Make it stick.',
   mascot: 'Nova',
 };
@@ -58,6 +58,13 @@ export const RESEARCH = {
  *   clientToken: Developer tools > Authentication > client-side token (starts with test_ or live_; public)
  *   prices:      the price ids (pri_...) of the monthly and yearly prices, each with a 7-day free trial
  */
+/**
+ * Pro switch. false: Pro is hidden and everything is open to everyone (no prices, no PRO badges, no locks).
+ * Turn the server side off too when you switch Pro back on: update private.settings set value = 'off'
+ * where key = 'free_mode'; (see docs/SETUP.md). true: the free first unit and Pro, as sold through Paddle.
+ */
+export const PRO_ENABLED = false;
+
 export const PADDLE = {
   env: 'sandbox',
   clientToken: '',

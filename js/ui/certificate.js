@@ -20,7 +20,7 @@ export function sharePanel(state, course) {
   if (state.study) return null;
   const paint = () => {
     box.replaceChildren();
-    if (access(state) !== 'pro') {
+    if (access(state) === 'free') {
       box.append(md('**Share it with a link.** With Pro you get a link anyone can open to check your certificate, ready for your CV or LinkedIn.', 'small'),
         h('div', h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => proSheet() }, 'See Pro')));
       return;

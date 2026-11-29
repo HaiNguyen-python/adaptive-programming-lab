@@ -75,6 +75,11 @@ private relay email address instead of the learner's real one; that is fine, the
 
 ## 5. Subscriptions with Paddle (Pro: €5 a month or €29.99 a year, 7-day trial)
 
+> **Pro is switched off right now (free mode).** `PRO_ENABLED = false` in `js/config.js` hides every price, PRO badge
+> and lock, and opens everything to everyone. On the server, `private.settings` has `free_mode = 'on'`, so
+> `has_pro()` is true for every account (Nova and certificate sharing work for all signed-in users). To sell Pro:
+> set `PRO_ENABLED = true` and run `update private.settings set value = 'off' where key = 'free_mode';`.
+
 Paddle is the **merchant of record**: it sells Pro in its own name, charges and pays EU VAT for every country,
 sends receipts, and handles refunds and chargebacks. You receive payouts.
 

@@ -176,6 +176,25 @@ function mcqView(item, { rng, onChange }) {
   });
 }
 
+/** Feedback for a common wrong "what does it print?" answer, or null. Used for picked and typed answers. */
+export function predictWhy(item, text) {
+  if (item.lang === 'sql' || item.lang === 'react') return null;
+  const t = normOut(text);
+  const ans = normOut(item.answer);
+  if (!t || t === ans) return null;
+  const lines = (s) => s.split('\n');
+  const unquoted = lines(t).map((l) => l.replace(/^(["'`])(.*)\1$/, '$2')).join('\n');
+  if (unquoted !== t && unquoted === ans) return 'Close. The screen shows the text without the quotes.';
+  const squash = (s) => s.replace(/\s+/g, '');
+  const bare = (s) => squash(s).replace(/["'`]/g, '');
+  const code = bare(Array.isArray(item.code) ? item.code.join('\n') : String(item.code || ''));
+  if (t.length > 3 && /[(=]/.test(t) && code.includes(bare(t))) return 'That is the code itself. The screen shows the result of running it, not the instruction.';
+  if (squash(t).toLowerCase() === squash(ans).toLowerCase()) return 'Very close. Check capital letters, spaces and punctuation.';
+  const n = lines(ans).length;
+  if (lines(t).length !== n) return `Count the lines: this code prints ${n === 1 ? 'one line' : `${n} lines`}.`;
+  return null;
+}
+
 function predictChooseView(item, { rng, onChange }) {
   const outs = shuffle(rng, [item.answer, ...item.options]);
   return pickOne({
@@ -183,6 +202,7 @@ function predictChooseView(item, { rng, onChange }) {
     mono: true,
     onChange,
     isRight: (t) => gradePredict(item, t),
+    why: (t) => predictWhy(item, t),
     top: codeBlock(item.code, item.lang),
   });
 }
@@ -210,12 +230,7 @@ function predictTypeView(item, { onChange, onSubmit }) {
     async check() {
       const correct = gradePredict(item, ta.value);
       let why = null;
-      if (!correct) {
-        const loose = (s) => normOut(s).toLowerCase().replace(/\s+/g, '');
-        const unquoted = normOut(ta.value).replace(/^["']|["']$/g, '');
-        if (unquoted !== normOut(ta.value) && unquoted === normOut(item.answer)) why = 'Close. The screen shows the text without the quotes.';
-        else if (loose(ta.value) === loose(item.answer)) why = 'Very close. Check capital letters, spaces and punctuation.';
-      }
+      if (!correct) why = predictWhy(item, ta.value);
       return { correct, why };
     },
     retry() { ta.classList.add('is-wrong'); },
@@ -309,8 +324,17 @@ function fillView(item, { rng, onChange }) {
     answerText: () => (slots.includes(null) ? '' : `Their filled-in code:
 ${fillCode(item.code, tokens())}`),
     async check() {
-      const g = gradeFill(item, tokens());
-      return { correct: g.correct, why: null, perBlank: g.perBlank };
+      const t = tokens();
+      const g = gradeFill(item, t);
+      // A word that is right except for capital letters: the most common beginner slip, so say it plainly.
+      let why = null;
+      if (!g.correct && item.lang !== 'sql' && item.lang !== 'web') {
+        const accepted = (i) => [].concat(item.blanks[i] || []).map(String);
+        const near = (i) => accepted(i).find((a) => a.toLowerCase() === String(t[i]).toLowerCase());
+        const k = g.perBlank.findIndex((ok, i) => !ok && t[i] && near(i));
+        if (k >= 0) why = `Close! Capital letters matter in code. Look again at the capitals in \`${t[k]}\`.`;
+      }
+      return { correct: g.correct, why, perBlank: g.perBlank };
     },
     retry(result) {
       slotEls.forEach((el, k) => { el.classList.toggle('is-wrong', !result.perBlank[k]); el.classList.toggle('is-right', result.perBlank[k]); });

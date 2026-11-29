@@ -52,7 +52,7 @@ function extraPage(id, el) {
   if (id === 'selftest') import('./ui/selftest.js').then((m) => m.selftestPage(el));
   else if (id === 'researcher') import('./ui/researcher.js').then((m) => m.researcherPage(el));
   else if (id === 'method') import('./ui/method.js').then((m) => m.methodPage(el));
-  else if (id === 'pro') proPage(el);
+  else if (id === 'pro') { if (access(store.state) === 'open') { location.replace('#/learn'); return; } proPage(el); }
   else if (id === 'help') import('./ui/help.js').then((m) => m.helpPage(el));
   else if (id === 'sheet') import('./ui/sheet.js').then((m) => m.sheetPage(el));
   else if (id === 'class') import('./ui/classroom.js').then((m) => m.classPage(el));

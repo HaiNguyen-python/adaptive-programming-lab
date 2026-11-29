@@ -29,8 +29,11 @@ test('subscription states that give Pro', () => {
 });
 
 test('study participants always get everything; signed-out learners are free', () => {
-  assert.equal(access({ study: { id: 'pilot' } }), 'study');
-  assert.equal(access({ study: null }), 'free');
+  assert.equal(access({ study: { id: 'pilot' } }, true), 'study');
+  assert.equal(access({ study: null }, true), 'free');
+  // Pro switched off: everything is open (studies stay 'study').
+  assert.equal(access({ study: null }, false), 'open');
+  assert.equal(access({ study: { id: 'pilot' } }, false), 'study');
 });
 
 test('the prices shown match the plan the owner chose', () => {

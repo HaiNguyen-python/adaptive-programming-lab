@@ -164,7 +164,7 @@ export function openWelcome({ onDone, onCancel }) {
     root.replaceChildren(h('div.welcome-in',
       h('div.welcome-dots', { 'aria-hidden': 'true' }, Array.from({ length: last() + 1 }, (_, i) => h(`i${i <= step ? '.is-on' : ''}`))),
       body(),
-      h('div.row', back, nextBtn)));
+      h('div.row.welcome-foot', back, nextBtn)));
     const focus = root.querySelector('[data-autofocus]');
     if (focus) focus.focus(); else nextBtn.focus({ preventScroll: true });
     root.scrollTop = 0;

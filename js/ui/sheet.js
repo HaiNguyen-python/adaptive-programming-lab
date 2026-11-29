@@ -48,7 +48,7 @@ export function sheetPage(root) {
   log('sheet_opened', { course: course.id });
   let tab = 'sheet';
   let query = '';
-  const search = h('input.input.sheet-search', { type: 'search', placeholder: 'Search this course: a word, a function, an error…', 'aria-label': 'Search the cheat sheet' });
+  const search = h('input.input.sheet-search', { type: 'search', placeholder: 'Search a word or a function', 'aria-label': 'Search the cheat sheet' });
   const tabs = h('div.seg', { role: 'tablist', 'aria-label': 'Cheat sheet or glossary' });
   const list = h('div.stack-l', { 'aria-live': 'polite' });
   let searchLogged = '';
@@ -63,11 +63,11 @@ export function sheetPage(root) {
   function lessonEntry(lesson) {
     const done = isDone(state, lesson.id);
     const lock = done ? lockedFor(state, lesson) : null;
-    const head = h('div.sheet-head', h('b', lesson.title), h('span.small.muted', lesson.concept));
+    const head = h('div.cs-head', h('b', lesson.title), h('span.small.muted', lesson.concept));
     if (!done) return h('div.sheet-entry.is-todo', head, h('p.small.muted', 'Not learned yet. Finish the lesson to see its cheat sheet.'));
     if (lock) return h('div.sheet-entry.is-locked', head, h('p.small', { html: iconSvg('lock') }, lock === 'memory' ? ' A memory check for this lesson is ready. Take it first, from memory; this entry opens again right after.' : ' The one-week test for this unit is ready. Take it first; this entry opens again right after.'));
     const examples = lesson.steps.filter((s) => s.kind === 'teach' && s.code !== undefined && !s.error);
-    const details = h('details.sheet-entry', h('summary.sheet-head', h('b', lesson.title), h('span.small.muted', lesson.concept)),
+    const details = h('details.sheet-entry', h('summary.cs-head', h('b', lesson.title), h('span.small.muted', lesson.concept)),
       h('ul.recap-list', lesson.goals.map((g) => h('li', { html: iconSvg('check') }, md(g)))),
       ...examples.map((s) => h('div.sheet-example', s.title ? h('h4', s.title) : null, codeBlock(s.code, course.lang === 'web' ? 'web' : course.lang, s.output !== undefined ? { output: s.output, outLabel: course.lang === 'react' ? 'The page shows' : 'Output' } : {}))));
     details.addEventListener('toggle', () => { if (details.open) log('sheet_entry', { course: course.id, lessonId: lesson.id }); });

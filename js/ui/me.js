@@ -177,7 +177,7 @@ function activityCard(state) {
   }));
   const active = values.filter((v) => v > 0).length;
   return h('div.card.stack', h('h2.h3', 'Your last 14 days'),
-    h('div', { html: columns({ bars, max, ticks: [0, max / 2, max], goal, label: `XP per day for the last 14 days. Active on ${active} days. Today: ${values[13]} XP.` }) }),
+    h('div', { html: columns({ bars, max, ticks: [0, max / 2, max], goal, label: `XP per day for the last 14 days. Active on ${active} ${active === 1 ? "day" : "days"}. Today: ${values[13]} XP.` }) }),
     md(active ? `You learned on **${plural(active, 'day')}** out of the last 14. Short and often beats long and rare.` : 'Your daily XP will show up here.', 'small.muted'));
 }
 

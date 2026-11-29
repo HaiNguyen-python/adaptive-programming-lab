@@ -1,6 +1,6 @@
 /** Help (#/help): how the app works, Pro, accounts, privacy in short, and fixes for common problems. */
 import { h, md } from '../lib/dom.js';
-import { APP, PLANS } from '../config.js';
+import { APP, PLANS, PRO_ENABLED } from '../config.js';
 import { store } from '../store.js';
 import { startTour } from './tour.js';
 
@@ -21,11 +21,11 @@ const TOPICS = [
     ['I paid but Pro has not opened.', 'Pro usually opens within a minute. Make sure you are signed in with the same account you used to pay, then reload the app. If it still has not opened after 10 minutes, write to us.'],
   ]],
   ['Account and data', [
-    ['Do I need an account?', 'No. Without an account, your progress stays in this browser. With a free account, it is saved in the cloud so you can continue on any device, and you can buy Pro.'],
+    ['Do I need an account?', `No. Without an account, your progress stays in this browser. With a free account, it is saved in the cloud so you can continue on any device${PRO_ENABLED ? ', and you can buy Pro' : ', join a weekly league and share certificates'}.`],
     ['How do leagues work?', 'Join on the League page (you need a free account and a nickname). Each week, from Monday to Sunday (UTC), you are ranked with up to 30 learners in your league by the XP you earn that week. The top 7 move up a league (Bronze, Silver, Gold, Sapphire, Ruby, Diamond), and the bottom 5 of a full group move down. Others see only your nickname, colour and weekly XP. You can leave at any time.'],
     ['What is the daily challenge?', 'One question a day from the lessons you have finished, with 15 bonus XP. Solve it on several days in a row to build a daily run. It never counts as a memory check, so your memory checks stay a fair test of what you remember.'],
     ['What is the mistake notebook?', 'When you miss a practice question in a lesson on the first try, it goes into your notebook. Redo the notebook from the Learn screen: a question you get right on the first try, without help, is cleared.'],
-    ['How do I share my certificate?', 'Finish every lesson of a course, open the certificate from the course map and create a share link (Pro, signed in). Anyone with the link can check it, and you can add it to LinkedIn in one click.'],
+    ['How do I share my certificate?', 'Finish every lesson of a course, open the certificate from the course map and create a share link (you need to be signed in). Anyone with the link can check it, and you can add it to LinkedIn in one click.'],
     ['How does Classroom work?', 'A teacher opens Classroom, creates a class and gives students its 6-letter code. Students sign in, open Classroom, enter the code and agree to share their progress. The teacher then sees each student\'s lessons, memory checks, unit test scores and the ideas they are forgetting, and can download it all as a spreadsheet. Students can leave a class at any time.'],
     ['How do I delete my data?', 'Settings > Delete account removes your account and everything we store for it. Without an account, Settings > Start over clears the progress in this browser.'],
     ['What does Nova do with my messages?', 'Your message and a short summary of your progress (no name or email) are sent to our AI provider to write the reply. Do not share personal information in chats. Read the privacy policy for details.'],
@@ -45,7 +45,7 @@ export function helpPage(root) {
     signedIntoApp ? h('div.row-wrap',
       h('button.btn.btn--primary', { type: 'button', onclick: () => { location.hash = '#/learn'; setTimeout(() => startTour({ force: true }), 400); } }, 'Take the tour'),
       h('a.btn.btn--ghost', { href: '#/method' }, 'How the app teaches, and why')) : null,
-    ...TOPICS.map(([title, items]) => h('section.stack', h('h2', title), ...items.map(([q, a]) => h('details.faq', h('summary', q), md(a, 'small'))))),
+    ...TOPICS.filter(([title]) => PRO_ENABLED || title !== 'Pro and payment').map(([title, items]) => h('section.stack', h('h2', title), ...items.map(([q, a]) => h('details.faq', h('summary', q), md(a, 'small'))))),
     h('div.card.stack', h('h2.h3', 'Still need help?'), md('Write to us through the contact page. We usually answer within two working days.'), h('a.btn.btn--ghost', { href: '#/contact' }, 'Contact us')),
     h('p.small.muted', h('a', { href: '#/terms' }, 'Terms'), ' · ', h('a', { href: '#/privacy' }, 'Privacy'), ' · ', h('a', { href: '#/contact' }, 'Contact'))));
 }

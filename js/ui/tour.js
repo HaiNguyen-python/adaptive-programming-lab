@@ -15,6 +15,8 @@ function steps() {
     { sel: '.next .btn--primary, .next .btn', title: 'Start here', text: 'Your next lesson is always here. Lessons are short: about 5 minutes.' },
     { sel: '.map .unit', title: 'Your course map', text: free ? 'Each circle is a lesson. The first unit of every course is free; later units are part of Pro.' : 'Each circle is a lesson. Finished lessons show how well you remember them.' },
     { sel: 'a.rail-link[href="#/review"]', title: 'Memory checks', text: 'A day and a week after a lesson, a short check from memory makes the learning last. The number shows how many are ready.' },
+    { sel: '.notice--daily', title: 'Daily challenge', text: 'One question a day from your lessons, with bonus XP. Missed questions go to your mistake notebook, so you can try them again.' },
+    { sel: 'a.rail-link[href="#/league"]', title: 'Weekly leagues', text: 'If you like a little competition, join a league with a nickname. Each week you climb by learning. It is optional.' },
     { sel: 'a.rail-link[href="#/code"]', title: 'Playground', text: 'Try your own ideas in Python, JavaScript, TypeScript, React, SQL or HTML. Nothing you do here can break anything.' },
     { sel: '.tutor-fab', title: 'Nova, your tutor', text: free ? 'Stuck? With Pro, Nova answers your questions with hints, so you still do the thinking.' : 'Stuck? Ask Nova. Nova gives hints and questions, so you still do the thinking.' },
     { sel: 'a.rail-link[href="#/me"]', title: 'Your progress', text: 'See your learning calendar, how well your ideas are kept, and your skill map.' },

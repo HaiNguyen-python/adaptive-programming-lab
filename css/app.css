@@ -723,7 +723,8 @@ svg { display: block; }
 /* ------------------------------------------------------------------ playground */
 .lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .lab > *, .lab-grid > * { min-width: 0; }
-.lab-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.lab-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.lab-tabs::-webkit-scrollbar { display: none; }
 .lab-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 6px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); font-weight: 600; flex: none; }
 .lab-tab .glyph { min-width: 32px; height: 32px; border-radius: 9px; font-size: .78rem; }
 .lab-tab.is-on { border-color: var(--accent); }
@@ -1383,7 +1384,7 @@ body { background: var(--bg); }
 .acc-line { fill: none; stroke: var(--mint); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
 .acc-dot { fill: var(--surface); stroke: var(--mint); stroke-width: 2.5; }
 .skillmap { display: grid; gap: 8px; }
-.sm-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr) auto; gap: 10px; align-items: center; font-size: .86rem; }
+.sm-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(60px, 1.3fr) auto; gap: 10px; align-items: center; font-size: .86rem; }
 .sm-title { color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sm-bar { position: relative; height: 10px; border-radius: 999px; background: var(--surface-3, var(--surface-2)); overflow: hidden; }
 .sm-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; }
@@ -1504,7 +1505,7 @@ body { background: var(--bg); }
 .sheet-entry { padding: 12px 14px; border-radius: var(--r-l); background: var(--surface); border: 1px solid var(--line); }
 details.sheet-entry > summary { list-style: none; cursor: pointer; }
 details.sheet-entry > summary::-webkit-details-marker { display: none; }
-.sheet-head { display: grid; gap: 2px; }
+.cs-head { display: grid; gap: 2px; }
 details.sheet-entry[open] > summary { margin-bottom: 8px; }
 .sheet-entry.is-todo, .sheet-entry.is-locked { opacity: .75; }
 .sheet-entry.is-locked p svg { width: 14px; height: 14px; vertical-align: -2px; }
@@ -1588,3 +1589,10 @@ details.sheet-entry[open] > summary { margin-bottom: 8px; }
 .verify-page .cert--verified { text-align: center; max-width: 560px; }
 .verify-page .verified { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: var(--ok-bg); color: var(--ok-text); font-weight: 600; font-size: .85rem; margin: 0 auto 6px; }
 .verify-page .verified svg { width: 16px; height: 16px; }
+
+/* welcome: the Back / Continue row stays in view on long steps (course list) */
+.welcome-foot { position: sticky; bottom: 0; z-index: 1; padding: 12px 0 calc(4px + env(safe-area-inset-bottom, 0px)); margin-bottom: -16px;
+  background: linear-gradient(to bottom, transparent, var(--bg) 30%); }
+
+/* thin, themed scrollbars inside code boxes */
+.editor-scroll, .code, pre.output, .tutor-log { scrollbar-width: thin; scrollbar-color: var(--code-line) transparent; }

@@ -3,7 +3,7 @@ import { h, md } from '../lib/dom.js';
 import { account, signIn, signUp, signOut, reconcile, pushProgress, deleteCloudCopy, onAccountChange, PROVIDERS, enabledProviders, signInWithProvider } from '../account.js';
 import { openSheet, confirmSheet, toast } from './common.js';
 import { access, subscription, subIsLive, openPortal, deleteAccountOnServer, onAccessChange } from '../billing.js';
-import { PLANS } from '../config.js';
+import { PLANS, PRO_ENABLED } from '../config.js';
 import { emitChange, log } from '../app.js';
 
 // The providers' own marks, as their sign-in button guidelines ask for.
@@ -97,7 +97,7 @@ export function signInSheet({ mode = 'in', onDone, reason } = {}) {
 /** Pro status, with a way to manage the subscription (Paddle's portal) or to get Pro. */
 function subscriptionRow() {
   const lvl = access();
-  if (lvl === 'study') return null;
+  if (lvl === 'study' || lvl === 'open') return null;
   const sub = subscription();
   const date = (d) => new Date(d).toLocaleDateString([], { dateStyle: 'medium' });
   if (lvl === 'pro' && sub) {
@@ -123,7 +123,7 @@ export function accountCard() {
     const a = account();
     if (!a) {
       box.replaceChildren(h('h2', 'Account'),
-        h('div.set-row', h('div.grow', h('b', 'Save your progress in the cloud'), h('span', 'Continue on any device. You also need an account for Pro. The app works without one.')),
+        h('div.set-row', h('div.grow', h('b', 'Save your progress in the cloud'), h('span', `Continue on any device.${PRO_ENABLED ? ' You also need an account for Pro.' : ''} The app works without one.`)),
           h('div.row-wrap',
             h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => signInSheet({ mode: 'in' }) }, 'Sign in'),
             h('button.btn.btn--primary.btn--sm', { type: 'button', onclick: () => signInSheet({ mode: 'up' }) }, 'Create account'))));
@@ -138,7 +138,7 @@ export function accountCard() {
       subscriptionRow(),
       h('div.set-row', h('div.grow', h('b', 'Classroom'), h('span', 'Teach a class and follow your students, or join your teacher\'s class with a code.')),
         h('a.btn.btn--ghost.btn--sm', { href: '#/class' }, 'Open Classroom')),
-      h('div.set-row', h('div.grow', h('b', 'Delete account'), h('span', 'Deletes your account and everything stored with it on our server, and cancels Pro. Progress on this device stays.')),
+      h('div.set-row', h('div.grow', h('b', 'Delete account'), h('span', `Deletes your account and everything stored with it on our server${PRO_ENABLED ? ', and cancels Pro' : ''}. Progress on this device stays.`)),
         h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: async () => {
           const sub = subscription();
           const paying = subIsLive(sub);

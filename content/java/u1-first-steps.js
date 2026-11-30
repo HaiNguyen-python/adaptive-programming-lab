@@ -32,7 +32,7 @@ export default {
         {
           kind: 'teach',
           title: 'Braces and semicolons',
-          text: 'Curly braces `{ }` mark where a part starts and ends. The class has a pair of braces, and the main method has its own pair inside them.\n\nEach instruction is a **statement**, and every statement ends with a semicolon `;`. Java runs them from top to bottom.\n\nBefore a program runs, a tool called the **compiler** checks it. If the compiler finds a mistake, the program does not run at all.',
+          text: 'Curly braces `{ }` mark where a part starts and ends. The class has a pair of braces, and the main method has its own pair inside them.\n\nEach instruction is a **statement**, and every statement ends with a semicolon `;`. Java runs them from top to bottom.\n\nBefore a program runs, a tool called the **compiler** checks it and turns it into a form the computer can run. If the compiler finds a mistake, the program does not run at all.',
           code: ['public class Main {', '    public static void main(String[] args) {', '        System.out.println("Ready");', '        System.out.println("Go!");', '    }', '}'],
           output: ['Ready', 'Go!'],
         },
@@ -201,7 +201,7 @@ export default {
           fix: 'System.out.println("Splash!");',
           expect: ['Ready to swim', 'Splash!'],
           error: 'CompileError',
-          explain: 'In Java, text goes between double quotes. Single quotes mean something else, so the second line does not compile.',
+          explain: 'In Java, text goes between double quotes. Single quotes are only for one single character, so the second line does not compile.',
         },
         {
           kind: 'mcq',
@@ -472,7 +472,7 @@ export default {
         {
           kind: 'teach',
           title: 'Integer division',
-          text: 'When both numbers are `int`, `/` gives an `int` too. Java drops the part after the decimal point. It does not round: `7 / 2` is `3`, and `9 / 5` is `1`.\n\nThis is called **integer division**. It surprises many beginners, so watch out for it.',
+          text: 'When both numbers are `int`, `/` gives an `int` too. Java drops the part after the decimal point. It does not round: `7 / 2` is `3`, and `9 / 5` is `1`.\n\nThis is called **integer division**. It surprises many beginners, so be careful with it.',
           code: ['System.out.println(7 / 2);', 'System.out.println(9 / 5);', 'System.out.println(8 / 2);'],
           output: ['3', '1', '4'],
         },

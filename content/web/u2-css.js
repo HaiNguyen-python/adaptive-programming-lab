@@ -217,8 +217,8 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: 'Which text on this page is silver?',
-          code: ['<style>', '  h2 { color: silver; }', '</style>', '<h1>Moon Base</h1>', '<h2>Rockets</h2>', '<h2>Robots</h2>'],
+          prompt: 'Which text on this page is maroon?',
+          code: ['<style>', '  h2 { color: maroon; }', '</style>', '<h1>Moon Base</h1>', '<h2>Rockets</h2>', '<h2>Robots</h2>'],
           options: [
             { t: '`Rockets` and `Robots`', ok: true },
             { t: 'Only `Rockets`', why: 'A rule does not stop at the first match. It styles every `<h2>`.' },
@@ -297,7 +297,7 @@ export default {
         {
           kind: 'teach',
           title: 'Rules work together',
-          text: 'An element can match more than one rule. Then it gets the styles from all of them.\n\nHere every paragraph gets navy text from the `p` rule. The paragraph with `class="tip"` also gets a yellow background from the `.tip` rule.',
+          text: 'An element can match more than one rule. Then it gets the styles from all of them, as long as they set different properties.\n\nHere every paragraph gets navy text from the `p` rule. The paragraph with `class="tip"` also gets a yellow background from the `.tip` rule.',
           code: ['<style>', '  p { color: navy; }', '  .tip { background-color: yellow; }', '</style>', '<p>Bring a map.</p>', '<p class="tip">Stay on the path.</p>'],
           preview: true,
           previewHeight: 120,
@@ -474,7 +474,7 @@ export default {
         {
           kind: 'teach',
           title: 'Text size',
-          text: '`font-size` sets how big the text is. A common unit is **px**, short for pixels. One px is a very small step of size on the screen. The bigger the number, the bigger the text.\n\nWrite the number and `px` together, with no space between them: `font-size: 24px;`.',
+          text: '`font-size` sets how big the text is. A common unit is **px**, short for pixels. One px is a very small step of size on the screen. The bigger the number, the bigger the text.\n\nWrite the number and `px` together, with no space between them: `font-size: 24px;`. Later you will meet `rem`, a size that follows the reader\'s own text settings.',
           code: ['<style>', '  .small { font-size: 12px; }', '  .large { font-size: 32px; }', '</style>', '<p class="small">Tiny ant</p>', '<p class="large">Big bear</p>'],
           preview: true,
           previewHeight: 130,

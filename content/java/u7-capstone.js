@@ -61,7 +61,7 @@ export default {
         {
           kind: 'teach',
           title: 'The project: a pet hotel',
-          text: 'In these three lessons you build one program: a **pet hotel**. Families leave their pets there for a few days. The program stores every guest, works out each bill and prints a report.\n\nEach guest is an object of the class `Pet`, with a name and a number of days. The constructor sets both fields. Its parameters `n` and `d` have other names than the fields, so `this` is not needed.',
+          text: 'In these three lessons you build one program: a **pet hotel**. Families leave their pets there for a few days. The program stores every guest, works out each bill and prints a report.\n\nEach guest is an object of the class `Pet`, with a name and a number of days. The constructor sets both fields. Its parameters are short names, `n` and `d`, so `this` is not needed. In your own code, clear names with `this.name = name;` are easier to read.',
           code: ['public class Main {', '    public static void main(String[] args) {', '        Pet a = new Pet("Milo", 3);', '        System.out.println(a.name);', '        System.out.println(a.days);', '    }', '}', 'class Pet {', '    String name;', '    int days;', '    Pet(String n, int d) { name = n; days = d; }', '}'],
           output: ['Milo', '3'],
         },

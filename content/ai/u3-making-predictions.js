@@ -538,7 +538,7 @@ export default {
           starter: ['import math', 'points = [[1, 2], [8, 8], [3, 7]]', 'labels = ["owl", "fox", "deer"]', 'new = [4, 6]', ''],
           solution: ['import math', 'points = [[1, 2], [8, 8], [3, 7]]', 'labels = ["owl", "fox", "deer"]', 'new = [4, 6]', 'best_d = 1000', 'best = ""', 'for i in range(len(points)):', '    d = math.dist(new, points[i])', '    if d < best_d:', '        best_d = d', '        best = labels[i]', 'print(best)'],
           expectOutput: 'deer',
-          mustUse: [{ re: 'for\\s', msg: 'Use a loop to visit every known point.' }, { re: 'math\\.(dist|sqrt)', msg: 'Measure the distances with `math.dist()` or `math.sqrt()`.' }],
+          mustUse: [{ re: 'for\\s', msg: 'Use a loop to visit every known point.' }, { re: 'math\\.(dist|sqrt|hypot)|\\*\\*\\s*\\(?\\s*0?\\.5', msg: 'Measure the distances with `math.dist()` or the rule of Pythagoras.' }],
           mustNotUse: [{ re: 'print\\(\\s*"deer"', msg: 'Let the program find the label instead of typing it.' }],
           hints: [
             'Remember the best distance and label so far. Start with a distance bigger than any real one.',

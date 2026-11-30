@@ -801,6 +801,10 @@ export default {
           starter: '',
           solution: ['CREATE TABLE snacks (', '  id INTEGER PRIMARY KEY,', '  name TEXT NOT NULL,', '  price REAL', ');', 'INSERT INTO snacks (id, name, price)', "VALUES (1, 'Apple', 0.5),", "  (2, 'Pretzel', 1.25);"],
           verify: 'SELECT id, name, price FROM snacks ORDER BY id;',
+          mustUse: [
+            { re: 'PRIMARY\\s+KEY', flags: 'i', msg: 'Mark `id` as the `PRIMARY KEY`.' },
+            { re: 'NOT\\s+NULL', flags: 'i', msg: 'Mark `name` as `NOT NULL`.' },
+          ],
           hints: [
             'Two statements: one makes the table, the other adds the rows. Each ends with `;`.',
             'List the columns with their types inside the parentheses of `CREATE TABLE`, with commas between them. Then use `INSERT INTO` with two rows after `VALUES`.',

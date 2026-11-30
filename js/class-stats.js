@@ -51,7 +51,12 @@ export function studentSummary(state, now, courses) {
 
 /** A CSV of a class (one row per student) for spreadsheets. */
 export function classCsv(rows) {
-  const esc = (v) => { const t = v === null || v === undefined ? '' : String(v); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  // Student names are typed by students: a leading = + - @ would run as a formula when a teacher opens the file in a spreadsheet.
+  const esc = (v) => {
+    let t = v === null || v === undefined ? '' : String(v);
+    if (typeof v === 'string' && /^[=+\-@\t\r]/.test(t)) t = `'${t}`;
+    return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+  };
   const head = ['student', 'joined', 'last_active', 'active_days_last_7', 'xp', 'lessons_done', 'kept_a_week', 'right_first_try', 'memory_checks_due', 'unit_test_before', 'unit_test_after', 'courses', 'ideas_to_revisit'];
   const lines = rows.map(({ member, summary: m }) => [
     member.display_name, member.joined_at ? member.joined_at.slice(0, 10) : '', m ? m.lastActive : '', m ? m.activeDays7 : '', m ? m.xp : '',

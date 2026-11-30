@@ -14,7 +14,7 @@ export default {
         {
           kind: 'teach',
           title: 'A named step',
-          text: 'A long question is easier in steps. `WITH` gives a query a name for a moment. This named step is called a **common table expression**, or **CTE**.\n\nWrite `WITH name AS`, then the query in parentheses. After that, the main query can use the name in `FROM`, like a table.',
+          text: 'A long question is easier in steps. `WITH` gives a query a name that lasts for one statement. This named step is called a **common table expression**, or **CTE**.\n\nWrite `WITH name AS`, then the query in parentheses. After that, the main query can use the name in `FROM`, like a table.',
           code: ['WITH tools AS (', '  SELECT name, price', '  FROM products', "  WHERE category = 'Tools'", ')', 'SELECT name', 'FROM tools', 'WHERE price > 10', 'ORDER BY name;'],
           result: {"columns":["name"],"rows":[["Compass"],["Water bottle"]]},
         },

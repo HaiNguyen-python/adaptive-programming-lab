@@ -573,7 +573,7 @@ export default {
           solution: ['<h1>Lake Camp</h1>', '<img src="assets/img/tent.svg"', '  alt="A tent by the lake">', '<a href="https://example.com">Book a spot</a>'],
           checks: [
             { sel: 'img', attr: { src: 'assets/img/tent.svg' }, msg: 'Add an `<img>` whose `src` is `assets/img/tent.svg`.' },
-            { sel: 'img', attr: { alt: true }, msg: 'Give the image an `alt` text that describes it.' },
+            { sel: 'img', attr: { alt: 'A tent by the lake' }, msg: 'Give the image the `alt` text `A tent by the lake`.' },
             { sel: 'a', attr: { href: 'https://example.com' }, msg: 'Add a link whose `href` is `https://example.com`.' },
             { sel: 'a', text: 'Book a spot', msg: 'The link text should be `Book a spot`.' },
           ],

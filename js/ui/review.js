@@ -8,7 +8,7 @@ import { dueConcepts, daysBetween, flames } from '../engine/mastery.js';
 import { startPractice } from '../engine/tutor.js';
 import { flamesEl } from './common.js';
 import { openPlayer } from './player.js';
-import { launchReview, launchTest, testsOn, lockedLessonIds } from './learn.js';
+import { launchReview, launchTest, testsOn, lockedLessonIds, unitGroupOf } from './learn.js';
 import { dueDelayedTests } from '../engine/unit-tests.js';
 
 export function reviewPage(root) {
@@ -57,7 +57,7 @@ export function reviewPage(root) {
   if (learned.length) {
     page.append(h('div.card.row', h('div.grow', h('h2.h3', 'Practise your weakest ideas'), h('div.small.muted', 'Extra questions on the ideas that have faded most. This does not change when your memory checks are due.')),
       h('button.btn.btn--ghost', { type: 'button', onclick: () => {
-        const session = startPractice({ state, lessonIds: ids, now: now(), log, exclude: lockedLessonIds(state) });
+        const session = startPractice({ state, lessonIds: ids, now: now(), log, exclude: lockedLessonIds(state), groupOf: unitGroupOf() });
         openPlayer({ session, course: null });
       } }, 'Practise')));
   }

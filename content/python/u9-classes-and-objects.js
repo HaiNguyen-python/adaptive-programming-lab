@@ -499,7 +499,7 @@ export default {
         {
           kind: 'teach',
           title: 'Print an object nicely with __str__',
-          text: 'If you print an object, Python shows something like `<__main__.Pet object at 0x...>`. That does not help much.\n\nAdd a method called `__str__` that **returns** a string. Then `print()` uses that string. `__str__` must return the text, not print it.',
+          text: 'If you print an object, Python shows only the class name and a long code for the place in memory. That does not help much.\n\nAdd a method called `__str__` that **returns** a string. Then `print()` uses that string. `__str__` must return the text, not print it.',
           code: ['class Pet:', '    def __init__(self, name, hunger):', '        self.name = name', '        self.hunger = hunger', '', '    def __str__(self):', '        return f"{self.name}: {self.hunger}"', '', 'print(Pet("Mo", 3))'],
           output: 'Mo: 3',
         },
@@ -785,7 +785,7 @@ export default {
           expectOutput: 'Pip: 10',
           mustUse: [
             { re: 'def\\s+play\\s*\\(\\s*self', msg: 'Add a method `play` whose first parameter is `self`.' },
-            { re: 'if\\s+self\\.hunger', msg: 'Check `self.hunger` with an `if` inside `play()`, so it never goes above 10.' },
+            { re: 'if\\s+self\\.hunger|min\\s*\\(', msg: 'Keep `self.hunger` from going above 10 inside `play()`, for example with an `if`.' },
           ],
           hints: [
             'The method changes `self.hunger` first. Then it checks the new value, like `feed()` checked for 0.',

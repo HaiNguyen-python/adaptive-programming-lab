@@ -78,6 +78,7 @@ export async function verifyPage(root) {
       method: 'POST',
       headers: { apikey: RESEARCH_DB.key, Authorization: `Bearer ${RESEARCH_DB.key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_code: code }),
+      signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined,
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     c = await res.json();
@@ -95,6 +96,6 @@ export async function verifyPage(root) {
     h('div.name', c.name),
     h('p', `has completed all ${c.lessons} lessons of`),
     h('h2', c.course),
-    h('p.small', `Issued ${formatDate(Date.parse(c.issued))} · Code ${code}`)),
-  md(`[Learn to code with ${APP.name}](./)`, 'small'));
+    h('p.small', `${Number.isNaN(Date.parse(c.issued)) ? '' : `Issued ${formatDate(Date.parse(c.issued))} · `}Code ${code}`)),
+  h('p.small', h('a', { href: './' }, `Learn to code with ${APP.name}`)));
 }

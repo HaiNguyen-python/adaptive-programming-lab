@@ -241,7 +241,7 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: 'In the training data, the word `won` appears in 2 good-news messages and in no bad-news message. What should the model think when it sees `won` in a new message?',
+          prompt: 'In the training data, the word `won` appears in 2 good-news messages and in no bad-news message. What clue does `won` give the model about a new message?',
           options: [
             { t: 'It is a sign of good news.', ok: true },
             { t: 'It is a sign of bad news.', why: '`won` never appeared in bad news in the training data. It points the other way.' },
@@ -480,7 +480,7 @@ export default {
         {
           kind: 'teach',
           title: 'List the mistakes',
-          text: 'An accuracy of 0.67 tells you how often the model is wrong, but not where. So list the test messages it gets wrong. Then read them like a detective: why did the model fail?\n\nAs in part 2, `preds` holds the predictions of the model for the test messages.',
+          text: 'An accuracy of 0.67 tells you how often the model is wrong, but not where. So list the test messages it gets wrong. Then read them and ask: why did the model fail?\n\nAs in part 2, `preds` holds the predictions of the model for the test messages.',
           code: ['test = [', '    ["great prize", "good"],', '    ["sorry it is late", "bad"],', '    ["it was not great", "bad"],', ']', 'preds = ["good", "bad", "good"]', 'for i in range(len(test)):', '    if preds[i] != test[i][1]:', '        print("wrong:", test[i][0])'],
           output: 'wrong: it was not great',
         },

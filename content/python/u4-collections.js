@@ -314,6 +314,16 @@ export default {
           explain: '`pop()` takes out `green`, so 2 items are left. `append()` adds `pink` to the end, so the list has 3 items again, and the last one is `pink`.',
         },
         {
+          id: 'x2',
+          kind: 'spot',
+          prompt: 'This program should print `[\'map\', \'torch\', \'rope\']`, but it prints the word `None` instead. Tap the line with the bug.',
+          code: ['bag = ["map", "torch"]', 'bag = bag.append("rope")', 'print(bag)'],
+          bugLine: 2,
+          fix: 'bag.append("rope")',
+          expect: "['map', 'torch', 'rope']",
+          explain: '`append()` changes the list itself and gives back nothing, called `None`. Storing that with `bag =` replaces the list with `None`. Call `append()` on its own line.',
+        },
+        {
           kind: 'teach',
           title: 'Is it in the list?',
           text: 'The word `in` checks whether a value is one of the items in a list. The answer is `True` or `False`, so you can use it as the condition of an `if`.\n\nChecking with `in` first is a safe way to use `remove()`.',

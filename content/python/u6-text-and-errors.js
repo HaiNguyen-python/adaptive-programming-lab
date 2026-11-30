@@ -96,7 +96,7 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'This program should print `[nova]`, but it prints spaces inside the brackets. Tap the line with the bug.',
+          prompt: 'This program should remove the spaces from `name` and then print `[nova]`, but it prints spaces inside the brackets. Tap the line with the bug.',
           code: ['name = "  nova  "', 'name.strip()', 'print(f"[{name}]")'],
           bugLine: 2,
           fix: 'name = name.strip()',

@@ -34,8 +34,8 @@ export default {
         {
           kind: 'teach',
           title: 'Head and body',
-          text: 'The `<head>` holds information **about** the page. The browser does not show it inside the page. The `<title>` in the head is the name shown on the browser tab and in bookmarks.\n\nThe `<body>` holds everything you see on the page: headings, text, images and links.',
-          code: ['<!DOCTYPE html>', '<html lang="en">', '  <head>', '    <title>Snack Recipes</title>', '  </head>', '  <body>', '    <h1>Popcorn</h1>', '    <p>Heat the corn slowly.</p>', '  </body>', '</html>'],
+          text: 'The `<head>` holds information **about** the page. The browser does not show it inside the page. The `<title>` in the head is the name shown on the browser tab and in bookmarks. The line `<meta charset="utf-8">` tells the browser how to read letters and symbols, so it belongs in every head.\n\nThe `<body>` holds everything you see on the page: headings, text, images and links.',
+          code: ['<!DOCTYPE html>', '<html lang="en">', '  <head>', '    <meta charset="utf-8">', '    <title>Snack Recipes</title>', '  </head>', '  <body>', '    <h1>Popcorn</h1>', '    <p>Heat the corn slowly.</p>', '  </body>', '</html>'],
         },
         {
           kind: 'mcq',
@@ -213,7 +213,7 @@ export default {
           code: ['<!DOCTYPE html>', '<html lang="en">', '  <head>', '    <title>Fish Tank</title>', '  <head>', '  <body>', '    <h1>Fish Tank</h1>', '  </body>', '</html>'],
           bugLine: 5,
           fix: '  </head>',
-          explain: 'Line 5 should close the head, so it needs a slash: `</head>`. Without it, the line opens a second head.',
+          explain: 'Line 5 should close the head, so it needs a slash: `</head>`. Without the slash it is another opening tag. A browser may guess what you meant, but always close what you open.',
         },
         {
           kind: 'mcq',
@@ -826,14 +826,14 @@ export default {
         },
       ],
       worked: {
-        title: 'Worked example: a small card for Nova',
-        problem: 'Make a card with the class `pet` that holds the Nova picture and the heading `Nova`. Put them in a row with a 10px gap, with 12px of padding and a `2px dashed orange` border.',
+        title: 'Worked example: a small card for Luna',
+        problem: 'Make a card with the class `pet` that holds the lantern picture and the heading `Luna`. Put them in a row with a 10px gap, with 12px of padding and a `2px dashed orange` border.',
         steps: [
-          { label: 'Write the HTML', text: 'A `<div>` with the class `pet` holds the image and the heading.', code: ['<div class="pet">', '  <img src="assets/img/nova.svg" alt="Nova">', '  <h2>Nova</h2>', '</div>'] },
+          { label: 'Write the HTML', text: 'A `<div>` with the class `pet` holds the image and the heading.', code: ['<div class="pet">', '  <img src="assets/img/lantern.svg"', '    alt="A lantern">', '  <h2>Luna</h2>', '</div>'] },
           { label: 'Make the row', text: 'The `.pet` div is the parent, so it gets flexbox.', code: ['.pet {', '  display: flex;', '  gap: 10px;', '}'] },
           { label: 'Style the box', code: ['  padding: 12px;', '  border: 2px dashed orange;'] },
         ],
-        code: ['<style>', '  .pet {', '    display: flex;', '    gap: 10px;', '    padding: 12px;', '    border: 2px dashed orange;', '  }', '</style>', '<div class="pet">', '  <img src="assets/img/nova.svg" alt="Nova">', '  <h2>Nova</h2>', '</div>'],
+        code: ['<style>', '  .pet {', '    display: flex;', '    gap: 10px;', '    padding: 12px;', '    border: 2px dashed orange;', '  }', '</style>', '<div class="pet">', '  <img src="assets/img/lantern.svg"', '    alt="A lantern">', '  <h2>Luna</h2>', '</div>'],
       },
       pool: [
         {

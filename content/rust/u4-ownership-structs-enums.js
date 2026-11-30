@@ -709,7 +709,7 @@ export default {
         {
           kind: 'teach',
           title: 'Reading an order: Result',
-          text: 'Orders arrive as text, like `"3"`. `parse` turns text into a number, but it can fail, for example for `"two"`. So it returns a **Result**, an enum with two variants: `Ok(value)` when it worked, and `Err(error)` when it did not.\n\nHandle both with `match`. `Err(_)` means "any error"; here we print our own message.',
+          text: 'Orders arrive as text, like `"3"`. `parse` turns text into a number, but it can fail, for example for `"two"`. So it returns a **Result**, an enum with two variants: `Ok(value)` when it worked, and `Err(error)` when it did not. The part `::<i32>` tells `parse` which kind of number to make.\n\nHandle both with `match`. `Err(_)` means "any error"; here we print our own message.',
           code: ['let orders = vec!["3", "two", "5"];', 'for text in &orders {', '    match text.parse::<i32>() {', '        Ok(n) => println!("Order: {}", n),', '        Err(_) => println!("Not a number"),', '    }', '}'],
           output: ['Order: 3', 'Not a number', 'Order: 5'],
         },

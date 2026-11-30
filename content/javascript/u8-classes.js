@@ -734,7 +734,7 @@ export default {
             { t: '`this` is `ana` and `other` is `ben`', why: '`this` is the instance before the dot. The value in the parentheses goes to the parameter.' },
             { t: 'Both are `ben`', why: '`ana` is passed in the parentheses, so the parameter `other` gets `ana`.' },
           ],
-          explain: 'The instance before the dot becomes `this`. The value in the parentheses becomes the parameter `other`. So the call returns `true`.',
+          explain: 'The instance before the dot becomes `this`. The value in the parentheses becomes the parameter `other`.',
         },
         {
           kind: 'fill',

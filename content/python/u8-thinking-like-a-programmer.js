@@ -249,7 +249,7 @@ export default {
           code: ['names = ["pear", "apple", "fig"]', 'print(sorted(names))'],
           answer: "['apple', 'fig', 'pear']",
           options: ["['pear', 'apple', 'fig']", "['pear', 'fig', 'apple']"],
-          explain: 'Alphabetical order goes by the first letter: `a`, then `f`, then `p`. So `apple` comes first and `pear` comes last.',
+          explain: 'Alphabetical order compares letters from the left. The first letters are `p`, `a` and `f`, and they are all different, so `a` comes first, then `f`, then `p`.',
         },
         {
           kind: 'teach',
@@ -543,8 +543,8 @@ export default {
           bank: ['1', '0', '2', 'factorial'],
           output: '120',
           hints: [
-            'The base case returns a value that does not change the result when you multiply by it. The last line calls the same function again, with a smaller number.',
-            'Multiplying by the base value must keep the answer. The function in the last line has the same name as the function that you are writing.',
+            'The base case ends the chain of multiplications. The last line must call the same function again, with a smaller number.',
+            'Think about what the chain of products must end with, so that it does not change the answer. The name to call is the name on the `def` line.',
           ],
           explain: 'The base case returns 1, so multiplying by it keeps the product. The recursive call is `factorial(n - 1)`, the function calling itself.',
         },
@@ -581,6 +581,17 @@ export default {
             'The `if` line is followed by the line that it controls, with more indentation. The line with the recursive call is the last line of the function.',
           ],
           explain: 'The `if` checks the base case first. Only when the list is not empty does the function reach the recursive call.',
+        },
+        {
+          id: 'x2',
+          kind: 'spot',
+          prompt: 'This program should print `5`, the sum of the list, but it stops with an error. Tap the line with the bug.',
+          code: ['def total(nums):', '    if len(nums) == 0:', '        return 0', '    nums[0] + total(nums[1:])', '', 'print(total([2, 3]))'],
+          bugLine: 4,
+          fix: '    return nums[0] + total(nums[1:])',
+          expect: '5',
+          error: 'TypeError',
+          explain: 'The recursive line works out a sum but does not give it back. So each call gives back `None`, and the call before it cannot add a number to `None`.',
         },
         {
           kind: 'write',

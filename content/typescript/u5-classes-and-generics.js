@@ -163,7 +163,7 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'This program should print `Max 1`, but the checker finds an error. Tap the line with the bug.',
+          prompt: 'Every pup should start with age 1. This program should print `Max 1`, but the checker finds an error. Tap the line with the bug.',
           code: ['class Pup {', '  name: string;', '  age: number;', '  constructor(name: string) {', '    this.name = name;', '  }', '}', 'const pup = new Pup("Max");', 'console.log(pup.name, pup.age);'],
           bugLine: 3,
           fix: '  age: number = 1;',

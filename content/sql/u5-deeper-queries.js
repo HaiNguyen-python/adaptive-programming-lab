@@ -119,7 +119,7 @@ export default {
           mustUse: [{ re: 'CASE\\s+WHEN', msg: 'Use `CASE WHEN ... THEN ... END` to make the label.' }],
           hints: [
             'You need three labels, so the `CASE` needs two `WHEN` tests and an `ELSE`. Remember that the first true test wins.',
-            'Test the smallest case first: stock equal to 0. Then test stock under 90. Everything else is left for `ELSE`. End with `END AS level`.',
+            'Each label except the last needs its own `WHEN` test. Decide which test must be checked first, because a stock of 0 is also under 90. The last label is for `ELSE`. End with `END AS level`.',
           ],
           explain: 'The three labels need two tests and an `ELSE`. Trail mix has no stock, Marshmallows have 80, and Hot chocolate has 100, so they get `empty`, `some` and `plenty`.',
         },
@@ -343,7 +343,7 @@ export default {
           mustUse: [{ re: 'IN\\s*\\(\\s*SELECT', msg: 'Use `IN (SELECT ...)` with a subquery on `orders`.' }],
           hints: [
             'First think about the inner question: which `camper_id` values have a big order? The outer query then keeps those campers.',
-            'The outer query is `SELECT name FROM campers` with a `WHERE` on `id`. The subquery selects `camper_id` from `orders` and has its own `WHERE`.',
+            'The outer `WHERE` compares the camper `id` with a list. The subquery selects one column of `orders`, the one that holds the camper number, and has its own `WHERE` on the quantity.',
           ],
           explain: 'The subquery finds the camper ids of the big orders. `IN` keeps the campers with those ids: Aino and Linh.',
         },

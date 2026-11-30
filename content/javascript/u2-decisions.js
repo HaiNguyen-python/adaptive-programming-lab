@@ -89,8 +89,8 @@ export default {
           prompt: 'Why does this course use `===` and not `==`?',
           options: [
             { t: '`==` may convert a value before it compares, so a string can count as the same as a number', ok: true },
-            { t: '`==` stores a value instead of comparing', why: 'One equals sign stores. Two equals signs do compare, but they may convert a value first.' },
-            { t: '`==` only works with numbers', why: '`==` works with strings too. The trouble is that it may convert a value before it compares.' },
+            { t: '`==` stores a value instead of comparing', why: 'Storing is the job of one equals sign. Two equals signs are a comparison, so this is not the reason.' },
+            { t: '`==` only works with numbers', why: '`==` can compare strings, booleans and other values too. The kinds of value it accepts are not the problem.' },
           ],
           explain: '`"5" == 5` is `true` because `==` converts the string into a number first. `===` never converts, so its answer is easier to predict.',
         },
@@ -330,13 +330,13 @@ export default {
           output: 'Small slide',
           hints: [
             'The first blank starts a check with a condition. The second blank starts the block for all other cases.',
-            'Both blanks are words from this lesson. Only the first one is followed by a condition in parentheses.',
+            'Look at the examples above. The second blank sits right after a closing brace `}` and has no condition of its own. The first blank is followed by a condition in parentheses.',
           ],
           explain: '`if` checks the condition. `age >= 12` is `false` for a 9-year-old, so the `else` block runs and shows `Small slide`.',
         },
         {
           kind: 'spot',
-          prompt: 'This program should print `Go`, because the light is green. It stops with an error instead. Tap the line with the bug.',
+          prompt: 'This program should print `Go`, because the light is green. It stops with an error instead. The light must stay a constant. Tap the line with the bug.',
           code: ['const light = "green";', 'if (light = "green") {', '  console.log("Go");', '}'],
           bugLine: 2,
           fix: 'if (light === "green") {',
@@ -458,7 +458,7 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'The program should print `Water the plant` when the soil is dry. The soil is dry, but it stops with an error. Tap the line with the bug.',
+          prompt: 'The program should print `Water the plant` when the soil is dry. The soil is dry, but it stops with an error. The soil must stay a constant. Tap the line with the bug.',
           code: ['const soil = "dry";', 'if (soil = "dry") {', '  console.log("Water the plant");', '}'],
           bugLine: 2,
           fix: 'if (soil === "dry") {',

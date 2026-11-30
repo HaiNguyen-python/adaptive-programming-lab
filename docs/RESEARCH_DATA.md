@@ -111,8 +111,11 @@ Unit tests are sessions with `kind: 'test'` (`session_start` also has `test`: `p
 `retry`, `final` (unaided check that ends a lesson), `warmup` and `memory` (memory checks), `extra`
 (free practice), `placement`, and `test-pre`, `test-post`, `test-delayed` (unit tests, section 7). Solo items (`solo: true`) have one try and no help.
 
-`item_result.memory` (memory checks only): `{ before, after, gapDays, nextInDays, stageBefore }`. Stages:
-1 learned, 2 next-day check passed, 3 one-week check passed, then 21, 60 and 120 days. `gapDays` counts
+`item_result.memory` (memory checks only): `{ before, after, gapDays, nextInDays, stageBefore, ease }`. Stages:
+1 learned, 2 next-day check passed, 3 one-week check passed, then about 21, 60 and 120 days. Since 3.3.0 the
+gaps after the one-week check are scaled by `ease` (0.7 to 1.5, starts at 1; it grows after passes the learner
+felt sure about and shrinks after shaky passes and misses). The next-day and one-week gaps are never scaled,
+so the study design is unchanged. `gapDays` counts
 from the previous memory check of that concept (or from first learning); practising a lesson again does
 not reset it.
 

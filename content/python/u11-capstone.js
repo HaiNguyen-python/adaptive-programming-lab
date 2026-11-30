@@ -510,7 +510,7 @@ export default {
         },
         {
           kind: 'write',
-          prompt: 'Finish `report()`. For each player, print the rank, the name, the score out of `total` and the percent. After the loop, print the winner. The program then prints:\n\n`1. Lea 3/3 100%`\n`2. Omar 2/3 66%`\n`3. Zara 1/3 33%`\n`Winner: Lea!`',
+          prompt: 'Finish `report()`. Use `enumerate()` for the ranks. For each player, print the rank, the name, the score out of `total` and the percent. After the loop, print the winner. The program then prints:\n\n`1. Lea 3/3 100%`\n`2. Omar 2/3 66%`\n`3. Zara 1/3 33%`\n`Winner: Lea!`',
           starter: ['def ranking(results):', '    pairs = list(results.items())', '    return sorted(pairs, key=lambda p: p[1],', '                  reverse=True)', '', 'def report(results, total=3):', '    board = ranking(results)', '    # print the lines and the winner here', '', 'report({"Zara": 1, "Lea": 3, "Omar": 2})'],
           solution: ['def ranking(results):', '    pairs = list(results.items())', '    return sorted(pairs, key=lambda p: p[1],', '                  reverse=True)', '', 'def report(results, total=3):', '    board = ranking(results)', '    ranked = enumerate(board, start=1)', '    for r, (name, n) in ranked:', '        pct = n * 100 // total', '        print(f"{r}. {name} {n}/{total} {pct}%")', '    print(f"Winner: {board[0][0]}!")', '', 'report({"Zara": 1, "Lea": 3, "Omar": 2})'],
           expectOutput: ['1. Lea 3/3 100%', '2. Omar 2/3 66%', '3. Zara 1/3 33%', 'Winner: Lea!'],

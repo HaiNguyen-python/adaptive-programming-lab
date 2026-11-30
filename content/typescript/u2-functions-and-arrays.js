@@ -266,7 +266,7 @@ export default {
         {
           kind: 'teach',
           title: 'Every item must fit',
-          text: 'Every item in a `number[]` must be a number. The checker also checks what you `push`.\n\nAn array that starts empty has no items to infer from, so write its type. Here line 3 tries to push a string into a `number[]`. That is a type error, and nothing runs.',
+          text: 'Every item in a `number[]` must be a number. The checker also checks what you `push`.\n\nAn array that starts empty has no items to infer from, so write its type. It tells the checker what may be pushed. Here line 3 tries to push a string into a `number[]`. That is a type error, and nothing runs.',
           code: ['const ages: number[] = [];', 'ages.push(10);', 'ages.push("eleven");', 'console.log(ages);'],
           error: 'CompileError',
         },

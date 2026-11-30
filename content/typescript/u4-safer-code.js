@@ -884,7 +884,7 @@ export default {
           mono: true,
           options: [
             { t: 'Reading', ok: true },
-            { t: 'Reading[]', why: 'The parameter is `T[]`, and `Reading[]` fits it when `T` is one `Reading`.' },
+            { t: 'Reading[]', why: '`Reading[]` is the type of the whole argument. `T` stands for the type of one item of the array.' },
             { t: 'number', why: '`T` comes from the items of the argument, and these are readings, not numbers.' },
           ],
           explain: '`items: T[]` gets a `Reading[]`, so `T` is `Reading`. The function then returns one `Reading`.',

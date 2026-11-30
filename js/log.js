@@ -76,9 +76,12 @@ export function logEvent(profileId, type, data = {}) {
     if (!db) { fallback([row]); return; }
     try {
       const tx = db.transaction(STORE, 'readwrite');
+      // A failed write fires both error and abort: keep the row once.
+      let kept = false;
+      const keepOnce = () => { if (!kept) { kept = true; fallback([row]); } };
       tx.objectStore(STORE).add(row);
-      tx.onerror = () => fallback([row]);
-      tx.onabort = () => fallback([row]);
+      tx.onerror = keepOnce;
+      tx.onabort = keepOnce;
     } catch { fallback([row]); }
   });
 }
@@ -93,7 +96,10 @@ export function addEvents(profileId, events) {
       const os = tx.objectStore(STORE);
       rows.forEach((r) => os.add(r));
       tx.oncomplete = () => resolve();
-      tx.onerror = () => { fallback(rows); resolve(); };
+      let kept = false; // a failed write fires error and abort (abort alone when the disk fills at commit)
+      const keepOnce = () => { if (!kept) { kept = true; fallback(rows); } resolve(); };
+      tx.onerror = keepOnce;
+      tx.onabort = keepOnce;
     } catch { fallback(rows); resolve(); }
   }));
 }

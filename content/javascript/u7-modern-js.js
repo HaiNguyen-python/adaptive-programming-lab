@@ -148,13 +148,13 @@ export default {
         {
           kind: 'mcq',
           prompt: 'What does this code print?',
-          code: ['const base = { hp: 5, mp: 2 };', 'const next = { ...base, hp: 8 };', 'console.log(base.hp);'],
+          code: ['const base = { xp: 6, lives: 3 };', 'const next = { ...base, xp: 9 };', 'console.log(base.xp);'],
           options: [
-            { t: '5', ok: true },
-            { t: '8', why: 'The change is made on the new object `next`. Spread makes a copy, so `base` is not touched.' },
-            { t: 'undefined', why: 'Spread copies all properties of `base`, but `base` itself keeps all of its own properties.' },
+            { t: '6', ok: true },
+            { t: '9', why: 'The change is made on the new object `next`. Spread makes a copy, so `base` is not touched.' },
+            { t: 'undefined', why: 'Spread only reads from `base`. It does not remove anything, so `base` still has its property `xp`.' },
           ],
-          explain: 'Spread builds a new object. The changed `hp` belongs to `next`, and `base` still has its old `hp` of 5.',
+          explain: 'Spread builds a new object. The changed `xp` belongs to `next`, and `base` still has its old `xp` of 6.',
         },
         {
           kind: 'fill',
@@ -275,12 +275,12 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: 'Which block runs whether or not an error happened?',
+          prompt: 'Which block always runs last, whether or not an error happened?',
           mono: true,
           options: [
             { t: 'finally', ok: true },
             { t: 'catch', why: 'The catch block runs only when something in the try block fails.' },
-            { t: 'try', why: 'The try block starts to run, but it stops early when a line fails.' },
+            { t: 'try', why: 'The try block runs first, not last, and it stops early when a line fails.' },
           ],
           explain: 'The finally block is always run at the end. The catch block is skipped when nothing fails.',
         },
@@ -785,13 +785,13 @@ export default {
         title: 'Worked example: watering plants',
         problem: 'A list of plants has an `id`, a `name` and a `wet` flag. Write `water(id)` to set `wet` to `true`. Water the plant with id `2`. Print the names of the plants that are still dry, joined with `, `.',
         steps: [
-          { label: 'Prepare the data', code: ['const plants = [', '  { id: 1, name: "Fern", wet: false },', '  { id: 2, name: "Aloe", wet: false },', '  { id: 3, name: "Moss", wet: true }', '];'] },
+          { label: 'Prepare the data', code: ['const plants = [', '  { id: 1, name: "Fern", wet: false },', '  { id: 2, name: "Aloe", wet: false },', '  { id: 3, name: "Moss", wet: false }', '];'] },
           { label: 'Write the changing function', text: '`find()` gets the plant with the right `id`. Setting `wet` on it changes the list.', code: ['const water = (id) => {', '  const plant = plants.find((p) => p.id === id);', '  plant.wet = true;', '};', 'water(2);'] },
           { label: 'Pick the dry plants', text: '`filter()` keeps the plants that are not wet.', code: 'const dry = plants.filter((p) => !p.wet);' },
           { label: 'Show the names', text: '`map()` takes the names out. `join()` makes one line.', code: 'console.log(dry.map((p) => p.name).join(", "));' },
         ],
-        code: ['const plants = [', '  { id: 1, name: "Fern", wet: false },', '  { id: 2, name: "Aloe", wet: false },', '  { id: 3, name: "Moss", wet: true }', '];', 'const water = (id) => {', '  const plant = plants.find((p) => p.id === id);', '  plant.wet = true;', '};', 'water(2);', 'const dry = plants.filter((p) => !p.wet);', 'console.log(dry.map((p) => p.name).join(", "));'],
-        output: 'Fern',
+        code: ['const plants = [', '  { id: 1, name: "Fern", wet: false },', '  { id: 2, name: "Aloe", wet: false },', '  { id: 3, name: "Moss", wet: false }', '];', 'const water = (id) => {', '  const plant = plants.find((p) => p.id === id);', '  plant.wet = true;', '};', 'water(2);', 'const dry = plants.filter((p) => !p.wet);', 'console.log(dry.map((p) => p.name).join(", "));'],
+        output: 'Fern, Moss',
       },
       pool: [
         {

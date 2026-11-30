@@ -127,7 +127,7 @@ export default {
           mustNotUse: [{ re: 'console\\.log\\(\\s*16\\s*\\)', msg: 'Print the result of `applyTwice(grow, 10)` instead of typing 16.' }],
           hints: [
             'The parameter `f` holds a function, so inside `applyTwice` you can write `f(...)` to call it. The function must return a value.',
-            'The first call works on `x`. The second call works on what the first call gave back. You can put one call inside the other.',
+            'The first call works on `x`. The second call works on what the first call gave back. You may keep the first result in a variable, or use it directly.',
           ],
           explain: '`f(x)` gives 13. Calling `f` again on 13 gives 16. Any function can be passed in, so `applyTwice((n) => n * 2, 5)` gives 20.',
         },

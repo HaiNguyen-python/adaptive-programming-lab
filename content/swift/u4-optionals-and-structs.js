@@ -52,7 +52,7 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'This program should show `5`. It does not compile. Tap the line with the bug.',
+          prompt: 'This program should show `5`. It does not compile. Tap the line to change so that `pens` becomes a plain `Int`.',
           code: ['let stock = ["pens": 4]', 'let pens = stock["pens"]', 'print(pens + 1)'],
           bugLine: 2,
           fix: 'let pens = stock["pens", default: 0]',
@@ -125,7 +125,7 @@ export default {
         problem: 'The text `"25"` should become a number. Add `5` and show `30`, but only if the text really was a number.',
         steps: [
           { label: 'Turn the text into a number', text: '`Int(text)` gives an `Int?`, because the text might not be a number.', code: ['let text = "25"', 'let number = Int(text)'] },
-          { label: 'Check before unwrapping', text: 'Only when `number` is not `nil` is it safe to use `!`.', code: 'if number != nil {' },
+          { label: 'Check before unwrapping', text: 'Only when `number` is not `nil` is it safe to use `!`. The next lesson shows `if let`, which does both steps in one.', code: 'if number != nil {' },
           { label: 'Unwrap and show', code: ['    print(number! + 5)', '}'] },
         ],
         code: ['let text = "25"', 'let number = Int(text)', 'if number != nil {', '    print(number! + 5)', '}'],

@@ -78,7 +78,7 @@ export default {
           bugLine: 6,
           fix: "  CASE WHEN s.units IS NULL THEN 'not selling'",
           expect: ['Compass | not selling', 'Water bottle | ok', 'Rope | ok'],
-          explain: 'A comparison with `= NULL` is never true, so the Compass fell through to `ELSE`. A missing value is found with `IS NULL`.',
+          explain: 'A comparison with `= NULL` is never true, so no `WHEN` was true for the Compass, and it got the `ELSE` value. A missing value is found with `IS NULL`.',
         },
         {
           kind: 'order',

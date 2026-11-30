@@ -787,14 +787,14 @@ export default {
       ],
       worked: {
         title: 'Worked example: a cinema snack order',
-        problem: 'Nachos cost `5` and a drink costs `3`. Lina buys `2` nachos and `1` drink and pays `20`. Print `Total: 13` and `Change: 7`.',
+        problem: 'Nachos cost `6` and a drink costs `2`. Lina buys `2` nachos and `1` drink and pays `25`. Print `Total: 14` and `Change: 11`.',
         steps: [
-          { label: 'Name the prices', code: ['val nachos = 5', 'val drink = 3'] },
+          { label: 'Name the prices', code: ['val nachos = 6', 'val drink = 2'] },
           { label: 'Add up the order', text: 'The total changes, so it is a `var` that starts at `0`. Add each part with `+=`.', code: ['var total = 0', 'total += nachos * 2', 'total += drink'] },
-          { label: 'Work out the change', text: 'Change is what was paid minus the total. Do the math inside `${ }`.', code: ['val paid = 20', 'println("Total: $total")', 'println("Change: ${paid - total}")'] },
+          { label: 'Work out the change', text: 'Change is what was paid minus the total. Do the math inside `${ }`.', code: ['val paid = 25', 'println("Total: $total")', 'println("Change: ${paid - total}")'] },
         ],
-        code: ['val nachos = 5', 'val drink = 3', 'var total = 0', 'total += nachos * 2', 'total += drink', 'val paid = 20', 'println("Total: $total")', 'println("Change: ${paid - total}")'],
-        output: ['Total: 13', 'Change: 7'],
+        code: ['val nachos = 6', 'val drink = 2', 'var total = 0', 'total += nachos * 2', 'total += drink', 'val paid = 25', 'println("Total: $total")', 'println("Change: ${paid - total}")'],
+        output: ['Total: 14', 'Change: 11'],
       },
       pool: [
         {

@@ -116,6 +116,22 @@ export default {
           answer: '10',
           explain: '`Where` keeps the yoyo (4) and the ball (6), because the kite costs 9. Then `Sum` adds their prices: 4 + 6 is 10.',
         },
+        {
+          id: 'x1',
+          kind: 'teach',
+          title: 'A query runs later',
+          text: 'A query such as `Where` does not run when you write it. It runs when you use its result, for example in `string.Join`. If the list changes in between, the result uses the new items. This is called **deferred execution**.\n\n`ToList()` runs the query at once and keeps the result in a new list, so later changes to `nums` do not reach it.',
+          code: ['var nums = new List<int> { 1, 5 };', 'var big = nums.Where(n => n > 3);', 'var snap = big.ToList();', 'nums.Add(9);', 'Console.WriteLine(string.Join(" ", big));', 'Console.WriteLine(string.Join(" ", snap));'],
+          output: ['5 9', '5'],
+        },
+        {
+          id: 'x2',
+          kind: 'predict',
+          code: ['var cups = new List<int> { 4, 9 };', 'var many = cups.Where(c => c > 5);', 'cups.Add(7);', 'cups.Remove(9);', 'Console.WriteLine(string.Join(" ", many));'],
+          answer: '7',
+          options: ['9', '9 7'],
+          explain: 'The query runs only when `string.Join` uses it. By then `cups` holds 4 and 7, so only 7 is above 5.',
+        },
       ],
       worked: {
         title: 'Worked example: the fastest laps',

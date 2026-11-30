@@ -670,7 +670,7 @@ export default {
         {
           kind: 'teach',
           title: 'Rules in a function',
-          text: 'Put the rules in a function: features in, label out. The rules are checked from top to bottom, and the first true rule decides.\n\nA fruit that matches no rule gets the label in `else`. Look what happens to a plum: the sorter has never heard of plums, so it calls it an apple.',
+          text: 'Put the rules in a function: features in, label out. The rules are checked from top to bottom, and the first true rule decides.\n\nA fruit that matches no rule gets the label in `else`. Look what happens to a plum: the sorter has no rule for plums, so it calls it an apple.',
           code: ['def sort_fruit(f):', '    if f["weight"] > 1000:', '        return "melon"', '    elif f["color"] == "yellow":', '        return "banana"', '    else:', '        return "apple"', '', 'plum = {"color": "purple", "weight": 50}', 'print(sort_fruit(plum))'],
           output: 'apple',
         },

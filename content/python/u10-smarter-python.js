@@ -58,7 +58,7 @@ export default {
         {
           kind: 'teach',
           title: 'Walk two lists together: zip()',
-          text: '`zip()` takes two lists and pairs them up: the first item with the first item, the second with the second, and so on. Each pair is a tuple, so you can unpack it into two loop variables.\n\nIf one list is shorter, `zip()` stops at the end of the shorter list.',
+          text: '`zip()` takes two lists and pairs them up: the first item with the first item, the second with the second, and so on. Each pair is a tuple, so you can unpack it into two loop variables. To see all the pairs at once, put `list()` around the `zip()`.\n\nIf one list is shorter, `zip()` stops at the end of the shorter list.',
           code: ['names = ["Ana", "Ben", "Chi"]', 'scores = [7, 9, 4]', 'for name, score in zip(names, scores):', '    print(f"{name}: {score}")'],
           output: ['Ana: 7', 'Ben: 9', 'Chi: 4'],
         },
@@ -111,7 +111,7 @@ export default {
         },
         {
           kind: 'write',
-          prompt: 'The lists `players` and `goals` are ready. Write a loop that prints a numbered line for each player, starting at 1:\n\n`1. Ari: 3`\n`2. Bo: 1`\n`3. Cy: 4`',
+          prompt: 'The lists `players` and `goals` are ready. Use `enumerate()` or `zip()` in a loop that prints a numbered line for each player, starting at 1:\n\n`1. Ari: 3`\n`2. Bo: 1`\n`3. Cy: 4`',
           starter: ['players = ["Ari", "Bo", "Cy"]', 'goals = [3, 1, 4]', ''],
           solution: ['players = ["Ari", "Bo", "Cy"]', 'goals = [3, 1, 4]', 'pairs = zip(players, goals)', 'for i, (name, g) in enumerate(pairs, start=1):', '    print(f"{i}. {name}: {g}")'],
           expectOutput: ['1. Ari: 3', '2. Bo: 1', '3. Cy: 4'],
@@ -499,7 +499,7 @@ export default {
         {
           kind: 'teach',
           title: 'Defaults go last',
-          text: 'In a definition, parameters with default values must come **after** the parameters without them. A definition like `def f(a=1, b):` is not allowed: Python stops with a `SyntaxError` before it runs anything.\n\nA call can only name parameters that exist. A wrong name stops the program with a `TypeError`.',
+          text: 'In a definition, parameters with default values must come **after** the parameters without them. A definition like `def f(a=1, b):` is not allowed: Python stops with a `SyntaxError` before it runs anything.\n\nA call can only name parameters that exist. A wrong name stops the program with a `TypeError`.\n\nKeep defaults simple: a number, text, `True` or `False`. Do not use a list as a default, because all calls would share the same list.',
           code: ['def tag(name, color="blue", size=10):', '    print(f"{name}: {color}, {size}")', '', 'tag("Kim", size=12)'],
           output: 'Kim: blue, 12',
         },
@@ -545,7 +545,7 @@ export default {
           expectOutput: ['apples: 3 per kg', 'milk: 2 per bottle'],
           mustUse: [
             { re: 'def\\s+label\\s*\\([^)]*unit\\s*=\\s*["\']kg["\']', msg: 'Give `unit` the default value `"kg"` in the definition.' },
-            { re: 'label\\(\\s*["\']apples["\']\\s*,\\s*3\\s*\\)', msg: 'In the first call, give only the item and the price, so the default unit is used.' },
+            { re: 'label\\(\\s*(item\\s*=\\s*)?["\']apples["\']\\s*,\\s*(price\\s*=\\s*)?3\\s*\\)', msg: 'In the first call, give only the item and the price, so the default unit is used.' },
           ],
           mustNotUse: [{ re: 'print\\(\\s*f?["\'](apples|milk):', msg: 'Build the line from the parameters inside the function.' }],
           hints: [

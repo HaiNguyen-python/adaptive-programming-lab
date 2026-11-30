@@ -32,7 +32,7 @@ export default {
         {
           kind: 'teach',
           title: 'Counting from 0',
-          text: 'Each item has a position called its **index**. The first item has index `0`, the second has index `1`, and so on. Write the index in square brackets after the name.\n\nThe last index is always `count - 1`. Asking for an index that does not exist makes the program crash: it stops with an error.',
+          text: 'Each item has a position called its **index**. The first item has index `0`, the second has index `1`, and so on. Write the index in square brackets after the name.\n\nWhen an array has items, the last index is `count - 1`. Asking for an index that does not exist makes the program crash: it stops with an error.',
           code: ['let pets = ["cat", "dog", "fish"]', 'print(pets[0])', 'print(pets[2])'],
           output: ['cat', 'fish'],
         },
@@ -190,7 +190,7 @@ export default {
           options: [
             { t: '`13`', ok: true },
             { t: '`9`', why: '`ages.count - 1` is `3`, and index `3` is the fourth item, not the third.' },
-            { t: 'Nothing: the program crashes', why: '`count - 1` is always the last index, so this index exists.' },
+            { t: 'Nothing: the program crashes', why: '`count - 1` is the last index of an array with items, so this index exists.' },
           ],
           explain: 'The array has 4 items, so `ages.count - 1` is `3`. Index `3` holds the last item, `13`.',
         },
@@ -514,7 +514,7 @@ export default {
           output: '15',
           hints: [
             'The first blank comes before the type of the value that is given back. The second blank gives the value back.',
-            'The arrow in Swift is made of a minus sign and a greater-than sign. Showing a value is not the same as giving it back.',
+            'Look back at the card about giving back a value: it shows the sign before the type. Showing a value is not the same as giving it back.',
           ],
           explain: '`-> Int` says the function gives back an `Int`. `return` gives back `width * height`, and the caller shows it.',
         },
@@ -689,7 +689,7 @@ export default {
         {
           kind: 'teach',
           title: 'The best score',
-          text: 'To find the best score, start with the first item. Then look at every item: if it is bigger than the best so far, it becomes the new best.',
+          text: 'To find the best score, start with the first item. Then look at every item: if it is bigger than the best so far, it becomes the new best. This needs at least one score, because `scores[0]` crashes on an empty array.',
           code: ['func best(of scores: [Int]) -> Int {', '    var top = scores[0]', '    for s in scores {', '        if s > top {', '            top = s', '        }', '    }', '    return top', '}', 'print(best(of: [7, 12, 9]))'],
           output: '12',
         },

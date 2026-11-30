@@ -320,8 +320,8 @@ export default {
         {
           kind: 'teach',
           title: 'The project: fill the table',
-          text: 'The table is a `BTreeMap` from team name to `Team`. A **type alias** gives that long type a short name: `Table`.\n\n`add` finds each team with `entry`, makes it with `Team::new` the first time, and calls `play`. The away team sees the score the other way round, so it plays `(g.ag, g.hg)`.',
-          code: ['type Table = BTreeMap<String, Team>;', 'fn add(table: &mut Table, g: &Game) {', '    let h = table', '        .entry(g.home.clone())', '        .or_insert(Team::new(&g.home));', '    h.play(g.hg, g.ag);', '    let a = table', '        .entry(g.away.clone())', '        .or_insert(Team::new(&g.away));', '    a.play(g.ag, g.hg);', '}'],
+          text: 'The table is a `BTreeMap` from team name to `Team`. A **type alias** gives that long type a short name: `Table`.\n\n`add` finds each team with `entry`, makes it with `Team::new` the first time, and calls `play`. `or_insert_with` runs its closure only when the name is new. The away team sees the score the other way round, so it plays `(g.ag, g.hg)`.',
+          code: ['type Table = BTreeMap<String, Team>;', 'fn add(table: &mut Table, g: &Game) {', '    let h = table', '        .entry(g.home.clone())', '        .or_insert_with(|| Team::new(&g.home));', '    h.play(g.hg, g.ag);', '    let a = table', '        .entry(g.away.clone())', '        .or_insert_with(|| Team::new(&g.away));', '    a.play(g.ag, g.hg);', '}'],
           norun: true,
         },
         {
@@ -433,10 +433,10 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: 'Why does `add` use `entry(...).or_insert(Team::new(...))` for each team?',
+          prompt: 'Why does `add` use `entry(...).or_insert_with(...)` to make each team?',
           options: [
             { t: 'The first time a team appears, it is created with `0` points; later the same team is found again.', ok: true },
-            { t: 'It replaces the team with a new one after every match.', why: '`or_insert` only creates a team when the name is missing. An existing team keeps its points.' },
+            { t: 'It replaces the team with a new one after every match.', why: '`or_insert_with` only creates a team when the name is missing. An existing team keeps its points.' },
             { t: 'It sorts the teams by points.', why: '`entry` only finds or adds one team. Sorting comes later, in part 3.' },
           ],
           explain: 'The table does not need a list of teams in advance: each team is added the first time one of its results is read.',

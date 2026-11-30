@@ -4,7 +4,7 @@ import { iconSvg } from '../lib/icons.js';
 import { novaSvg, NOVA_COLORS } from '../lib/art.js';
 import { store, save, saveNow, updateProfile, switchProfile, deleteProfile, resetProgress, importProfile } from '../store.js';
 import { parseBackup } from '../backup.js';
-import { account } from '../account.js';
+import { account, allowCloudOverwrite } from '../account.js';
 import { applyLook, emitChange, clockShift, setClockShift, log } from '../app.js';
 import { setEffects, play } from '../lib/effects.js';
 import { APP, RESEARCH } from '../config.js';
@@ -174,6 +174,7 @@ export function settingsPage(root) {
       if (!await confirmSheet({ title: 'Start over?', text: `This removes all lessons, flames, XP and badges for **${state.profile.name}** on this device. It cannot be undone.`, yes: 'Remove my progress', danger: true })) return;
       await clearEvents(state.profile.id);
       resetProgress();
+      allowCloudOverwrite(); // starting over on purpose also clears the cloud copy
       location.hash = '#/learn';
       emitChange();
     } }, 'Start over')),

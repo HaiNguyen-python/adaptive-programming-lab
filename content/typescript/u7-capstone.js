@@ -559,7 +559,7 @@ export default {
             'Make a sorted copy first. The first item of an empty list is `undefined`, so read its name safely and give a default.',
             'Write `const sorted = [...rows].sort(byPoints);` and then return `sorted[0]?.name ?? "nobody"`.',
           ],
-          explain: 'The copy is sorted, so Foxes come first. For an empty list, `sorted[0]` is `undefined`: `?.` stops safely and `??` gives `nobody`. Your league table is now complete.',
+          explain: 'The copy is sorted, so Foxes come first. For an empty list, `sorted[0]` is `undefined`: `?.` stops safely and `??` gives `nobody`. TypeScript does not warn about this, so you must remember it. Your league table is now complete.',
         },
       ],
       worked: {

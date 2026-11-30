@@ -19,6 +19,38 @@ export const MAX_STAGE = INTERVALS.length - 1;
 
 export const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 
+/**
+ * Personal spacing. The research design fixes the first two gaps (next day, one week). After that the gap is
+ * stretched or shortened by `ease`, learned from the learner's own checks: a pass the learner felt sure about
+ * (4 or 5 on the confidence scale) means the memory is strong, so the next gap grows; a pass that was a shaky
+ * guess (1 or 2) or a miss means it is fragile, so the next gap shrinks. Ease stays between 0.7 and 1.5.
+ */
+export const EASE = { min: 0.7, max: 1.5, up: 1.15, down: 0.85, start: 1 };
+export const easeOf = (concept) => (concept && Number.isFinite(concept.ease) ? clamp(concept.ease, EASE.min, EASE.max) : EASE.start);
+
+/** Days until the next check once the concept is at `stage`. Stages 1 and 2 are never changed by ease. */
+export function intervalFor(stage, ease = EASE.start) {
+  const base = INTERVALS[Math.min(MAX_STAGE, Math.max(0, stage))];
+  return stage >= 3 ? Math.max(INTERVALS[2] + 1, Math.round(base * clamp(ease, EASE.min, EASE.max))) : base;
+}
+
+/**
+ * Mix ideas from different groups (units) instead of blocking them. Keeps the given priority order as far as
+ * possible: each pick is the first remaining id whose group differs from the one just before it.
+ * Interleaved retrieval practice helps learners tell ideas apart and keeps them from answering on autopilot.
+ */
+export function interleave(ids, groupOf) {
+  const rest = [...ids];
+  const out = [];
+  while (rest.length) {
+    const last = out.length ? groupOf(out[out.length - 1]) : null;
+    let i = rest.findIndex((id) => groupOf(id) !== last);
+    if (i < 0) i = 0;
+    out.push(rest.splice(i, 1)[0]);
+  }
+  return out;
+}
+
 /** Local calendar day as YYYY-MM-DD. */
 export function dayKey(ts) {
   const d = new Date(ts);
@@ -104,20 +136,26 @@ export const checkGapDays = (concept, now) => {
  * Pass: move to the next, longer interval. Miss: go back one stage and check again tomorrow.
  * Returns what happened, for the summary screen.
  */
-export function applyMemoryCheck(concept, ok, now) {
+export function applyMemoryCheck(concept, ok, now, { conf = null } = {}) {
   const before = concept.stage;
   const gapDays = checkGapDays(concept, now);
+  let ease = easeOf(concept);
+  if (ok) {
+    if (conf >= 4) ease *= EASE.up;
+    else if (conf && conf <= 2) ease *= EASE.down;
+  } else ease *= EASE.down;
+  concept.ease = Math.round(clamp(ease, EASE.min, EASE.max) * 1000) / 1000;
   if (ok) {
     concept.stage = Math.min(MAX_STAGE, Math.max(1, before) + 1);
     concept.best = Math.max(concept.best, concept.stage);
-    concept.due = daysLater(now, INTERVALS[concept.stage]);
+    concept.due = daysLater(now, intervalFor(concept.stage, concept.ease));
   } else {
     concept.stage = Math.max(1, before - 1);
     concept.due = daysLater(now, 1);
   }
   concept.last = now;
   concept.lastCheck = now;
-  return { before, after: concept.stage, gapDays, nextInDays: daysBetween(now, concept.due) };
+  return { before, after: concept.stage, gapDays, nextInDays: daysBetween(now, concept.due), ease: concept.ease };
 }
 
 /** Flames shown on a lesson: 1 learned, 2 remembered the next day, 3 remembered after a week. */
@@ -135,7 +173,8 @@ export function dueConcepts(state, now, lessonIds) {
 /** Estimated chance the concept is still remembered right now, for the strength bars. */
 export function strength(concept, now) {
   if (!concept || concept.stage < 1) return concept ? concept.pL * 0.5 : 0;
-  const halfLife = [1, 2, 9, 30, 90, 180][Math.min(concept.stage, 5)];
+  const base = [1, 2, 9, 30, 90, 180][Math.min(concept.stage, 5)];
+  const halfLife = concept.stage >= 3 ? base * easeOf(concept) : base;
   const days = Math.max(0, (now - (concept.last || now)) / DAY);
   return concept.pL * Math.pow(0.5, days / halfLife);
 }

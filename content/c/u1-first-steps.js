@@ -67,7 +67,7 @@ export default {
           output: 'Pizza time!',
           hints: [
             'Which instruction shows text on the screen in C?',
-            'C cares about capital letters, and the name of the instruction ends with the letter f.',
+            'C cares about capital letters, so use only lowercase. Look at the code in the first teach card of this lesson.',
           ],
           explain: 'The instruction is `printf`, all in lowercase. C treats `Printf` and `printf` as two different names, and `print` does not exist.',
         },

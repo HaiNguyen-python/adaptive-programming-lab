@@ -66,8 +66,15 @@ export function launchLesson(course, lesson) {
   });
 }
 
+/** Which unit a lesson belongs to, so review and practice can mix units instead of blocking them. */
+export function unitGroupOf() {
+  const map = new Map();
+  for (const c of catalog.courses()) for (const u of c.units) for (const l of u.lessons) map.set(l.id, `${c.id}/${u.id}`);
+  return (lessonId) => map.get(lessonId) || lessonId;
+}
+
 export function launchReview() {
-  const session = startReview({ state: store.state, lessonIds: catalog.allLessonIds(), now: now(), log });
+  const session = startReview({ state: store.state, lessonIds: catalog.allLessonIds(), now: now(), log, groupOf: unitGroupOf() });
   openPlayer({ session, course: null });
 }
 

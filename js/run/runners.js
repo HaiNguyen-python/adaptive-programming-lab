@@ -28,6 +28,19 @@ const unavailable = (what) => ({
   },
 });
 
+const MAX_OUT = 100000;
+/**
+ * A program that prints millions of lines inside its time limit would make the page build a huge output box and
+ * freeze. Keep the first part, which is all a learner can read anyway, and say so.
+ */
+export function clampOutput(res) {
+  if (res && typeof res.out === 'string' && res.out.length > MAX_OUT) {
+    res.out = `${res.out.slice(0, MAX_OUT)}\n… (the output was cut here: it was longer than ${MAX_OUT.toLocaleString('en')} characters)\n`;
+  }
+  if (res && res.err && typeof res.err.text === 'string' && res.err.text.length > 20000) res.err.text = `${res.err.text.slice(0, 20000)}…`;
+  return res;
+}
+
 // ---------------------------------------------------------------- Python
 
 const py = { worker: null, ready: null, seq: 0, waiting: new Map(), status: 'idle', version: '' };
@@ -43,6 +56,8 @@ function pyKill() {
 
 function pyCall(msg, timeoutMs) {
   return new Promise((resolve) => {
+    // The worker can be stopped (by another run that timed out) between the caller's check and this call.
+    if (!py.worker) { resolve({ ok: false, error: 'stopped' }); return; }
     const id = ++py.seq;
     const timer = setTimeout(() => { py.waiting.delete(id); resolve({ timeout: true }); }, timeoutMs);
     py.waiting.set(id, (data) => { clearTimeout(timer); resolve(data); });
@@ -90,7 +105,7 @@ async function runPython(code, { stdin = '', checks = [], timeoutMs = RUNTIME.ru
   if (res.err && res.err.name === 'EOFError') {
     res.err.text += '\n\ninput() needs someone to type an answer. Here, store the value in a variable instead.';
   }
-  return res;
+  return clampOutput(res);
 }
 
 // ---------------------------------------------------------------- JavaScript
@@ -137,7 +152,7 @@ function runJavaScript(code, { checks = [], timeoutMs = 4000 } = {}) {
       const text = `Your program ran for more than ${Math.round(timeoutMs / 1000)} seconds, so it was stopped. Check for a loop that never ends.`;
       resolve({ out: '', results: [], err: { name: 'Timeout', message: text, text } });
     }, timeoutMs);
-    worker.onmessage = (e) => { clearTimeout(timer); worker.terminate(); resolve(e.data); };
+    worker.onmessage = (e) => { clearTimeout(timer); worker.terminate(); resolve(clampOutput(e.data)); };
     worker.onerror = (e) => {
       clearTimeout(timer);
       worker.terminate();

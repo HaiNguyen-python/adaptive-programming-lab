@@ -54,7 +54,7 @@ export function traceView(step, onMove) {
   const lines = highlightLines(step.code, step.lang);
   const steps = step.steps || [];
   let i = 0;
-  const codeEl = h('div.trace-code', { role: 'img', 'aria-label': 'Code being run step by step' });
+  const codeEl = h('div.trace-code', { role: 'group', 'aria-label': 'Code being run step by step' });
   const lineEls = lines.map((html, n) => {
     const row = h('div.trace-line', h('span.n', String(n + 1)), h('span', { html: html || ' ' }));
     codeEl.append(row);
@@ -242,10 +242,12 @@ function predictTypeView(item, { onChange, onSubmit }) {
 
 function spotView(item, { onChange }) {
   const htmlLines = highlightLines(item.code, item.lang);
+  const rawLines = String(item.code).split('\n');
   let picked = null;
   let locked = false;
   const rows = htmlLines.map((html, i) => {
-    const b = h('button.spot-line', { type: 'button', 'aria-label': `Line ${i + 1}`, 'aria-pressed': 'false', onclick: () => {
+    // The accessible name must contain the code itself, or a screen reader user cannot tell the lines apart.
+    const b = h('button.spot-line', { type: 'button', 'aria-label': `Line ${i + 1}: ${(rawLines[i] || '').trim() || 'empty'}`, 'aria-pressed': 'false', onclick: () => {
       if (locked || b.disabled) return;
       picked = i + 1;
       rows.forEach((r, j) => { r.classList.toggle('is-picked', j === i); r.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
@@ -302,9 +304,15 @@ function fillView(item, { rng, onChange }) {
     if (locked) return;
     const k = slots.indexOf(null);
     if (k < 0) return;
+    const hadFocus = document.activeElement === chipEls[pos];
     slots[k] = pos;
     slotEls[k].classList.remove('is-wrong', 'is-right');
     paint();
+    // The chip just used is now disabled: keep the keyboard where it was instead of dropping it on the page.
+    if (hadFocus) {
+      const nextChip = chipEls.slice(pos + 1).find((c) => !c.disabled) || chipEls.find((c) => !c.disabled);
+      if (nextChip) nextChip.focus(); else slotEls[k].focus();
+    }
     onChange();
   }
   pre.addEventListener('click', (e) => {
@@ -363,12 +371,16 @@ function orderView(item, { rng, onChange }) {
   const tray = h('div.order-tray', { role: 'group', 'aria-label': 'Lines to place' });
   const trayLabel = h('div.order-label', item.distractors && item.distractors.length ? 'Lines to use (not every line is needed)' : 'Lines to use');
 
+  // paint() rebuilds the buttons, which would drop keyboard focus: put it back on the equivalent control.
+  const refocus = (el) => { if (el && el.focus) el.focus(); };
+  const moveBtn = (line, which) => { const row = target.children[line]; return row ? row.querySelectorAll('.move')[which] : null; };
   function move(i, d) {
     const j = i + d;
     if (locked || j < 0 || j >= placed.length) return;
     [placed[i], placed[j]] = [placed[j], placed[i]];
     marks = null;
     paint();
+    refocus(moveBtn(j, d < 0 ? 0 : 1));
     onChange();
   }
   function paint() {
@@ -379,14 +391,24 @@ function orderView(item, { rng, onChange }) {
         h('code', { html: highlight(byId.get(id).t, item.lang) }),
         locked ? null : h('button.move', { type: 'button', 'aria-label': `Move line ${i + 1} up`, onclick: () => move(i, -1), html: iconSvg('up') }),
         locked ? null : h('button.move', { type: 'button', 'aria-label': `Move line ${i + 1} down`, onclick: () => move(i, 1), html: iconSvg('down') }),
-        locked ? null : h('button.move', { type: 'button', 'aria-label': `Take line ${i + 1} out`, onclick: () => { placed.splice(i, 1); marks = null; paint(); onChange(); }, html: iconSvg('x') }));
+        locked ? null : h('button.move', { type: 'button', 'aria-label': `Take line ${i + 1} out`, onclick: () => {
+          const [id] = placed.splice(i, 1);
+          marks = null;
+          paint();
+          refocus(tray.children[pieces.filter((p) => !placed.includes(p.id)).findIndex((p) => p.id === id)]);
+          onChange();
+        }, html: iconSvg('x') }));
     }));
     const rest = pieces.filter((p) => !placed.includes(p.id));
     tray.replaceChildren(...rest.map((p) => h('button.pline', { type: 'button', disabled: locked, onclick: () => {
       if (locked) return;
+      const at = rest.indexOf(p);
       placed.push(p.id);
       marks = null;
       paint();
+      // Stay in the tray, on the line that moved up into this place (or on the new line when the tray is empty).
+      const left = [...tray.children];
+      refocus(left[Math.min(at, left.length - 1)] || moveBtn(placed.length - 1, 0));
       onChange();
     } }, h('code', { html: highlight(p.t, item.lang) }))));
     trayLabel.classList.toggle('hide', !rest.length);

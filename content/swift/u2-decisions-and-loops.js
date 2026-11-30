@@ -123,15 +123,15 @@ export default {
       ],
       worked: {
         title: 'Worked example: what to pack',
-        problem: 'A trip goes to the `forest`. Show `Sun hat` for a beach trip, `Gloves` for a snow trip, and `Map` for any other trip.',
+        problem: 'A pet is a `fish`. Show `Seeds` for a bird, `Hay` for a rabbit, and `Flakes` for any other pet.',
         steps: [
-          { label: 'Name the value', code: 'let trip = "forest"' },
-          { label: 'Plan the chain', text: 'There are two special trips and one rule for the rest. Use `if`, then `else if`, and `else` catches everything else.' },
-          { label: 'Write the chain', code: ['if trip == "beach" {', '    print("Sun hat")', '} else if trip == "snow" {', '    print("Gloves")', '} else {', '    print("Map")', '}'] },
-          { label: 'Check the result', text: '`"forest"` is not `"beach"` and not `"snow"`, so the `else` block runs.' },
+          { label: 'Name the value', code: 'let pet = "fish"' },
+          { label: 'Plan the chain', text: 'There are two special pets and one rule for the rest. Use `if`, then `else if`, and `else` catches everything else.' },
+          { label: 'Write the chain', code: ['if pet == "bird" {', '    print("Seeds")', '} else if pet == "rabbit" {', '    print("Hay")', '} else {', '    print("Flakes")', '}'] },
+          { label: 'Check the result', text: '`"fish"` is not `"bird"` and not `"rabbit"`, so the `else` block runs.' },
         ],
-        code: ['let trip = "forest"', 'if trip == "beach" {', '    print("Sun hat")', '} else if trip == "snow" {', '    print("Gloves")', '} else {', '    print("Map")', '}'],
-        output: 'Map',
+        code: ['let pet = "fish"', 'if pet == "bird" {', '    print("Seeds")', '} else if pet == "rabbit" {', '    print("Hay")', '} else {', '    print("Flakes")', '}'],
+        output: 'Flakes',
       },
       pool: [
         {

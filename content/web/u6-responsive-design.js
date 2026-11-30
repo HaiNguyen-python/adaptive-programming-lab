@@ -123,7 +123,10 @@ export default {
             { sel: '.story', style: { 'padding-top': '16px', 'padding-left': '16px' }, msg: 'Give `.story` a `padding` of `1rem`.' },
             { sel: 'h2', style: { 'font-size': '24px' }, msg: 'Give the `<h2>` a `font-size` of `1.5rem`.' },
           ],
-          mustUse: [{ re: '\\d(\\.\\d+)?rem', msg: 'Use `rem` for the padding and the font size.' }],
+          mustUse: [
+            { re: 'padding[\\w-]*\\s*:[^;}]*\\drem', msg: 'Write the padding in `rem`.' },
+            { re: 'font-size\\s*:\\s*1\\.5rem', msg: 'Write the font size in `rem`: `1.5rem`.' },
+          ],
           hints: [
             'You need two rules: one for the class `.story` and one for the `<h2>`.',
             'A class selector starts with a dot. The limit on the width is `max-width`, and the sizes end in `rem`.',
@@ -678,7 +681,7 @@ export default {
           kind: 'teach',
           title: 'The plan',
           text: 'You will build a photo gallery for a camp. It needs four pieces:\n\n**1.** A `max-width`, so the gallery does not get too wide. **2.** Text sizes in `rem`. **3.** A grid with a `gap`. **4.** A media query, so phones see one column and wide screens see three.',
-          code: ['<style>', '  h1 { font-size: 2rem; }', '  .pics { display: grid; gap: 16px;', '    max-width: 720px; }', '</style>', '<h1>Camp photos</h1>', '<div class="pics">', '  <img src="assets/img/tent.svg" alt="Tent">', '  <img src="assets/img/nova.svg" alt="Nova">', '</div>'],
+          code: ['<style>', '  h1 { font-size: 2rem; }', '  .pics { display: grid; gap: 16px;', '    max-width: 720px; }', '</style>', '<h1>Camp photos</h1>', '<div class="pics">', '  <img src="assets/img/tent.svg"', '    alt="A tent">', '  <img src="assets/img/nova.svg"', '    alt="Nova the mascot">', '</div>'],
           preview: true,
           previewHeight: 260,
         },
@@ -697,7 +700,7 @@ export default {
           kind: 'teach',
           title: 'Photo cards',
           text: 'Each photo can sit in a card with a caption under it. A card is a `<div>` with the image and a `<p>`.\n\n`max-width: 100%;` on the image makes sure a photo never pokes out of its card, even when the card gets narrow on a phone.',
-          code: ['<style>', '  .card {', '    border: 2px solid teal;', '    padding: 0.5rem;', '  }', '  .card img { max-width: 100%; }', '</style>', '<div class="card">', '  <img src="assets/img/campfire.svg" alt="Fire">', '  <p>Our campfire</p>', '</div>'],
+          code: ['<style>', '  .card {', '    border: 2px solid teal;', '    padding: 0.5rem;', '  }', '  .card img { max-width: 100%; }', '</style>', '<div class="card">', '  <img src="assets/img/campfire.svg"', '    alt="A campfire">', '  <p>Our campfire</p>', '</div>'],
           preview: true,
           previewHeight: 230,
         },
@@ -716,7 +719,7 @@ export default {
         {
           kind: 'order',
           prompt: 'Put the lines in order to make one photo card: a box with the class `card`, the image, and then a caption under it.',
-          lines: ['<div class="card">', '  <img src="assets/img/tent.svg" alt="Tent">', '  <p>Our tent</p>', '</div>'],
+          lines: ['<div class="card">', '  <img src="assets/img/tent.svg" alt="A tent">', '  <p>Our tent</p>', '</div>'],
           hints: [
             'The card box opens first and closes last.',
             'Inside the card, the picture comes before its caption.',
@@ -772,8 +775,8 @@ export default {
         {
           kind: 'write',
           prompt: 'Style the gallery. `.pics` is a grid with a `gap` of `1rem` and a `max-width` of `720px`. Add a media query: from `600px` on, `.pics` has three equal columns.',
-          starter: ['<style>', '', '</style>', '<h1>Camp photos</h1>', '<div class="pics">', '  <img src="assets/img/tent.svg" alt="Tent">', '  <img src="assets/img/lantern.svg" alt="Lamp">', '  <img src="assets/img/campfire.svg" alt="Fire">', '</div>'],
-          solution: ['<style>', '  .pics { display: grid; gap: 1rem;', '    max-width: 720px; }', '  @media (min-width: 600px) {', '    .pics {', '      grid-template-columns: repeat(3, 1fr); }', '  }', '</style>', '<h1>Camp photos</h1>', '<div class="pics">', '  <img src="assets/img/tent.svg" alt="Tent">', '  <img src="assets/img/lantern.svg" alt="Lamp">', '  <img src="assets/img/campfire.svg" alt="Fire">', '</div>'],
+          starter: ['<style>', '', '</style>', '<h1>Camp photos</h1>', '<div class="pics">', '  <img src="assets/img/tent.svg" alt="A tent">', '  <img src="assets/img/lantern.svg" alt="Lamp">', '  <img src="assets/img/campfire.svg" alt="Fire">', '</div>'],
+          solution: ['<style>', '  .pics { display: grid; gap: 1rem;', '    max-width: 720px; }', '  @media (min-width: 600px) {', '    .pics {', '      grid-template-columns: repeat(3, 1fr); }', '  }', '</style>', '<h1>Camp photos</h1>', '<div class="pics">', '  <img src="assets/img/tent.svg" alt="A tent">', '  <img src="assets/img/lantern.svg" alt="Lamp">', '  <img src="assets/img/campfire.svg" alt="Fire">', '</div>'],
           checks: [
             { sel: '.pics', style: { display: 'grid' }, msg: 'Give `.pics` the declaration `display: grid;` outside the media query.' },
             { sel: '.pics', style: { 'column-gap': '16px', 'row-gap': '16px' }, msg: 'Give `.pics` a `gap` of `1rem`.' },

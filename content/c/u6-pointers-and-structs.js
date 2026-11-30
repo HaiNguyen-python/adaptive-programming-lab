@@ -112,6 +112,17 @@ export default {
           ],
           explain: 'A pointer stores an address, and `&level` is the address of `level`.',
         },
+        {
+          id: 'x1',
+          kind: 'mcq',
+          prompt: 'The line `int *p;` creates a pointer but stores no address in it. What is the safe way to go on?',
+          options: [
+            { t: 'Store a real address in `p`, for example `p = &score;`, before you use `*p`', ok: true },
+            { t: 'Write `*p = 5;` at once, because a new pointer always points to a spare place', why: 'A new pointer holds an unknown address. Storing a value there can crash the program or damage other data.' },
+            { t: 'Only read `*p`, never store through it, because reading is always safe', why: 'Reading from an unknown address is not safe either. The program may crash or show nonsense.' },
+          ],
+          explain: 'A pointer is only safe to use with `*` after it holds the address of a real variable. Always set it first.',
+        },
       ],
       worked: {
         title: 'Worked example: turning up the heat',
@@ -282,7 +293,7 @@ export default {
         {
           kind: 'teach',
           title: 'Arrays go to functions too',
-          text: 'When you pass an array to a function, the function gets where the array starts, not a copy. So a function can read the elements and even change them.\n\nThe function cannot find out how many elements there are. Always pass the size as another parameter. The parameter is written `int arr[]`.',
+          text: 'When you pass an array to a function, the function gets where the array starts, not a copy. So a function can read the elements and even change them.\n\nThe function cannot find out how many elements there are. Always pass the size as another parameter. The parameter is written `int arr[]`. It is really a pointer, the same as `int *arr`.',
           code: ['#include <stdio.h>', 'int sum(int arr[], int size) {', '    int total = 0;', '    for (int i = 0; i < size; i++) {', '        total += arr[i];', '    }', '    return total;', '}', 'int main(void) {', '    int pts[] = {4, 6, 5};', '    printf("%d\\n", sum(pts, 3));', '    return 0;', '}'],
           output: '15',
         },
@@ -442,7 +453,7 @@ export default {
         {
           kind: 'teach',
           title: 'Many values, one thing',
-          text: 'A **struct** groups values that belong together, like the name and age of a pet. Each value is a **field**, with its own type and name.\n\nYou define the struct above `main`. Note the `;` after its closing brace. Then `struct pet p` creates a variable of that type, and `p.age` reaches one field with a dot.',
+          text: 'A **struct** groups values that belong together, like the name and age of a pet. Each value is a **field**, with its own type and name.\n\nYou define the struct above `main`. Note the `;` after its closing brace. Then `struct pet p` creates a variable of that type, and `p.age` reaches one field with a dot.\n\nA field `char name[10]` holds a text of at most 9 letters, because the `\'\\0\'` needs one place.',
           code: ['#include <stdio.h>', 'struct pet {', '    char name[10];', '    int age;', '};', 'int main(void) {', '    struct pet p = {"Milo", 3};', '    printf("%s is %d\\n", p.name, p.age);', '    return 0;', '}'],
           output: 'Milo is 3',
         },

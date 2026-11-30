@@ -493,7 +493,7 @@ export default {
         {
           kind: 'teach',
           title: 'A form for questions',
-          text: 'Customers have questions, so the main area gets a second section, `Ask us`, with a form. Every box gets a `<label>` connected by `for` and `id`, so screen readers can say what the box is for.\n\nAn email box uses `type="email"`, and the button with `type="submit"` sends the form. At the end of this lesson you add a `<textarea>` for longer questions.',
+          text: 'Customers have questions, so the main area gets a second section, `Ask us`, with a form. Every box gets a `<label>` connected by `for` and `id`, so screen readers can say what the box is for.\n\nAn email box uses `type="email"`, and the button with `type="submit"` is the submit button. Here the form only looks right, because sending needs a server. At the end of this lesson you add a `<textarea>` for longer questions.',
           code: ['<section>', '  <h2>Ask us</h2>', '  <form>', '    <label for="mail">Email</label>', '    <input type="email" id="mail">', '    <button type="submit">Send</button>', '  </form>', '</section>'],
           preview: true,
           previewHeight: 120,

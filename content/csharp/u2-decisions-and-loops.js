@@ -426,8 +426,8 @@ export default {
           code: ['int n = 2;', 'string word = n switch', '{', '    _ => "Other",', '    2 => "Two",', '};', 'Console.WriteLine(word);'],
           options: [
             { t: 'It does not compile, because the arm for 2 can never be used', ok: true },
-            { t: 'It prints `Two`', why: 'C# tries the arms from top to bottom. `_` matches every value, so it would always win before the arm for 2.' },
-            { t: 'It prints `Other`', why: 'C# notices that the arm for 2 comes after `_` and can never be reached, so the program does not run at all.' },
+            { t: 'It prints `Two`', why: 'C# tries the arms from top to bottom, and `_` matches every value. So the arm for 2 is never tried first.' },
+            { t: 'It prints `Other`', why: 'That is how the arms are tried, but ask whether C# accepts an arm that can never be used.' },
           ],
           explain: 'The catch-all arm `_` matches everything, so every arm after it is useless. C# reports this as a compile error. Put `_` last.',
         },

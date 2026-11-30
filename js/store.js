@@ -9,13 +9,15 @@ const keyState = (id) => `hcl.state.${id}`;
 const memory = new Map(); // used when local storage is not available (for example in private windows)
 
 function read(key) {
+  // A copy that could not be written (storage full) is newer than whatever is still stored: prefer it.
+  if (memory.has(key)) return memory.get(key);
   try {
     const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : (memory.get(key) ?? null);
-  } catch { return memory.get(key) ?? null; }
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
 }
 function write(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch { memory.set(key, value); }
+  try { localStorage.setItem(key, JSON.stringify(value)); memory.delete(key); } catch { memory.set(key, value); }
 }
 function drop(key) {
   try { localStorage.removeItem(key); } catch { /* nothing to remove */ }

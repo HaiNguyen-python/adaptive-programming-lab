@@ -458,7 +458,7 @@ export default {
         {
           kind: 'teach',
           title: 'Rank the teams',
-          text: 'A dictionary has no fixed order, so the table must be sorted before it is printed. Here the closure has several lines, so it gives its two items names, `x, y in`, instead of `$0` and `$1`.\n\nThe rule: more points come first. When the points are equal, the names go in alphabetical order.',
+          text: 'A dictionary has no fixed order, so the table must be sorted before it is printed. Here the closure has several lines, so its two items get the names `x, y in`. Names are easier to read than `$0` and `$1` in a longer closure.\n\nThe rule: more points come first. When the points are equal, the names go in alphabetical order.',
           code: ['struct Team { let name: String; var points = 0 }', 'let teams = [Team(name: "Owls", points: 4),', '             Team(name: "Bears", points: 6),', '             Team(name: "Foxes", points: 4)]', 'let ranked = teams.sorted { x, y in', '    if x.points != y.points {', '        return x.points > y.points', '    }', '    return x.name < y.name', '}', 'for t in ranked {', '    print(t.name, t.points)', '}'],
           output: ['Bears 6', 'Foxes 4', 'Owls 4'],
         },

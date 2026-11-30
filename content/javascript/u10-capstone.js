@@ -116,7 +116,7 @@ export default {
             { call: 'score({})', equals: '0' },
             { call: 'score({ 1: "12", 2: "blue", 3: "4" })', equals: '4' },
           ],
-          mustUse: [{ re: '\\[\\s*\\w+\\.id\\s*\\]', msg: 'Read the guess for each question with `guesses[x.id]`.' }],
+          mustUse: [{ re: '\\[\\s*(\\w+\\.)?id\\s*\\]', msg: 'Read the guess for each question with `guesses[x.id]`.' }],
           hints: [
             'There are two jobs: find the questions that were answered right, then add up their points.',
             'Chain `filter()` with the test `guesses[x.id] === x.a`, then `reduce()` that adds `x.pts`, starting at 0.',
@@ -608,7 +608,7 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'This program should print the row `1. Al   7`, but it stops with an error. Tap the line with the bug.',
+          prompt: 'This program should print `1. Al` and then the points `7` padded to 3 characters, but it stops with an error. Tap the line with the bug.',
           code: ['const pts = 7;', 'console.log(`1. Al ${pts.padStart(3)}`);'],
           bugLine: 2,
           fix: 'console.log(`1. Al ${String(pts).padStart(3)}`);',

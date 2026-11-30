@@ -45,7 +45,7 @@ export default {
           output: 'Pizza time!',
           hints: [
             'The first blank names the package of a program that can run. The second blank names the package with the printing tools.',
-            'Go cares about capital letters and quotes. A package name after `import` is written inside double quotes.',
+            'Go cares about capital letters. For the second blank, look at how the first example wrote its `import` line.',
           ],
           explain: 'A program that runs is always `package main`. The name of the package to import goes in double quotes: `import "fmt"`.',
         },

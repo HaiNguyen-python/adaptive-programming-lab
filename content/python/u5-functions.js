@@ -401,7 +401,7 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'One bag holds 6 cookies. This program should print `24`, the number of cookies in 4 bags, but it stops with an error. Tap the line with the bug.',
+          prompt: 'One bag holds 6 cookies. This program should store the number of cookies in 4 bags in `cookies` and print `24`, but it stops with an error. Tap the line with the bug.',
           code: ['def pack(bags):', '    return bags * 6', '', 'pack(4)', 'print(cookies)'],
           bugLine: 4,
           fix: 'cookies = pack(4)',
@@ -686,7 +686,7 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'This program should print `100`, but it prints `0`. Tap the line with the bug.',
+          prompt: 'This program should change the global `steps` to `100` and then print it. It prints `0`. Tap the line with the bug.',
           code: ['steps = 0', '', 'def hike(n):', '    return n + 100', '', 'hike(steps)', 'print(steps)'],
           bugLine: 6,
           fix: 'steps = hike(steps)',
@@ -706,7 +706,7 @@ export default {
         {
           kind: 'teach',
           title: 'The plan',
-          text: 'In this lesson you build a quiz scorer from what you know. The correct answers are in a list called the **key**. A player\'s answers are in a second list, in the same order.\n\nTo compare them, you need the same position in both lists. `range(len(key))` gives every index: here 0, 1 and 2. Then `answers[i]` and `key[i]` are the two values at that position.',
+          text: 'In this lesson you build a quiz scorer from what you know. The correct answers are in a list called the **key**, like the key of a test. It is not a dictionary key. A player\'s answers are in a second list, in the same order.\n\nTo compare them, you need the same position in both lists. `range(len(key))` gives every index: here 0, 1 and 2. Then `answers[i]` and `key[i]` are the two values at that position. Later you will meet shorter tools for this.',
           code: ['key = ["b", "a", "c"]', 'answers = ["b", "c", "c"]', 'for i in range(len(key)):', '    print(answers[i] == key[i])'],
           output: ['True', 'False', 'True'],
         },

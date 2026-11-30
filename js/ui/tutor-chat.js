@@ -94,6 +94,13 @@ let pending = null;
  */
 export function askNova(text) { if (opener) opener(text); }
 
+/**
+ * The chat is not part of a research study: the study controls which help a learner gets, and the chat would send
+ * the learner's messages and progress to a language model. Called after every screen change (js/main.js).
+ */
+let syncFab = () => {};
+export const syncTutor = () => syncFab();
+
 export function mountTutor() {
   if (document.querySelector('.tutor-fab')) return;
   const fab = h('button.tutor-fab', { type: 'button', 'aria-label': 'Ask Nova, your tutor', 'aria-expanded': 'false', html: novaSvg('happy', 'ember', 'tutor-fab-mark') });
@@ -101,7 +108,12 @@ export function mountTutor() {
   document.body.append(fab, panel);
   let open = false;
   let busy = false;
-  opener = (text) => { pending = text; toggle(true); };
+  const inStudy = () => !!(store.state && store.state.study);
+  opener = (text) => { if (inStudy()) return; pending = text; toggle(true); };
+  syncFab = () => {
+    fab.style.display = inStudy() ? 'none' : '';
+    if (inStudy() && open) toggle(false);
+  };
   const toggle = (v = !open) => {
     open = v;
     panel.hidden = !open;
@@ -115,7 +127,7 @@ export function mountTutor() {
   onAccessChange(() => { if (open) render(); });
 
   function render() {
-    if (!store.state) { toggle(false); return; }
+    if (!store.state || inStudy()) { toggle(false); return; }
     const color = store.state.profile.color;
     fab.innerHTML = novaSvg('happy', color, 'tutor-fab-mark');
     const head = h('header.tutor-head',
@@ -159,6 +171,8 @@ export function mountTutor() {
       const out = h('div.tutor-msg.tutor-msg--assistant.is-typing', h('span.tutor-dots', h('i'), h('i'), h('i')));
       list.append(out);
       list.scrollTop = list.scrollHeight;
+      // The reply is rewritten with every chunk: announce it once, when it is complete, not word by word.
+      list.setAttribute('aria-busy', 'true');
       const t0 = Date.now();
       log('tutor_message', { screen: screenContext().screen, chars: text.length, text: text.slice(0, 1000) });
       let reply = '';
@@ -182,6 +196,7 @@ export function mountTutor() {
         log('tutor_error', { code: e.code || 'network' });
         saveHistory(msgs.slice(0, -1));
       } finally {
+        list.removeAttribute('aria-busy');
         busy = false;
         input.focus();
       }

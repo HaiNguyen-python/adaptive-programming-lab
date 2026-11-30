@@ -554,7 +554,7 @@ export default {
         {
           kind: 'teach',
           title: 'Three kinds of dependency array',
-          text: '`[a, b]`: the effect runs after the first render and whenever `a` or `b` changed.\n\n`[]`: an empty array. Nothing can change, so the effect runs only once, after the first render.\n\nNo array at all: the effect runs after **every** render. Use that rarely.\n\nHere the array is empty, and the button was clicked three times.',
+          text: '`[a, b]`: the effect runs after the first render and whenever `a` or `b` changed. List every prop or state value that the effect reads.\n\n`[]`: an empty array. Nothing can change, so the effect runs only once, after the first render.\n\nNo array at all: the effect runs after **every** render. Use that rarely.\n\nHere the array is empty, and the button was clicked three times.',
           code: ['import { useState, useEffect } from "react";', 'function App() {', '  const [n, setN] = useState(0);', '  const [runs, setRuns] = useState(0);', '  useEffect(() => {', '    setRuns((r) => r + 1);', '  }, []);', '  const add = () => setN(n + 1);', '  return (', '    <div>', '      <p>Effect runs: {runs}</p>', '      <button onClick={add}>{n}</button>', '    </div>', '  );', '}'],
           actions: [{ click: 'button' }, { click: 'button' }, { click: 'button' }],
           output: ['Effect runs: 1', '3'],
@@ -643,17 +643,16 @@ export default {
         },
       ],
       worked: {
-        title: 'Worked example: count the color changes',
-        problem: 'Show a `New color` button that switches between red and blue. With an effect, count how many times the color was changed after the start, and show `Color changes: 2` after two clicks.',
+        title: 'Worked example: a song counter',
+        problem: 'A button shows `Songs: 0` and adds one song on each click. With an effect, keep the tab title (`document.title`) in step with the number. After two clicks the button shows `Songs: 2`.',
         steps: [
-          { label: 'State for the color and the count', code: ['const [color, setColor] = useState("red");', 'const [changes, setChanges] = useState(-1);'] },
-          { label: 'Choose the dependency', text: 'The effect should run when `color` changes, so the array is `[color]`. It also runs once at the start, so the count starts at -1 and is 0 after that first run.', code: ['useEffect(() => {', '  setChanges((c) => c + 1);', '}, [color]);'] },
-          { label: 'Change the color', text: 'The button only changes `color`. The effect reacts to it after the render.', code: ['const flip = () =>', '  setColor(color === "red" ? "blue" : "red");'] },
+          { label: 'Keep the count in state', code: ['const [songs, setSongs] = useState(0);'] },
+          { label: 'Choose the dependency', text: 'The tab title is outside your component, so an effect keeps it in step. The effect reads `songs`, so the array is `[songs]`.', code: ['useEffect(() => {', '  document.title = `Songs: ${songs}`;', '}, [songs]);'] },
+          { label: 'Change the count', text: 'The button only changes the state. The effect reacts after the render.', code: ['<button onClick={() => setSongs(songs + 1)}>', '  Songs: {songs}', '</button>'] },
         ],
-        code: ['import { useState, useEffect } from "react";', 'function App() {', '  const [color, setColor] = useState("red");', '  const [changes, setChanges] = useState(-1);', '  useEffect(() => {', '    setChanges((c) => c + 1);', '  }, [color]);', '  const flip = () =>', '    setColor(color === "red" ? "blue" : "red");', '  return (', '    <div>', '      <p>Color changes: {changes}</p>', '      <button onClick={flip}>New color</button>', '    </div>', '  );', '}'],
+        code: ['import { useState, useEffect } from "react";', 'function App() {', '  const [songs, setSongs] = useState(0);', '  useEffect(() => {', '    document.title = `Songs: ${songs}`;', '  }, [songs]);', '  return (', '    <button onClick={() => setSongs(songs + 1)}>', '      Songs: {songs}', '    </button>', '  );', '}'],
         actions: [{ click: 'button' }, { click: 'button' }],
-        show: 'p',
-        output: 'Color changes: 2',
+        output: 'Songs: 2',
       },
       pool: [
         {
@@ -960,7 +959,7 @@ export default {
           prompt: 'Complete `ok` so the form is sent only when the age is 8 or more. You type `12` and click `Join`. The page should show `Joined at 12`.',
           code: ['import { useState } from "react";', 'function App() {', '  const [age, setAge] = useState("");', '  const [sent, setSent] = useState(false);', '  const ok = Number(age) ___ 8;', '  const type = (e) => setAge(e.target.value);', '  function handleSubmit(e) {', '    e.preventDefault();', '    if (ok) setSent(true);', '  }', '  if (sent) return <p>Joined at {age}</p>;', '  return (', '    <form onSubmit={handleSubmit}>', '      <input value={age} onChange={type} />', '      <button>Join</button>', '    </form>', '  );', '}'],
           actions: [{ type: 'input', text: '12' }, { click: 'button' }],
-          blanks: [['>=', '>']],
+          blanks: ['>='],
           bank: ['>=', '<', '===', '<='],
           output: 'Joined at 12',
           explain: '`Number(age) >= 8` is true for 12, so the form is sent and the summary is shown. With `<` or `<=` it would be false.',

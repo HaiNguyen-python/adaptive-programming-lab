@@ -333,12 +333,12 @@ export default {
         title: 'Worked example: a sticker hunt',
         problem: 'Two kids, Ola and Sami, collect stickers. The list `found` says who found each sticker: `Sami`, `Ola`, `Sami`. Give each kid a sticker for every time their name appears, and print how many Sami has: `2`.',
         steps: [
-          { label: 'A class that can change', text: 'The number of stickers grows, so `Kid` is a class. Two public fields are enough here.', code: ['class Kid', '{', '    public string Name = "";', '    public int Stickers;', '}'] },
+          { label: 'A class that can change', text: 'The number of stickers grows, so `Kid` is a class. It has a name and a count that can change.', code: ['class Kid', '{', '    public string Name { get; set; } = "";', '    public int Stickers { get; set; }', '}'] },
           { label: 'Find a kid by name', text: '`First` gives the kid whose name matches.', code: ['Kid Get(string n)', '    => kids.First(k => k.Name == n);'] },
           { label: 'Go through every sticker', code: ['foreach (string name in found)', '    Get(name).Stickers++;'] },
           { label: 'Show the result', code: 'Console.WriteLine(Get("Sami").Stickers);' },
         ],
-        code: ['var kids = new List<Kid>();', 'kids.Add(new Kid { Name = "Ola" });', 'kids.Add(new Kid { Name = "Sami" });', 'string[] found = { "Sami", "Ola", "Sami" };', 'foreach (string name in found)', '    Get(name).Stickers++;', 'Console.WriteLine(Get("Sami").Stickers);', 'Kid Get(string n)', '    => kids.First(k => k.Name == n);', 'class Kid', '{', '    public string Name = "";', '    public int Stickers;', '}'],
+        code: ['var kids = new List<Kid>();', 'kids.Add(new Kid { Name = "Ola" });', 'kids.Add(new Kid { Name = "Sami" });', 'string[] found = { "Sami", "Ola", "Sami" };', 'foreach (string name in found)', '    Get(name).Stickers++;', 'Console.WriteLine(Get("Sami").Stickers);', 'Kid Get(string n)', '    => kids.First(k => k.Name == n);', 'class Kid', '{', '    public string Name { get; set; } = "";', '    public int Stickers { get; set; }', '}'],
         output: '2',
       },
       pool: [

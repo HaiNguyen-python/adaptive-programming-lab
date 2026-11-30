@@ -18,7 +18,7 @@ export default {
         {
           kind: 'teach',
           title: 'One class built on another',
-          text: 'Every animal has a name and can eat, and a dog can also bark. **Inheritance** lets one class build on another. `class Dog : Animal` means: a `Dog` gets everything an `Animal` has, plus its own extras.\n\n`Animal` is the **base class** and `Dog` is the **derived class**. A short method can be written with `=>`, just like a calculated property.',
+          text: 'Every animal has a name and can eat, and a dog can also bark. **Inheritance** lets one class build on another. `class Dog : Animal` means: a `Dog` gets the public members of an `Animal`, plus its own extras.\n\n`Animal` is the **base class** and `Dog` is the **derived class**. A short method can be written with `=>`, just like a calculated property.',
           code: ['Dog d = new Dog { Name = "Rex" };', 'Console.WriteLine(d.Eat());', 'Console.WriteLine(d.Bark());', '', 'class Animal', '{', '    public string Name { get; set; } = "";', '    public string Eat() => $"{Name} eats";', '}', 'class Dog : Animal', '{', '    public string Bark() => "Woof!";', '}'],
           output: ['Rex eats', 'Woof!'],
         },
@@ -857,7 +857,7 @@ export default {
           prompt: 'The zoo gets a new kind of animal, a `Zebra` that eats 5 kg. What is the best change?',
           options: [
             { t: 'Add a class `Zebra : Animal` that overrides `Kg`; the loop stays the same', ok: true },
-            { t: 'Add an `if` in the loop that checks for zebras', why: 'That works, but every new animal would need another `if`. An override keeps the rule inside the class.' },
+            { t: 'Add an `if` in the loop that checks for zebras', why: 'That works for one animal, but every new kind of animal would need another `if` in the loop.' },
             { t: 'Change the base class so every animal eats 5 kg', why: 'Then all the other animals would get the wrong amount too.' },
           ],
           explain: 'With polymorphism, a new kind of object only needs its own class. Code that loops over `Animal` keeps working.',

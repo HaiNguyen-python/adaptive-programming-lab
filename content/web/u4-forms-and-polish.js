@@ -224,7 +224,7 @@ export default {
           code: ['<form>', '  <label for="hero">Hero name</label>', '  <input type="text" id="hero">', '  <button type="submit">Send</button>', '<form>'],
           bugLine: 5,
           fix: '</form>',
-          explain: 'The last line should close the form, so it needs a slash: `</form>`. Without it, the line opens a new form.',
+          explain: 'The last line should close the form, so it needs a slash: `</form>`. Without it, the form is never closed, and a browser has to guess where it ends.',
         },
         {
           kind: 'mcq',
@@ -484,7 +484,7 @@ export default {
         {
           kind: 'teach',
           title: 'Style the hover state',
-          text: 'The **pointer** is the arrow you move with a mouse. Adding `:hover` to a selector, like `.btn:hover`, makes the rule apply only **while the pointer is over** the element.\n\nWrite it without spaces. When the pointer leaves, the element goes back to its normal style. Try it: move the pointer over the button.\n\nPhones and tablets have no pointer that rests on things, so never hide something important behind `:hover`.',
+          text: 'The **pointer** is the arrow you move with a mouse. Adding `:hover` to a selector, like `.btn:hover`, makes the rule apply only **while the pointer is over** the element.\n\nWrite it without spaces. When the pointer leaves, the element goes back to its normal style. Try it: move the pointer over the button.\n\nPhones and tablets have no pointer that rests on things, and keyboard users never hover, so never hide something important behind `:hover`.',
           code: ['<style>', '  .btn {', '    background-color: green;', '    color: white;', '    padding: 10px;', '  }', '  .btn:hover { background-color: purple; }', '</style>', '<button class="btn">Go</button>'],
           preview: true,
           previewHeight: 90,
@@ -640,8 +640,8 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'The star should fade to gold over one second, but it jumps to gold at once. Tap the line with the bug.',
-          code: ['<style>', '  .star {', '    color: gray;', '    transition: color 1;', '  }', '  .star:hover { color: gold; }', '</style>'],
+          prompt: 'The star should fade to navy over one second, but it jumps to navy at once. Tap the line with the bug.',
+          code: ['<style>', '  .star {', '    color: gray;', '    transition: color 1;', '  }', '  .star:hover { color: navy; }', '</style>'],
           bugLine: 4,
           fix: '    transition: color 1s;',
           explain: 'A time needs a unit. Without `s` the browser skips the declaration, so there is no transition.',
@@ -660,9 +660,9 @@ export default {
         {
           kind: 'fill',
           prompt: 'Complete the base rule so the text color changes smoothly on hover.',
-          code: ['<style>', '  .leaf {', '    color: green;', '    transition: ___ 0.3s;', '  }', '  .leaf:hover { color: orange; }', '</style>'],
+          code: ['<style>', '  .leaf {', '    color: green;', '    transition: ___ 0.3s;', '  }', '  .leaf:hover { color: blue; }', '</style>'],
           blanks: ['color'],
-          bank: ['color', 'hover', 'orange', 'smooth'],
+          bank: ['color', 'hover', 'blue', 'smooth'],
           explain: 'A transition names the property that changes, here `color`, and then the time.',
         },
         {
@@ -686,8 +686,8 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'The moon should fade to white over 0.8 seconds, but it jumps to white at once. Tap the line with the bug.',
-          code: ['<style>', '  .moon {', '    color: silver;', '    transistion: color 0.8s;', '  }', '  .moon:hover { color: white; }', '</style>'],
+          prompt: 'The moon should fade to black over 0.8 seconds, but it jumps to black at once. Tap the line with the bug.',
+          code: ['<style>', '  .moon {', '    color: dimgray;', '    transistion: color 0.8s;', '  }', '  .moon:hover { color: black; }', '</style>'],
           bugLine: 4,
           fix: '    transition: color 0.8s;',
           explain: 'The property is spelled `transition`. The browser skips a misspelled property, so the change is sudden.',
@@ -831,11 +831,11 @@ export default {
         title: 'Worked example: a quiz card',
         problem: 'Make a form with the class `quiz`, a number box and a `Check` button with the class `check`. Store `purple` in `--theme` and use it for the button background, with white text. On hover the button turns navy.',
         steps: [
-          { label: 'Write the HTML', text: 'The form holds a number box and the button. The button has a class so a rule can pick it.', code: ['<form class="quiz">', '  <input type="number">', '  <button class="check">Check</button>', '</form>'] },
+          { label: 'Write the HTML', text: 'The form holds a labeled number box and the button. The button has a class so a rule can pick it.', code: ['<form class="quiz">', '  <label>Score <input type="number"></label>', '  <button class="check">Check</button>', '</form>'] },
           { label: 'Store the color once', text: 'The variable goes in `:root`.', code: [':root { --theme: purple; }'] },
           { label: 'Style the button', text: 'The base rule reads the variable. The hover rule changes only the background.', code: ['.check {', '  background-color: var(--theme);', '  color: white;', '}', '.check:hover {', '  background-color: navy;', '}'] },
         ],
-        code: ['<style>', '  :root { --theme: purple; }', '  .check {', '    background-color: var(--theme);', '    color: white;', '  }', '  .check:hover {', '    background-color: navy;', '  }', '</style>', '<form class="quiz">', '  <input type="number">', '  <button class="check">Check</button>', '</form>'],
+        code: ['<style>', '  :root { --theme: purple; }', '  .check {', '    background-color: var(--theme);', '    color: white;', '  }', '  .check:hover {', '    background-color: navy;', '  }', '</style>', '<form class="quiz">', '  <label>Score <input type="number"></label>', '  <button class="check">Check</button>', '</form>'],
       },
       pool: [
         {

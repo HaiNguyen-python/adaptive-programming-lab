@@ -343,6 +343,18 @@ export default {
           explain: 'Black on white is very different, so the text stands out. The other pairs are too close.',
         },
         {
+          id: 'x3',
+          kind: 'mcq',
+          prompt: 'A link opens the map of the camp. Screen reader users often listen to a list of all links, without the text around them. Which link text works best?',
+          options: [
+            { t: '<a href="https://example.com">Camp map</a>', ok: true },
+            { t: '<a href="https://example.com">Click here</a>', why: 'In a list of links, this text could mean anything. It does not say where the link goes.' },
+            { t: '<a href="https://example.com">Here</a>', why: 'Out of its sentence, this single word says nothing about the page it opens.' },
+          ],
+          mono: true,
+          explain: 'Link text should still make sense on its own. Words that name the target page help everyone, not only screen reader users.',
+        },
+        {
           kind: 'write',
           prompt: 'Make the page accessible. Give the image alt text, connect the label to the box with `for`, and style `.note` with `white` text on a `navy` background.',
           starter: ['<style>', '  .note {', '', '  }', '</style>', '<img src="assets/img/tent.svg">', '<label>Name</label>', '<input type="text" id="player">', '<p class="note">Bring a lamp.</p>'],
@@ -604,7 +616,7 @@ export default {
       pool: [
         {
           kind: 'mcq',
-          prompt: 'A table has `3` rows and each row has `4` cells. How many `<tr>` and `<td>` elements does it use?',
+          prompt: 'A table has `3` rows, and each row has `4` data cells. How many `<tr>` and `<td>` elements does it use?',
           options: [
             { t: '3 `<tr>` elements and 12 `<td>` elements', ok: true },
             { t: '4 `<tr>` elements and 3 `<td>` elements', why: 'Rows and cells are swapped. There is one `<tr>` per row and one `<td>` per cell.' },

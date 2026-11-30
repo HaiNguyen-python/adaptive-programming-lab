@@ -246,7 +246,7 @@ export default {
         {
           kind: 'teach',
           title: 'Comparing with ==',
-          text: 'For data classes, `==` compares the values of the properties. Two objects with the same values are equal.\n\nFor an ordinary class, `==` is only `true` when both sides are the very same object. Two separate objects are not equal, even with the same values.',
+          text: 'For data classes, `==` compares the values of the properties. Two objects with the same values are equal.\n\nFor an ordinary class, `==` is by default only `true` when both sides are the very same object. Two separate objects are not equal, even with the same values.',
           code: ['data class Point(val x: Int, val y: Int)', 'class Spot(val x: Int, val y: Int)', '', 'fun main() {', '    println(Point(1, 2) == Point(1, 2))', '    println(Spot(1, 2) == Spot(1, 2))', '}'],
           output: ['true', 'false'],
         },
@@ -373,7 +373,7 @@ export default {
           prompt: '`Box` is a data class. What does `Box(2) == Box(2)` give?',
           options: [
             { t: 'true', ok: true },
-            { t: 'false', why: 'That would be true for an ordinary class. A data class compares the property values.' },
+            { t: 'false', why: 'That is the result for an ordinary class. A data class compares the property values.' },
             { t: 'It does not compile', why: '`==` works for every class. For data classes it compares the values.' },
           ],
           explain: 'Both objects hold the same value, and `==` on a data class compares the values.',
@@ -762,7 +762,7 @@ export default {
         problem: 'Make a class `Plant` with a name and a water level that starts at 3. `pour` adds 4. `look` gives `fresh` for water 6 or more, and `dry` otherwise. Print the look before and after pouring.',
         steps: [
           { label: 'Plan the properties', text: 'The name stays the same, so it is a `val`. The water changes, so it is a `var` that starts at 3.' },
-          { label: 'Write the methods', text: '`pour` changes the water. `look` uses a `when` with the higher test first.', code: ['fun pour() { water += 4 }', 'fun look() = when {', '    water >= 6 -> "fresh"', '    else -> "dry"', '}'] },
+          { label: 'Write the methods', text: '`pour` changes the water. `look` uses a `when`: the test comes first and `else` comes last.', code: ['fun pour() { water += 4 }', 'fun look() = when {', '    water >= 6 -> "fresh"', '    else -> "dry"', '}'] },
           { label: 'Use the plant', code: ['val fern = Plant("Fern")', 'println(fern.look())', 'fern.pour()', 'println(fern.look())'] },
         ],
         code: ['class Plant(val name: String) {', '    var water = 3', '    fun pour() { water += 4 }', '    fun look() = when {', '        water >= 6 -> "fresh"', '        else -> "dry"', '    }', '}', 'fun main() {', '    val fern = Plant("Fern")', '    println(fern.look())', '    fern.pour()', '    println(fern.look())', '}'],

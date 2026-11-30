@@ -825,7 +825,7 @@ export default {
           mono: true,
           options: [
             { t: 'n%15 == 0', ok: true },
-            { t: 'n%8 == 0', why: 'Adding 3 and 5 does not help. A number that 3 and 5 both fit into evenly is a multiple of 3 times 5.' },
+            { t: 'n%8 == 0', why: 'Adding 3 and 5 does not help. Think about the numbers that both 3 and 5 divide with nothing left over.' },
             { t: 'n%3 == 0 || n%5 == 0', why: '`||` is already true when only one of the two tests passes.' },
           ],
           explain: 'The multiples of both 3 and 5 are exactly the multiples of 15.',
@@ -860,7 +860,7 @@ export default {
           prompt: 'In FizzBuzz from 1 to 30, how many numbers are replaced by `FizzBuzz`?',
           options: [
             { t: '2', ok: true },
-            { t: '1', why: '15 is one of them, but 30 is also a multiple of both 3 and 5.' },
+            { t: '1', why: 'Count again: list every number up to 30 that both 3 and 5 divide with nothing left over.' },
             { t: '6', why: 'There are 6 multiples of 5, but only the ones that are also multiples of 3 count.' },
             { t: '10', why: 'There are 10 multiples of 3, but only the ones that are also multiples of 5 count.' },
           ],

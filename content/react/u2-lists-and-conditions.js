@@ -29,7 +29,7 @@ export default {
         {
           kind: 'teach',
           title: 'Give every item a key',
-          text: 'Each item in a list needs a `key` prop. The **key** tells React which item is which, so it can update the right one when the list changes.\n\nA key must be **unique** among the items of the list and **stable**: the same item keeps the same key. An `id` from your data is the best key.',
+          text: 'Each item in a list needs a `key` prop. The **key** tells React which item is which, so it can update the right one when the list changes.\n\nA key must be **unique** among the items of the list and **stable**: the same item keeps the same key. An `id` from your data is the best key. Avoid the position in the array as a key when items can be added, removed or moved.',
           code: ['const songs = [', '  { id: 1, title: "Rain Dance" },', '  { id: 2, title: "Blue Sky" },', '];', '', 'function App() {', '  return (', '    <ul>', '      {songs.map((song) => (', '        <li key={song.id}>{song.title}</li>', '      ))}', '    </ul>', '  );', '}'],
           output: ['Rain Dance', 'Blue Sky'],
         },

@@ -98,7 +98,7 @@ export default {
           output: '2',
           hints: [
             'The first line grows the slice. The second line asks how many items there are.',
-            'Both blanks are built-in Go tools you met in this lesson. Go has no `add` or `size` for slices.',
+            'The tool that grows a slice gives the longer slice back, so its result is stored. The tool that counts takes the slice in parentheses.',
           ],
           explain: '`append` adds `glue` and gives back the longer slice. `len` counts the items: there are 2.',
         },
@@ -492,7 +492,7 @@ export default {
           output: '9',
           hints: [
             'The first blank says what type of value comes back. The second blank sends the value back.',
-            'The sum of two `int` values is an `int`. Printing is not the same as sending a value back.',
+            'Look at the types of `a` and `b`: their sum has the same type. Printing a value is not the same as sending it back to the caller.',
           ],
           explain: 'The return type `int` says an `int` comes back, and `return a + b` sends it to the caller.',
         },

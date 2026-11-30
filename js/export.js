@@ -7,7 +7,10 @@ import { POLICY_VERSION, DATA_VERSION } from './engine/help-policy.js';
 
 const csvCell = (v) => {
   if (v === null || v === undefined) return '';
-  const s = typeof v === 'object' ? JSON.stringify(v) : String(v);
+  let s = typeof v === 'object' ? JSON.stringify(v) : String(v);
+  // Text typed by a participant that starts like a formula would run as one when a researcher opens the file in a
+  // spreadsheet. Real numbers (including negative ones) are left alone.
+  if (typeof v === 'string' && /^[=+@\t\r]/.test(s) || (typeof v === 'string' && /^-(?![\d.]+$)/.test(s))) s = `'${s}`;
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 

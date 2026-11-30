@@ -514,7 +514,7 @@ export default {
         {
           kind: 'teach',
           title: 'Repeating with while',
-          text: 'A `while` loop repeats its block as long as its condition is `true`. It checks the condition before every round.\n\nSomething in the block must change, so that the condition becomes `false` one day. If not, the loop never stops. That is called an **infinite loop**.',
+          text: 'A `while` loop repeats its block as long as its condition is `true`. It checks the condition before every round.\n\nSomething in the block must change, so that the condition becomes `false` at some point. If not, the loop never stops. That is called an **infinite loop**.',
           code: ['var fuel = 3', 'while (fuel > 0) {', '    println("Fuel: $fuel")', '    fuel -= 1', '}', 'println("Empty")'],
           output: ['Fuel: 3', 'Fuel: 2', 'Fuel: 1', 'Empty'],
         },

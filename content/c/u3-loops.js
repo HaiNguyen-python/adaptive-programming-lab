@@ -730,7 +730,7 @@ export default {
           output: ['1', '12', '123'],
           hints: [
             'Inside one row the printed numbers go up: 1, then 2, then 3. Which variable changes inside a row?',
-            'The outer variable stays the same for a whole row. The inner variable counts from 1 up to the row number.',
+            'Look at the two loop lines. One variable stays fixed during a whole row. The other changes with every number printed.',
           ],
           explain: 'The inner variable `c` counts 1, 2, 3 within a row. Printing `row` instead would give `1`, `22`, `333`.',
         },
@@ -821,13 +821,13 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: 'An outer loop runs 3 times. Each time, its inner loop runs 4 times. How many times does the block of the inner loop run in total?',
+          prompt: 'An outer loop runs 5 times. Each time, its inner loop runs 6 times. How many times does the block of the inner loop run in total?',
           options: [
-            { t: '12', ok: true },
-            { t: '7', why: 'The rounds are not added. The inner loop runs all 4 rounds again for each of the 3 outer rounds.' },
-            { t: '4', why: 'That is only one round of the outer loop. The outer loop runs 3 times.' },
+            { t: '30', ok: true },
+            { t: '11', why: 'The rounds are not added. The inner loop runs all 6 rounds again for each of the 5 outer rounds.' },
+            { t: '6', why: 'That is only one round of the outer loop. The outer loop runs 5 times.' },
           ],
-          explain: 'For each of the 3 outer rounds the inner block runs 4 times: 3 * 4 is 12.',
+          explain: 'For each of the 5 outer rounds the inner block runs 6 times: 5 * 6 is 30.',
         },
       ],
     },

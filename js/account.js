@@ -12,7 +12,7 @@ import { RESEARCH_DB, APP } from './config.js';
 import { store, saveNow, importProfile, refreshProfileEntry } from './store.js';
 import { repairState } from './engine/state.js';
 import { onAppChange } from './app.js';
-import { chooseProgress } from './progress-merge.js';
+import { chooseProgress, progressScore } from './progress-merge.js';
 
 const SESSION_KEY = 'hcl.account';
 const PUSH_DELAY = 6000;
@@ -57,17 +57,27 @@ function friendly(msg) {
 }
 
 /** A fresh access token, refreshed when needed. Null when signed out. */
+let refreshing = null;
 export async function accessToken() {
   let s = load();
   if (!s) return null;
   if (Date.now() > s.expires - 60000) {
-    try {
-      s = fromAuth(await auth('token?grant_type=refresh_token', { refresh_token: s.refresh }), s);
-      keep(s);
-    } catch (e) {
-      if (e.status === 400 || e.status === 401) { keep(null); changed(); return null; }
-      throw new Error('Could not reach the server. Check your connection.');
+    // One refresh at a time: the refresh token is single-use, so a second parallel call would be refused and sign the learner out.
+    if (!refreshing) {
+      const old = s;
+      refreshing = (async () => {
+        try {
+          const next = fromAuth(await auth('token?grant_type=refresh_token', { refresh_token: old.refresh }), old);
+          keep(next);
+          return next;
+        } catch (e) {
+          if (e.status === 400 || e.status === 401) { keep(null); changed(); return null; }
+          throw new Error('Could not reach the server. Check your connection.');
+        } finally { refreshing = null; }
+      })();
     }
+    s = await refreshing;
+    if (!s) return null;
   }
   return s.access;
 }
@@ -176,6 +186,8 @@ export async function signOut({ skipPush = false } = {}) {
     try { await fetch(`${RESEARCH_DB.url}/auth/v1/logout`, { method: 'POST', headers: { apikey: RESEARCH_DB.key, Authorization: `Bearer ${s.access}` } }); } catch { /* offline */ }
   }
   keep(null);
+  verifiedFor = null;
+  ahead = false;
   changed();
 }
 
@@ -229,7 +241,9 @@ export async function deleteCloudCopy() {
  */
 export async function reconcile() {
   const cloud = await pullProgress();
-  if (!cloud || !cloud.state) { await pushProgress(); return 'new'; }
+  const user = (load() || {}).userId || null;
+  if (!cloud || !cloud.state) { await pushProgress(); verifiedFor = user; ahead = false; return 'new'; }
+  verifiedFor = user; ahead = false; // this device now has the better copy (or takes the cloud one below)
   if (!store.state) { importProfile(repairState(cloud.state)); return 'cloud'; }
   const pick = chooseProgress(store.state, cloud.state, Date.parse(cloud.updated_at) || 0);
   if (pick === 'cloud') {
@@ -243,6 +257,38 @@ export async function reconcile() {
   return 'local';
 }
 
+let verifiedFor = null;
+let ahead = false;
+/** True when the cloud copy has more progress than this device, so automatic saving is paused (nothing is overwritten). */
+export const cloudAhead = () => ahead;
+
+/**
+ * Save to the cloud automatically, but never over a cloud copy that has more progress than this device (for example
+ * another device learned more since this one last signed in). The first save of a session checks that first.
+ * Returns true when saved.
+ */
+export async function pushProgressSafely(opts) {
+  const s = load();
+  if (!s || !store.state) return false;
+  if (verifiedFor !== s.userId) {
+    const cloud = await pullProgress();
+    if (cloud && cloud.state && progressScore(cloud.state) > progressScore(store.state)) {
+      if (!ahead) { ahead = true; changed(); }
+      return false;
+    }
+    verifiedFor = s.userId;
+    ahead = false;
+  }
+  await pushProgress(opts);
+  return true;
+}
+
+/** The learner chose to start over on purpose: the next automatic save may replace the (larger) cloud copy. */
+export function allowCloudOverwrite() {
+  const s = load();
+  if (s) { verifiedFor = s.userId; ahead = false; }
+}
+
 let started = false;
 /** Keep the cloud copy up to date while signed in: a few seconds after changes, and when the tab is hidden. */
 export function startCloudSync() {
@@ -252,9 +298,9 @@ export function startCloudSync() {
   onAppChange(() => {
     if (!load()) return;
     clearTimeout(t);
-    t = setTimeout(() => { pushProgress().catch(() => {}); }, PUSH_DELAY);
+    t = setTimeout(() => { pushProgressSafely().catch(() => {}); }, PUSH_DELAY);
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden' && load()) pushProgress({ keepalive: true }).catch(() => {});
+    if (document.visibilityState === 'hidden' && load()) pushProgressSafely({ keepalive: true }).catch(() => {});
   });
 }

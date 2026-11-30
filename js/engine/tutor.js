@@ -23,7 +23,7 @@
 import { isItem, isBuildItem } from './content.js';
 import {
   getConcept, updateMastery, guessProb, markLearned, applyMemoryCheck, pickPoolItem,
-  dueConcepts, strength, daysLater, daysBetween, startOfDay, checkGapDays, isDue, dayKey,
+  dueConcepts, strength, daysLater, daysBetween, startOfDay, checkGapDays, isDue, dayKey, interleave,
 } from './mastery.js';
 import { priorKnowledge, contextKey, availableArms, chooseHelp, updateBandit, HELP_COST } from './help-policy.js';
 import { XP, addXp, checkBadges } from './rewards.js';
@@ -64,9 +64,11 @@ export function startLesson({ state, course, lesson, now, log }) {
 }
 
 /** Memory checks for every concept that is due, across the loaded courses. */
-export function startReview({ state, lessonIds, now, max = 8, log }) {
+export function startReview({ state, lessonIds, now, max = 8, log, groupOf = null }) {
   const s = baseSession('review', now, {});
-  for (const id of dueConcepts(state, now, lessonIds).slice(0, max)) s.queue.push(checkEntry(id, 'memory'));
+  // The most overdue ideas are chosen first, then mixed so that neighbours come from different units.
+  const picked = dueConcepts(state, now, lessonIds).slice(0, max);
+  for (const id of groupOf ? interleave(picked, groupOf) : picked) s.queue.push(checkEntry(id, 'memory'));
   s.queue.push({ type: 'summary' });
   if (log) log('session_start', { session: s.id, kind: 'review', due: s.queue.length - 1 });
   return s;
@@ -77,12 +79,13 @@ export function startReview({ state, lessonIds, now, max = 8, log }) {
  * memory check due (and any in `exclude`, such as lessons whose one-week unit test is due) are left out, so the
  * unaided checks are not practised with feedback just before they are taken.
  */
-export function startPractice({ state, lessonIds, now, max = 6, log, exclude = [] }) {
+export function startPractice({ state, lessonIds, now, max = 6, log, exclude = [], groupOf = null }) {
   const s = baseSession('practice', now, {});
   const skip = new Set(exclude);
   const learned = lessonIds.filter((id) => state.concepts[id] && state.concepts[id].stage >= 1 && !isDue(state.concepts[id], now) && !skip.has(id));
   learned.sort((a, b) => strength(state.concepts[a], now) - strength(state.concepts[b], now));
-  for (const id of learned.slice(0, max)) s.queue.push(checkEntry(id, 'extra'));
+  const weakest = learned.slice(0, max);
+  for (const id of groupOf ? interleave(weakest, groupOf) : weakest) s.queue.push(checkEntry(id, 'extra'));
   s.queue.push({ type: 'summary' });
   if (log) log('session_start', { session: s.id, kind: 'practice' });
   return s;
@@ -263,7 +266,7 @@ export function recordItem({ session, state, outcome, now, log }) {
             if (log) log('help_outcome', { decision: d.id, kind: 'week', value: ok, role: entry.role, itemId: item.id, lessonId: d.lessonId, arm: d.arm, gapDays });
           }
         }
-        res.memory = { ...applyMemoryCheck(concept, res.firstTry, now), stageBefore };
+        res.memory = { ...applyMemoryCheck(concept, res.firstTry, now, { conf: res.conf }), stageBefore };
       }
       const afterHelp = session.results.some((r) => r.lessonId === entry.lessonId && (r.helps.length || r.walkthrough));
       concept.checks.push({ t: now, ok: res.firstTry, conf: res.conf, role: entry.role, gap, stage: stageBefore, afterHelp });

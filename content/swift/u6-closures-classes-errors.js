@@ -471,8 +471,8 @@ export default {
           bank: ['throws', 'try', 'throw', 'catch'],
           output: 'Too high',
           hints: [
-            'The first blank marks a function that can fail. The second blank comes before every call to such a function.',
-            'The two words look alike. One ends in `s` and goes in the function header.',
+            'Think about what a function that can fail must announce in its header, and what a caller must write before the call.',
+            'Both words are about failing and look alike. One is part of the function header. The other stands in front of the call.',
           ],
           explain: '`throws` marks a function that can fail. `try` marks the call. `80 > 50`, so the error is thrown and caught.',
         },
@@ -672,7 +672,7 @@ export default {
           output: 'Only 5 coins',
           hints: [
             'The call can fail, so it needs a block that is followed by `catch`, and a word before the call.',
-            'The block starts with a short word. The word before the call starts with `t` but is not `throw`.',
+            'The block starts with a very short word. The word before the call is the one every call to a throwing function needs.',
           ],
           explain: 'The risky call goes in a `do` block with `try`. `8 > 5`, so `take` throws, nothing changes, and `catch` shows the coins.',
         },

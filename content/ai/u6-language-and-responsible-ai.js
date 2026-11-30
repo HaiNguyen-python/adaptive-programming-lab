@@ -215,11 +215,11 @@ export default {
           kind: 'mcq',
           prompt: 'Why does language AI cut text into tokens before it works with it?',
           options: [
-            { t: 'A program can count and compare small pieces of text, but not a whole text at once.', ok: true },
+            { t: 'Small pieces can be counted, compared and turned into numbers, which a model needs.', ok: true },
             { t: 'Tokens make the text easier for people to read.', why: 'Tokens are for the program, not for people. A person reads the text as it is.' },
             { t: 'Cutting text into tokens fixes spelling mistakes.', why: 'Splitting only cuts the text into pieces. A spelling mistake stays in its token.' },
           ],
-          explain: 'Tokens turn text into small pieces that a program can count, compare and work with, one at a time.',
+          explain: 'Tokens turn text into small pieces that a program can count, compare and turn into numbers.',
         },
         {
           kind: 'spot',
@@ -294,7 +294,7 @@ export default {
         {
           kind: 'teach',
           title: 'Pick the most common',
-          text: 'The guess is the word with the biggest count. This is the core idea behind chatbots, at a tiny scale: predict a likely next word, add it, and predict again.\n\nReal language models learn from huge amounts of text and look much further back than one word. But they still produce **likely** words, not checked facts. That is why they can sound sure and still be wrong.',
+          text: 'The guess is the word with the biggest count. This is the core idea behind chatbots, at a tiny scale: predict a likely next word, add it, and predict again.\n\nReal language models learn from huge amounts of text and look much further back than one word. They do not always pick the single most likely word, and they still produce **likely** words, not checked facts. That is why they can sound sure and still be wrong.',
           code: ['after = {"tea": 2, "cake": 1, "juice": 3}', 'best = ""', 'best_count = 0', 'for word in after:', '    if after[word] > best_count:', '        best = word', '        best_count = after[word]', 'print(best)'],
           output: 'juice',
         },
@@ -459,7 +459,7 @@ export default {
         {
           kind: 'teach',
           title: 'Who is in the data?',
-          text: 'A model learns only from its examples. If one **group** has far fewer examples, the model may learn that group badly. Data like this is **unbalanced**. When a model works clearly worse for some groups, we say it has a **bias**. This is a second meaning of the word: it is not the bias number in a neuron.\n\nImagine a pet-photo model trained mostly on day photos. First, count the groups.',
+          text: 'A model learns only from its examples. If one **group** has far fewer examples, the model may learn that group badly. Data like this is **unbalanced**. When a model works clearly worse for some groups, we say it has a **bias**. Unbalanced data is only one cause of bias. This is a second meaning of the word: it is not the bias number in a neuron.\n\nImagine a pet-photo model trained mostly on day photos. First, count the groups.',
           code: ['groups = ["day", "day", "night", "day", "day"]', 'counts = {}', 'for g in groups:', '    if g in counts:', '        counts[g] = counts[g] + 1', '    else:', '        counts[g] = 1', 'print(counts)'],
           output: "{'day': 4, 'night': 1}",
         },
@@ -483,7 +483,7 @@ export default {
         {
           kind: 'teach',
           title: 'One score can hide a problem',
-          text: 'Here the model got 7 of 8 photos right, an accuracy of 0.875. That sounds good.\n\nBut look only at the night photos: it got 1 of 2 right. To check fairness, measure the accuracy **for each group** separately.',
+          text: 'Here the model got 7 of 8 photos right, an accuracy of 0.875. That sounds good.\n\nBut look only at the night photos: it got 1 of 2 right. Two photos are a very small test, but the idea is clear. To check fairness, measure the accuracy **for each group** separately.',
           code: ['groups = ["day", "day", "day", "day",', '          "day", "day", "night", "night"]', 'ok = [True, True, True, True,', '      True, True, False, True]', 'total = 0', 'right = 0', 'for i in range(len(groups)):', '    if groups[i] == "night":', '        total = total + 1', '        if ok[i]:', '            right = right + 1', 'print(right / total)'],
           output: '0.5',
         },
@@ -783,7 +783,7 @@ export default {
           expectOutput: ['0.8', 'check every answer yourself'],
           mustUse: [
             { re: 'for ', msg: 'Use a `for` loop to compare every answer with the truth.' },
-            { re: '==', msg: 'Compare each answer with the true answer using `==`.' },
+            { re: '==|!=', msg: 'Compare each answer with the true answer.' },
           ],
           mustNotUse: [{ re: 'right\\s*=\\s*4', msg: 'Let the loop count the right answers instead of typing 4.' }],
           hints: [

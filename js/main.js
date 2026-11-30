@@ -18,7 +18,7 @@ import { readStudyParams, setPendingStudy } from './study.js';
 import { startSync } from './sync.js';
 import { startCloudSync, finishProviderSignIn, reconcile } from './account.js';
 import { setScreenContext } from './tutor-profile.js';
-import { mountTutor } from './ui/tutor-chat.js';
+import { mountTutor, syncTutor } from './ui/tutor-chat.js';
 import { startBilling, access, onAccessChange } from './billing.js';
 import { proPage } from './ui/pro.js';
 import { confirmSheet, openSheet, toast } from './ui/common.js';
@@ -28,7 +28,7 @@ const ROUTES = [
   { id: 'learn', label: 'Learn', icon: 'trail', page: learnPage },
   { id: 'review', label: 'Memory', icon: 'memory', page: reviewPage },
   { id: 'code', label: 'Code', icon: 'code', page: labPage },
-  { id: 'league', label: 'League', icon: 'trophy', page: (el) => import('./ui/league.js').then((m) => m.leaguePage(el)), when: leagueAvailable },
+  { id: 'league', label: 'League', icon: 'trophy', page: (el) => import('./ui/league.js').then((m) => m.leaguePage(el)).catch((e) => { console.error(e); if (el.isConnected) pageFailed(el); }), when: leagueAvailable },
   { id: 'me', label: 'Me', icon: 'user', page: mePage },
   { id: 'settings', label: 'Settings', icon: 'settings', page: settingsPage },
 ];
@@ -48,16 +48,25 @@ function routeId() {
 const EXTRA_PAGES = ['selftest', 'researcher', 'method', 'pro', 'terms', 'privacy', 'contact', 'help', 'sheet', 'class', 'verify'];
 const OPEN_PAGES = ['terms', 'privacy', 'contact', 'help', 'verify'];
 
+/** A page that could not be loaded (offline before it was cached): say so and offer a way out, never a blank screen. */
+function pageFailed(el) {
+  el.replaceChildren(h('div.page.stack-l', h('h1', 'This page could not be loaded'),
+    h('p.muted', 'Check your internet connection and try again.'),
+    h('div.row', h('button.btn.btn--primary', { type: 'button', onclick: () => render() }, 'Try again'),
+      h('a.btn.btn--ghost', { href: '#/learn' }, 'Back to learning'))));
+}
+
 function extraPage(id, el) {
-  if (id === 'selftest') import('./ui/selftest.js').then((m) => m.selftestPage(el));
-  else if (id === 'researcher') import('./ui/researcher.js').then((m) => m.researcherPage(el));
-  else if (id === 'method') import('./ui/method.js').then((m) => m.methodPage(el));
+  const load = (p) => p.catch((e) => { console.error(e); if (el.isConnected) pageFailed(el); });
+  if (id === 'selftest') load(import('./ui/selftest.js').then((m) => m.selftestPage(el)));
+  else if (id === 'researcher') load(import('./ui/researcher.js').then((m) => m.researcherPage(el)));
+  else if (id === 'method') load(import('./ui/method.js').then((m) => m.methodPage(el)));
   else if (id === 'pro') { if (access(store.state) === 'open') { location.replace('#/learn'); return; } proPage(el); }
-  else if (id === 'help') import('./ui/help.js').then((m) => m.helpPage(el));
-  else if (id === 'sheet') import('./ui/sheet.js').then((m) => m.sheetPage(el));
-  else if (id === 'class') import('./ui/classroom.js').then((m) => m.classPage(el));
-  else if (id === 'verify') import('./ui/certificate.js').then((m) => m.verifyPage(el));
-  else import('./ui/legal.js').then((m) => m.legalPage(el, id));
+  else if (id === 'help') load(import('./ui/help.js').then((m) => m.helpPage(el)));
+  else if (id === 'sheet') load(import('./ui/sheet.js').then((m) => m.sheetPage(el)));
+  else if (id === 'class') load(import('./ui/classroom.js').then((m) => m.classPage(el)));
+  else if (id === 'verify') load(import('./ui/certificate.js').then((m) => m.verifyPage(el)));
+  else load(import('./ui/legal.js').then((m) => m.legalPage(el, id)));
 }
 
 function render() {
@@ -119,6 +128,7 @@ function render() {
   app.className = 'shell';
   app.replaceChildren(rail, mainEl);
   setScreenContext({ screen: id });
+  syncTutor();
   if (EXTRA_PAGES.includes(id)) extraPage(id, mainEl);
   else ROUTES.find((r) => r.id === id).page(mainEl);
   mainEl.scrollTop = scroll;

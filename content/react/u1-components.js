@@ -61,7 +61,7 @@ export default {
           output: 'Time to play!',
           hints: [
             'Look at how `App` uses the component. The function needs a name that matches it.',
-            'React names are case-sensitive. Copy the name from the tag in `App` exactly, including the capital letter.',
+            'React names are case-sensitive. The name of the function and the name in the tag must match letter for letter.',
           ],
           explain: 'The tag `<Banner />` looks for a function called `Banner`. The names must match exactly, capital letter included.',
         },
@@ -330,7 +330,7 @@ export default {
           expectOutput: ['Hi, Kai!', 'Next year you will be 12.'],
           mustUse: [
             { re: '\\{\\s*name\\s*\\}', msg: 'Show the name with `{name}`.' },
-            { re: '\\{\\s*age\\s*\\+\\s*1\\s*\\}', msg: 'Work out next year with `age + 1` inside curly braces.' },
+            { re: '\\{\\s*(age\\s*\\+\\s*1|1\\s*\\+\\s*age)\\s*\\}', msg: 'Work out next year with `age + 1` inside curly braces.' },
           ],
           mustNotUse: [{ re: '\\b12\\b', msg: 'Do not type 12. Work it out from `age`.' }],
           hints: [

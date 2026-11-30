@@ -616,12 +616,12 @@ export default {
         },
         {
           kind: 'fill',
-          prompt: 'Complete the second check of `badge`. The page should show `Good try!` for a score of 2.',
-          code: ['function badge(score) {', '  if (score === 3) return "Animal expert!";', '  if (score ___ 1) return "Good try!";', '  return "Try again!";', '}', 'function App() {', '  return <p>{badge(2)}</p>;', '}'],
-          blanks: [['>=', '>']],
+          prompt: 'Complete the second check of `badge`: a score of 1 or more gives `Good try!`. The page should show `Good try!` for 1 and 2, and `Try again!` for 0.',
+          code: ['function badge(score) {', '  if (score === 3) return "Animal expert!";', '  if (score ___ 1) return "Good try!";', '  return "Try again!";', '}', 'function App() {', '  return (', '    <div>', '      <p>{badge(1)}</p>', '      <p>{badge(2)}</p>', '      <p>{badge(0)}</p>', '    </div>', '  );', '}'],
+          blanks: ['>='],
           bank: ['>=', '<', '===', '<='],
-          output: 'Good try!',
-          explain: '`2 >= 1` is true, so `badge(2)` returns `Good try!`. With `<`, `===` or `<=` it would reach `Try again!`.',
+          output: ['Good try!', 'Good try!', 'Try again!'],
+          explain: '`score >= 1` is true for 1 and 2, but false for 0. With `===` the score 2 would miss the check, and with `<=` the score 0 would pass it.',
         },
         {
           kind: 'mcq',

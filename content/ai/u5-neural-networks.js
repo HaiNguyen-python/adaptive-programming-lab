@@ -27,7 +27,7 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: 'A neuron decides if a day is good for a picnic. The input "sunny" has weight `5`. The input "Tuesday" has weight `0.1`. What does this mean?',
+          prompt: 'A neuron decides if a day is good for a picnic. Each input is `1` for yes or `0` for no. The input "sunny" has weight `5`. The input "Tuesday" has weight `0.1`. What does this mean?',
           options: [
             { t: 'Sunny has a much bigger effect on the result than Tuesday', ok: true },
             { t: 'Tuesday is more important because it is listed second', why: 'The order of the inputs does not matter. The size of the weight decides how much an input counts.' },
@@ -502,7 +502,7 @@ export default {
         {
           kind: 'teach',
           title: 'Bigger networks',
-          text: 'Here we chose every weight by hand. Real neural networks often have many layers and can have millions of weights or more, so the weights are learned from data instead.\n\nThe numbers flow forward: inputs go into the first layer, its outputs go into the next layer, and the last layer gives the answer.',
+          text: 'Here we chose every weight by hand. Real neural networks often have many layers and can have millions of weights or more, so the weights are learned from data instead. To keep the numbers simple, the neuron below has no activation function. Real networks use one, because without it many layers would act like a single layer.\n\nThe numbers flow forward: inputs go into the first layer, its outputs go into the next layer, and the last layer gives the answer.',
           code: ['def neuron(a, b, w1, w2, bias):', '    return a * w1 + b * w2 + bias', 'h1 = neuron(2, 1, 1, 1, 0)', 'h2 = neuron(2, 1, 1, -1, 0)', 'print(h1, h2)', 'print(neuron(h1, h2, 1, 1, -1))'],
           output: ['3 1', '3'],
         },
@@ -659,7 +659,7 @@ export default {
         {
           kind: 'teach',
           title: 'The plan',
-          text: 'A **perceptron** is a step neuron that learns its weights from examples. Each example is a small list: two inputs, then the true label.\n\nIt starts knowing nothing: all weights are 0. `int(total >= 0)` is our step function: `total >= 0` is `True` or `False`, and `int()` turns `True` into 1 and `False` into 0.',
+          text: 'A **perceptron** is a step neuron that learns its weights from examples. Each example is a small list: two inputs, then the true label.\n\nIt starts with all weights at 0. `int(total >= 0)` is our step function: `total >= 0` is `True` or `False`, and `int()` turns `True` into 1 and `False` into 0.',
           code: ['w1 = 0', 'w2 = 0', 'bias = 0', 'row = [0, 1, 1]', 'total = row[0] * w1 + row[1] * w2 + bias', 'print(int(total >= 0))'],
           output: '1',
         },

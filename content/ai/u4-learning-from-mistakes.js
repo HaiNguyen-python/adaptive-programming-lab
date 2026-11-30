@@ -225,7 +225,7 @@ export default {
         {
           kind: 'teach',
           title: 'A rule with two knobs',
-          text: 'Remember: a model turns an input `x` into a prediction `y`. A very simple model is `y = w * x + b`.\n\n`w` is the **weight**: how much `y` grows when `x` grows by 1. `b` is the **bias**: the prediction when `x` is 0. Learning means finding good values for `w` and `b`.',
+          text: 'Remember: a model turns an input `x` into a prediction `y`. A very simple model is `y = w * x + b`.\n\n`w` is the **weight**: how much `y` grows when `x` grows by 1. `b` is the **bias**: the prediction when `x` is 0. Here the bias is just a number, not a sign of unfairness. Learning means finding good values for `w` and `b`.',
           code: ['w = 2', 'b = 1', 'x = 3', 'y = w * x + b', 'print(y)'],
           output: '7',
         },
@@ -678,7 +678,7 @@ export default {
         {
           kind: 'teach',
           title: 'Keep some data hidden',
-          text: 'A model learns from the **training data**. To check it fairly, we keep some examples hidden and test on them later. This is the **test data**.\n\n`data[:6]` takes the items before position 6. `data[6:]` takes the items from position 6 to the end.',
+          text: 'A model learns from the **training data**. To check it fairly, we keep some examples hidden and test on them later. This is the **test data**.\n\n`data[:6]` takes the items before position 6. `data[6:]` takes the items from position 6 to the end.\n\nWith real data, first mix the examples in a random order, because a list is often sorted and the test part would then look different from the training part.',
           code: ['data = [4, 9, 2, 7, 5, 1, 8, 3]', 'train = data[:6]', 'test = data[6:]', 'print(train)', 'print(test)'],
           output: ['[4, 9, 2, 7, 5, 1]', '[8, 3]'],
         },

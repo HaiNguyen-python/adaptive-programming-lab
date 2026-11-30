@@ -553,14 +553,14 @@ export default {
       ],
       worked: {
         title: 'Worked example: a camp shop',
-        problem: 'A camp shop sold `3` cups and `2` maps. Then it sells `1` more map and `4` hats. Keep the counts in a map and print each item with its count.',
+        problem: 'A camp shop sold `3` cups and `2` flags. Then it sells `1` more flag and `4` hats. Keep the counts in a map and print each item with its count.',
         steps: [
-          { label: 'Choose the kind of map', text: 'The counts change, so the map is made with `mutableMapOf`.', code: 'val shop = mutableMapOf("cup" to 3, "map" to 2)' },
-          { label: 'Update and add', text: '`map` is already a key, so its value is replaced. `hat` is new, so it is added at the end.', code: ['shop["map"] = 3', 'shop["hat"] = 4'] },
+          { label: 'Choose the kind of map', text: 'The counts change, so the map is made with `mutableMapOf`.', code: 'val shop = mutableMapOf("cup" to 3, "flag" to 2)' },
+          { label: 'Update and add', text: '`flag` is already a key, so its value is replaced. `hat` is new, so it is added at the end.', code: ['shop["flag"] = 3', 'shop["hat"] = 4'] },
           { label: 'Show every pair', code: ['for ((item, count) in shop) {', '    println("$item: $count")', '}'] },
         ],
-        code: ['val shop = mutableMapOf("cup" to 3, "map" to 2)', 'shop["map"] = 3', 'shop["hat"] = 4', 'for ((item, count) in shop) {', '    println("$item: $count")', '}'],
-        output: ['cup: 3', 'map: 3', 'hat: 4'],
+        code: ['val shop = mutableMapOf("cup" to 3, "flag" to 2)', 'shop["flag"] = 3', 'shop["hat"] = 4', 'for ((item, count) in shop) {', '    println("$item: $count")', '}'],
+        output: ['cup: 3', 'flag: 3', 'hat: 4'],
       },
       pool: [
         {

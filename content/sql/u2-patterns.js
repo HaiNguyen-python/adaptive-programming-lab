@@ -564,16 +564,16 @@ export default {
         },
       ],
       worked: {
-        title: 'Worked example: ages in months',
-        problem: 'Show each camper from Helsinki and their age in months, in a column called `months`, from the oldest to the youngest.',
+        title: 'Worked example: a shared price',
+        problem: 'Six campers share each Cooking product. Show the name and the price for each camper, rounded to 1 decimal place, in a column called `part`. Sort by name.',
         steps: [
-          { label: 'Plan the math', text: 'A year has 12 months, so the age in months is `age * 12`. Both are whole numbers and there is no division, so no decimals are needed.' },
-          { label: 'Calculate and name the column', code: 'SELECT name, age * 12 AS months' },
-          { label: 'Choose the rows', code: ['FROM campers', "WHERE town = 'Helsinki'"] },
-          { label: 'Sort by the new column', text: 'The alias can be used in `ORDER BY`. The oldest camper has the most months.', code: 'ORDER BY months DESC;' },
+          { label: 'Plan the math', text: 'The price for each camper is the price divided by 6. Dividing by the whole number 6 would drop the decimals, so divide by `6.0`.' },
+          { label: 'Calculate, round and name the column', text: '`ROUND(..., 1)` keeps 1 decimal place, and `AS part` names the column.', code: 'SELECT name, ROUND(price / 6.0, 1) AS part' },
+          { label: 'Choose the rows', code: ['FROM products', "WHERE category = 'Cooking'"] },
+          { label: 'Sort the result', text: 'Sorting by name puts the products from A to Z.', code: 'ORDER BY name;' },
         ],
-        code: ['SELECT name, age * 12 AS months', 'FROM campers', "WHERE town = 'Helsinki'", 'ORDER BY months DESC;'],
-        result: { columns: ['name', 'months'], rows: [['Elsa', 696], ['Aino', 144], ['Noah', 108]] },
+        code: ['SELECT name, ROUND(price / 6.0, 1) AS part', 'FROM products', "WHERE category = 'Cooking'", 'ORDER BY name;'],
+        result: { columns: ['name', 'part'], rows: [['Camp stove', 7.5], ['Cooking pot', 3.3]] },
       },
       pool: [
         {
@@ -639,7 +639,7 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: 'What does `SELECT 7 / 2;` return?',
+          prompt: 'A query can also calculate without a table. What does `SELECT 7 / 2;` return?',
           options: [
             { t: '3', ok: true },
             { t: '3.5', why: 'Both numbers are whole numbers, so SQLite gives a whole number. Write `7 / 2.0` to keep the decimals.' },

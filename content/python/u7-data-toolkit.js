@@ -781,7 +781,7 @@ export default {
         },
         {
           kind: 'write',
-          prompt: 'The function `avg_of` and the list `students` are ready. Write `top_names(kids, cut)`. It returns the names of the students whose average is at least `cut`. Print `top_names(students, 70)`. Your program prints:\n\n`[\'Ana\']`',
+          prompt: 'The function `avg_of` and the list `students` are ready. Write `top_names(kids, cut)`. It returns the names of the students whose average is at least `cut`. Use list comprehensions. Print `top_names(students, 70)`. Your program prints:\n\n`[\'Ana\']`',
           starter: ['def avg_of(student):', '    total = 0', '    for s in student["scores"]:', '        total += s', '    return total / len(student["scores"])', 'students = [', '    {"name": "Ana", "scores": [80, 90]},', '    {"name": "Ben", "scores": [60, 70, 65]},', ']', ''],
           solution: ['def avg_of(student):', '    total = 0', '    for s in student["scores"]:', '        total += s', '    return total / len(student["scores"])', 'students = [', '    {"name": "Ana", "scores": [80, 90]},', '    {"name": "Ben", "scores": [60, 70, 65]},', ']', 'def top_names(kids, cut):', '    good = [k for k in kids if avg_of(k) >= cut]', '    return [k["name"] for k in good]', 'print(top_names(students, 70))'],
           expectOutput: "['Ana']",

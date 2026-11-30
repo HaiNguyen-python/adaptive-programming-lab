@@ -871,7 +871,7 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'This program should open the shop and print `true`, but it stops with an error. Tap the line with the bug.',
+          prompt: 'This program should open the shop and print `true`, but it stops with an error. `shop` must stay a `const`. Tap the line with the bug.',
           code: ['const shop = { name: "Nook", open: false };', 'shop = { name: "Nook", open: true };', 'console.log(shop.open);'],
           bugLine: 2,
           fix: 'shop.open = true;',

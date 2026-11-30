@@ -263,7 +263,7 @@ export default {
         {
           kind: 'teach',
           title: 'Fields start with a value',
-          text: 'A field that is never given a value still has one. An `int` field starts at 0. A `String` field starts as `null`, which means "no value yet".\n\nFields can be used like any variable, for example with `+=`.',
+          text: 'A field that is never given a value still has one. An `int` field starts at 0. A `String` field starts as `null`, which means "no value yet".\n\nFields can be used like any variable, for example with `+=`.\n\nHere any code can read and change a field. In bigger programs, fields are often hidden with the word `private`. You can learn that later.',
           code: ['public class Main {', '    public static void main(String[] args) {', '        Score s = new Score();', '        System.out.println(s.points);', '        s.points += 10;', '        System.out.println(s.points);', '    }', '}', '', 'class Score {', '    int points;', '}'],
           output: ['0', '10'],
         },

@@ -514,7 +514,7 @@ export default {
           output: '15',
           hints: [
             'There are two kinds of range. One includes the end and one does not.',
-            'With the end left out you get 1 + 2 + 3 + 4, which is 10. You need the range that includes 5.',
+            'Try the range you have now in your head: the loop would add 1 + 2 + 3 + 4. Is that the total you want?',
           ],
           explain: '`1..=5` includes 5, so the loop adds 1 + 2 + 3 + 4 + 5, which is `15`.',
         },

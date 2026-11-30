@@ -484,7 +484,7 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: '`league` is a list of `Team` objects. What does `league.maxBy { it.points }` give back?',
+          prompt: '`league` is a list of `Team` objects. What does `league.maxBy { it.pts }` give back?',
           options: [
             { t: 'The team with the most points', ok: true },
             { t: 'The biggest number of points', why: '`maxBy` gives back a whole item of the list. To get only the number, use `max()` on a list of numbers.' },
@@ -716,7 +716,7 @@ export default {
         {
           kind: 'teach',
           title: 'Groups by minutes',
-          text: '`it.secs / 60` is integer division, so 200 seconds count as 3 whole minutes. `groupBy` puts the songs with the same minutes together.\n\nA lookup in a map may give `null`, so `byMin[m]?.map { }` uses the safe call from the last unit. The loop over `keys.sorted()` shows the groups from short to long.',
+          text: '`it.secs / 60` is integer division, so 200 seconds count as 3 whole minutes. `groupBy` puts the songs with the same minutes together.\n\nA lookup in a map may give `null`, so `byMin[m]?.map { }` uses the safe call from the previous unit. The loop over `keys.sorted()` shows the groups from short to long.',
           code: ['data class Song(val name: String, val secs: Int)', '', 'fun main() {', '    val songs = listOf(', '        Song("Night Bus", 260),', '        Song("Sky High", 200),', '        Song("Run Fast", 190)', '    )', '    val byMin = songs.groupBy { it.secs / 60 }', '    for (m in byMin.keys.sorted()) {', '        val names = byMin[m]?.map { it.name }', '        println("$m min: $names")', '    }', '}'],
           output: ['3 min: [Sky High, Run Fast]', '4 min: [Night Bus]'],
         },

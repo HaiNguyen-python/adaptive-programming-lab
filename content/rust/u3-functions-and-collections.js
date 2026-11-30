@@ -692,7 +692,7 @@ export default {
         {
           kind: 'teach',
           title: 'The best score',
-          text: 'To find the best score, start with the first item. Then go through every index with `for i in 0..scores.len()`. If an item is bigger than the best so far, it becomes the new best.\n\n`0..scores.len()` gives every index exactly once, from `0` to `len() - 1`.',
+          text: 'To find the best score, start with the first item. Then go through every index with `for i in 0..scores.len()`. If an item is bigger than the best so far, it becomes the new best.\n\n`0..scores.len()` gives every index exactly once, from `0` to `len() - 1`. Rust has shorter ways to do this, which you will meet later. Indexes keep this first version easy to follow.',
           code: ['fn best(scores: &[i32]) -> i32 {', '    let mut top = scores[0];', '    for i in 0..scores.len() {', '        if scores[i] > top {', '            top = scores[i];', '        }', '    }', '    top', '}', '', 'fn main() {', '    println!("{}", best(&[8, 6, 9, 6]));', '}'],
           output: '9',
         },

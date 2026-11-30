@@ -93,6 +93,7 @@ export function labPage(root) {
     });
 
     async function doRun() {
+      if (runBtn.disabled) return; // Ctrl+Enter must not start a second run while one is going
       runBtn.disabled = true;
       status.textContent = runtimeStatus(lang) === 'ready' ? 'Running…' : lang === 'python' ? 'Getting Python ready. The first time takes a few seconds…' : lang === 'typescript' ? 'Getting the TypeScript compiler ready. The first time takes a few seconds…' : 'Opening the database…';
       const res = await run(lang, editor.getValue(), lang === 'sql' ? { seed: DB_SQL } : { stdin: stdin.value });

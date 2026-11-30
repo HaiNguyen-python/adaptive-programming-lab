@@ -30,9 +30,10 @@ const dayText = (d) => {
   return days <= 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`;
 };
 
+// The byte order mark makes Excel read names such as "Nguyễn" as UTF-8 instead of garbling them.
 function download(name, text) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+  a.href = URL.createObjectURL(new Blob([String.fromCharCode(0xFEFF), text], { type: 'text/csv;charset=utf-8' }));
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);

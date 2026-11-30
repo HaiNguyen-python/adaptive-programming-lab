@@ -228,3 +228,33 @@ export async function testConnection(model) {
   const r = await ask(model, 'Reply with the JSON requested.', 'Say hello to a new programmer in five words or fewer.', HINT_SCHEMA, 'low');
   return r.data.hint;
 }
+
+// ---------------------------------------------------------------- learning coach
+
+const COACH_SCHEMA = {
+  type: 'object', additionalProperties: false, required: ['summary', 'tryNext'],
+  properties: {
+    summary: { type: 'string', description: 'Two or three sentences about what the numbers show. Start with something the learner did well.' },
+    tryNext: { type: 'string', description: 'One concrete, small thing to try this week.' },
+  },
+};
+
+/**
+ * A short personal note from the learning coach. It is written from aggregate numbers only (see coachFacts in
+ * js/insights.js): no name, no code, no answers. The note is advice, never a score, and the learner can ignore it.
+ */
+export async function coachNote({ facts, model }) {
+  const system = `You are Nova, the learning coach in a programming learning app used by children and adults, many of whom read English as a second language.
+You receive a few numbers about one learner's recent learning. Write a short, warm, honest note.
+Rules:
+- Start with real progress, then give one small thing to try. Only use the numbers you are given. Never invent facts or numbers.
+- Never shame the learner about streaks, missed days or low numbers. A break is normal and the way back is short.
+- Advice must follow learning science: testing yourself from memory beats rereading, spaced practice beats cramming, trying before asking for help beats copying, and checking how sure you are helps you learn.
+- Plain, short, kind sentences. No contractions. No em dashes. No emojis. Only \`inline code\` and **bold** if needed. No lists.`;
+  const r = await ask(model, system, `Numbers about this learner (null means unknown):\n${JSON.stringify(facts)}`, COACH_SCHEMA, 'low');
+  const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 600);
+  const summary = clean(r.data.summary);
+  const tryNext = clean(r.data.tryNext);
+  if (!summary) throw Object.assign(new Error('The coach note was empty.'), { code: 'format' });
+  return { summary, tryNext, model: r.model, usage: r.usage };
+}

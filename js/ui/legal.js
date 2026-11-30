@@ -70,6 +70,7 @@ function privacy() {
       'This data is stored by our processor **Supabase** in the European Union (Stockholm, Sweden).'),
     section('Nova, the AI tutor',
       'When you write to Nova, your message, the conversation so far and a short summary of your progress (course, lessons done, ideas to revisit; no name or email) are sent to **Anthropic** (United States) to write the reply. Anthropic acts as our processor under its commercial terms, does not use this data to train its models, and keeps it only for a limited time for safety reasons. Transfers to the United States are protected by the EU standard contractual clauses. Your chat history stays in your browser tab and disappears when you close it.'),
+      'Your memory forecast, your weekly goals and the coach messages are worked out on your device from your own answers and are not sent anywhere. Only if a teacher or researcher has turned on the AI tutor and you press "Write my coach note", a few totals about your learning (for example how many ideas you remember, days learned, lessons per week) are sent to **Anthropic** in the same way as above, with no name, no code and no answers.',
     section('Payments',
       '**Paddle** sells Pro as the merchant of record. Paddle collects your name, email, country, payment details and, where needed for tax, your address, under its own privacy policy (paddle.com/legal/privacy). We receive only what we need to give you Pro: the status and dates of your subscription and Paddle\'s customer number. We never see your card number.'),
     section('Weekly leagues',

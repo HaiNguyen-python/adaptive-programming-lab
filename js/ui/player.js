@@ -698,6 +698,11 @@ export function openPlayer({ session, course, onClose }) {
           : `On the solo checks you felt ${Math.round(c.meanConf * 100)}% sure but got ${Math.round(c.accuracy * 100)}% right. You know more than you think.`;
       box.append(h('div.note-card', { html: iconSvg('scale', 'ic') }, h('div', h('h4', 'How well you judged yourself'), md(text, 'small'))));
     }
+    if (out.quests) {
+      const q = out.quests;
+      box.append(h('div.note-card', { html: iconSvg('trophy', 'ic') }, h('div', h('h4', q.allDone ? 'All weekly goals done' : 'Weekly goal reached'),
+        md(q.allDone ? `You finished every goal this week. **+${q.xp} XP** with the bonus.` : `**+${q.xp} XP** for reaching ${q.done.length === 1 ? 'a goal' : 'goals'} that make learning last.`, 'small'))));
+    }
     box.append(...badgeRows(out.badges || []));
     stage.replaceChildren(box);
     setBar({ main: primary(session.type === 'placement' ? 'Start learning' : 'Continue', done) });

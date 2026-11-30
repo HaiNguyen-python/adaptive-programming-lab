@@ -18,6 +18,7 @@ import { openQuickFire, quickFirePool } from './quickfire.js';
 import { openPlayer } from './player.js';
 import { teachView } from './items.js';
 import { sharePanel } from './certificate.js';
+import { coachNotice, goalsCard } from './coach-ui.js';
 import { warmUp } from '../run/runners.js';
 import { testStatus, startUnitTest, skipPreTest, dueDelayedTests } from '../engine/unit-tests.js';
 
@@ -477,6 +478,7 @@ function sideCards(course) {
   const lasting = Object.values(state.concepts).filter((c) => c.best >= 3).length;
   return [
     todayPlan(course),
+    goalsCard({ compact: true }),
     h('div.side-card',
       h('div.side-row', h('span', 'Level'), h('b', String(lv.level))), bar(lv.progress), h('p', `${lv.to - state.xp} XP to level ${lv.level + 1}`)),
     h('div.side-card',
@@ -504,6 +506,8 @@ export function learnPage(root) {
       notices.push(noticeRow({ icon: svgEl(lanternSvg(true)), title: `One-week test: ${unit.title}`, text: 'A week has passed since your unit test. What stayed with you?', action: 'Start', onclick: () => launchTest(c, unit, 'delayed') }));
     }
   }
+  const coach = coachNotice();
+  if (coach) notices.push(coach);
   const daily = dailyRow(course);
   if (daily) notices.push(daily);
   const nb = notebookRow();

@@ -19,6 +19,7 @@ import { dayKey, daysLater, daysBetween, flames, strength, isDue } from '../engi
 import { courseProgress, isDone } from '../engine/tutor.js';
 import { bar, flamesEl } from './common.js';
 import { learningGain } from '../engine/unit-tests.js';
+import { insightsSection } from './coach-ui.js';
 
 const pct = (x) => `${Math.round(x * 100)}%`;
 
@@ -236,6 +237,7 @@ export function mePage(root) {
     h('div.section-title', h('h2', 'Your progress')),
     h('div.insight-grid.progress-grid', weekCard(state, t), activityCalendar(state, now(), state.settings.dailyGoal), keepChart(state), accHolder,
       ...catalog.courses().map((c) => skillMap(state, c)).filter(Boolean)),
+    insightsSection(),
     h('div.section-title', h('h2', 'How you learn')),
     h('div.insight-grid', lastingCard(state), calibrationCard(state), helpCard(state), activityCard(state), testsCard(state),
       h('div.card.stack.span-2', h('div.row', h('h3.grow', 'Badges'), h('span.small.muted', `${earned} of ${BADGES.length}`)),

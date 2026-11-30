@@ -119,6 +119,12 @@ so the study design is unchanged. `gapDays` counts
 from the previous memory check of that concept (or from first learning); practising a lesson again does
 not reset it.
 
+`item_result.pred` (memory checks only, since 3.4.0): the probability the learner's own on-device memory model gave to a right
+unaided answer, taken before the answer was used for anything (`js/engine/forecast.js`). Compare it with `firstTry` to judge
+the forecasts (Brier score). The model never changes when checks are due. In a study the coach, the weekly goals, the
+leagues and the memory forecast screens are all off, so none of them can influence the results; the model itself still
+learns quietly so that `pred` is available for analysis.
+
 ### Help decisions (`decisions`, CSV `help-decisions`)
 
 One row per help request.

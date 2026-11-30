@@ -1,6 +1,7 @@
 /** The League screen: this week's group, the learner's rank, and joining or leaving (opt-in, nickname only). */
 import { h, md } from '../lib/dom.js';
 import { iconSvg } from '../lib/icons.js';
+import { leagueEmblem } from '../lib/league-art.js';
 import { store, save } from '../store.js';
 import { now, log } from '../app.js';
 import { account, onAccountChange } from '../account.js';
@@ -14,9 +15,17 @@ import * as catalog from '../catalog.js';
 const NAME_RE = /^[\p{L}\p{N} _.-]{2,20}$/u;
 let offAccount = null;
 
-function shield(lg, size = 56) {
-  const L = LEAGUES[lg] || LEAGUES[0];
-  return h('div.league-shield', { style: { '--lg': L.color, width: `${size}px`, height: `${size}px` }, html: iconSvg('trophy') });
+function shield(lg, size = 56, opts = {}) {
+  const t = LEAGUES[lg] ? lg : 0;
+  return h('div.league-emblem-box', { style: { '--lg': LEAGUES[t].color, width: `${size}px`, height: `${size}px` }, html: leagueEmblem(t, { size, ...opts }) });
+}
+
+/** The six leagues in order; with `current` set, higher tiers are locked and the current one is marked. */
+function ladder(current = null) {
+  return h('ol.league-ladder', { 'aria-label': 'League ladder' }, LEAGUES.map((L, i) => h(`li.league-step${i === current ? '.is-current' : ''}${current !== null && i > current ? '.is-locked' : ''}`,
+    { style: { '--lg': L.color }, ...(i === current ? { 'aria-current': 'step' } : {}) },
+    h('div.league-emblem-box', { html: leagueEmblem(i, { size: 34, locked: current !== null && i > current, glow: i === current, decorative: true }) }),
+    h('span.tiny', L.name))));
 }
 
 function endsText(iso) {
@@ -36,7 +45,11 @@ function lastResult(last) {
   else if (last.change > 0) { title = `Promoted to ${LEAGUES[last.from + 1].name}!`; text = `You finished #${last.rank} of ${last.of} in ${from} with ${last.xp} XP.`; }
   else if (last.change < 0) { title = `Back to ${LEAGUES[last.from - 1].name}`; text = `You finished #${last.rank} of ${last.of} in ${from}. A few short sessions this week will move you up again.`; }
   else { title = `You stayed in ${from}`; text = `You finished #${last.rank} of ${last.of} with ${last.xp} XP. Reach the top ${7} to move up.`; }
-  return h('div.callout.league-last', h('b', title), md(text, 'small'));
+  const up = !last.away && last.change > 0;
+  const to = last.away ? Math.max(0, last.from - 1) : Math.max(0, Math.min(LEAGUES.length - 1, last.from + (last.change || 0)));
+  return h(`div.callout.league-last${up ? '.is-up' : ''}`, { style: { '--lg': LEAGUES[to].color } },
+    h('div.league-last-emblem', { html: leagueEmblem(to, { size: 56, decorative: true, glow: up }) }),
+    h('div.stack-s', h('b', title), md(text, 'small')));
 }
 
 function joinCard(root, state) {
@@ -57,7 +70,7 @@ function joinCard(root, state) {
   } }, 'Join the league');
   return h('div.card.stack',
     h('div.row', shield(0), h('div.grow', h('h2.h3', 'Weekly leagues'), md('Earn XP from lessons, memory checks and the daily challenge. Each week you are ranked with up to 30 learners. The **top 7 move up** a league, from Bronze to Diamond. Every Monday a new week starts, so anyone can win.', 'small'))),
-    h('div.league-ladder', LEAGUES.map((L, i) => h('div.league-step', shield(i, 34), h('span.tiny', L.name)))),
+    ladder(),
     h('label.small', { for: 'league-nick' }, h('b', 'Your nickname')),
     Object.assign(nick, { id: 'league-nick' }),
     md('Others see only this nickname, your colour and your XP this week. **Do not use your real full name.** You can leave at any time; leaving deletes your league data.', 'small.muted'),
@@ -111,6 +124,7 @@ export async function leaguePage(root) {
     shield(b.league, 72),
     h('div.grow', h('h2', `${L.name} league`), h('div.small.muted', `${endsText(b.ends)}. Top ${z.up || 0} move up${z.downFrom < Infinity ? `, bottom ${rows.length - z.downFrom} move down` : ''}.`)),
     h('div.league-me', h('b', meIdx >= 0 ? `#${meIdx + 1}` : '–'), h('span.tiny.muted', `${weeklyXp(state, now())} XP`))));
+  wrap.append(h('div.card', ladder(b.league)));
   const lr = lastResult(b.last);
   if (lr) wrap.append(lr);
 

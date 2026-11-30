@@ -99,7 +99,7 @@ text learners wrote when explaining hints.
 (`#/sheet`), teachers can run a class (`#/class`), and streak freezes, a weekly goal and calendar
 reminders help learners keep a habit. Learners can also solve a daily challenge, redo missed questions
 in a mistake notebook, collect badges, climb opt-in weekly leagues (`#/league`, nickname only, off in
-studies) and share verifiable course certificates (`#/verify/CODE`). Each lesson has teach cards, step-through code
+studies) and share verifiable course certificates (`#/verify/CODE`). A learning coach (rule based, with an optional AI-written note) uses on-device analytics: a personal memory model forecasts which ideas will fade, weekly goals reward retrieval and fixing mistakes rather than raw XP, and the Me page shows pace, best time of day and how much help is needed over time. The coach, goals and forecast are off in studies, and nothing leaves the device unless the AI note is requested. Each lesson has teach cards, step-through code
 tracing, six kinds of practice (choose, predict the output, fill the gap, put lines in order, find
 the bug, write code), a worked example and a pool of ten check items for solo and memory checks.
 

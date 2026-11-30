@@ -30,6 +30,8 @@ import { XP, addXp, checkBadges } from './rewards.js';
 import { calibration } from './calibration.js';
 import { isTestRole, saveTestResult } from './unit-tests.js';
 import { addMistake, clearMistake, markDaily, DAILY_XP } from './habits.js';
+import { getModel, featuresOf, predictFeatures, learnFromCheck } from './forecast.js';
+import { completeQuests } from './quests.js';
 
 export const MAX_INSERTED = 2;
 export const MAX_SKIPS = 2;
@@ -214,6 +216,10 @@ export function recordItem({ session, state, outcome, now, log }) {
     conf: outcome.conf || null, ms: outcome.ms || 0, xp: 0, memory: null, unitIdx: entry.unitIdx,
   };
   const c = state.counters;
+  // Forecast for memory checks: taken before this answer changes anything, so the answer cannot leak into it.
+  const forecast = entry.solo && (entry.role === 'memory' || entry.role === 'warmup') && concept.stage >= 1
+    ? { x: featuresOf(concept, now) } : null;
+  if (forecast) res.pred = Math.round(predictFeatures(getModel(state), forecast.x) * 1000) / 1000;
 
   if (res.attempts > 0) {
     concept.pL = updateMastery(concept.pL, { correct: res.firstTry, guess: guessProb(item), assisted: helped });
@@ -266,6 +272,7 @@ export function recordItem({ session, state, outcome, now, log }) {
             if (log) log('help_outcome', { decision: d.id, kind: 'week', value: ok, role: entry.role, itemId: item.id, lessonId: d.lessonId, arm: d.arm, gapDays });
           }
         }
+        if (forecast && res.attempts > 0) learnFromCheck(getModel(state), forecast.x, res.firstTry, now);
         res.memory = { ...applyMemoryCheck(concept, res.firstTry, now, { conf: res.conf }), stageBefore };
       }
       const afterHelp = session.results.some((r) => r.lessonId === entry.lessonId && (r.helps.length || r.walkthrough));
@@ -339,6 +346,8 @@ function finish({ session, state, now, catalog, log }) {
     addXp(state, DAILY_XP, now);
     session.xp += DAILY_XP;
   }
+  const quests = completeQuests(state, now);
+  if (quests) { out.quests = quests; session.xp += quests.xp; }
   out.badges = checkBadges(state, now, catalog || []);
   session.outcome = out;
   if (log) log('session_end', { session: session.id, kind: session.type, xp: session.xp, items: session.results.length, ms: now - session.startedAt });

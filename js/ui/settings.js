@@ -251,7 +251,7 @@ function aiGroup(state, study, set) {
   rows.push(h('div.set-row.set-row--col',
     h('div.grow', h('b', 'Claude API key'), h('span', study ? 'This study uses the AI tutor. The researcher enters the key on this device.' : 'For teachers and researchers. The key stays in this browser only: it is not exported, backed up or shown again. Usage is billed to the account the key belongs to.')),
     h('div.row-wrap', keyInput, saveKey, removeKey, test), status));
-  rows.push(h('div.set-row.set-row--col', h('div.callout.callout--warn', md('**Privacy:** when the AI tutor is on, the task, the current answer of the learner and any explanation they write are sent to Anthropic to write the help. Names are never sent. Tell learners (and parents) before switching it on, and check that your ethics approval covers it in a study.', 'small'))));
+  rows.push(h('div.set-row.set-row--col', h('div.callout.callout--warn', md('**Privacy:** when the AI tutor is on, the task, the current answer of the learner and any explanation they write are sent to Anthropic to write the help. If the learner asks for a coach note, a few totals about their learning (for example how many ideas they remember, days learned, lessons per week) are sent too, with no name, code or answers. Names are never sent. Tell learners (and parents) before switching it on, and check that your ethics approval covers it in a study.', 'small'))));
   return h('section.set-group', h('h2', 'AI tutor (optional)'), rows);
 }
 

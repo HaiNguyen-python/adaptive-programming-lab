@@ -54,6 +54,9 @@ export function newState(profile) {
     daily: { last: null, streak: 0, best: 0, total: 0 }, // daily challenge (js/engine/habits.js)
     mistakes: [],            // mistake notebook: [{ itemId, lessonId, t, n }] (js/engine/habits.js)
     league: { on: false },   // weekly league: joined on this device (js/leagues.js); the ranking itself is on the server
+    model: null,             // personal memory model, learned on this device (js/engine/forecast.js)
+    coach: { dismissed: {} }, // coach cards the learner closed: id -> time (js/engine/coach.js)
+    quests: null,            // this week's goals (js/engine/quests.js); not used in studies
   };
 }
 
@@ -76,6 +79,9 @@ export function repairState(state) {
   out.daily = { ...fresh.daily, ...obj(out.daily) };
   out.league = { ...fresh.league, ...obj(out.league) };
   out.freeze = { ...fresh.freeze, ...obj(out.freeze) };
+  out.coach = { ...fresh.coach, ...obj(out.coach) };
+  out.coach.dismissed = obj(out.coach.dismissed);
+  if (out.quests !== null && (typeof out.quests !== 'object' || !Array.isArray(out.quests.items))) out.quests = null;
   if (!Array.isArray(out.freeze.used)) out.freeze.used = [];
   for (const k of ['have', 'earnedAt']) if (!Number.isFinite(out.freeze[k])) out.freeze[k] = 0;
   for (const k of ['streak', 'best', 'total']) if (!Number.isFinite(out.daily[k])) out.daily[k] = 0;

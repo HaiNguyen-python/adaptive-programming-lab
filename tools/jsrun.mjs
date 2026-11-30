@@ -41,6 +41,8 @@ export function runJs(code, { checks = [], trace = null } = {}) {
   };
   const sandbox = {
     console: { log, info: log, warn: log, error: log, debug: log },
+    // The browser runs lessons in a Web Worker, where these standard globals exist; the checker gives them too.
+    URL, URLSearchParams, TextEncoder, TextDecoder, structuredClone, atob, btoa,
     __fmt: inspect,
     __t: (line, get) => steps.push({ line, vars: get(), out: text() }),
   };
@@ -51,7 +53,9 @@ export function runJs(code, { checks = [], trace = null } = {}) {
   const source = `"use strict";${body}\n;var __results = [${checkSrc}];`;
   const res = { out: '', err: null, msg: '', steps: trace ? steps : null, results: [], mismatches };
   try {
-    vm.runInNewContext(source, sandbox, { timeout: 2000 });
+    // microtaskMode: promise callbacks (await, .then) run right after the code, as in the browser worker, which
+    // posts its result one tick later. Real waiting (timers, network) is not supported there either.
+    vm.runInNewContext(source, sandbox, { timeout: 2000, microtaskMode: 'afterEvaluate' });
     res.results = Array.from(sandbox.__results || []);
   } catch (e) {
     res.err = e && e.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT' ? 'Timeout' : (e && e.name) || 'Error';

@@ -6,6 +6,7 @@
  */
 import { dayKey, daysLater } from './mastery.js';
 import { calibration, allChecks } from './calibration.js';
+import { allPaths, finishedAnyPath } from '../paths.js';
 
 export const XP = {
   firstTry: 10,
@@ -129,6 +130,7 @@ export const BADGES = [
   { id: 'fifty', name: 'Fifty lessons', how: 'Finish 50 lessons.', icon: 'award' },
   { id: 'level-10', name: 'Level 10', how: 'Reach level 10.', icon: 'bolt' },
   { id: 'climber', name: 'Climber', how: 'Move up a league.', icon: 'trophy' },
+  { id: 'path-walker', name: 'Path walker', how: 'Finish every course on a learning path.', icon: 'trophy' },
   { id: 'goal-getter', name: 'Goal getter', how: 'Finish all three weekly goals in one week.', icon: 'award' },
   { id: 'steady-climber', name: 'Steady climber', how: 'Finish all weekly goals in 4 different weeks.', icon: 'trophy' },
 ];
@@ -170,6 +172,7 @@ export function checkBadges(state, now, catalog = []) {
     fifty: lessonsDone >= 50,
     'level-10': levelInfo(state.xp).level >= 10,
     climber: !!(state.league && state.league.promoted),
+    'path-walker': finishedAnyPath(allPaths(catalog, (co) => { const d = co.lessons.filter((l) => done(l.id)).length; return { done: d, total: co.lessons.length, ratio: co.lessons.length ? d / co.lessons.length : 0 }; })),
     'goal-getter': (c.questWeeks || 0) >= 1,
     'steady-climber': (c.questWeeks || 0) >= 4,
   };

@@ -1,7 +1,7 @@
 {
   "name": "Adaptive Programming Lab",
   "short_name": "Adaptive Lab",
-  "description": "Learn to code in short lessons that adapt to you: 14 courses from Python to Rust, plus AI Foundations.",
+  "description": "Learn to code in short lessons that adapt to you: 15 courses from Python to Rust, plus AI Foundations.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0b0e1a",

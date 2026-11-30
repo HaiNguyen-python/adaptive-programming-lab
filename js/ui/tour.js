@@ -11,7 +11,7 @@ import { access } from '../billing.js';
 function steps() {
   const free = access() === 'free';
   return [
-    { sel: '.course-btn', title: 'Choose what to learn', text: 'Switch between the 14 courses here. Your progress in each course is kept.' },
+    { sel: '.course-btn', title: 'Choose what to learn', text: 'Switch between the 15 courses here. Your progress in each course is kept.' },
     { sel: '.next .btn--primary, .next .btn', title: 'Start here', text: 'Your next lesson is always here. Lessons are short: about 5 minutes.' },
     { sel: '.map .unit', title: 'Your course map', text: free ? 'Each circle is a lesson. The first unit of every course is free; later units are part of Pro.' : 'Each circle is a lesson. Finished lessons show how well you remember them.' },
     { sel: 'a.rail-link[href="#/review"]', title: 'Memory checks', text: 'A day and a week after a lesson, a short check from memory makes the learning last. The number shows how many are ready.' },

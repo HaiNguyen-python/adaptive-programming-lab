@@ -1194,7 +1194,7 @@ body:has(.player) .tutor-fab, body:has(.player) .tutor-panel, body:has(.qf) .tut
 :root {
   --mint: #3ddc97; --mint-deep: #1fa66d; --mint-ink: #04140c;
   --violet: #8b7bff; --gold: #ffb547;
-  --lang-python: #4f8cff; --lang-js: #f7d046; --lang-sql: #2ee6b6; --lang-web: #ff5c8a; --lang-java: #ff8a3d; --lang-c: #9b8cff; --lang-ai: #a3e635; --lang-ts: #4a8fe0; --lang-react: #61dafb; --lang-swift: #f05138; --lang-go: #00add8; --lang-rust: #dea584; --lang-kotlin: #c757bc; --lang-csharp: #b58cf0;
+  --lang-python: #4f8cff; --lang-js: #f7d046; --lang-sql: #2ee6b6; --lang-web: #ff5c8a; --lang-java: #ff8a3d; --lang-c: #9b8cff; --lang-ai: #a3e635; --lang-ts: #4a8fe0; --lang-react: #61dafb; --lang-swift: #f05138; --lang-go: #00add8; --lang-rust: #dea584; --lang-kotlin: #c757bc; --lang-csharp: #b58cf0; --lang-fullstack: #7c83ff;
   --r-m: 12px; --r-l: 16px; --r-xl: 22px;
 }
 
@@ -1232,6 +1232,7 @@ body:has(.player) .tutor-fab, body:has(.player) .tutor-panel, body:has(.qf) .tut
 [data-accent="ts"] { --accent: var(--lang-ts); --accent-ink: #0b0e1a; --accent-text: #1d5fa8; }
 [data-accent="react"] { --accent: var(--lang-react); --accent-ink: #0b0e1a; --accent-text: #0b6e88; }
 [data-accent="swift"] { --accent: var(--lang-swift); --accent-ink: #0b0e1a; --accent-text: #b9361f; }
+[data-accent="fullstack"] { --accent: var(--lang-fullstack); --accent-ink: #0b0e1a; --accent-text: #4347c9; }
 [data-accent="go"] { --accent: var(--lang-go); --accent-ink: #0b0e1a; --accent-text: #00718f; }
 [data-accent="rust"] { --accent: var(--lang-rust); --accent-ink: #0b0e1a; --accent-text: #8a5a2b; }
 [data-accent="kotlin"] { --accent: var(--lang-kotlin); --accent-ink: #0b0e1a; --accent-text: #97328d; }
@@ -1246,6 +1247,7 @@ body:has(.player) .tutor-fab, body:has(.player) .tutor-panel, body:has(.qf) .tut
 [data-theme="night"] [data-accent="ts"] { --accent: var(--lang-ts); --accent-ink: #0b0e1a; --accent-text: #9cc4f5; }
 [data-theme="night"] [data-accent="react"] { --accent: var(--lang-react); --accent-ink: #0b0e1a; --accent-text: #8fe6fc; }
 [data-theme="night"] [data-accent="swift"] { --accent: var(--lang-swift); --accent-ink: #0b0e1a; --accent-text: #ff9b85; }
+[data-theme="night"] [data-accent="fullstack"] { --accent: var(--lang-fullstack); --accent-ink: #0b0e1a; --accent-text: #b3b8ff; }
 [data-theme="night"] [data-accent="go"] { --accent: var(--lang-go); --accent-ink: #0b0e1a; --accent-text: #6fdcf5; }
 [data-theme="night"] [data-accent="rust"] { --accent: var(--lang-rust); --accent-ink: #0b0e1a; --accent-text: #f0c9a8; }
 [data-theme="night"] [data-accent="kotlin"] { --accent: var(--lang-kotlin); --accent-ink: #0b0e1a; --accent-text: #eaa0e2; }
@@ -1659,3 +1661,23 @@ details.sheet-entry[open] > summary { margin-bottom: 8px; }
   .fade-list li { flex-wrap: wrap; row-gap: 2px; }
   .fade-list li .grow { flex: 1 1 100%; font-weight: 560; }
 }
+
+/* ===== learning paths and the course picker tabs ===== */
+.picker-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-2); width: fit-content; }
+.picker-tab { padding: 8px 14px; border-radius: 9px; font-weight: 600; font-size: .9rem; color: var(--text-2); background: transparent; min-height: 40px; }
+.picker-tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / .18); }
+.paths { display: grid; gap: 12px; }
+.path-card { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-l); background: var(--surface); }
+.path-card h3 { font-size: 1.05rem; }
+.path-card.is-done { border-color: var(--ok-text); }
+.path-ic { width: 40px; height: 40px; flex: none; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); color: var(--text); }
+.path-ic svg { width: 22px; height: 22px; }
+.path-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.path-step { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--text); text-align: left; min-height: 44px; }
+.path-steps li.is-current .path-step { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.path-steps li.is-done .path-step { border-color: var(--ok-text); }
+.path-step .glyph { min-width: 30px; height: 30px; font-size: .78rem; }
+.path-step-name { display: grid; line-height: 1.2; }
+.path-step-name b { font-size: .9rem; }
+.path-arrow { display: inline-grid; color: var(--text-3); }
+.path-arrow svg { width: 14px; height: 14px; }

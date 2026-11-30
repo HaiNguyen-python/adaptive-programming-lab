@@ -10,7 +10,7 @@ import { openSheet, toast } from './common.js';
 import { emitChange, log } from '../app.js';
 import * as catalog from '../catalog.js';
 
-const FREE = ['The first unit of all 14 courses', 'The code playground', 'Memory checks and your progress charts', 'Save your progress in the cloud'];
+const FREE = ['The first unit of all 15 courses', 'The code playground', 'Memory checks and your progress charts', 'Save your progress in the cloud'];
 const PRO = () => [`Every unit of every course: ${catalog.courses().reduce((n, c) => n + c.lessons.length, 0)} lessons`, 'Nova, your personal AI tutor', 'Certificates when you finish a course'];
 
 /** Start the checkout, signing in first if needed. */
@@ -79,7 +79,7 @@ export function proPage(root) {
     h('div.pro-hero',
       h('span.pro-badge', 'PRO'),
       h('h1', 'Learn every language, with a tutor at your side'),
-      md(`Try every unit of all 14 courses and Nova, your AI tutor, free for **${PLANS.trialDays} days**. Cancel any time before the trial ends and you pay nothing.`)),
+      md(`Try every unit of all 15 courses and Nova, your AI tutor, free for **${PLANS.trialDays} days**. Cancel any time before the trial ends and you pay nothing.`)),
     h('div.plan-grid', planCard('year', { best: true }), planCard('month')),
     md('Prices include VAT. Payments are handled securely by **Paddle**, our reseller, which also sends your receipts. You can cancel any time in Settings; Pro stays open until the end of the period you paid for.', 'small.muted'),
     h('div.compare',
@@ -105,7 +105,7 @@ export function proSheet({ title = 'This is part of Pro', text } = {}) {
   const sheet = openSheet({
     title,
     body: h('div.stack',
-      md(text || `The first unit of every course is free. Pro opens **all units of all 14 courses** and **Nova, your AI tutor**. Try it free for ${PLANS.trialDays} days.`),
+      md(text || `The first unit of every course is free. Pro opens **all units of all 15 courses** and **Nova, your AI tutor**. Try it free for ${PLANS.trialDays} days.`),
       h('div.plan-mini',
         h('button.plan-mini-btn.is-best', { type: 'button', onclick: () => buy('year', status) }, h('b', PLANS.year.price), h('span', ' / year'), h('small', 'Save 50%')),
         h('button.plan-mini-btn', { type: 'button', onclick: () => buy('month', status) }, h('b', PLANS.month.price), h('span', ' / month'))),

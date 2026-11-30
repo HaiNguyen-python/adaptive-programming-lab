@@ -129,4 +129,13 @@ export const COURSES = [
     tagline: 'Used for Windows apps, websites and games.',
     load: () => import('./csharp/index.js'),
   },
+  {
+    id: 'fullstack',
+    title: 'Full-Stack Web',
+    lang: 'javascript',
+    glyph: 'FS',
+    accent: 'fullstack',
+    tagline: 'Build both sides of a web app: pages, APIs, data and security.',
+    load: () => import('./fullstack/index.js'),
+  },
 ];

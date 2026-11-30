@@ -6,7 +6,7 @@
 import { h, md, plural } from '../lib/dom.js';
 import { iconSvg } from '../lib/icons.js';
 import { store, save } from '../store.js';
-import { now, log } from '../app.js';
+import { now, log, emitChange } from '../app.js';
 import * as catalog from '../catalog.js';
 import { dayKey } from '../engine/mastery.js';
 import { startPractice } from '../engine/tutor.js';
@@ -43,8 +43,9 @@ async function practice(ids, max) {
   return true;
 }
 
-export async function runCoachAction(kind, ins) {
+export async function runCoachAction(kind, ins, action = {}) {
   log('coach_action', { kind });
+  if (kind === 'course' && action.courseId) { store.state.course = action.courseId; save(); emitChange(); location.hash = '#/learn'; return; }
   if (kind === 'learn') { location.hash = '#/learn'; return; }
   if (kind === 'settings') { location.hash = '#/settings'; return; }
   const all = catalog.allLessonIds();
@@ -63,7 +64,7 @@ function cardEl(card, ins, { onGone }) {
   const el = h(`div.notice.notice--coach.tone-${card.tone}`, { 'data-card': card.id },
     h('span.notice-ic', { html: iconSvg(card.icon) }),
     h('div.grow', h('h2.notice-title', card.title), h('p', card.text)),
-    card.action ? h('button.btn.btn--sm', { type: 'button', onclick: () => runCoachAction(card.action.kind, ins) }, card.action.label) : null,
+    card.action ? h('button.btn.btn--sm', { type: 'button', onclick: () => runCoachAction(card.action.kind, ins, card.action) }, card.action.label) : null,
     h('button.btn.btn--quiet.btn--sm.coach-x', { type: 'button', 'aria-label': `Hide: ${card.title}`, title: 'Hide for a few days', html: iconSvg('x'), onclick: () => {
       dismissCard(store.state, card.id, now());
       save();
@@ -192,7 +193,7 @@ function noteCard(ins) {
   const state = store.state;
   const box = h('div.card.stack.span-2.coach-card', h('div.row', h('span.notice-ic', { html: iconSvg('spark') }), h('h2.h3.grow', 'Your coach')));
   const cards = coachCards(ins, state, now(), { max: 4 });
-  if (cards.length) box.append(h('ul.coach-list', cards.map((c) => h('li', h('b', c.title), h('p.small', c.text), c.action ? h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => runCoachAction(c.action.kind, ins) }, c.action.label) : null))));
+  if (cards.length) box.append(h('ul.coach-list', cards.map((c) => h('li', h('b', c.title), h('p.small', c.text), c.action ? h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => runCoachAction(c.action.kind, ins, c.action) }, c.action.label) : null))));
   else box.append(h('p.small.muted', 'Nothing to change right now. Keep doing what you are doing.'));
   const out = h('div.coach-note', { 'aria-live': 'polite' });
   const show = (n) => out.replaceChildren(h('p', n.summary), n.tryNext ? h('p', h('b', 'Try next: '), n.tryNext) : null, h('p.tiny.muted', 'Written by Claude from your numbers only. No name, code or answers are sent.'));

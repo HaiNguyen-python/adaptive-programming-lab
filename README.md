@@ -94,8 +94,8 @@ text learners wrote when explaining hints.
 
 ## Content and its accuracy
 
-410 lessons in 106 units across 14 courses, each course ending in a capstone project (see
-`docs/SYLLABUS.md`). Every course has a cheat sheet and glossary built from the finished lessons
+445 lessons in 115 units across 15 courses, each course ending in a capstone project (see
+`docs/SYLLABUS.md`; the Full-Stack Web course is specified in `docs/FULLSTACK_BRIEF.md`). Learning paths (Web developer, Data and AI, Systems and speed, Apps and games) suggest an order through the courses (`js/paths.js`). Every course has a cheat sheet and glossary built from the finished lessons
 (`#/sheet`), teachers can run a class (`#/class`), and streak freezes, a weekly goal and calendar
 reminders help learners keep a habit. Learners can also solve a daily challenge, redo missed questions
 in a mistake notebook, collect badges, climb opt-in weekly leagues (`#/league`, nickname only, off in

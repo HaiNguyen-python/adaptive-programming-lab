@@ -19,6 +19,7 @@ import { openPlayer } from './player.js';
 import { teachView } from './items.js';
 import { sharePanel } from './certificate.js';
 import { coachNotice, goalsCard } from './coach-ui.js';
+import { pathsView } from './paths-ui.js';
 import { warmUp } from '../run/runners.js';
 import { testStatus, startUnitTest, skipPreTest, dueDelayedTests } from '../engine/unit-tests.js';
 
@@ -216,19 +217,31 @@ export function courseIntro(course) {
 
 export function coursePicker() {
   const state = store.state;
-  const sheet = openSheet({
-    title: 'Choose a course',
-    body: h('div.course-grid', catalog.courses().map((c) => {
+  let sheet;
+  const choose = (c) => {
+    const p = courseProgress(state, c);
+    const first = p.done === 0 && !state.placement[c.id];
+    state.course = c.id;
+    save();
+    sheet.close();
+    emitChange();
+    if (first) courseIntro(c);
+  };
+  const list = h('div.course-grid', catalog.courses().map((c) => {
       const p = courseProgress(state, c);
-      return h(`button.course-row${c.id === state.course ? '.is-on' : ''}`, { type: 'button', 'data-accent': c.accent, onclick: () => {
-        const first = p.done === 0 && !state.placement[c.id];
-        state.course = c.id;
-        save();
-        sheet.close();
-        emitChange();
-        if (first) courseIntro(c);
-      } }, h('span.glyph.glyph--lg', c.glyph), h('div.grow', h('b', c.title), h('span', c.tagline), h('div', { style: { marginTop: '8px' } }, bar(p.ratio, 'bar--thin'))), h('span.small.muted', `${p.done}/${p.total}`));
-    })),
+      return h(`button.course-row${c.id === state.course ? '.is-on' : ''}`, { type: 'button', 'data-accent': c.accent, onclick: () => choose(c) }, h('span.glyph.glyph--lg', c.glyph), h('div.grow', h('b', c.title), h('span', c.tagline), h('div', { style: { marginTop: '8px' } }, bar(p.ratio, 'bar--thin'))), h('span.small.muted', `${p.done}/${p.total}`));
+    }));
+  const paths = pathsView({ onPick: (id) => { const c = catalog.getCourse(id); if (c) choose(c); } });
+  paths.hidden = true;
+  const tab = (label, on) => h('button.picker-tab', { type: 'button', role: 'tab', 'aria-selected': String(on), onclick: (e) => {
+    const showPaths = label === 'Learning paths';
+    list.hidden = showPaths;
+    paths.hidden = !showPaths;
+    for (const b of e.currentTarget.parentNode.children) b.setAttribute('aria-selected', String(b === e.currentTarget));
+  } }, label);
+  sheet = openSheet({
+    title: 'Choose a course',
+    body: h('div.stack', h('div.picker-tabs', { role: 'tablist', 'aria-label': 'Courses or learning paths' }, tab('All courses', true), tab('Learning paths', false)), list, paths),
   });
 }
 

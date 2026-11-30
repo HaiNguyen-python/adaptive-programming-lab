@@ -18,6 +18,12 @@ export function coachCards(ins, state, now, { max = 3 } = {}) {
   const hour = new Date(now).getHours();
   const lessonsDone = Object.values(state.lessons || {}).filter((l) => l && l.done).length;
 
+  if (ins.nextCourse && ins.course) {
+    const n = ins.nextCourse;
+    add({ id: `next-course-${n.id}`, priority: 95, tone: 'cheer', icon: 'trophy', title: `You finished ${ins.course.title}`,
+      text: `Next on the ${n.path} path: ${n.title}. Start when you are ready. Your memory checks for ${ins.course.title} keep coming, so nothing is lost.`,
+      action: { label: `Start ${n.title}`, kind: 'course', courseId: n.id } });
+  }
   const away = ins.learned >= 1 && a.daysSince !== null && a.daysSince >= 3;
   if (away) {
     add({ id: 'comeback', priority: 100, tone: 'warm', icon: 'play', title: 'Welcome back',

@@ -36,8 +36,8 @@ const ROLE = {
   retry: { tag: 'Solo check', title: 'One more on this idea' },
   extra: { tag: 'Practice', title: 'Quick practice' },
   practice: { tag: 'Question', title: 'Next question' },
-  daily: { tag: 'Daily challenge', title: '' },
-  notebook: { tag: 'Mistake notebook', title: '' },
+  daily: { tag: 'Daily challenge', title: 'Daily challenge' },
+  notebook: { tag: 'Mistake notebook', title: 'From your notebook' },
   placement: { tag: 'Placement check', title: '' },
   'test-pre': { tag: 'Starting check', title: 'What do you know already?' },
   'test-post': { tag: 'Unit test', title: 'Show what you learned' },
@@ -662,7 +662,7 @@ export function openPlayer({ session, course, onClose }) {
       box.append(
         nova(ok ? 'cheer' : 'oops', state.profile.color),
         h('h1', ok ? 'Daily challenge solved!' : 'Not this time'),
-        h('p.muted', ok ? (run > 1 ? `${run} days in a row. Come back tomorrow for a new one.` : 'Come back tomorrow for a new one.') : 'You can try again: open the daily challenge from the Learn screen.'),
+        h('p.muted', ok ? (run > 1 ? `${run} days in a row. Come back tomorrow for a new one.` : 'Come back tomorrow for a new one.') : 'A new question is ready tomorrow.'),
         h('div.tiles', tile(`+${s.xp}`, 'XP earned', 'tile--xp'), tile(String(run), run === 1 ? 'day in a row' : 'days in a row'), tile(String(dailyState(state).best || 0), 'best run')));
     } else if (session.type === 'notebook') {
       const cleared = session.results.filter((r) => r.cleared).length;
@@ -701,7 +701,7 @@ export function openPlayer({ session, course, onClose }) {
     box.append(...badgeRows(out.badges || []));
     stage.replaceChildren(box);
     setBar({ main: primary(session.type === 'placement' ? 'Start learning' : 'Continue', done) });
-    if (session.type !== 'placement' && (s.checks.right > 0 || session.type === 'lesson')) { play('done'); confetti(); }
+    if (session.type !== 'placement' && (s.checks.right > 0 || session.type === 'lesson' || out.daily)) { play('done'); confetti(); }
     if (mainBtn) mainBtn.focus({ preventScroll: true });
   }
 

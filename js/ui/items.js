@@ -178,7 +178,8 @@ function mcqView(item, { rng, onChange }) {
 
 /** Feedback for a common wrong "what does it print?" answer, or null. Used for picked and typed answers. */
 export function predictWhy(item, text) {
-  if (item.lang === 'sql' || item.lang === 'react') return null;
+  if (item.lang === 'react') return null;
+  const sql = item.lang === 'sql';
   const t = normOut(text);
   const ans = normOut(item.answer);
   if (!t || t === ans) return null;
@@ -188,10 +189,10 @@ export function predictWhy(item, text) {
   const squash = (s) => s.replace(/\s+/g, '');
   const bare = (s) => squash(s).replace(/["'`]/g, '');
   const code = bare(Array.isArray(item.code) ? item.code.join('\n') : String(item.code || ''));
-  if (t.length > 3 && /[(=]/.test(t) && code.includes(bare(t))) return 'That is the code itself. The screen shows the result of running it, not the instruction.';
+  if (!sql && t.length > 3 && /[(=]/.test(t) && code.includes(bare(t))) return 'That is the code itself. The screen shows the result of running it, not the instruction.';
   if (squash(t).toLowerCase() === squash(ans).toLowerCase()) return 'Very close. Check capital letters, spaces and punctuation.';
   const n = lines(ans).length;
-  if (lines(t).length !== n) return `Count the lines: this code prints ${n === 1 ? 'one line' : `${n} lines`}.`;
+  if (!sql && lines(t).length !== n) return `Count the lines: this code prints ${n === 1 ? 'one line' : `${n} lines`}.`;
   return null;
 }
 

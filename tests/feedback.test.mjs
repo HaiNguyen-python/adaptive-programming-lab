@@ -26,9 +26,10 @@ test('wrong number of lines', () => {
   assert.match(predictWhy(item, 'Snow'), /2 lines/);
 });
 
-test('right answers, unrelated answers, SQL and React get no extra message', () => {
+test('right answers, unrelated answers and React get no extra message; SQL gets the quotes hint only', () => {
   assert.equal(predictWhy(item, 'Snow\nRain'), null);
   assert.equal(predictWhy(item, 'Hail\nSleet'), null);
-  assert.equal(predictWhy({ ...item, lang: 'sql' }, '"Snow"\n"Rain"'), null);
+  assert.match(predictWhy({ ...item, lang: 'sql' }, '"Snow"\n"Rain"'), /without the quotes/);
+  assert.equal(predictWhy({ ...item, lang: 'sql' }, 'Snow'), null);
   assert.equal(predictWhy({ ...item, lang: 'react' }, '"Snow"\n"Rain"'), null);
 });

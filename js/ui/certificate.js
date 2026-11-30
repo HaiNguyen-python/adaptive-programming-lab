@@ -81,6 +81,7 @@ export async function verifyPage(root) {
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     c = await res.json();
+    if (Array.isArray(c)) c = c[0] || null;
   } catch (e) {
     status.replaceWith(h('div.callout.callout--warn', `The certificate could not be checked just now (${e.message}). Try again later.`));
     return;

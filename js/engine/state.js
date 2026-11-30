@@ -72,9 +72,13 @@ export function repairState(state) {
   if (!Array.isArray(out.decisions)) out.decisions = [];
   if (!Array.isArray(out.recentItems)) out.recentItems = [];
   if (!Array.isArray(out.mistakes)) out.mistakes = [];
-  if (!out.daily || typeof out.daily !== 'object') out.daily = { last: null, streak: 0, best: 0, total: 0 };
-  if (!out.league || typeof out.league !== 'object') out.league = { on: false };
-  if (!out.freeze || typeof out.freeze !== 'object' || !Array.isArray(out.freeze.used)) out.freeze = { have: 0, used: [], earnedAt: 0 };
+  const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+  out.daily = { ...fresh.daily, ...obj(out.daily) };
+  out.league = { ...fresh.league, ...obj(out.league) };
+  out.freeze = { ...fresh.freeze, ...obj(out.freeze) };
+  if (!Array.isArray(out.freeze.used)) out.freeze.used = [];
+  for (const k of ['have', 'earnedAt']) if (!Number.isFinite(out.freeze[k])) out.freeze[k] = 0;
+  for (const k of ['streak', 'best', 'total']) if (!Number.isFinite(out.daily[k])) out.daily[k] = 0;
   // Version 2 made the bright day theme the default: learners still on the old default move to it once.
   if ((state.v || 1) < 2 && out.settings.theme === 'auto') out.settings.theme = 'day';
   // Version 3 (the studio design) made the dark theme the default: learners move to it once; they can switch back.

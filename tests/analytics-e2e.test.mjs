@@ -335,7 +335,7 @@ test('daily streak across days: same day once, a skipped day keeps the run until
   assert.equal(d1.outcome.daily, true);
   assert.equal(snap.dailyStreakDay2, 2);
   assert.equal(snap.dailyStreakDay3Before, 0);
-  assert.deepEqual(A.state.daily, { last: dayKey(T(3)), streak: 1, best: 2, total: 3 });
+  assert.deepEqual(A.state.daily, { last: dayKey(T(3)), streak: 1, best: 2, total: 3, tried: dayKey(T(3)) });
   assert.equal(dailyDoneToday(A.state, T(3, 23)), true);
   assert.equal(dailyStreak(A.state, T(4, 12)), 1);
   assert.equal(dailyStreak(A.state, T(5, 0, 1)), 0);

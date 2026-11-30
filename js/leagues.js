@@ -30,8 +30,8 @@ export function weekStart(now) {
 
 /** XP earned in the league week (local days from the week's Monday). */
 export function weeklyXp(state, now) {
-  const from = weekStart(now);
   const today = dayKey(now);
+  const from = [dayKey(Date.parse(`${weekStart(now)}T00:00:00Z`)), today].sort()[0];
   let xp = 0;
   for (const [k, v] of Object.entries(state.days || {})) if (k >= from && k <= today) xp += v || 0;
   return xp;

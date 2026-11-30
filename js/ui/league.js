@@ -7,10 +7,12 @@ import { account, onAccountChange } from '../account.js';
 import { LEAGUES, zones, syncLeague, joinLeague, leaveLeague, weeklyXp, leagueAvailable } from '../leagues.js';
 import { signInSheet } from './account-ui.js';
 import { confirmSheet, toast } from './common.js';
+import { NOVA_COLORS } from '../lib/art.js';
 import { checkBadges } from '../engine/rewards.js';
 import * as catalog from '../catalog.js';
 
 const NAME_RE = /^[\p{L}\p{N} _.-]{2,20}$/u;
+let offAccount = null;
 
 function shield(lg, size = 56) {
   const L = LEAGUES[lg] || LEAGUES[0];
@@ -47,7 +49,7 @@ function joinCard(root, state) {
     if (!agree.checked) { msg.textContent = 'Tick the box to show your nickname to others.'; return; }
     btn.disabled = true;
     try {
-      await joinLeague(state, name, state.profile.color || '#e8643c');
+      await joinLeague(state, name, (NOVA_COLORS[state.profile.color] || NOVA_COLORS.ember).edge);
       save();
       toast('You joined the league. Good luck this week!', 'trophy');
       leaguePage(root);
@@ -76,8 +78,9 @@ export async function leaguePage(root) {
   if (!account()) {
     wrap.append(h('div.card.stack', h('div.row', shield(2), h('div.grow', h('h2.h3', 'Climb the weekly leagues'),
       md('Compete with learners at your level, one week at a time. Leagues need a free account, so your rank follows you on every device.', 'small'))),
-    h('div', h('button.btn.btn--primary', { type: 'button', onclick: () => signInSheet({ mode: 'in', reason: 'Sign in to join the league.', onDone: () => leaguePage(root) }) }, 'Sign in or create an account'))));
-    const off = onAccountChange(() => { off(); leaguePage(root); });
+    h('div', h('button.btn.btn--primary', { type: 'button', onclick: () => signInSheet({ mode: 'in', reason: 'Sign in to join the league.' }) }, 'Sign in or create an account'))));
+    if (offAccount) offAccount();
+    offAccount = onAccountChange(() => { offAccount(); offAccount = null; if (wrap.isConnected) leaguePage(root); });
     return;
   }
   if (!state.league || !state.league.on) { wrap.append(joinCard(root, state)); return; }

@@ -7,7 +7,7 @@ import { now, log, emitChange } from '../app.js';
 import * as catalog from '../catalog.js';
 import { APP, PLANS } from '../config.js';
 import { startLesson, startReview, startPlacement, startDaily, startNotebook, lessonStatus, nextLesson, courseProgress, isDone } from '../engine/tutor.js';
-import { dailyPick, dailyStreak, dailyDoneToday, notebook, DAILY_XP } from '../engine/habits.js';
+import { dailyPick, dailyStreak, dailyDoneToday, dailyTriedToday, notebook, DAILY_XP } from '../engine/habits.js';
 import { needsPro, unitNeedsPro, proSheet } from './pro.js';
 import { startTour } from './tour.js';
 import { access } from '../billing.js';
@@ -18,6 +18,7 @@ import { openQuickFire, quickFirePool } from './quickfire.js';
 import { openPlayer } from './player.js';
 import { teachView } from './items.js';
 import { sharePanel } from './certificate.js';
+import { warmUp } from '../run/runners.js';
 import { testStatus, startUnitTest, skipPreTest, dueDelayedTests } from '../engine/unit-tests.js';
 
 export function currentCourse() {
@@ -389,6 +390,10 @@ function dailyRow(course) {
     return h('div.notice.notice--daily.is-done', h('span.notice-ic', { html: iconSvg('check') }),
       h('div.grow', h('h2.notice-title', 'Daily challenge solved'), h('p', run > 1 ? `${run} days in a row. A new one is ready tomorrow.` : 'A new one is ready tomorrow.')));
   }
+  if (dailyTriedToday(state, t)) {
+    return h('div.notice.notice--daily.is-done', h('span.notice-ic', { html: iconSvg('calendar') }),
+      h('div.grow', h('h2.notice-title', 'Daily challenge'), h('p', 'Not this time. A new question is ready tomorrow.')));
+  }
   if (!dailyPick(course, state, t, new Set(lockedLessonIds(state)))) return null;
   return noticeRow({
     icon: h('span.notice-ic', { html: iconSvg('calendar') }),
@@ -518,6 +523,9 @@ export function learnPage(root) {
         h('li', h('b', 'Keep it. '), 'Nova checks again the next day and one week later.')),
       h('a.side-link', { href: '#/method' }, 'Why it works: the research')))));
   root.append(page);
+  // Get this course's code runner ready in the background (Python, SQL, the TypeScript compiler for TypeScript
+  // and React), so the first live preview or code check in a lesson does not wait for a download.
+  setTimeout(() => { if (page.isConnected) warmUp(course.lang); }, 1500);
   // First visit after the welcome: a short guided tour (once; Help can start it again).
   if (!state.tour) setTimeout(() => { if (page.isConnected && !document.querySelector('.sheet, .player, .welcome')) startTour(); }, 900);
   return { scrollTo: null };

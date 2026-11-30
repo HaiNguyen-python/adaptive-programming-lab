@@ -130,6 +130,25 @@ export async function signInWithProvider(provider) {
  * or null when there was nothing to finish.
  */
 export async function finishProviderSignIn() {
+  // Back from the email confirmation link: Supabase puts the session (or an error) in the #hash.
+  const frag = location.hash.replace(/^#\/?/, '');
+  if (/(^|&)(access_token|error_description)=/.test(frag)) {
+    const p = new URLSearchParams(frag);
+    history.replaceState(null, '', `${location.pathname}${location.search}#/learn`);
+    const bad = p.get('error_description') || p.get('error');
+    if (bad) return { error: /expired|invalid|not found/i.test(bad) ? 'This email link has expired or was already used. Sign in with your email and password.' : 'The email link did not work. Sign in with your email and password.' };
+    try {
+      const token = p.get('access_token');
+      const res = await fetch(`${RESEARCH_DB.url}/auth/v1/user`, { headers: { apikey: RESEARCH_DB.key, Authorization: `Bearer ${token}` } });
+      if (!res.ok) throw new Error('user');
+      const user = await res.json();
+      keep(fromAuth({ access_token: token, refresh_token: p.get('refresh_token'), expires_in: Number(p.get('expires_in')) || 3600, user }));
+      changed();
+      return { provider: 'email' };
+    } catch {
+      return { error: 'The email link did not work. Sign in with your email and password.' };
+    }
+  }
   const q = new URLSearchParams(location.search);
   const code = q.get('code');
   const failed = q.get('error_description') || q.get('error');

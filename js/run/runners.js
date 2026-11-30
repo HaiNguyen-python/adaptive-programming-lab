@@ -244,7 +244,7 @@ export function sameStyle(actual, expected) {
   if (!an.length || an.length !== bn.length || a.replace(num, '#') !== b.replace(num, '#')) return false;
   // Scaled screens round borders down to whole device pixels (3px shows as 2.4px at 125%), so allow up to one device pixel.
   const dpr = (typeof globalThis !== 'undefined' && globalThis.devicePixelRatio) || 1;
-  const tol = Math.min(0.99, Math.max(0.5, 1 / dpr));
+  const tol = dpr === 1 ? 0.5 : Math.min(0.99, Math.max(0.5, 1 / dpr));
   return an.every((x, i) => Math.abs(parseFloat(x) - parseFloat(bn[i])) <= tol);
 }
 

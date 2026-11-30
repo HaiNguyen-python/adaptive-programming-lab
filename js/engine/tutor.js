@@ -23,7 +23,7 @@
 import { isItem, isBuildItem } from './content.js';
 import {
   getConcept, updateMastery, guessProb, markLearned, applyMemoryCheck, pickPoolItem,
-  dueConcepts, strength, daysLater, daysBetween, startOfDay, checkGapDays, isDue,
+  dueConcepts, strength, daysLater, daysBetween, startOfDay, checkGapDays, isDue, dayKey,
 } from './mastery.js';
 import { priorKnowledge, contextKey, availableArms, chooseHelp, updateBandit, HELP_COST } from './help-policy.js';
 import { XP, addXp, checkBadges } from './rewards.js';
@@ -272,7 +272,7 @@ export function recordItem({ session, state, outcome, now, log }) {
   } else if (res.skipped && !res.correct) res.xp = 0;
   else if (res.walkthrough) res.xp = XP.walkthrough;
   else if (helps.length) res.xp = XP.helped;
-  else res.xp = res.firstTry ? XP.firstTry : XP.retry;
+  else res.xp = res.firstTry ? XP.firstTry : res.correct ? XP.retry : XP.checkTried; // a miss still earns a little, for trying
 
   if (!entry.solo && isBuildItem(item)) {
     state.recentItems.push({ t: now, helps: helps.length });
@@ -330,6 +330,7 @@ function finish({ session, state, now, catalog, log }) {
     session.xp += out.lessonXp;
   }
   if (session.type === 'test') out.test = saveTestResult(state, session, now);
+  if (session.type === 'daily' && session.results.length) state.daily = { ...(state.daily || {}), tried: dayKey(now) };
   if (session.type === 'daily' && session.results.some((r) => r.correct && !r.skipped) && markDaily(state, now)) {
     out.daily = true;
     addXp(state, DAILY_XP, now);

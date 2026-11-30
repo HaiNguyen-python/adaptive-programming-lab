@@ -48,6 +48,8 @@ export function dailyStreak(state, now) {
 }
 
 export const dailyDoneToday = (state, now) => dailyState(state).last === dayKey(now);
+/** Tried today but not solved (one attempt a day: after two misses the answer was shown). */
+export const dailyTriedToday = (state, now) => dailyState(state).tried === dayKey(now) && !dailyDoneToday(state, now);
 
 /** Mark today's challenge as solved. Returns true the first time today. */
 export function markDaily(state, now) {

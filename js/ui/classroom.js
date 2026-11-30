@@ -17,6 +17,8 @@ import { studentSummary, classCsv } from '../class-stats.js';
 import { signInSheet } from './account-ui.js';
 import { confirmSheet, toast } from './common.js';
 
+let offAccount = null;
+
 async function rpc(name, body) {
   return api(`rpc/${name}`, { method: 'POST', body });
 }
@@ -43,8 +45,9 @@ export async function classPage(root) {
   if (!a) {
     wrap.append(h('h1', 'Classroom'),
       md('Teachers: make a class, share its code, and follow each student\'s progress. Students: join your teacher\'s class with the code. Both need a free account.'),
-      h('button.btn.btn--primary', { type: 'button', onclick: () => signInSheet({ mode: 'in', reason: 'Sign in to use Classroom.', onDone: () => classPage(root) }) }, 'Sign in'));
-    const off = onAccountChange(() => { off(); classPage(root); });
+      h('button.btn.btn--primary', { type: 'button', onclick: () => signInSheet({ mode: 'in', reason: 'Sign in to use Classroom.' }) }, 'Sign in'));
+    if (offAccount) offAccount();
+    offAccount = onAccountChange(() => { offAccount(); offAccount = null; if (wrap.isConnected) classPage(root); });
     return;
   }
   wrap.append(h('h1', 'Classroom'), h('p.muted', 'Loading your classes…'));

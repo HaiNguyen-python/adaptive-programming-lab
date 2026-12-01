@@ -1723,3 +1723,40 @@ details.sheet-entry[open] > summary { margin-bottom: 8px; }
 
 /* A long message under the question scrolls inside its own box, so the question and the buttons stay in view. */
 .player-bar .feedback { max-height: 40vh; overflow-y: auto; overscroll-behavior: contain; }
+
+/* ------------------------------------------------------------------ studying now (js/ui/studying-now.js) */
+/* Below the lesson player and the welcome screen (z-index 20+), so it never covers a lesson in progress. */
+.sn-pill {
+  position: fixed; left: 14px; bottom: 16px; z-index: 19; max-width: calc(var(--rail-w) - 28px);
+  display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, #10b981 35%, transparent); background: var(--surface); color: var(--text);
+  font: inherit; font-size: .82rem; font-weight: 700; box-shadow: 0 8px 22px rgba(16, 20, 30, .16); cursor: pointer;
+}
+.sn-pill[hidden] { display: none; }
+.sn-pill > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sn-pill:focus-visible { outline: 2px solid #10b981; outline-offset: 2px; }
+.sn-dot { position: relative; width: 10px; height: 10px; flex: none; border-radius: 50%; background: #10b981; }
+@media (prefers-reduced-motion: no-preference) {
+  .sn-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #34d399; animation: sn-ping 1.6s cubic-bezier(0, 0, .2, 1) infinite; }
+}
+@keyframes sn-ping { 75%, 100% { transform: scale(2.2); opacity: 0; } }
+.sn-faces { display: flex; }
+.sn-faces .sn-initial + .sn-initial { margin-left: -8px; }
+.sn-initial { display: inline-grid; place-items: center; flex: none; border-radius: 50%; border: 2px solid var(--surface); color: #fff; font-weight: 700; line-height: 1; }
+.sn-panel {
+  position: fixed; left: 14px; bottom: 64px; z-index: 19; width: min(320px, calc(100vw - 28px));
+  background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 16px 40px rgba(16, 20, 30, .22); overflow: hidden;
+}
+.sn-head { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.sn-head p { margin: 4px 0 0; }
+.sn-list { list-style: none; margin: 0; padding: 6px 8px; max-height: 260px; overflow-y: auto; }
+.sn-list li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; }
+.sn-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.sn-more { margin: 0 16px 6px; }
+.sn-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); cursor: pointer; }
+.sn-switch > span { display: grid; gap: 2px; }
+.sn-switch input { width: 20px; height: 20px; accent-color: #10b981; }
+@media (max-width: 899px) {
+  .sn-pill { left: 10px; bottom: calc(76px + env(safe-area-inset-bottom)); max-width: calc(100vw - 100px); }
+  .sn-panel { left: 10px; bottom: calc(124px + env(safe-area-inset-bottom)); }
+}

@@ -17,6 +17,8 @@ import { readStudyParams, setPendingStudy } from './study.js';
 import { startSync } from './sync.js';
 import { startCloudSync, finishProviderSignIn, reconcile, ensureLearner, trySilentHaiEduTechSignIn } from './account.js';
 import { newPasswordSheet } from './ui/account-ui.js';
+import { startStudyingNow } from './presence.js';
+import { mountStudyingNow } from './ui/studying-now.js';
 import { setScreenContext } from './tutor-profile.js';
 import { mountTutor, syncTutor } from './ui/tutor-chat.js';
 import { startBilling, access, onAccessChange } from './billing.js';
@@ -185,6 +187,9 @@ async function boot() {
   onAppChange(render);
   startSync();
   startCloudSync();
+  // "Studying now": who else is learning on HaiEduTech right now (signed-in learners only).
+  startStudyingNow();
+  mountStudyingNow();
   startBilling();
   onAccessChange(() => render());
   mountTutor();

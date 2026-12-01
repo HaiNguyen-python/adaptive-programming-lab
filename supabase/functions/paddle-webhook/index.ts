@@ -1,12 +1,11 @@
-// Paddle webhook (Supabase Edge Function "paddle-webhook").
+// Paddle webhook (HaiEduTech Edge Function "codelab-paddle-webhook", for Adaptive Programming Lab).
 //
 // Paddle calls this address when a subscription starts, renews, changes or ends. The function checks Paddle's
-// signature (secret PADDLE_WEBHOOK_SECRET), then writes the subscription to public.subscriptions for the account
+// signature (secret PADDLE_WEBHOOK_SECRET), then writes the subscription to public.codelab_subscriptions for the account
 // named in the checkout's custom data ({ user_id }). Older events never overwrite newer ones, and a late event of an
 // older subscription (for example "canceled") never overwrites a newer running one.
-// Deploy: paste into the function "paddle-webhook" in the dashboard, Deploy, and switch "Verify JWT" OFF for this
-// function only (Paddle sends no Supabase token; the Paddle signature is the authentication).
-// The service-role key is used only to write public.subscriptions.
+// verify_jwt = false (supabase/config.toml): Paddle sends no Supabase token; the Paddle signature is the authentication.
+// The service-role key is used only to write public.codelab_subscriptions.
 // Set up: docs/SETUP.md, section "Subscriptions with Paddle".
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -113,18 +112,18 @@ Deno.serve(async (req: Request) => {
   // Read, decide, then write only if the row is still the one that was read (optimistic lock on event_time), so two
   // events arriving together cannot overwrite each other. Up to 3 tries.
   for (let attempt = 0; attempt < 3; attempt++) {
-    const { data: existing, error: readError } = await admin.from("subscriptions").select("event_time, status, paddle_subscription_id").eq("user_id", userId).maybeSingle();
+    const { data: existing, error: readError } = await admin.from("codelab_subscriptions").select("event_time, status, paddle_subscription_id").eq("user_id", userId).maybeSingle();
     if (readError) return reply(500, { error: "db" });
     if (!shouldApply(existing, row)) return reply(200, { ok: true, ignored: "older or superseded event" });
     if (!existing) {
-      const { error } = await admin.from("subscriptions").insert(row);
+      const { error } = await admin.from("codelab_subscriptions").insert(row);
       if (!error) return reply(200, { ok: true });
       // A user_id that is not an account (deleted, or wrong) cannot be stored; Paddle should not retry it forever.
       if (/foreign key/i.test(error.message)) return reply(200, { ok: true, ignored: "unknown account" });
       if (error.code === "23505") continue; // another event inserted first: decide again
       return reply(500, { error: "db" });
     }
-    const upd = admin.from("subscriptions").update(row).eq("user_id", userId);
+    const upd = admin.from("codelab_subscriptions").update(row).eq("user_id", userId);
     const { data: done, error } = await (existing.event_time ? upd.eq("event_time", existing.event_time) : upd.is("event_time", null)).select("user_id");
     if (error) return reply(500, { error: "db" });
     if (done && done.length) return reply(200, { ok: true });

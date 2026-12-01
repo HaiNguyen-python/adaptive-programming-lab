@@ -33,7 +33,7 @@ const TOPICS = [
     ['What is the mistake notebook?', 'When you miss a practice question in a lesson on the first try, it goes into your notebook. Redo the notebook from the Learn screen: a question you get right on the first try, without help, is cleared.'],
     ['How do I share my certificate?', 'Finish every lesson of a course, open the certificate from the course map and create a share link (you need to be signed in). Anyone with the link can check it, and you can add it to LinkedIn in one click.'],
     ['How does Classroom work?', 'A teacher opens Classroom, creates a class and gives students its 6-letter code. Students sign in, open Classroom, enter the code and agree to share their progress. The teacher then sees each student\'s lessons, memory checks, unit test scores and the ideas they are forgetting, and can download it all as a spreadsheet. Students can leave a class at any time.'],
-    ['How do I delete my data?', 'Settings > Delete account removes your account and everything we store for it. Without an account, Settings > Start over clears the progress in this browser.'],
+    ['How do I delete my data?', 'Settings > Delete my coding data removes everything this app stores for you. Your sign-in is a HaiEduTech account (shared with haiedutech.com); delete it in the account settings on haiedutech.com. Without an account, Settings > Start over clears the progress in this browser.'],
     ['What does Nova do with my messages?', 'Your message and a short summary of your progress (no name or email) are sent to our AI provider to write the reply. Do not share personal information in chats. Read the privacy policy for details.'],
   ]],
   ['Something is not working', [

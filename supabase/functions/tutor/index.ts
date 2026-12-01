@@ -1,18 +1,18 @@
-// Nova, the chatbot tutor of Adaptive Programming Lab (Supabase Edge Function "tutor").
+// Nova, the chatbot tutor of Adaptive Programming Lab (HaiEduTech Edge Function "codelab-tutor"; shared accounts).
 //
 // - Only signed-in learners can use it (their Supabase Auth token is verified with Supabase Auth here).
-// - Only Pro subscribers (public.has_pro; in free mode that is every signed-in account). A research study is NOT a way in:
+// - Only Pro subscribers (public.codelab_has_pro; in free mode that is every signed-in account). A research study is NOT a way in:
 //   the app never offers the chat in a study, and the old "study: true + studyId" trust was removed (any open study
 //   code gave free tutoring to anyone who knew it).
-// - Each learner has a daily message limit (TUTOR_DAILY_LIMIT, default 40), counted by public.tutor_use.
-// - ALL learners together have a daily limit (TUTOR_GLOBAL_DAILY_LIMIT, default 2000), counted by public.tutor_global_use
-//   (SQL in supabase/README.md). If that function does not exist the tutor FAILS CLOSED (503) until it is created, or
+// - Each learner has a daily message limit (TUTOR_DAILY_LIMIT, default 40), counted by public.codelab_tutor_use.
+// - ALL learners together have a daily limit (TUTOR_GLOBAL_DAILY_LIMIT, default 2000), counted by public.codelab_tutor_global_use
+//   (migration 20261201100000_codelab_merge.sql). If that function does not exist the tutor FAILS CLOSED (503) until it is created, or
 //   until the owner sets TUTOR_GLOBAL_DAILY_LIMIT=off on purpose.
 // - The model is chosen by the server only (TUTOR_MODEL, restricted to an allow-list). The client cannot pick one.
-// - The Anthropic API key is the secret ANTHROPIC_API_KEY (Supabase dashboard). It never reaches a browser.
+// - The Anthropic API key is the secret ANTHROPIC_API_KEY (Lovable Cloud secrets, shared with HaiEduTech). It never reaches a browser.
 // - Replies stream back as server-sent events: data: {"t": "..."} ... data: {"done": true, ...}.
 // - Nothing about a learner or a message is logged. Errors sent to the browser are fixed codes, never provider text.
-// - Deploy: paste this file into the function "tutor" in the dashboard and Deploy. Keep "Verify JWT" on.
+// - Deployed by Lovable from the HaiEduTech repo (verify_jwt = false in supabase/config.toml; the token is checked below).
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -159,12 +159,12 @@ Deno.serve(async (req: Request) => {
   const profile = cleanProfile(body.profile);
 
   const admin = createClient(url, secret, { auth: { persistSession: false } });
-  const { data: pro, error: proError } = await admin.rpc("has_pro", { p_user: userId });
+  const { data: pro, error: proError } = await admin.rpc("codelab_has_pro", { p_user: userId });
   if (proError) return json(500, { error: "access" }, headers);
   if (pro !== true) return json(402, { error: "pro" }, headers);
 
   const limit = envLimit("TUTOR_DAILY_LIMIT", 40);
-  const { data: used, error: useError } = await admin.rpc("tutor_use", { p_user: userId, p_limit: limit });
+  const { data: used, error: useError } = await admin.rpc("codelab_tutor_use", { p_user: userId, p_limit: limit });
   if (useError) return json(500, { error: "usage" }, headers);
   if (used === -1) return json(429, { error: "limit", limit }, headers);
 
@@ -172,7 +172,7 @@ Deno.serve(async (req: Request) => {
   const globalSetting = (Deno.env.get("TUTOR_GLOBAL_DAILY_LIMIT") || "").trim().toLowerCase();
   if (globalSetting !== "off") {
     const globalLimit = envLimit("TUTOR_GLOBAL_DAILY_LIMIT", 2000);
-    const { data: g, error: gError } = await admin.rpc("tutor_global_use", { p_limit: globalLimit });
+    const { data: g, error: gError } = await admin.rpc("codelab_tutor_global_use", { p_limit: globalLimit });
     if (gError) return json(503, { error: "not_configured" }, headers); // fail closed: run the SQL in supabase/README.md
     if (g === -1) return json(429, { error: "busy" }, headers);
   }
@@ -201,7 +201,7 @@ Deno.serve(async (req: Request) => {
           if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") send(ctrl, { t: ev.delta.text });
         }
         const final = await run.finalMessage();
-        await admin.rpc("tutor_tokens", { p_user: userId, p_in: final.usage.input_tokens, p_out: final.usage.output_tokens });
+        await admin.rpc("codelab_tutor_tokens", { p_user: userId, p_in: final.usage.input_tokens, p_out: final.usage.output_tokens });
         send(ctrl, { done: true, stop: final.stop_reason, model: final.model, remaining: Math.max(0, limit - Number(used)) });
       } catch (e) {
         // Fixed code only: provider messages can carry request ids or details. Only the error class is logged.

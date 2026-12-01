@@ -67,7 +67,7 @@ function privacy() {
       'Your progress, settings and practice history are stored **only in your browser** (local storage). They are not sent to us. You can export or delete them in Settings.',
       'To run code, the app loads open-source tools (Python, SQLite, the TypeScript compiler, React) and fonts from public content networks (jsDelivr, cdnjs and Google Fonts). Like any website, these see your device\'s IP address when they send the files.'),
     section('With an account',
-      'When you create an account we store your **email address** and a protected (hashed) version of your password, or the identity from **Google, Apple or Facebook** if you sign in with one of them (usually your email address and name). We also store a copy of your **learning progress**, including the nickname you chose, so you can continue on other devices, and how many messages you sent to Nova each day.',
+      'Your account is a **HaiEduTech account**: the same sign-in works on haiedutech.com and in this app, and HaiEduTech creates a basic profile for it. When you create an account we store your **email address** and a protected (hashed) version of your password, or the identity from **Google, Apple or Facebook** if you sign in with one of them (usually your email address and name). We also store a copy of your **learning progress**, including the nickname you chose, so you can continue on other devices, and how many messages you sent to Nova each day.',
       'This data is stored by our processor **Supabase** in the European Union (Stockholm, Sweden).'),
     section('Nova, the AI tutor',
       'When you write to Nova, your message, the conversation so far and a short summary of your progress (course, lessons done, ideas to revisit; no name or email) are sent to **Anthropic** (United States) to write the reply. Anthropic acts as our processor under its commercial terms, does not use this data to train its models, and keeps it only for a limited time for safety reasons. Transfers to the United States are protected by the EU standard contractual clauses. Your chat history stays in your browser tab and disappears when you close it. If you ask Nova about code in the Playground, that code and its output or error message are sent too, so do not put personal data or passwords in code you share with Nova.'),
@@ -77,7 +77,7 @@ function privacy() {
     section('Weekly leagues',
       'Leagues are off until you join them, and you need an account. When you join, other learners in your league group see only the nickname you choose, your colour, the XP you earned that week and whether you solved the daily challenge. We store your league, your group and your weekly XP. Leaving the league deletes all of it. Leagues are switched off during research studies.'),
     section('Shared certificates',
-      'If you create a share link for a certificate (Pro), we store the name you type for it, the course, the number of lessons and the date. Anyone with the link can see exactly these four things. Deleting your account deletes your certificates.'),
+      'If you create a share link for a certificate (Pro), we store the name you type for it, the course, the number of lessons and the date. Anyone with the link can see exactly these four things. Deleting your coding data (or your account) deletes your certificates.'),
     section('Classroom',
       'If you join a class with a code from a teacher, and agree to it, that teacher can see the progress saved in your account (lessons, scores, memory checks and the name you chose for the class). Nobody else can. You can leave the class at any time in Classroom, and the teacher then no longer sees your progress. Teachers see only the classes they made.'),
     section('Research studies',
@@ -85,7 +85,7 @@ function privacy() {
     section('Why we use your data (legal bases)',
       'To provide the app and your account, Pro and Nova: performance of our contract with you. Research studies: your consent, which you can withdraw. Security and preventing misuse: our legitimate interest. Accounting records about payments are kept by Paddle as the law requires.'),
     section('How long we keep it',
-      'Account data is kept until you delete your account. **Settings > Delete account** removes your account and everything stored with it from our database at once (it may stay in encrypted backups for a short time). Nova usage counts are kept for 90 days. Study data is kept as described in the study information.'),
+      'Account data is kept until you delete it. **Settings > Delete my coding data** removes everything this app stores from our database at once; deleting your HaiEduTech account on haiedutech.com removes the account and everything stored with it (it may stay in encrypted backups for a short time). Nova usage counts are kept for 90 days. Study data is kept as described in the study information.'),
     section('Your rights',
       'You can ask for a copy of your data, correct it, delete it, take it with you (Settings > Download backup), object to or restrict its use, and withdraw consent. Write to us at the address above. You can also complain to the **Data Protection Ombudsman** in Finland (tietosuoja.fi) or the authority where you live.'),
     section('Cookies and tracking',
@@ -106,7 +106,7 @@ function contact() {
       h('p', s.address),
       h('p', 'Email: ', SELLER.email ? h('a', { href: `mailto:${SELLER.email}` }, SELLER.email) : s.email)),
     md('**Payments and refunds:** you can also reply to any email from Paddle, which handles payments for us, or visit paddle.net to find your order.'),
-    md('**Delete your account:** Settings > Delete account. **Cancel Pro:** Settings > Manage subscription.'),
+    md('**Delete your coding data:** Settings > Delete my coding data. **Delete your account:** account settings on haiedutech.com. **Cancel Pro:** Settings > Manage subscription.'),
   ];
 }
 

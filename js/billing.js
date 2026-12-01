@@ -52,7 +52,7 @@ export async function refreshSubscription() {
   const a = account();
   if (!a) { if (readCache()) { writeCache(null); changed(); } return null; }
   try {
-    const rows = await api(`subscriptions?user_id=eq.${a.userId}&select=status,plan,current_period_end,trial_end,cancel_at`);
+    const rows = await api(`codelab_subscriptions?user_id=eq.${a.userId}&select=status,plan,current_period_end,trial_end,cancel_at`);
     const row = rows && rows[0] ? { ...rows[0], userId: a.userId, fetchedAt: Date.now() } : { userId: a.userId, status: 'none', fetchedAt: Date.now() };
     const before = JSON.stringify(readCache());
     writeCache(row);
@@ -131,7 +131,7 @@ export async function openCheckout(plan, { onDone, onStatus } = {}) {
 async function accountCall(action) {
   const tk = await accessToken();
   if (!tk) throw new Error('Sign in first.');
-  const res = await fetch(`${RESEARCH_DB.url}/functions/v1/account`, {
+  const res = await fetch(`${RESEARCH_DB.url}/functions/v1/codelab-account`, {
     method: 'POST',
     headers: { apikey: RESEARCH_DB.key, Authorization: `Bearer ${tk}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ action }),
@@ -150,7 +150,8 @@ export async function openPortal() {
   window.open(url, '_blank', 'noopener');
 }
 
-/** Delete the account on the server: cancels a running subscription at once, then removes all cloud data. */
+/** Delete the coding data on the server: cancels a running subscription at once, then removes everything this app
+ * stores (the HaiEduTech account itself is shared and stays). */
 export async function deleteAccountOnServer() {
   await accountCall('delete');
   writeCache(null);

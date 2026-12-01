@@ -10,7 +10,7 @@ let cloud = null;
 globalThis.fetch = async (url, init = {}) => {
   calls.push({ url: String(url), method: init.method || 'GET' });
   const json = (v, status = 200) => ({ ok: status < 400, status, json: async () => v });
-  if (String(url).includes('/rest/v1/progress')) {
+  if (String(url).includes('/rest/v1/codelab_progress')) {
     if ((init.method || 'GET') === 'GET') return json(cloud ? [cloud] : []);
     cloud = { state: JSON.parse(init.body).state, updated_at: new Date().toISOString() };
     return { ok: true, status: 204, json: async () => null };

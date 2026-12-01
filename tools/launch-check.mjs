@@ -49,11 +49,11 @@ await probe('Live site answers', base, {}, (r) => r.ok);
 await probe(`Live site runs version ${APP.version}`, `${base}js/config.js?t=${Date.now()}`, {}, (r) => r.ok);
 const live = await fetch(`${base}js/config.js?t=${Date.now()}`).then((r) => r.text()).catch(() => '');
 if (!live.includes(`version: '${APP.version}'`)) fail(`The live site is not on version ${APP.version} yet`, 'Push the latest commit and wait a minute');
-await probe('Tutor function is deployed and refuses strangers', `${RESEARCH_DB.url}/functions/v1/tutor`, { method: 'POST' }, (r) => r.status === 401);
-await probe('Tutor function accepts requests from the new domain (it was redeployed)', `${RESEARCH_DB.url}/functions/v1/tutor`, { method: 'POST', headers: { Origin: APP.url.replace(/\/$/, '') } }, (r) => r.status === 401);
-await probe('Account function is deployed and refuses strangers', `${RESEARCH_DB.url}/functions/v1/account`, { method: 'POST' }, (r) => r.status === 401);
-await probe('Paddle webhook is deployed and checks signatures', `${RESEARCH_DB.url}/functions/v1/paddle-webhook`, { method: 'POST', body: '{}' }, (r) => r.status === 401 || r.status === 503);
-const wh = await fetch(`${RESEARCH_DB.url}/functions/v1/paddle-webhook`, { method: 'POST', body: '{}' }).then((r) => r.status).catch(() => 0);
+await probe('Tutor function is deployed and refuses strangers', `${RESEARCH_DB.url}/functions/v1/codelab-tutor`, { method: 'POST' }, (r) => r.status === 401);
+await probe('Tutor function accepts requests from the new domain (it was redeployed)', `${RESEARCH_DB.url}/functions/v1/codelab-tutor`, { method: 'POST', headers: { Origin: APP.url.replace(/\/$/, '') } }, (r) => r.status === 401);
+await probe('Account function is deployed and refuses strangers', `${RESEARCH_DB.url}/functions/v1/codelab-account`, { method: 'POST' }, (r) => r.status === 401);
+await probe('Paddle webhook is deployed and checks signatures', `${RESEARCH_DB.url}/functions/v1/codelab-paddle-webhook`, { method: 'POST', body: '{}' }, (r) => r.status === 401 || r.status === 503);
+const wh = await fetch(`${RESEARCH_DB.url}/functions/v1/codelab-paddle-webhook`, { method: 'POST', body: '{}' }).then((r) => r.status).catch(() => 0);
 if (wh === 503) fail('The Paddle webhook secret is not set', 'Supabase > Edge Functions > Secrets: PADDLE_WEBHOOK_SECRET');
 try {
   const s = await fetch(`${RESEARCH_DB.url}/auth/v1/settings`, { headers: { apikey: RESEARCH_DB.key } }).then((r) => r.json());
@@ -69,7 +69,7 @@ try {
   'Supabase > Edge Functions > Secrets: ANTHROPIC_API_KEY, PADDLE_API_KEY, PADDLE_WEBHOOK_SECRET, PADDLE_ENV=production',
   'Paddle: account verified, payout details added, website approved (Paddle reviews your site, terms, privacy and refund policy)',
   'Paddle: monthly (€5) and yearly (€29.99) prices with a 7-day trial, tax-inclusive, on one product',
-  'Paddle: notification destination https://bvnufhwtwhozcbrpdxdf.supabase.co/functions/v1/paddle-webhook with subscription.* events',
+  'Paddle: notification destination https://ldbrjxtqcnrbdimexrif.supabase.co/functions/v1/codelab-paddle-webhook with subscription.* events',
   'Paddle: one full test purchase, cancel and refund in sandbox before switching to production',
   'Legal: a lawyer or your local enterprise advisory service has read the terms and privacy policy (#/terms, #/privacy)',
   'Business: you are registered as a trader (for example toiminimi) and know how Paddle payouts are taxed as your income',

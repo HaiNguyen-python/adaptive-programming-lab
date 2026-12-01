@@ -1,5 +1,14 @@
 # Supabase backend: what the app relies on
 
+> **December 2026: moved into the HaiEduTech database.** The app now uses HaiEduTech's Lovable Cloud project
+> (`ldbrjxtqcnrbdimexrif`), with shared accounts. Every table and SQL function below now has a `codelab_` prefix
+> (for example `codelab_progress`, `codelab_has_pro`), the private settings table is `codelab_private.settings`, and the
+> Edge Functions are `codelab-tutor`, `codelab-account` and `codelab-paddle-webhook`. The schema is the migration
+> `supabase/migrations/20261201100000_codelab_merge.sql` in the HaiEduTech repository, and the functions are deployed
+> by Lovable from that repository (the copies in `functions/` here are kept identical for the tests).
+> "Delete account" now deletes only this app's data (`codelab_delete_my_data`); the shared account is deleted on haiedutech.com.
+> The old project `bvnufhwtwhozcbrpdxdf` is no longer used. The text below describes the old names.
+
 This repository holds only the three Edge Functions (`functions/`). The database (tables, Row Level Security, SQL
 functions) was created by hand in the Supabase dashboard and has **no migration files**, so it cannot be reviewed from
 the repository. This page lists exactly what the client (`js/`) and the Edge Functions call, so you can check it in the

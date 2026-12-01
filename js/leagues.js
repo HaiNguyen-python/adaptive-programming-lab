@@ -56,20 +56,20 @@ export async function syncLeague(state, now, { force = false } = {}) {
   if (!force && cached && Date.now() - last < 60000) return cached;
   const daily = dailyState(state).last;
   const body = { p_xp: weeklyXp(state, now), p_daily: daily === dayKey(now) ? daily : null };
-  cached = await api('rpc/league_sync', { method: 'POST', body });
+  cached = await api('rpc/codelab_league_sync', { method: 'POST', body });
   last = Date.now();
   return cached;
 }
 
 export async function joinLeague(state, nickname, color) {
-  await api('rpc/league_join', { method: 'POST', body: { p_name: nickname, p_color: color } });
+  await api('rpc/codelab_league_join', { method: 'POST', body: { p_name: nickname, p_color: color } });
   state.league = { on: true, nickname };
   cached = null;
   log('league_joined', {});
 }
 
 export async function leaveLeague(state) {
-  await api('rpc/league_leave', { method: 'POST', body: {} });
+  await api('rpc/codelab_league_leave', { method: 'POST', body: {} });
   state.league = { on: false };
   cached = null;
   log('league_left', {});

@@ -1,5 +1,10 @@
 # Setting up accounts and the tutor
 
+> **December 2026:** the backend is now HaiEduTech's Lovable Cloud project (shared accounts, `codelab_` tables, functions
+> `codelab-tutor`, `codelab-account`, `codelab-paddle-webhook`). Auth settings, secrets and email templates are managed in
+> Lovable (HaiEduTech > Cloud), not in a separate Supabase dashboard. See `supabase/README.md`.
+
+
 The app runs as static files (GitHub Pages). Accounts, cloud progress, study data and the chatbot tutor use the
 Supabase project `adaptive-programming-lab` (region eu-north-1, Stockholm, free plan). The settings below live in the
 Supabase dashboard and must be made there by the project owner.
@@ -55,7 +60,7 @@ The sign-in sheet shows a "Continue with ..." button for each provider that is s
 button for the others. Nothing changes in the app's code when you switch one on.
 
 For every provider, the address the provider sends people back to (the **callback URL**) is:
-`https://bvnufhwtwhozcbrpdxdf.supabase.co/auth/v1/callback`. Section 1 (Site URL and Redirect URLs) must be done
+`https://ldbrjxtqcnrbdimexrif.supabase.co/auth/v1/callback`. Section 1 (Site URL and Redirect URLs) must be done
 first, or people land on the wrong page after signing in.
 
 **Google** (free):
@@ -75,7 +80,7 @@ first, or people land on the wrong page after signing in.
 
 **Apple** (needs a paid Apple Developer Program membership):
 1. developer.apple.com > **Certificates, Identifiers & Profiles**: create an **App ID** with "Sign in with Apple",
-   then a **Services ID** (this is the client ID). Configure it with the domain `bvnufhwtwhozcbrpdxdf.supabase.co`
+   then a **Services ID** (this is the client ID). Configure it with the domain `ldbrjxtqcnrbdimexrif.supabase.co`
    and the callback URL above.
 2. Create a **Key** with "Sign in with Apple" and download the .p8 file. Supabase needs a client secret made from
    this key (its Apple provider page explains how); Apple secrets expire after at most 6 months, so set a reminder.
@@ -107,7 +112,7 @@ sends receipts, and handles refunds and chargebacks. You receive payouts.
 4. **Developer tools > Authentication**: create a **client-side token** (`test_...` in the sandbox, `live_...` live) and
    an **API key** with permission to read and write subscriptions and customer portal sessions.
 5. **Developer tools > Notifications**: add a destination
-   `https://bvnufhwtwhozcbrpdxdf.supabase.co/functions/v1/paddle-webhook` for the events `subscription.created`,
+   `https://ldbrjxtqcnrbdimexrif.supabase.co/functions/v1/codelab-paddle-webhook` for the events `subscription.created`,
    `subscription.updated`, `subscription.activated`, `subscription.trialing`, `subscription.past_due`,
    `subscription.paused`, `subscription.resumed` and `subscription.canceled`. Copy its **secret key**.
 6. **Checkout > Checkout settings**: set the default payment link to the live site address.

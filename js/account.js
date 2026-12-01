@@ -8,7 +8,7 @@
  * Never stored in the cloud copy: the Claude API key (kept in this browser only). The event log stays on the
  * device (study data travels separately, see js/sync.js).
  */
-import { RESEARCH_DB, APP } from './config.js';
+import { RESEARCH_DB, APP, SIGN_IN_PROVIDERS } from './config.js';
 import { store, saveNow, importProfile, refreshProfileEntry } from './store.js';
 import { repairState } from './engine/state.js';
 import { onAppChange } from './app.js';
@@ -175,7 +175,7 @@ export async function enabledProviders() {
   try {
     const res = await fetch(`${RESEARCH_DB.url}/auth/v1/settings`, { headers: { apikey: RESEARCH_DB.key } });
     const j = await res.json();
-    providerCache = PROVIDERS.map((p) => p.id).filter((id) => j && j.external && j.external[id]);
+    providerCache = PROVIDERS.map((p) => p.id).filter((id) => SIGN_IN_PROVIDERS.includes(id) && j && j.external && j.external[id]);
   } catch {
     return [];
   }
@@ -272,7 +272,7 @@ export async function api(path, { method = 'GET', body, headers = {}, keepalive 
 export async function pullProgress() {
   const s = load();
   if (!s) return null;
-  const rows = await api(`progress?user_id=eq.${s.userId}&select=state,updated_at`);
+  const rows = await api(`codelab_progress?user_id=eq.${s.userId}&select=state,updated_at`);
   return rows && rows[0] ? rows[0] : null;
 }
 
@@ -282,7 +282,7 @@ export async function pushProgress({ keepalive = false } = {}) {
   if (!s || !store.state) return;
   saveNow();
   const body = { user_id: s.userId, state: store.state, app_version: APP.version, updated_at: new Date().toISOString() };
-  await api('progress?on_conflict=user_id', { method: 'POST', body, keepalive: keepalive && JSON.stringify(body).length < 60000, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
+  await api('codelab_progress?on_conflict=user_id', { method: 'POST', body, keepalive: keepalive && JSON.stringify(body).length < 60000, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
   keep({ ...load(), lastPush: Date.now() });
   changed();
 }
@@ -291,7 +291,7 @@ export async function pushProgress({ keepalive = false } = {}) {
 export async function deleteCloudCopy() {
   const s = load();
   if (!s) return;
-  await api(`progress?user_id=eq.${s.userId}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+  await api(`codelab_progress?user_id=eq.${s.userId}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
   keep({ ...load(), lastPush: 0 });
   changed();
 }

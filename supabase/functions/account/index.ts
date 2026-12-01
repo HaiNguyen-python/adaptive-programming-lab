@@ -1,13 +1,14 @@
-// Account actions that need server rights (Supabase Edge Function "account").
+// Account actions of Adaptive Programming Lab (coding.haiedutech.com) that need server rights
+// (HaiEduTech Edge Function "codelab-account"). Accounts are shared with HaiEduTech.
 //
 //   POST { action: "portal" }  -> { url }  a Paddle customer-portal link to manage or cancel the subscription
-//   POST { action: "delete" }  -> { ok }   cancels a running Paddle subscription at once, then deletes the account
-//                                          and everything stored for it (progress, tutor usage, subscription row)
+//   POST { action: "delete" }  -> { ok }   cancels a running Paddle subscription at once, then deletes everything the
+//                                          coding app stores for the user (codelab_* rows). The shared HaiEduTech
+//                                          account itself is kept.
 // The caller must be signed in (their Supabase Auth token is verified with Supabase Auth, which rejects expired or
 // revoked tokens). The account acted on is always the one in the token, never a field of the request.
 // Delete is safe to repeat: a subscription that Paddle already ended (or does not know) does not block it, and an
 // account that is already gone is reported as done.
-// Deploy: paste into the function "account" in the dashboard and Deploy. Keep "Verify JWT" on.
 // Secrets: PADDLE_API_KEY, PADDLE_ENV ("sandbox" or "production", default "production").
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -100,7 +101,7 @@ Deno.serve(async (req: Request) => {
   try { body = await req.json(); } catch { return reply(400, { error: "body" }); }
   if (!body || typeof body !== "object") return reply(400, { error: "body" });
   const admin = createClient(url, namedKey("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
-  const { data: sub } = await admin.from("subscriptions").select("status, paddle_customer_id, paddle_subscription_id").eq("user_id", userId).maybeSingle();
+  const { data: sub } = await admin.from("codelab_subscriptions").select("status, paddle_customer_id, paddle_subscription_id").eq("user_id", userId).maybeSingle();
 
   if (body.action === "portal") {
     if (!sub || !sub.paddle_customer_id) return reply(404, { error: "no_subscription" });
@@ -115,9 +116,13 @@ Deno.serve(async (req: Request) => {
   if (body.action === "delete") {
     // A running subscription is cancelled first, so nobody keeps paying for an account that no longer exists.
     if (!(await cancelAtPaddle(userId, who.user.email, sub))) return reply(502, { error: "cancel_failed" });
-    const { error } = await admin.auth.admin.deleteUser(userId);
-    // Already deleted (a repeated request) is success. Details of other errors stay in the function log.
-    if (error && !/not.?found/i.test(error.message) && (error as any).status !== 404) { console.error("delete user failed", (error as any).status ?? ""); return reply(500, { error: "delete_failed" }); }
+    // The account is shared with HaiEduTech, so only the coding app's data is removed (as the user, through RLS-safe RPC).
+    const asUser = createClient(url, namedKey("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY"), {
+      auth: { persistSession: false },
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    });
+    const { error } = await asUser.rpc("codelab_delete_my_data");
+    if (error) { console.error("delete coding data failed", error.code ?? ""); return reply(500, { error: "delete_failed" }); }
     return reply(200, { ok: true });
   }
 

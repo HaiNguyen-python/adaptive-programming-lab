@@ -57,8 +57,8 @@ export async function classPage(root) {
   let joined = [];
   try {
     [mine, joined] = await Promise.all([
-      api(`classes?teacher_id=eq.${a.userId}&select=id,name,code,created_at&order=created_at`),
-      api(`class_members?user_id=eq.${a.userId}&select=class_id,display_name,joined_at,classes(name,teacher_id)`),
+      api(`codelab_classes?teacher_id=eq.${a.userId}&select=id,name,code,created_at&order=created_at`),
+      api(`codelab_class_members?user_id=eq.${a.userId}&select=class_id,display_name,joined_at,classes:codelab_classes(name,teacher_id)`),
     ]);
   } catch (e) {
     wrap.replaceChildren(h('h1', 'Classroom'), h('div.callout.callout--warn', `Could not load your classes: ${e.message}`));
@@ -73,7 +73,7 @@ export async function classPage(root) {
     if (!name) { nameInput.focus(); return; }
     createBtn.disabled = true;
     try {
-      const k = await rpc('create_class', { p_name: name });
+      const k = await rpc('codelab_create_class', { p_name: name });
       log('class_created', {});
       toast(`Class created. Its code is ${(Array.isArray(k) ? k[0] : k).code}.`, 'check');
       classPage(root);
@@ -94,7 +94,7 @@ export async function classPage(root) {
     if (!agree.checked) { toast('Tick the box to agree to share your progress with the teacher.', 'info'); return; }
     joinBtn.disabled = true;
     try {
-      const name = await rpc('join_class', { p_code: code, p_name: shownName.value.trim() });
+      const name = await rpc('codelab_join_class', { p_code: code, p_name: shownName.value.trim() });
       if (!name) { toast('No class has that code. Check it with your teacher.', 'x'); joinBtn.disabled = false; return; }
       log('class_joined', {});
       try { await pushProgress(); } catch { /* it is saved again automatically */ }
@@ -107,7 +107,7 @@ export async function classPage(root) {
       h('span.grow', h('b', (m.classes && m.classes.name) || 'A class'), h('span.small.muted', ` as ${m.display_name}`)),
       h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: async () => {
         if (!(await confirmSheet({ title: 'Leave this class?', text: 'Your teacher will no longer see your progress. You can join again with the code.', yes: 'Leave' }))) return;
-        try { await api(`class_members?class_id=eq.${m.class_id}&user_id=eq.${a.userId}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); log('class_left', {}); classPage(root); } catch (e) { toast(e.message, 'x'); }
+        try { await api(`codelab_class_members?class_id=eq.${m.class_id}&user_id=eq.${a.userId}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); log('class_left', {}); classPage(root); } catch (e) { toast(e.message, 'x'); }
       } }, 'Leave')))) : md('You are not in a class yet.', 'small.muted'),
     h('div.card.stack',
       h('h3', 'Join a class'),
@@ -126,9 +126,9 @@ async function classDetail(root, k) {
   let members = [];
   let progress = [];
   try {
-    members = await api(`class_members?class_id=eq.${k.id}&select=user_id,display_name,joined_at&order=display_name`);
+    members = await api(`codelab_class_members?class_id=eq.${k.id}&select=user_id,display_name,joined_at&order=display_name`);
     const ids = members.map((m) => m.user_id);
-    progress = ids.length ? await api(`progress?user_id=in.(${ids.join(',')})&select=user_id,state,updated_at`) : [];
+    progress = ids.length ? await api(`codelab_progress?user_id=in.(${ids.join(',')})&select=user_id,state,updated_at`) : [];
   } catch (e) {
     wrap.append(h('div.callout.callout--warn', `Could not load the class: ${e.message}`));
     return;
@@ -167,7 +167,7 @@ async function classDetail(root, k) {
       h('span.grow'),
       h('button.btn.btn--quiet.btn--sm', { type: 'button', html: iconSvg('trash'), onclick: async () => {
         if (!(await confirmSheet({ title: `Delete ${k.name}?`, text: 'The class and its member list are deleted. Students keep all their own progress.', yes: 'Delete class', danger: true }))) return;
-        try { await api(`classes?id=eq.${k.id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); toast('Class deleted.', 'check'); classPage(root); } catch (e) { toast(e.message, 'x'); }
+        try { await api(`codelab_classes?id=eq.${k.id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); toast('Class deleted.', 'check'); classPage(root); } catch (e) { toast(e.message, 'x'); }
       } }, 'Delete class')),
     md('**Kept a week:** ideas the student still knew in the one-week memory check. **Checks waiting:** memory checks that are due. **Unit tests:** average score in the starting check and in the test after the unit. **Ideas to revisit:** finished lessons the student is forgetting fastest.', 'tiny.muted'));
 }new Blob([String.fromCharCode(0xFEFF)/**
@@ -229,8 +229,8 @@ export async function classPage(root) {
   let joined = [];
   try {
     [mine, joined] = await Promise.all([
-      api(`classes?teacher_id=eq.${a.userId}&select=id,name,code,created_at&order=created_at`),
-      api(`class_members?user_id=eq.${a.userId}&select=class_id,display_name,joined_at,classes(name,teacher_id)`),
+      api(`codelab_classes?teacher_id=eq.${a.userId}&select=id,name,code,created_at&order=created_at`),
+      api(`codelab_class_members?user_id=eq.${a.userId}&select=class_id,display_name,joined_at,classes:codelab_classes(name,teacher_id)`),
     ]);
   } catch (e) {
     wrap.replaceChildren(h('h1', 'Classroom'), h('div.callout.callout--warn', `Could not load your classes: ${e.message}`));
@@ -245,7 +245,7 @@ export async function classPage(root) {
     if (!name) { nameInput.focus(); return; }
     createBtn.disabled = true;
     try {
-      const k = await rpc('create_class', { p_name: name });
+      const k = await rpc('codelab_create_class', { p_name: name });
       log('class_created', {});
       toast(`Class created. Its code is ${(Array.isArray(k) ? k[0] : k).code}.`, 'check');
       classPage(root);
@@ -266,7 +266,7 @@ export async function classPage(root) {
     if (!agree.checked) { toast('Tick the box to agree to share your progress with the teacher.', 'info'); return; }
     joinBtn.disabled = true;
     try {
-      const name = await rpc('join_class', { p_code: code, p_name: shownName.value.trim() });
+      const name = await rpc('codelab_join_class', { p_code: code, p_name: shownName.value.trim() });
       if (!name) { toast('No class has that code. Check it with your teacher.', 'x'); joinBtn.disabled = false; return; }
       log('class_joined', {});
       try { await pushProgress(); } catch { /* it is saved again automatically */ }
@@ -279,7 +279,7 @@ export async function classPage(root) {
       h('span.grow', h('b', (m.classes && m.classes.name) || 'A class'), h('span.small.muted', ` as ${m.display_name}`)),
       h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: async () => {
         if (!(await confirmSheet({ title: 'Leave this class?', text: 'Your teacher will no longer see your progress. You can join again with the code.', yes: 'Leave' }))) return;
-        try { await api(`class_members?class_id=eq.${m.class_id}&user_id=eq.${a.userId}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); log('class_left', {}); classPage(root); } catch (e) { toast(e.message, 'x'); }
+        try { await api(`codelab_class_members?class_id=eq.${m.class_id}&user_id=eq.${a.userId}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); log('class_left', {}); classPage(root); } catch (e) { toast(e.message, 'x'); }
       } }, 'Leave')))) : md('You are not in a class yet.', 'small.muted'),
     h('div.card.stack',
       h('h3', 'Join a class'),
@@ -298,9 +298,9 @@ async function classDetail(root, k) {
   let members = [];
   let progress = [];
   try {
-    members = await api(`class_members?class_id=eq.${k.id}&select=user_id,display_name,joined_at&order=display_name`);
+    members = await api(`codelab_class_members?class_id=eq.${k.id}&select=user_id,display_name,joined_at&order=display_name`);
     const ids = members.map((m) => m.user_id);
-    progress = ids.length ? await api(`progress?user_id=in.(${ids.join(',')})&select=user_id,state,updated_at`) : [];
+    progress = ids.length ? await api(`codelab_progress?user_id=in.(${ids.join(',')})&select=user_id,state,updated_at`) : [];
   } catch (e) {
     wrap.append(h('div.callout.callout--warn', `Could not load the class: ${e.message}`));
     return;
@@ -339,7 +339,7 @@ async function classDetail(root, k) {
       h('span.grow'),
       h('button.btn.btn--quiet.btn--sm', { type: 'button', html: iconSvg('trash'), onclick: async () => {
         if (!(await confirmSheet({ title: `Delete ${k.name}?`, text: 'The class and its member list are deleted. Students keep all their own progress.', yes: 'Delete class', danger: true }))) return;
-        try { await api(`classes?id=eq.${k.id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); toast('Class deleted.', 'check'); classPage(root); } catch (e) { toast(e.message, 'x'); }
+        try { await api(`codelab_classes?id=eq.${k.id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); toast('Class deleted.', 'check'); classPage(root); } catch (e) { toast(e.message, 'x'); }
       } }, 'Delete class')),
     md('**Kept a week:** ideas the student still knew in the one-week memory check. **Checks waiting:** memory checks that are due. **Unit tests:** average score in the starting check and in the test after the unit. **Ideas to revisit:** finished lessons the student is forgetting fastest.', 'tiny.muted'));
 }

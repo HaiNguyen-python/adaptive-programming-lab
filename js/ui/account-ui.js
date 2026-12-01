@@ -263,19 +263,19 @@ export function accountCard() {
       subscriptionRow(),
       h('div.set-row', h('div.grow', h('b', 'Classroom'), h('span', 'Teach a class and follow your students, or join your teacher\'s class with a code.')),
         h('a.btn.btn--ghost.btn--sm', { href: '#/class' }, 'Open Classroom')),
-      h('div.set-row', h('div.grow', h('b', 'Delete account'), h('span', `Deletes your account and everything stored with it on our server${PRO_ENABLED ? ', and cancels Pro' : ''}. Progress on this device stays.`)),
+      h('div.set-row', h('div.grow', h('b', 'Delete my coding data'), h('span', `Deletes everything this app stores for you on our server${PRO_ENABLED ? ', and cancels Pro' : ''}. Your HaiEduTech account itself stays (it is shared with haiedutech.com). Progress on this device stays.`)),
         h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: async () => {
           const sub = subscription();
           const paying = subIsLive(sub);
-          if (!(await confirmSheet({ title: 'Delete your account?', text: `This permanently deletes the account **${a.email || ''}** and your saved progress on our server.${paying ? ' Your Pro subscription is cancelled now, and you are not charged again.' : ''} Progress on this device stays. This cannot be undone.`, yes: 'Delete my account', danger: true }))) return;
+          if (!(await confirmSheet({ title: 'Delete your coding data?', text: `This permanently deletes your saved progress, classes, league entries, certificates and Nova usage for **${a.email || ''}** on our server.${paying ? ' Your Pro subscription is cancelled now, and you are not charged again.' : ''} Your HaiEduTech account stays; to delete it too, use the account settings on haiedutech.com. Progress on this device stays. This cannot be undone.`, yes: 'Delete my coding data', danger: true }))) return;
           try {
             await deleteAccountOnServer();
             log('account_deleted', {});
             await signOut({ skipPush: true });
             emitChange();
-            toast('Your account was deleted.', 'check');
+            toast('Your coding data was deleted.', 'check');
           } catch (e) { toast(e.message, 'x'); }
-        } }, 'Delete account')),
+        } }, 'Delete')),
       h('div.set-row', h('div.grow', h('b', 'Delete the cloud copy'), h('span', 'Removes your saved progress from the server but keeps the account. Progress on this device stays.')),
         h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: async () => {
           if (!(await confirmSheet({ title: 'Delete the cloud copy?', text: 'Your progress on the server is deleted and cannot be brought back. Progress on this device stays.', yes: 'Delete', danger: true }))) return;

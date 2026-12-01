@@ -35,7 +35,7 @@ export function sharePanel(state, course) {
       if (!name.value.trim()) { name.focus(); return; }
       btn.disabled = true;
       try {
-        const code = await api('rpc/issue_certificate', { method: 'POST', body: { p_course: course.id, p_title: `${course.title} foundations`, p_name: name.value.trim(), p_lessons: course.lessons.length } });
+        const code = await api('rpc/codelab_issue_certificate', { method: 'POST', body: { p_course: course.id, p_title: `${course.title} foundations`, p_name: name.value.trim(), p_lessons: course.lessons.length } });
         log('certificate_shared', { course: course.id });
         showLink(code, name.value.trim());
       } catch (e) { toast(e.message === 'pro' ? 'Sharing certificates is part of Pro.' : e.message, 'x'); btn.disabled = false; }
@@ -74,7 +74,7 @@ export async function verifyPage(root) {
   wrap.append(status);
   let c = null;
   try {
-    const res = await fetch(`${RESEARCH_DB.url}/rest/v1/rpc/verify_certificate`, {
+    const res = await fetch(`${RESEARCH_DB.url}/rest/v1/rpc/codelab_verify_certificate`, {
       method: 'POST',
       headers: { apikey: RESEARCH_DB.key, Authorization: `Bearer ${RESEARCH_DB.key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_code: code }),

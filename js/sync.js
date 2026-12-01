@@ -97,7 +97,7 @@ export async function syncNow({ final = false } = {}) {
       const chunk = todo.slice(i, i + batch);
       const body = { sid: st.id, pid: st.pid, learner, rows: chunk };
       try {
-        await rpc('submit_events', body, { keepalive: final && JSON.stringify(body).length < KEEPALIVE_MAX });
+        await rpc('codelab_submit_events', body, { keepalive: final && JSON.stringify(body).length < KEEPALIVE_MAX });
       } catch (err) {
         // The database refused the data itself (not the study or the network): find the row and set it aside.
         if (err && err.status === 400) {
@@ -123,7 +123,7 @@ export async function syncNow({ final = false } = {}) {
       snap.eventsOnServer = true;
       snap.about = 'Sent automatically by the device of the learner to the research database after consent. The learner is identified by a random code and the study participant code, not by name. Times are milliseconds since 1970-01-01 UTC. The events are in the events table. See docs/RESEARCH_DATA.md.';
       const body = { sid: st.id, pid: st.pid, learner, app_version: APP.version, payload: snap };
-      await rpc('submit_snapshot', body, { keepalive: final && JSON.stringify(body).length < KEEPALIVE_MAX });
+      await rpc('codelab_submit_snapshot', body, { keepalive: final && JSON.stringify(body).length < KEEPALIVE_MAX });
       m.snapSig = sig;
       m.snapAt = now;
     }

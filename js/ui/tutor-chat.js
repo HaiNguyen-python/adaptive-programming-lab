@@ -44,7 +44,7 @@ function suggestions() {
 async function ask(messages, onText) {
   const tk = await accessToken();
   if (!tk) { const e = new Error('signin'); e.code = 'signin'; throw e; }
-  const res = await fetch(`${RESEARCH_DB.url}/functions/v1/tutor`, {
+  const res = await fetch(`${RESEARCH_DB.url}/functions/v1/codelab-tutor`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${tk}`, apikey: RESEARCH_DB.key, 'Content-Type': 'application/json' },
     body: JSON.stringify({ messages, profile: tutorProfile(store.state, catalog, now()) }),

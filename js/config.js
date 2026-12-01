@@ -30,14 +30,23 @@ export const RUNTIME = {
  * wording matches your ethics approval. If `contact` is empty that line is left out.
  */
 /**
- * The research database (Supabase, region eu-north-1). The key is a publishable key: with it a participant's
- * device can only call the two "submit" functions, which add rows to a study the researcher has opened. It
- * cannot read anything. Reading needs a researcher account (see docs/RESEARCH_DATA.md, section 10).
+ * The database: HaiEduTech's Lovable Cloud (Supabase) project, shared with haiedutech.com since December 2026.
+ * Accounts are HaiEduTech accounts; this app's tables and functions all start with `codelab_`.
+ * The key is the public (anon) key: with it a participant's device can only call the two "submit" functions,
+ * which add rows to a study the researcher has opened. It cannot read anything. Reading needs a researcher
+ * account (see docs/RESEARCH_DATA.md, section 10).
  */
 export const RESEARCH_DB = {
-  url: 'https://bvnufhwtwhozcbrpdxdf.supabase.co',
-  key: 'sb_publishable_xojAuZVv_6HS478QzEgvbw_FyZPvmPI',
+  url: 'https://ldbrjxtqcnrbdimexrif.supabase.co',
+  key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxkYnJqeHRxY25yYmRpbWV4cmlmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxMDY1MjcsImV4cCI6MjA4OTY4MjUyN30.kdxoULo81AFuXO7d0CcWp_83hmDMmJXlAchOIKSeddI',
 };
+
+/**
+ * Social sign-in buttons this app may show (only those also switched on in the database are shown).
+ * Empty: email and password only. Google on the shared database is managed by Lovable for haiedutech.com, so test
+ * that it returns to coding.haiedutech.com before adding 'google' here.
+ */
+export const SIGN_IN_PROVIDERS = [];
 
 export const STUDY_INFO = {
   version: 2,  // 2: data is sent to the research database automatically (1: kept on the device only)

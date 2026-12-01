@@ -73,7 +73,7 @@ async function allEvents(sid, onProgress) {
   const rows = [];
   const size = 1000;
   for (let from = 0; ; from += size) {
-    const page = await api(`events?study_id=eq.${encodeURIComponent(sid)}&select=learner,pid,t,type,data&order=id.asc`, { headers: { 'Range-Unit': 'items', Range: `${from}-${from + size - 1}` } });
+    const page = await api(`codelab_events?study_id=eq.${encodeURIComponent(sid)}&select=learner,pid,t,type,data&order=id.asc`, { headers: { 'Range-Unit': 'items', Range: `${from}-${from + size - 1}` } });
     rows.push(...page);
     if (onProgress) onProgress(rows.length);
     if (page.length < size) break;
@@ -125,7 +125,7 @@ export function researchDbPanel() {
   async function renderStudies(s) {
     box.replaceChildren(h('h2', 'Research database'), h('p.small.muted', 'Loading…'));
     let role;
-    try { role = await api('rpc/claim_researcher', { method: 'POST', body: {} }); } catch (e) { saveSession(null); renderSignIn(`Signed out: ${e.message}`); return; }
+    try { role = await api('rpc/codelab_claim_researcher', { method: 'POST', body: {} }); } catch (e) { saveSession(null); renderSignIn(`Signed out: ${e.message}`); return; }
     const signOut = h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => { saveSession(null); render(); } }, 'Sign out');
     const head = h('div.rdb-head', h('div', h('h2', 'Research database'), h('p.small.muted', `Signed in as ${s.email || 'researcher'}.`)), signOut);
     if (role !== 'researcher') {
@@ -133,7 +133,7 @@ export function researchDbPanel() {
       const codeNote = h('p.small', { role: 'status' });
       const useCode = async () => {
         try {
-          const r = await api('rpc/claim_researcher', { method: 'POST', body: { code: codeIn.value } });
+          const r = await api('rpc/codelab_claim_researcher', { method: 'POST', body: { code: codeIn.value } });
           if (r === 'researcher') renderStudies(s); else codeNote.textContent = 'That code is not right.';
         } catch (e) { codeNote.textContent = e.message; }
       };
@@ -146,7 +146,7 @@ export function researchDbPanel() {
     let studies = [];
     let overview = [];
     try {
-      [studies, overview] = await Promise.all([api('studies?select=*&order=created_at.desc'), api('rpc/study_overview', { method: 'POST', body: {} })]);
+      [studies, overview] = await Promise.all([api('codelab_studies?select=*&order=created_at.desc'), api('rpc/codelab_study_overview', { method: 'POST', body: {} })]);
     } catch (e) { box.replaceChildren(head, h('p.small', `Could not load studies: ${e.message}`)); return; }
     const stats = new Map(overview.map((o) => [o.study_id, o]));
     const detail = h('div.stack');
@@ -157,7 +157,7 @@ export function researchDbPanel() {
     const create = async () => {
       const id = idIn.value.trim();
       if (!CODE.test(id)) { createNote.textContent = 'Use 1 to 40 letters, digits, - or _.'; return; }
-      try { await api('studies', { method: 'POST', body: { id, title: titleIn.value.trim() }, headers: { Prefer: 'return=minimal' } }); toast(`Study ${id} is open.`, 'check'); renderStudies(s); } catch (e) { createNote.textContent = /duplicate/i.test(e.message) ? 'That study code is taken.' : e.message; }
+      try { await api('codelab_studies', { method: 'POST', body: { id, title: titleIn.value.trim() }, headers: { Prefer: 'return=minimal' } }); toast(`Study ${id} is open.`, 'check'); renderStudies(s); } catch (e) { createNote.textContent = /duplicate/i.test(e.message) ? 'That study code is taken.' : e.message; }
     };
 
     const rows = studies.map((st) => {
@@ -172,7 +172,7 @@ export function researchDbPanel() {
           h('button.btn.btn--primary.btn--sm', { type: 'button', onclick: () => analyse(st, detail) }, 'Analyse'),
           h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => linksView(st, detail) }, 'Links'),
           h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: async () => {
-            try { await api(`studies?id=eq.${encodeURIComponent(st.id)}`, { method: 'PATCH', body: { open: !st.open }, headers: { Prefer: 'return=minimal' } }); renderStudies(s); } catch (e) { toast(e.message, 'x'); }
+            try { await api(`codelab_studies?id=eq.${encodeURIComponent(st.id)}`, { method: 'PATCH', body: { open: !st.open }, headers: { Prefer: 'return=minimal' } }); renderStudies(s); } catch (e) { toast(e.message, 'x'); }
           } }, st.open ? 'Close' : 'Reopen')));
     });
 
@@ -218,7 +218,7 @@ export function researchDbPanel() {
     detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
     try {
       const [snaps, events] = await Promise.all([
-        api('rpc/latest_snapshots', { method: 'POST', body: { sid: st.id } }),
+        api('rpc/codelab_latest_snapshots', { method: 'POST', body: { sid: st.id } }),
         allEvents(st.id, (n) => { out.firstChild.textContent = `Loading the data… ${n} events`; }),
       ]);
       const exportsList = rebuildExports(st.id, snaps, events);

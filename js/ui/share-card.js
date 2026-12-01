@@ -163,20 +163,52 @@ function wrap(ctx, text, max, px, maxLines) {
   return lines;
 }
 
-function drawNova(ctx, x, y, size, spec, image) {
-  if (image) { ctx.drawImage(image, x, y, size, size); return; }
-  // Without the picture: the same tile and spark, drawn by hand.
-  const c = NOVA_COLORS[spec.novaColor] || NOVA_COLORS.ember;
+/** A small robot head drawn by hand: the new Nova, for when the picture is not loaded and for the brand mark. */
+function drawRobot(ctx, x, y, size, c) {
+  const u = size / 100;
   ctx.fillStyle = c.hi;
-  roundRectPath(ctx, x + size * 0.033, y + size * 0.033, size * 0.933, size * 0.933, size * 0.267);
+  roundRectPath(ctx, x + 3.3 * u, y + 3.3 * u, 93.4 * u, 93.4 * u, 26.7 * u);
+  ctx.fill();
+  ctx.strokeStyle = c.edge;
+  ctx.globalAlpha = 0.55;
+  ctx.lineWidth = 2 * u;
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = '#9fb0c8';
+  ctx.lineWidth = 3 * u;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x + 50 * u, y + 31 * u);
+  ctx.lineTo(x + 50 * u, y + 19 * u);
+  ctx.stroke();
+  ctx.fillStyle = c.edge;
+  ctx.beginPath();
+  ctx.arc(x + 50 * u, y + 16 * u, 4.6 * u, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillRect(x + 17 * u, y + 46 * u, 5 * u, 14 * u);
+  ctx.fillRect(x + 78 * u, y + 46 * u, 5 * u, 14 * u);
+  ctx.fillStyle = '#e6edf7';
+  roundRectPath(ctx, x + 22 * u, y + 30 * u, 56 * u, 46 * u, 11 * u);
+  ctx.fill();
+  ctx.fillStyle = '#0a1020';
+  roundRectPath(ctx, x + 28 * u, y + 36 * u, 44 * u, 33 * u, 8 * u);
   ctx.fill();
   ctx.fillStyle = c.edge;
-  sparkPath(ctx, x + size / 2, y + size / 2, size * 0.34);
+  roundRectPath(ctx, x + 35 * u, y + 44 * u, 9 * u, 11 * u, 4 * u);
   ctx.fill();
-  ctx.fillStyle = c.hi;
+  roundRectPath(ctx, x + 56 * u, y + 44 * u, 9 * u, 11 * u, 4 * u);
+  ctx.fill();
+  ctx.strokeStyle = c.edge;
+  ctx.lineWidth = 2.6 * u;
   ctx.beginPath();
-  ctx.arc(x + size / 2, y + size / 2, size * 0.058, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.arc(x + 50 * u, y + 56 * u, 7 * u, 0.2 * Math.PI, 0.8 * Math.PI);
+  ctx.stroke();
+}
+
+function drawNova(ctx, x, y, size, spec, image) {
+  if (image) { ctx.drawImage(image, x, y, size, size); return; }
+  // Without the picture: the same robot, drawn by hand.
+  drawRobot(ctx, x, y, size, NOVA_COLORS[spec.novaColor] || NOVA_COLORS.ember);
 }
 
 function drawMedal(ctx, cx, cy, r, spec) {
@@ -238,21 +270,7 @@ export function drawShareCard(ctx, spec, assets = {}) {
   const topY = story ? 250 : 112;
   ctx.textAlign = 'left';
   const brand = APP_LOGO_SIZE;
-  ctx.fillStyle = MINT;
-  roundRectPath(ctx, 96, topY - brand + 8, brand, brand, 12);
-  ctx.fill();
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 5;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  ctx.moveTo(96 + 11, topY - brand + 8 + 13);
-  ctx.lineTo(96 + 20, topY - brand + 8 + 22);
-  ctx.lineTo(96 + 11, topY - brand + 8 + 31);
-  ctx.stroke();
-  ctx.fillStyle = '#f2a516';
-  sparkPath(ctx, 96 + 31, topY - brand + 8 + 30, 7);
-  ctx.fill();
+  drawRobot(ctx, 96, topY - brand + 8, brand, NOVA_COLORS.ember);
   ctx.fillStyle = TEXT;
   fitFont(ctx, spec.appName, 700, 34, w - 96 * 2 - brand - 20, 22);
   ctx.fillText(spec.appName, 96 + brand + 18, topY);

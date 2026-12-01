@@ -14,7 +14,7 @@ const { store } = await import('../js/store.js');
 const { newState, repairState } = await import('../js/engine/state.js');
 const { snapshot, detectMilestones, markShown } = await import('../js/engine/milestones.js');
 const { unlockedOutfits, equippedOutfit, OUTFITS } = await import('../js/engine/outfits.js');
-const { novaSvg, NOVA_COLORS } = await import('../js/lib/art.js');
+const { novaSvg, NOVA_COLORS, logoSvg } = await import('../js/lib/art.js');
 const { OUTFIT_IDS } = await import('../js/lib/nova-outfits.js');
 const { celebrate } = await import('../js/ui/celebrate.js');
 const { wardrobeCard } = await import('../js/ui/wardrobe.js');
@@ -122,23 +122,49 @@ test('outfits: never lost when a streak breaks; equipped only if unlocked and ne
 
 test('novaSvg: unchanged without an outfit, well formed with every outfit, mood and colour', () => {
   const moods = ['happy', 'cheer', 'proud', 'think', 'oops', 'wow', 'wink', 'sleep'];
+  const all = [];
   for (const color of [...Object.keys(NOVA_COLORS), 'nope']) {
     for (const mood of moods) {
       const plain = novaSvg(mood, color);
-      assert.equal(plain, novaSvg(mood, color, 'nova', null));
       assert.ok(plain.includes('aria-label="Nova"'));
+      assert.ok(plain.includes('viewBox="0 0 120 120"') && plain.startsWith('<svg class="nova"'));
       for (const id of [null, ...OUTFIT_IDS]) {
         const svg = novaSvg(mood, color, 'nova', id);
-        assert.ok(!/NaN|undefined/.test(svg), `${mood} ${color} ${id}`);
+        assert.ok(!/NaN|undefined|null/.test(svg), `${mood} ${color} ${id}`);
+        assert.ok(!/<script|href=|url\((?!#)/.test(svg), 'no scripts or outside references');
         const doc = new dom.window.DOMParser().parseFromString(svg, 'image/svg+xml');
         assert.equal(doc.querySelector('parsererror'), null, `${mood} ${id} parses`);
         const ids = [...svg.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
         assert.equal(new Set(ids).size, ids.length);
+        all.push(...ids);
         if (id) assert.ok(svg.includes(`data-outfit="${id}"`));
+        else assert.equal(svg.includes('nova-outfit'), false);
       }
     }
   }
+  assert.equal(new Set(all).size, all.length, 'ids are unique across every drawing on a page');
+  assert.equal(novaSvg().includes('class="nova"'), true, 'old call shapes still work');
+  assert.equal(novaSvg('happy', 'sky', 'nova-mini').startsWith('<svg class="nova-mini"'), true);
   assert.equal(novaSvg('happy', 'sky', 'nova', 'not-an-outfit').includes('nova-outfit'), false);
+});
+
+test('novaSvg: every mood and every colour looks different, and the colour keys are kept', () => {
+  assert.deepEqual(Object.keys(NOVA_COLORS), ['ember', 'flame', 'aurora', 'sky', 'lingon']);
+  const strip = (svg) => svg.replace(/ id="[^"]*"|url\(#[^)]*\)/g, '');
+  const moods = ['happy', 'cheer', 'proud', 'think', 'oops', 'wow', 'wink', 'sleep'];
+  assert.equal(new Set(moods.map((m) => strip(novaSvg(m, 'ember')))).size, moods.length);
+  const colors = Object.keys(NOVA_COLORS);
+  assert.equal(new Set(colors.map((c) => strip(novaSvg('happy', c)))).size, colors.length);
+  for (const c of Object.values(NOVA_COLORS)) assert.ok(c.name && /^#[0-9a-f]{6}$/i.test(c.edge) && c.hi && c.mid && c.ray);
+  assert.equal(strip(novaSvg('nonsense', 'ember')), strip(novaSvg('happy', 'ember')), 'an unknown mood draws the happy face');
+});
+
+test('logoSvg: a standalone mark with its own unique id', () => {
+  const a = logoSvg();
+  const b = logoSvg();
+  assert.ok(a.startsWith('<svg viewBox="0 0 48 48"') && !/NaN|undefined/.test(a));
+  assert.equal(new dom.window.DOMParser().parseFromString(a, 'image/svg+xml').querySelector('parsererror'), null);
+  assert.notEqual(a.match(/ id="([^"]+)"/)[1], b.match(/ id="([^"]+)"/)[1]);
 });
 
 test('celebrate overlay: one tap, labelled, skippable, still under reduced motion', () => {

@@ -1,0 +1,21 @@
+/* Nova the robot: glow, a gentle antenna pulse and an eye blink. The drawing itself is in js/lib/art.js. */
+
+/* A soft glow where Nova is the hero of a screen. */
+.welcome-body .nova, .cel-nova svg, .ward-preview svg, .profile-mark svg { filter: drop-shadow(0 8px 20px rgba(0, 0, 0, .35)) drop-shadow(0 0 16px rgba(25, 220, 255, .12)); }
+.tutor-fab {
+  border-radius: 16px; background: transparent; overflow: visible;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .4);
+}
+.tutor-fab:hover { box-shadow: 0 12px 30px rgba(0, 0, 0, .45), 0 0 18px rgba(25, 220, 255, .25); }
+.tutor-fab:focus-visible { outline: 3px solid var(--text, #fff); outline-offset: 3px; }
+
+/* Motion: only on the big Novas, only when the device and the app both allow it. */
+.nv-eyes, .nv-halo { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) :is(.tutor-fab-mark, .welcome-body .nova, .cel-nova svg, .ward-preview svg, .profile-mark svg) .nv-halo { animation: nv-pulse 2.8s ease-in-out infinite; }
+  :root:not([data-motion="off"]) :is(.tutor-fab-mark, .welcome-body .nova, .cel-nova svg, .ward-preview svg, .profile-mark svg) .nv-eyes { animation: nv-blink 5.6s ease-in-out infinite; }
+  :root:not([data-motion="off"]) .celebrate.is-still .nv-halo, :root:not([data-motion="off"]) .celebrate.is-still .nv-eyes { animation: none; }
+}
+@keyframes nv-pulse { 0%, 100% { opacity: .2; transform: scale(1); } 50% { opacity: .42; transform: scale(1.22); } }
+@keyframes nv-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+[data-motion="off"] .nv-halo, [data-motion="off"] .nv-eyes { animation: none !important; }

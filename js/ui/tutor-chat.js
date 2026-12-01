@@ -47,7 +47,7 @@ async function ask(messages, onText) {
   const res = await fetch(`${RESEARCH_DB.url}/functions/v1/tutor`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${tk}`, apikey: RESEARCH_DB.key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messages, profile: tutorProfile(store.state, catalog, now()), study: !!store.state.study, studyId: store.state.study ? store.state.study.id : undefined }),
+    body: JSON.stringify({ messages, profile: tutorProfile(store.state, catalog, now()) }),
   });
   if (!res.ok) {
     const j = await res.json().catch(() => ({}));
@@ -81,9 +81,15 @@ async function ask(messages, onText) {
 
 const ERRORS = {
   limit: (e) => `You have used all ${e.limit || ''} messages for today. Nova is back tomorrow. Until then, try the Playground or a memory check.`,
-  not_configured: () => 'The tutor is not switched on yet. The person who runs this app needs to add its AI key.',
+  not_configured: () => 'The tutor is not available right now. Please try again later.',
   signin: () => 'Sign in again to keep chatting.',
   pro: () => 'Nova is part of Pro. Open the Pro page to start a free trial.',
+  busy: () => 'Nova has helped many learners today and has reached its limit for the day. Try again tomorrow. Until then, try the Playground or a memory check.',
+  too_large: () => 'This conversation or message is too long. Start a new chat or write a shorter message.',
+  origin: () => 'Nova cannot be used from this address.',
+  access: () => 'Nova could not check your access just now. Please try again in a moment.',
+  usage: () => 'Nova could not check your daily messages just now. Please try again in a moment.',
+  model: () => 'Nova could not answer just now. Please try again.',
 };
 
 let opener = null;
@@ -204,7 +210,7 @@ export function mountTutor() {
     sendBtn.onclick = send;
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && !e.shiftKey) { e.preventDefault(); send(); } });
     input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = `${Math.min(120, input.scrollHeight)}px`; });
-    panel.replaceChildren(head, list, history.length ? null : chips, h('div.tutor-compose', input, sendBtn), note);
+    panel.replaceChildren(...[head, list, history.length ? null : chips, h('div.tutor-compose', input, sendBtn), note].filter(Boolean));
     list.scrollTop = list.scrollHeight;
     setTimeout(() => input.focus(), 30);
   }

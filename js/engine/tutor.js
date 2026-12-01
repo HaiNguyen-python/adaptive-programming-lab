@@ -20,7 +20,7 @@
  * Solo items have no help and one attempt. They are the evidence the mastery model and the help
  * policy learn from, because only unaided performance shows what was learned.
  */
-import { isItem, isBuildItem } from './content.js';
+import { isItem, isBuildItem, POOL_KINDS } from './content.js';
 import {
   getConcept, updateMastery, guessProb, markLearned, applyMemoryCheck, pickPoolItem,
   dueConcepts, strength, daysLater, daysBetween, startOfDay, checkGapDays, isDue, dayKey, interleave,
@@ -90,6 +90,77 @@ export function startPractice({ state, lessonIds, now, max = 6, log, exclude = [
   for (const id of groupOf ? interleave(weakest, groupOf) : weakest) s.queue.push(checkEntry(id, 'extra'));
   s.queue.push({ type: 'summary' });
   if (log) log('session_start', { session: s.id, kind: 'practice' });
+  return s;
+}
+
+/**
+ * Free practice on ONE finished lesson: about five unaided questions drawn from its pool and its practice items,
+ * unseen ones first and kinds mixed. Like startPractice it uses the role 'extra', so it never moves a memory-check
+ * date. Returns null when it should not be offered: in a study, lesson not finished, a memory check for the lesson
+ * is due, `locked` is true (for example the one-week unit test is due), or there is nothing to ask.
+ * Pool items are not reordered or changed, so the unit tests (which use the first five pool items) stay valid.
+ */
+export function startLessonPractice({ state, lesson, now, log, max = 5, locked = false, rng = null }) {
+  const concept = state.concepts[lesson.id];
+  if (state.study || locked || !concept || !(state.lessons[lesson.id] && state.lessons[lesson.id].done) || isDue(concept, now)) return null;
+  const ok = (it) => POOL_KINDS.includes(it.kind);
+  const shuffled = (list) => {
+    if (!rng) return list;
+    const a = [...list];
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  };
+  const pool = lesson.pool.filter(ok);
+  const tiers = [
+    shuffled(pool.filter((it) => !concept.seen[it.id])),                                    // new ones first
+    shuffled(lesson.steps.filter((st) => isItem(st) && ok(st))),                            // the lesson's own practice items
+    pool.filter((it) => concept.seen[it.id]).sort((a, b) => concept.seen[a.id] - concept.seen[b.id]), // then the longest ago
+  ];
+  const picked = [];
+  const kinds = new Map();
+  for (const tier of tiers) {
+    const left = [...tier];
+    while (left.length && picked.length < max) {
+      // Prefer the kind used least so far, so the questions are mixed.
+      let best = 0;
+      for (let i = 1; i < left.length; i++) if ((kinds.get(left[i].kind) || 0) < (kinds.get(left[best].kind) || 0)) best = i;
+      const [it] = left.splice(best, 1);
+      picked.push(it);
+      kinds.set(it.kind, (kinds.get(it.kind) || 0) + 1);
+    }
+  }
+  if (!picked.length) return null;
+  const s = baseSession('practice', now, { lessonId: lesson.id, courseId: lesson.courseId });
+  for (const it of picked) {
+    if (it.pool) concept.seen[it.id] = now;
+    s.queue.push({ type: 'item', item: it, lessonId: lesson.id, role: 'extra', solo: true });
+  }
+  s.queue.push({ type: 'summary' });
+  if (log) log('session_start', { session: s.id, kind: 'lesson_practice', lesson: lesson.id, items: picked.length });
+  return s;
+}
+
+/**
+ * A short second go at items missed on the first try (see missed.js). Items that can be asked again unaided are
+ * repeated; the others are replaced by a fresh pool item on the same idea. Role 'extra': memory-check dates do not
+ * move, and each answer earns at most XP.checkTried so nothing is paid twice. Null in a study or with nothing to ask.
+ */
+export function startRedo({ state, items, now, log, max = 4, findLesson = null }) {
+  if (state.study) return null;
+  const s = baseSession('practice', now, { redo: true });
+  for (const m of items.slice(0, max)) {
+    const concept = state.concepts[m.lessonId];
+    if (concept && isDue(concept, now)) continue;
+    const base = { lessonId: m.lessonId, role: 'extra', solo: true, capXp: XP.checkTried };
+    if (m.item && POOL_KINDS.includes(m.item.kind)) s.queue.push({ type: 'item', item: m.item, ...base });
+    else {
+      const lesson = findLesson ? findLesson(m.lessonId) : null;
+      if (!findLesson || (lesson && lesson.pool.length)) s.queue.push({ type: 'item', item: null, ...base });
+    }
+  }
+  if (!s.queue.length) return null;
+  s.queue.push({ type: 'summary' });
+  if (log) log('session_start', { session: s.id, kind: 'redo', items: s.queue.length - 1 });
   return s;
 }
 
@@ -309,6 +380,7 @@ export function recordItem({ session, state, outcome, now, log }) {
     else if (res.firstTry && !helped && clearMistake(state, item.id)) { res.cleared = true; state.counters.cleared = (state.counters.cleared || 0) + 1; }
   }
 
+  if (entry.capXp != null) res.xp = Math.min(res.xp, entry.capXp);   // a second go at a missed item earns little
   addXp(state, res.xp, now);
   session.xp += res.xp;
   session.results.push(res);

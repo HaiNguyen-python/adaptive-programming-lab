@@ -10,6 +10,7 @@ import { enrol, getPendingStudy, setPendingStudy } from '../study.js';
 import { DATA_VERSION } from '../engine/help-policy.js';
 import { signInSheet } from './account-ui.js';
 import { GOALS } from '../engine/rewards.js';
+import { GOAL_OPTIONS, recommend } from '../engine/recommend.js';
 
 const HOW = [
   ['target', 'You try first', 'Thinking before you get help is what makes new ideas stick.'],
@@ -18,11 +19,26 @@ const HOW = [
   ['memory', 'Nova checks again later', 'The next day and one week later. That is how you know it lasted.'],
 ];
 
+const firstTitles = new Map();
+
+/** Title of a course's first lesson, from the loaded course or (before it is loaded) from its content module. */
+export async function firstLessonTitle(meta) {
+  const loaded = catalog.getCourse(meta.id);
+  if (loaded) return loaded.lessons[0].title;
+  if (!firstTitles.has(meta.id)) {
+    firstTitles.set(meta.id, Promise.resolve().then(() => meta.load()).then((m) => {
+      const u = m.default && m.default.units && m.default.units.find((x) => x.lessons && x.lessons.length);
+      return u ? u.lessons[0].title : null;
+    }).catch(() => null));
+  }
+  return firstTitles.get(meta.id);
+}
+
 export function openWelcome({ onDone, onCancel }) {
   const list = catalog.courseMetas();
-  const data = { name: '', color: 'ember', course: list[0] ? list[0].id : null, knows: false, goal: 50, helpMode: 'adaptive', study: getPendingStudy(), agreed: false };
+  const data = { name: '', color: 'ember', course: list[0] ? list[0].id : null, knows: false, aim: null, aimView: 'ask', goal: 50, helpMode: 'adaptive', study: getPendingStudy(), agreed: false };
   // A study link adds an information-and-consent step and takes the help choice out of the learner's hands.
-  const stepNames = () => (data.study ? ['hero', 'consent', 'name', 'course', 'goal', 'how'] : ['hero', 'name', 'course', 'goal', 'how']);
+  const stepNames = () => (data.study ? ['hero', 'consent', 'name', 'aim', 'course', 'goal', 'how'] : ['hero', 'name', 'aim', 'course', 'goal', 'how']);
   const last = () => stepNames().length - 1;
   let step = 0;
   const root = h('div.welcome', { role: 'dialog', 'aria-modal': 'true', 'aria-label': `Welcome to ${APP.name}` });
@@ -41,6 +57,45 @@ export function openWelcome({ onDone, onCancel }) {
     step = 1;
     setPendingStudy(null);
     if (location.search) history.replaceState(null, '', location.pathname + location.hash);
+  }
+
+  /** The goal question, the recommendation, and the list to pick another course. */
+  function aimBody() {
+    const metaOf = (id) => list.find((c) => c.id === id);
+    if (data.aimView === 'ask') {
+      return h('div.welcome-body.aim',
+        h('h1.step-title', 'What would you like to do?'),
+        h('p.aim-lead', 'Pick the one that sounds best. Nova will suggest where to start.'),
+        h('div.choices.aim-choices', GOAL_OPTIONS.map((g) => choice(g.id === data.aim, () => { data.aim = g.id; data.course = recommend(g.id, list).course.id; data.aimView = 'result'; render(); },
+          g.label, g.sub, h('span.aim-ic', { html: iconSvg(g.icon, 'ic') })))),
+        h('p.small.muted', 'You can skip this and choose a course yourself.'));
+    }
+    if (data.aimView === 'pick') {
+      return h('div.welcome-body',
+        h('h1.step-title', 'Choose a course'),
+        h('div.choices', list.map((c) => choice(c.id === data.course, () => { data.course = c.id; data.aimView = 'result'; render(); }, c.title, c.tagline, h('span.glyph', { 'data-accent': c.accent, style: { background: 'var(--accent)', color: 'var(--accent-ink)' } }, c.glyph)))));
+    }
+    const rec = recommend(data.aim, list);
+    const c = metaOf(data.course) || rec.course;
+    const own = c.id !== rec.course.id;
+    const lessonLine = h('p.aim-lesson', { 'aria-live': 'polite' });
+    firstLessonTitle(c).then((t) => { if (t) { lessonLine.replaceChildren(h('span', 'First lesson'), h('b', t)); } });
+    return h('div.welcome-body.aim',
+      h('p.aim-kicker', own ? 'Your choice' : 'Nova suggests'),
+      h('div.aim-card', { 'data-accent': c.accent },
+        h('div.aim-head',
+          h('span.glyph.glyph--lg', c.glyph),
+          h('div', h('h1.aim-title', c.title), rec.path ? h('span.tag.aim-path', `${rec.path.title} path`) : null)),
+        h('p.aim-why', own ? c.tagline : rec.reason),
+        lessonLine),
+      h('div.aim-know', { role: 'group', 'aria-label': 'Have you done this before?' },
+        h('b', 'Have you done this before?'),
+        h('div.aim-chips',
+          h(`button.know-chip${!data.knows ? '.is-on' : ''}`, { type: 'button', 'aria-pressed': String(!data.knows), onclick: () => { data.knows = false; render(); } }, 'I am new to this'),
+          h(`button.know-chip${data.knows ? '.is-on' : ''}`, { type: 'button', 'aria-pressed': String(data.knows), onclick: () => { data.knows = true; render(); } }, 'I know some already'))),
+      h('div.aim-links',
+        h('button.btn.btn--quiet.btn--sm', { type: 'button', onclick: () => { data.aimView = 'pick'; render(); } }, 'Choose a different course'),
+        h('button.btn.btn--quiet.btn--sm', { type: 'button', onclick: () => { data.aimView = 'ask'; render(); } }, 'Change my goal')));
   }
 
   function body() {
@@ -100,6 +155,7 @@ export function openWelcome({ onDone, onCancel }) {
         h('div.field', h('label', { style: { fontSize: '1.3rem', fontWeight: '700' } }, 'What should Nova call you?'), input, h('span.small.muted', 'Your name stays on this device.')),
         h('div.field', h('label', 'Pick a colour for Nova'), swatches));
     }
+    if (which === 'aim') return aimBody();
     if (which === 'course') {
       return h('div.welcome-body',
         h('h1.step-title', 'What do you want to learn first?'),
@@ -136,6 +192,7 @@ export function openWelcome({ onDone, onCancel }) {
     let study = null;
     if (data.study) study = enrol(state, data.study, { consentAt: Date.now(), consentVersion: STUDY_INFO.version });
     state.course = data.course;
+    state.goal = data.aim || null;
     state.onboarded = true;
     save();
     applyLook();
@@ -144,7 +201,7 @@ export function openWelcome({ onDone, onCancel }) {
       setPendingStudy(null);
       if (location.search) history.replaceState(null, '', location.pathname + location.hash);
     }
-    log('onboarded', { course: data.course, knows: data.knows, goal: data.goal, helpMode: state.settings.helpMode, tzOffsetMin: new Date().getTimezoneOffset(), dataVersion: DATA_VERSION });
+    log('onboarded', { goal: data.aim || null, course: data.course, knows: data.knows, goal: data.goal, helpMode: state.settings.helpMode, tzOffsetMin: new Date().getTimezoneOffset(), dataVersion: DATA_VERSION });
     closeRoot();
     onDone({ placement: data.knows });
   }
@@ -153,14 +210,24 @@ export function openWelcome({ onDone, onCancel }) {
     if (d > 0 && stepNames()[step] === 'consent' && (!data.agreed || !data.study.pid)) return;
     if (d > 0 && step === last()) { finish(); return; }
     if (d < 0 && step === 0) { if (onCancel) { closeRoot(); onCancel(); } return; }
+    const here = stepNames()[step];
+    // Inside the goal step: Back returns to the previous view, Continue without a goal skips the question.
+    if (here === 'aim' && d < 0 && data.aimView !== 'ask') { data.aimView = data.aimView === 'pick' ? 'result' : 'ask'; render(); return; }
+    if (here === 'aim' && d > 0 && data.aimView === 'pick') { data.aimView = 'result'; render(); return; }
+    if (here === 'aim' && d > 0 && data.aimView === 'ask' && data.aim) { data.aimView = 'result'; render(); return; }
+    if (here === 'aim' && d > 0 && data.aimView === 'ask' && !data.aim) { step += 1; render(); return; }
     step += d;
+    // A goal already chose the course, so the course step is not shown (going back lands on the recommendation).
+    if (stepNames()[step] === 'course' && data.aim) step += d;
     render();
   }
 
   function render() {
     const back = step > 0 || onCancel ? h('button.btn.btn--ghost', { type: 'button', onclick: () => go(-1) }, step === 0 ? 'Cancel' : 'Back') : null;
-    const nextLabel = step === 0 ? 'Get started' : step === last() ? 'Start learning' : 'Continue';
-    const nextBtn = h('button.btn.btn--primary.btn--lg', { type: 'button', style: { flex: '1' }, disabled: stepNames()[step] === 'consent' && (!data.agreed || !data.study.pid), onclick: () => go(1) }, nextLabel);
+    const which = stepNames()[step];
+    const skipping = which === 'aim' && data.aimView === 'ask' && !data.aim;
+    const nextLabel = step === 0 ? 'Get started' : step === last() ? 'Start learning' : skipping ? 'Skip for now' : which === 'aim' && data.aimView === 'result' ? 'Sounds good' : 'Continue';
+    const nextBtn = h(`button.btn.${skipping ? 'btn--ghost' : 'btn--primary'}.btn--lg`, { type: 'button', style: { flex: '1' }, disabled: stepNames()[step] === 'consent' && (!data.agreed || !data.study.pid), onclick: () => go(1) }, nextLabel);
     root.replaceChildren(h('div.welcome-in',
       h('div.welcome-dots', { 'aria-hidden': 'true' }, Array.from({ length: last() + 1 }, (_, i) => h(`i${i <= step ? '.is-on' : ''}`))),
       body(),

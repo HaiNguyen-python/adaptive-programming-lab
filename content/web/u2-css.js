@@ -709,7 +709,7 @@ export default {
         {
           kind: 'teach',
           title: 'Every element is a box',
-          text: 'The browser draws every element as a rectangle called a **box**. The **box model** names its layers, from the inside out:\n\nthe **content** (the text), the **padding** (space inside the box, around the content), the **border** (a line around the padding) and the **margin** (space outside the border, between this box and others).',
+          text: 'The browser draws every element as a rectangle called a **box**. The **box model** names its layers, from the inside out. The **content** is the text. The **padding** is space inside the box, around the content. The **border** is a line around the padding. The **margin** is space outside the border, between this box and others.',
           code: ['<style>', '  p {', '    background-color: yellow;', '    padding: 20px;', '    border: 4px solid orange;', '    margin: 30px;', '  }', '</style>', '<p>Honey jar</p>'],
           preview: true,
           previewHeight: 160,

@@ -14,6 +14,12 @@ const TOPICS = [
     ['What are the unit tests?', 'Before a unit you can take a short starting check, and after it a similar test, so you can see how much you learned. A week later the test comes back once more. You may skip the starting check.'],
     ['Which course should I start with?', 'If you are new to coding, **Python** is a friendly first language. To build websites, start with **HTML & CSS** and then **JavaScript**. AI Foundations needs the first five units of Python.'],
   ]],
+  ['Keyboard shortcuts', [
+    ['Which keys work in a lesson?', '**1** to **9** choose an answer, in the order the answers are shown. **Enter** presses the main button at the bottom (Check, then Continue), unless you are typing in a box or have a different button selected. In a one-line answer box, **Enter** checks your answer. **Escape** asks if you want to leave the lesson. **Tab** moves to the next button and **Shift** with **Tab** goes back.'],
+    ['How do I type in the code box?', 'Press **Tab** to add an indent and **Shift** with **Tab** to remove one. **Enter** starts a new line and keeps your indent.'],
+    ['Can the app read to me?', 'Yes. Press the **Listen** button on a lesson card or a question, and press it again (it says Stop) to stop. It reads the text and the answer choices, never the answers. It also stops when you move on. Choose the voice and the speed in Settings > Reading comfort. Where your browser cannot speak, the button is not shown.'],
+    ['Can I make the text easier to read?', 'Yes: Settings > Reading comfort has an easier font, a dyslexia-friendly font, more line spacing, narrower lines, high contrast and larger code text.'],
+  ]],
   ['Pro and payment', [
     ['What is free and what is Pro?', `The first unit of every course, the playground, memory checks and your progress are free. **Pro** opens every unit of every course, Nova the AI tutor and course certificates, for ${PLANS.month.price} a month or ${PLANS.year.price} a year after a ${PLANS.trialDays}-day free trial.`],
     ['How do I cancel?', 'Settings > Manage subscription opens a secure page from Paddle, our payment partner, where you can cancel, change plan, update your card or download receipts. You keep Pro until the end of the period you paid for.'],

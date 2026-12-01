@@ -268,7 +268,7 @@ export default {
         {
           kind: 'teach',
           title: 'Goals as numbers: Result',
-          text: 'The goals are still text. `goals` turns one part into a number. A line may be broken, so it returns a `Result` with our own error enum `Bad`: `Shape` for a line with the wrong number of parts, `Number` for goals that are not a number.\n\nThe `match` turns the `Result` of `parse` into ours.',
+          text: 'The goals are still text. `goals` turns one part into a number. A line may be broken, so it returns a `Result` with our own error enum `Bad`. `Shape` means a line with the wrong number of parts. `Number` means goals that are not a number.\n\nThe `match` turns the `Result` of `parse` into ours.',
           code: ['#[derive(Debug)]', 'enum Bad { Shape, Number }', 'fn goals(t: &str) -> Result<i32, Bad> {', '    match t.parse() {', '        Ok(n) => Ok(n),', '        Err(_) => Err(Bad::Number),', '    }', '}', 'fn main() {', '    println!("{:?}", goals("3"));', '    println!("{:?}", goals("x"));', '}'],
           output: ['Ok(3)', 'Err(Number)'],
         },

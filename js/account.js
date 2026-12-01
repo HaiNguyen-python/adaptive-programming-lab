@@ -34,25 +34,58 @@ export function account() {
   return s ? { email: s.email, userId: s.userId, lastPush: s.lastPush || 0 } : null;
 }
 
-async function auth(path, body) {
-  const res = await fetch(`${RESEARCH_DB.url}/auth/v1/${path}`, {
-    method: 'POST', headers: { apikey: RESEARCH_DB.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-  });
+async function auth(path, body, { method = 'POST', token = null } = {}) {
+  let res;
+  try {
+    res = await fetch(`${RESEARCH_DB.url}/auth/v1/${path}`, {
+      method, headers: { apikey: RESEARCH_DB.key, 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body),
+    });
+  } catch {
+    const err = new Error('Could not reach the server. Check your connection and try again.');
+    err.network = true;
+    throw err;
+  }
   const j = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(friendly(j.msg || j.error_description || j.message || `HTTP ${res.status}`));
+    const code = j.error_code || (typeof j.code === 'string' ? j.code : '') || '';
+    const err = new Error(friendly(j.msg || j.error_description || j.message || `HTTP ${res.status}`, code, res.status));
     err.status = res.status;
+    err.code = code;
     throw err;
   }
   return j;
 }
 
-function friendly(msg) {
-  if (/invalid login/i.test(msg)) return 'The email or password is not right.';
-  if (/not confirmed/i.test(msg)) return 'Confirm your email first: open the email we sent and click the link.';
-  if (/already registered/i.test(msg)) return 'There is already an account with this email. Sign in instead.';
-  if (/rate limit/i.test(msg)) return 'Too many tries just now. Wait a few minutes and try again.';
-  if (/password/i.test(msg) && /characters|weak|short/i.test(msg)) return 'Choose a longer password (at least 8 characters).';
+/** Plain-language text for what Supabase Auth reports. Uses the error code when there is one, else the message. */
+const BY_CODE = {
+  invalid_credentials: 'The email or password is not right.',
+  email_not_confirmed: 'Confirm your email first: open the email we sent and click the link.',
+  user_already_exists: 'There is already an account with this email. Sign in instead.',
+  email_exists: 'There is already an account with this email. Sign in instead.',
+  over_email_send_rate_limit: 'We cannot send more emails right now. Wait a little and try again.',
+  over_request_rate_limit: 'Too many tries just now. Wait a few minutes and try again.',
+  over_sms_send_rate_limit: 'Too many tries just now. Wait a few minutes and try again.',
+  email_address_invalid: 'This email address does not look right. Check it for typos.',
+  email_address_not_authorized: 'We cannot send emails to this address right now. Try another address, or come back later.',
+  weak_password: 'Choose a stronger password: at least 8 characters, and not a common one.',
+  same_password: 'Choose a password that is different from your old one.',
+  signup_disabled: 'New accounts are switched off right now. Please come back later.',
+  validation_failed: 'Please check your email address and password.',
+  captcha_failed: 'The security check did not pass. Try again.',
+  session_not_found: 'Your sign-in ended. Sign in again.',
+  refresh_token_not_found: 'Your sign-in ended. Sign in again.',
+};
+
+export function friendly(msg, code = '', status = 0) {
+  if (code && BY_CODE[code]) return BY_CODE[code];
+  if (/invalid login/i.test(msg)) return BY_CODE.invalid_credentials;
+  if (/not confirmed/i.test(msg)) return BY_CODE.email_not_confirmed;
+  if (/already (registered|exists)/i.test(msg)) return BY_CODE.user_already_exists;
+  if (/rate limit/i.test(msg)) return /email/i.test(msg) ? BY_CODE.over_email_send_rate_limit : BY_CODE.over_request_rate_limit;
+  if (/error sending .*email/i.test(msg)) return 'We could not send the email. Wait a few minutes and try again. If it keeps failing, tell your teacher or the person who runs this app.';
+  if (/password/i.test(msg) && /characters|weak|short/i.test(msg)) return BY_CODE.weak_password;
+  if (/email/i.test(msg) && /invalid/i.test(msg)) return BY_CODE.email_address_invalid;
+  if (status >= 500) return 'Something went wrong on our side. Try again in a few minutes.';
   return msg;
 }
 
@@ -82,12 +115,39 @@ export async function accessToken() {
   return s.access;
 }
 
+const backUrl = () => encodeURIComponent(location.origin + location.pathname);
+
+/**
+ * Create an account. Returns { needsConfirm: true } (an email was sent), { exists: true } (this address already has an
+ * account: Supabase answers with a user that has no identities and sends no email) or { needsConfirm: false } (signed in).
+ */
 export async function signUp(email, password) {
-  const j = await auth(`signup?redirect_to=${encodeURIComponent(location.origin + location.pathname)}`, { email, password });
-  if (!j.access_token) return { needsConfirm: true };
+  const j = await auth(`signup?redirect_to=${backUrl()}`, { email, password });
+  if (!j.access_token) {
+    const identities = j.identities || (j.user && j.user.identities);
+    if (Array.isArray(identities) && identities.length === 0) return { exists: true };
+    return { needsConfirm: true };
+  }
   keep(fromAuth(j));
   changed();
   return { needsConfirm: false };
+}
+
+/** Send the confirmation email again (for example when it did not arrive). */
+export async function resendConfirmation(email) {
+  await auth(`resend?redirect_to=${backUrl()}`, { type: 'signup', email });
+}
+
+/** Email a link to choose a new password. Always looks the same whether or not the address has an account. */
+export async function requestPasswordReset(email) {
+  await auth(`recover?redirect_to=${backUrl()}`, { email });
+}
+
+/** Choose a new password for the signed-in account (also used after the reset link). */
+export async function updatePassword(password) {
+  const tk = await accessToken();
+  if (!tk) throw new Error('Your sign-in ended. Open the link in your email again, or sign in.');
+  await auth('user', { password }, { method: 'PUT', token: tk });
 }
 
 export async function signIn(email, password) {
@@ -154,7 +214,8 @@ export async function finishProviderSignIn() {
       const user = await res.json();
       keep(fromAuth({ access_token: token, refresh_token: p.get('refresh_token'), expires_in: Number(p.get('expires_in')) || 3600, user }));
       changed();
-      return { provider: 'email' };
+      // The password-reset email link: the learner is signed in and must now choose a new password.
+      return { provider: 'email', recovery: p.get('type') === 'recovery' };
     } catch {
       return { error: 'The email link did not work. Sign in with your email and password.' };
     }

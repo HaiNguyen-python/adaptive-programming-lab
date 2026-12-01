@@ -20,6 +20,9 @@ import { courseProgress, isDone } from '../engine/tutor.js';
 import { bar, flamesEl } from './common.js';
 import { learningGain } from '../engine/unit-tests.js';
 import { insightsSection } from './coach-ui.js';
+import { wardrobeCard } from './wardrobe.js';
+import { wornOutfit } from './celebrate.js';
+import { shareButton } from './share-card.js';
 
 const pct = (x) => `${Math.round(x * 100)}%`;
 
@@ -228,19 +231,23 @@ export function mePage(root) {
   const lasting = Object.values(state.concepts).filter((c) => c.best >= 3).length;
   const earned = BADGES.filter((b) => state.badges[b.id]).length;
   const tile = (value, label) => h('div.tile', h('b', value), h('span', label));
+  const markSvg = () => novaSvg(st.count >= 3 ? 'proud' : 'happy', state.profile.color, 'nova', wornOutfit());
+  const mark = h('div.profile-mark', { html: markSvg() });
+  const wardrobe = wardrobeCard(() => { mark.innerHTML = markSvg(); });
   const page = h('div.page.page--wide.stack-l',
-    h('div.profile-head', svgEl(novaSvg(st.count >= 3 ? 'proud' : 'happy', state.profile.color)),
+    h('div.profile-head', mark,
       h('div.grow.stack', { style: { gap: '6px' } }, h('h1', state.profile.name),
         h('div.row-wrap', h('span.tag', `Level ${lv.level}`), h('span.tag', `${state.xp} XP`), h('span.tag', `${lv.to - state.xp} XP to level ${lv.level + 1}`)),
         bar(lv.progress, 'bar--thin'))),
     h('div.stat-row', tile(String(st.count), st.count === 1 ? 'day streak' : 'day streak'), tile(String(lessons), lessons === 1 ? 'lesson done' : 'lessons done'), tile(String(lasting), 'ideas kept for a week'), tile(String(state.counters.firstTry), 'right first try, no help')),
+    wardrobe ? h('div.insight-grid', wardrobe) : null,
     h('div.section-title', h('h2', 'Your progress')),
     h('div.insight-grid.progress-grid', weekCard(state, t), activityCalendar(state, now(), state.settings.dailyGoal), keepChart(state), accHolder,
       ...catalog.courses().map((c) => skillMap(state, c)).filter(Boolean)),
     insightsSection(),
     h('div.section-title', h('h2', 'How you learn')),
     h('div.insight-grid', lastingCard(state), calibrationCard(state), helpCard(state), activityCard(state), testsCard(state),
-      h('div.card.stack.span-2', h('div.row', h('h3.grow', 'Badges'), h('span.small.muted', `${earned} of ${BADGES.length}`)),
+      h('div.card.stack.span-2', h('div.row', h('h3.grow', 'Badges'), h('span.small.muted', `${earned} of ${BADGES.length}`), shareButton({ kind: earned ? 'badge' : 'streak' })),
         h('div.badge-grid', BADGES.map((b) => h(`div.badge${state.badges[b.id] ? '.is-earned' : ''}`, { html: medalSvg(b.icon) }, h('b', b.name), h('span', b.how)))))));
   root.append(page);
   readEvents(state.profile.id).then((evs) => { if (accHolder.isConnected) accHolder.replaceWith(accuracyChart(evs, now())); });

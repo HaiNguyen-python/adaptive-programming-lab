@@ -17,6 +17,7 @@ import { fillCode } from '../engine/content.js';
 import { gradeMcq, gradePredict, gradeFill, gradeOrder, gradeSpot, gradeWriteRun, sourceProblems, sameResult, normOut } from '../engine/grade.js';
 import { run, checkWeb, previewDoc, runtimeStatus, reactPreview, updateReactPreview, NATIVE_LANGS } from '../run/runners.js';
 import { codeBlock, outputPanel, resultTable, previewFrame, errorHelp } from './common.js';
+import { listenTeach } from './listen.js';
 
 const pretty = (s) => (s === '' ? '(nothing)' : s);
 
@@ -25,6 +26,7 @@ const pretty = (s) => (s === '' ? '(nothing)' : s);
 export function teachView(step, course) {
   const el = h('div.stage');
   if (step.title) el.append(h('h2', step.title));
+  el.append(listenTeach(step));
   el.append(md(step.text));
   if (step.code !== undefined) {
     if (step.lang === 'sql') {

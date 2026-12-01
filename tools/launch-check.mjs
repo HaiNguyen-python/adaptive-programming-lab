@@ -7,7 +7,8 @@
 import { readFileSync } from 'node:fs';
 import { SELLER, PADDLE, PLANS, RESEARCH_DB, APP, STUDY_INFO } from '../js/config.js';
 
-const SITE = 'https://hainguyen-python.github.io/adaptive-programming-lab/';
+const SITE = APP.url;
+const OLD_SITE = 'https://hainguyen-python.github.io/adaptive-programming-lab/';
 const results = [];
 const ok = (what) => results.push({ level: 'ok', what });
 const fail = (what, fix) => results.push({ level: 'fail', what, fix });
@@ -38,11 +39,18 @@ async function probe(name, url, init, expect) {
     if (expect(res)) ok(name); else fail(name, `unexpected answer ${res.status} from ${url}`);
   } catch (e) { fail(name, `could not reach ${url}: ${e.message}`); }
 }
-await probe('Live site answers', SITE, {}, (r) => r.ok);
-await probe(`Live site runs version ${APP.version}`, `${SITE}js/config.js?t=${Date.now()}`, {}, (r) => r.ok);
-const live = await fetch(`${SITE}js/config.js?t=${Date.now()}`).then((r) => r.text()).catch(() => '');
+// The app's own address (APP.url in js/config.js). Until the domain is set up, check the old GitHub Pages address.
+let base = SITE;
+if (!(await fetch(SITE).then((r) => r.ok).catch(() => false))) {
+  fail(`The domain ${SITE} does not answer yet`, 'Follow docs/DOMAIN.md (DNS record, then the custom domain in GitHub Pages). Checking the old address instead.');
+  base = OLD_SITE;
+} else ok(`The domain ${SITE} answers`);
+await probe('Live site answers', base, {}, (r) => r.ok);
+await probe(`Live site runs version ${APP.version}`, `${base}js/config.js?t=${Date.now()}`, {}, (r) => r.ok);
+const live = await fetch(`${base}js/config.js?t=${Date.now()}`).then((r) => r.text()).catch(() => '');
 if (!live.includes(`version: '${APP.version}'`)) fail(`The live site is not on version ${APP.version} yet`, 'Push the latest commit and wait a minute');
 await probe('Tutor function is deployed and refuses strangers', `${RESEARCH_DB.url}/functions/v1/tutor`, { method: 'POST' }, (r) => r.status === 401);
+await probe('Tutor function accepts requests from the new domain (it was redeployed)', `${RESEARCH_DB.url}/functions/v1/tutor`, { method: 'POST', headers: { Origin: APP.url.replace(/\/$/, '') } }, (r) => r.status === 401);
 await probe('Account function is deployed and refuses strangers', `${RESEARCH_DB.url}/functions/v1/account`, { method: 'POST' }, (r) => r.status === 401);
 await probe('Paddle webhook is deployed and checks signatures', `${RESEARCH_DB.url}/functions/v1/paddle-webhook`, { method: 'POST', body: '{}' }, (r) => r.status === 401 || r.status === 503);
 const wh = await fetch(`${RESEARCH_DB.url}/functions/v1/paddle-webhook`, { method: 'POST', body: '{}' }).then((r) => r.status).catch(() => 0);

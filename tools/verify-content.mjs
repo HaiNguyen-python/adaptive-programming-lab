@@ -11,6 +11,7 @@
  *   node tools/verify-content.mjs --strict        warnings fail the run too
  */
 import { spawnSync } from 'node:child_process';
+import { checkShellItem, gitAvailable } from './gitrun.mjs';
 import { runNativeBatch, NATIVE_LANGS } from './native-run.mjs';
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
@@ -302,7 +303,7 @@ function verifySpot(course, s, where) {
   if (typeof s.fix !== 'string' || !s.fix.trim()) { error(where, 'spot needs "fix": the corrected line'); return; }
   if (lines[s.bugLine - 1] === s.fix) error(where, '"fix" is the same as the buggy line');
   if (s.fix.length > 64) error(where, `"fix" is ${s.fix.length} characters (limit 64)`); else if (s.fix.length > 52) warn(where, `"fix" is ${s.fix.length} characters (keep to 52 or fewer; it replaces an indented code line)`);
-  if (!RUNNABLE.includes(course.lang)) return;
+  if (!RUNNABLE.includes(course.lang) || s.norun) return;
   if (s.expect === undefined) { error(where, 'spot needs "expect": the output of the fixed code'); return; }
   exec(course, s.code, { wrong: true }, (r) => {
     if (s.error) {
@@ -396,6 +397,7 @@ function verifyWorked(course, lesson) {
     if (!st.text && st.code === undefined) error(`${where} step ${i + 1}`, 'step needs "text" or "code"');
   });
   if (!checkCode(where, 'code', w.code)) return;
+  if (w.shell || w.norun) return;
   exec(course, w.code, {}, (r) => {
     jsMismatch(where, r);
     if (course.lang === 'sql') { checkSqlResult(where, 'code', r, w.result); return; }
@@ -434,6 +436,15 @@ function verifyLesson(course, lesson) {
     else if (isItem(s)) verifyItem(course, s, w, false);
     else error(w, `unknown step kind "${s.kind}"`);
   });
+  // Shell items (Git transcripts and commands) are checked against the real git; see tools/gitrun.mjs.
+  const shellItems = [...steps.map((s, i) => [s, `${lesson.id} step ${i + 1} (${s.kind})`]), ...lesson.pool.map((s, i) => [s, `${lesson.id} pool ${i + 1} (${s.kind})`])];
+  if (lesson.worked && lesson.worked.shell) shellItems.push([lesson.worked, `${lesson.id} worked`]);
+  for (const [item, w] of shellItems) {
+    if (!item.shell) continue;
+    if (!item.norun && item !== lesson.worked) error(w, 'shell items must set "norun: true" (the practice window cannot run Git)');
+    if (!gitAvailable()) { warn(w, 'git or bash is not installed: shell item not checked'); continue; }
+    for (const p of checkShellItem(item)) error(w, p);
+  }
   if (lesson.pool.length < 5) error(where, `pool has ${lesson.pool.length} items (needs at least 5)`);
   else if (lesson.pool.length !== 5 && lesson.pool.length !== 10) warn(where, `pool has ${lesson.pool.length} items (use exactly 5, or 10 when the lesson has extra check items)`);
   const production = lesson.pool.filter((s) => s.kind === 'fill' || (s.kind === 'predict' && s.mode === 'type')).length;

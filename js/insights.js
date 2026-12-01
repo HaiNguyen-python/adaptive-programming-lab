@@ -11,6 +11,7 @@ import { getModel, predictRecall, modelQuality } from './engine/forecast.js';
 import { calibration, allChecks } from './engine/calibration.js';
 import { streak } from './engine/rewards.js';
 import { allPaths, suggestAfter } from './paths.js';
+import { goalFirst } from './engine/recommend.js';
 
 const DAY = 86400000;
 const mean = (xs) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
@@ -145,7 +146,7 @@ export function computeInsights({ state, courses, now, events = null }) {
   const st = streak(state, now);
   const checks = allChecks(state);
   const progressOf = (c) => { const done = c.lessons.filter((l) => state.lessons[l.id] && state.lessons[l.id].done).length; return { done, total: c.lessons.length, ratio: c.lessons.length ? done / c.lessons.length : 0 }; };
-  const nextCourse = course ? suggestAfter(course.id, allPaths(courses, progressOf)) : null;
+  const nextCourse = course ? suggestAfter(course.id, goalFirst(allPaths(courses, progressOf), state.goal)) : null;
   return {
     nextCourse: nextCourse ? { path: nextCourse.path.title, id: nextCourse.course.id, title: nextCourse.course.title } : null,
     learned: rows.length,

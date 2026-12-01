@@ -3,11 +3,15 @@
 //   POST { action: "portal" }  -> { url }  a Paddle customer-portal link to manage or cancel the subscription
 //   POST { action: "delete" }  -> { ok }   cancels a running Paddle subscription at once, then deletes the account
 //                                          and everything stored for it (progress, tutor usage, subscription row)
-// The caller must be signed in (their Supabase Auth token is checked here).
+// The caller must be signed in (their Supabase Auth token is verified with Supabase Auth, which rejects expired or
+// revoked tokens). The account acted on is always the one in the token, never a field of the request.
+// Delete is safe to repeat: a subscription that Paddle already ended (or does not know) does not block it, and an
+// account that is already gone is reported as done.
+// Deploy: paste into the function "account" in the dashboard and Deploy. Keep "Verify JWT" on.
 // Secrets: PADDLE_API_KEY, PADDLE_ENV ("sandbox" or "production", default "production").
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const ALLOWED_ORIGINS = ["https://hainguyen-python.github.io", "http://localhost:8140", "http://127.0.0.1:8140"];
+const ALLOWED_ORIGINS = ["https://coding.haiedutech.com", "https://hainguyen-python.github.io", "http://localhost:8140", "http://127.0.0.1:8140"];
 
 function cors(origin: string) {
   return {
@@ -28,15 +32,51 @@ function namedKey(envName: string, fallbackEnv: string) {
 
 const paddleBase = () => (Deno.env.get("PADDLE_ENV") === "sandbox" ? "https://sandbox-api.paddle.com" : "https://api.paddle.com");
 
-async function paddle(path: string, body: unknown) {
+async function paddle(path: string, body?: unknown) {
   const key = Deno.env.get("PADDLE_API_KEY");
-  if (!key) return { ok: false, status: 503, json: { error: "not_configured" } };
-  const res = await fetch(`${paddleBase()}${path}`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  return { ok: res.ok, status: res.status, json: await res.json().catch(() => ({})) };
+  if (!key) return { ok: false, status: 503, json: { error: "not_configured" } as any };
+  try {
+    const res = await fetch(`${paddleBase()}${path}`, {
+      method: body === undefined ? "GET" : "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(15000),
+    });
+    return { ok: res.ok, status: res.status, json: (await res.json().catch(() => ({}))) as any };
+  } catch {
+    return { ok: false, status: 504, json: {} as any };
+  }
+}
+
+const LIVE = ["active", "trialing", "past_due", "paused"];
+
+/**
+ * Cancel every running subscription of this account at Paddle. Returns false when one could not be cancelled
+ * (the caller then keeps the account). A subscription that is already cancelled, or that Paddle no longer knows,
+ * counts as cancelled (stale state in our table must not block deleting an account).
+ */
+async function cancelAtPaddle(userId: string, email: string | undefined, sub: any): Promise<boolean> {
+  const ids = new Set<string>();
+  if (sub && sub.paddle_subscription_id && LIVE.includes(sub.status)) ids.add(sub.paddle_subscription_id);
+  // A purchase whose webhook has not arrived yet leaves no row: look for it at Paddle by the account's email.
+  if (!sub && email && Deno.env.get("PADDLE_API_KEY")) {
+    const c = await paddle(`/customers?email=${encodeURIComponent(email)}`);
+    if (!c.ok) return false;
+    for (const cust of (c.json.data || []).slice(0, 5)) {
+      const s = await paddle(`/subscriptions?customer_id=${encodeURIComponent(cust.id)}&status=active,trialing,past_due,paused`);
+      if (!s.ok) return false;
+      for (const x of s.json.data || []) if (x.custom_data && x.custom_data.user_id === userId) ids.add(x.id);
+    }
+  }
+  for (const id of ids) {
+    const r = await paddle(`/subscriptions/${encodeURIComponent(id)}/cancel`, { effective_from: "immediately" });
+    if (r.ok) continue;
+    // Not accepted: maybe it is already cancelled or gone. Ask Paddle for its real state.
+    const now = await paddle(`/subscriptions/${encodeURIComponent(id)}`);
+    if (now.status === 404 || (now.ok && now.json.data && now.json.data.status === "canceled")) continue;
+    return false;
+  }
+  return true;
 }
 
 Deno.serve(async (req: Request) => {
@@ -44,6 +84,8 @@ Deno.serve(async (req: Request) => {
   const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers });
   if (req.method === "OPTIONS") return new Response("ok", { headers });
   if (req.method !== "POST") return reply(405, { error: "method" });
+  const origin = req.headers.get("origin");
+  if (origin && !ALLOWED_ORIGINS.includes(origin)) return reply(403, { error: "origin" });
 
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   const url = Deno.env.get("SUPABASE_URL") || "";
@@ -53,10 +95,12 @@ Deno.serve(async (req: Request) => {
   if (authError || !who || !who.user) return reply(401, { error: "signin" });
   const userId = who.user.id;
 
+  if (who.user.is_anonymous) return reply(401, { error: "signin" });
   let body: { action?: string };
   try { body = await req.json(); } catch { return reply(400, { error: "body" }); }
+  if (!body || typeof body !== "object") return reply(400, { error: "body" });
   const admin = createClient(url, namedKey("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
-  const { data: sub } = await admin.from("subscriptions").select("*").eq("user_id", userId).maybeSingle();
+  const { data: sub } = await admin.from("subscriptions").select("status, paddle_customer_id, paddle_subscription_id").eq("user_id", userId).maybeSingle();
 
   if (body.action === "portal") {
     if (!sub || !sub.paddle_customer_id) return reply(404, { error: "no_subscription" });
@@ -70,12 +114,10 @@ Deno.serve(async (req: Request) => {
 
   if (body.action === "delete") {
     // A running subscription is cancelled first, so nobody keeps paying for an account that no longer exists.
-    if (sub && sub.paddle_subscription_id && ["active", "trialing", "past_due", "paused"].includes(sub.status)) {
-      const r = await paddle(`/subscriptions/${sub.paddle_subscription_id}/cancel`, { effective_from: "immediately" });
-      if (!r.ok) return reply(502, { error: "cancel_failed" });
-    }
+    if (!(await cancelAtPaddle(userId, who.user.email, sub))) return reply(502, { error: "cancel_failed" });
     const { error } = await admin.auth.admin.deleteUser(userId);
-    if (error) return reply(500, { error: "delete_failed" });
+    // Already deleted (a repeated request) is success. Details of other errors stay in the function log.
+    if (error && !/not.?found/i.test(error.message) && (error as any).status !== 404) { console.error("delete user failed", (error as any).status ?? ""); return reply(500, { error: "delete_failed" }); }
     return reply(200, { ok: true });
   }
 

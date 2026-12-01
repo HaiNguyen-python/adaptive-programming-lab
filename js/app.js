@@ -3,6 +3,7 @@ import { store } from './store.js';
 import { logEvent } from './log.js';
 import { makeRng, randomSeed } from './engine/rng.js';
 import * as catalog from './catalog.js';
+import { configureSpeech } from './lib/speech.js';
 
 export const rng = makeRng(randomSeed());
 
@@ -40,6 +41,13 @@ export function applyLook() {
   root.dataset.theme = theme;
   root.dataset.size = s.textSize;
   root.dataset.motion = s.reduceMotion ? 'off' : 'on';
+  // Reading comfort: css/comfort.css reads these. The defaults change nothing.
+  root.dataset.font = s.readFont || 'standard';
+  root.dataset.leading = s.readLeading || 'normal';
+  root.dataset.measure = s.readWidth || 'normal';
+  root.dataset.contrast = s.contrast || 'normal';
+  root.dataset.codesize = s.codeSize || 'text';
+  configureSpeech({ voice: s.voice, rate: s.speechRate, show: s.listen !== false });
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = theme === 'day' ? '#f4f6fb' : '#0b0e1a';
 }

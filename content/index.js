@@ -138,4 +138,22 @@ export const COURSES = [
     tagline: 'Build both sides of a web app: pages, APIs, data and security.',
     load: () => import('./fullstack/index.js'),
   },
+  {
+    id: 'git',
+    title: 'Git',
+    lang: 'javascript',
+    glyph: 'Git',
+    accent: 'git',
+    tagline: 'Save your work, undo mistakes and team up without losing anything.',
+    load: () => import('./git/index.js'),
+  },
+  {
+    id: 'dsa',
+    title: 'Data Structures and Algorithms',
+    lang: 'python',
+    glyph: 'DSA',
+    accent: 'dsa',
+    tagline: 'Think about speed, then build lists, maps, trees and graphs in Python.',
+    load: () => import('./dsa/index.js'),
+  },
 ];

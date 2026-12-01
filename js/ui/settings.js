@@ -16,6 +16,8 @@ import { openWelcome } from './welcome.js';
 import { accountCard } from './account-ui.js';
 import { syncEnabled, syncNow, syncStatus, onSyncChange, lastSent } from '../sync.js';
 import { AI_MODELS, getKey, setKey, testConnection, aiModel } from '../ai.js';
+import { supported as speechSupported, voices, pickVoice, onVoices, stop as stopSpeech } from '../lib/speech.js';
+import { listenButton } from './listen.js';
 
 const row = (title, sub, control) => h('div.set-row', h('div.grow', h('b', title), sub ? h('span', sub) : null), control);
 const group = (title, ...rows) => h('section.set-group', h('h2', title), rows);
@@ -60,6 +62,9 @@ export function settingsPage(root) {
     row('Text size', '', segmented([{ value: 's', label: 'Small' }, { value: 'm', label: 'Medium' }, { value: 'l', label: 'Large' }], s.textSize, (v) => set(() => { s.textSize = v; }), 'Text size')),
     row('Sounds', 'Short sounds for right and wrong answers.', switchEl(s.sound, (v) => { set(() => { s.sound = v; }); if (v) play('right'); }, 'Sounds')),
     row('Less motion', 'Turn off animations and confetti.', switchEl(s.reduceMotion, (v) => set(() => { s.reduceMotion = v; }), 'Less motion'))));
+
+  // ---- reading comfort and read aloud
+  page.append(comfortGroup(s, set));
 
   // ---- learning
   page.append(group('Learning',
@@ -206,6 +211,56 @@ export function settingsPage(root) {
       h('p.small', h('a', { href: '#/terms' }, 'Terms'), ' · ', h('a', { href: '#/privacy' }, 'Privacy'), ' · ', h('a', { href: '#/contact' }, 'Contact'), ' · ', h('a', { href: '#/help' }, 'Help')))));
 
   root.append(page);
+}
+
+/** Reading comfort: how the text looks and sounds. The page itself is the live preview, so each row shows a sample line. */
+function comfortGroup(s, set) {
+  const sample = () => h('div.comfort-sample.md', { 'aria-hidden': 'true' }, h('p', 'Sample: a loop repeats a step, like ', h('code', 'print("Hi")'), ', three times.'));
+  const choice = (name, key, title, sub, opts) => h('div.set-row.set-row--col',
+    h('div.grow', h('b', title), sub ? h('span', sub) : null),
+    segmented(opts, s[key], (v) => { set(() => { s[key] = v; }); log('setting', { name, value: v }); }, title),
+    sample());
+  const rows = [
+    choice('readFont', 'readFont', 'Reading font', 'Easy to read uses clear, wide letters. Dyslexia-friendly adds more space between letters and words, no slanted text, and a soft cream page in the day theme.',
+      [{ value: 'standard', label: 'Standard' }, { value: 'easy', label: 'Easy to read' }, { value: 'dyslexia', label: 'Dyslexia-friendly' }]),
+    choice('readLeading', 'readLeading', 'Line spacing', 'The space between lines of text.',
+      [{ value: 'normal', label: 'Normal' }, { value: 'roomy', label: 'Roomy' }, { value: 'extra', label: 'Extra roomy' }]),
+    choice('readWidth', 'readWidth', 'Reading width', 'Narrow keeps lines short, about 60 letters, which is easier to follow.',
+      [{ value: 'normal', label: 'Normal' }, { value: 'narrow', label: 'Narrow' }]),
+    choice('contrast', 'contrast', 'Contrast', 'High makes text, borders and the focus ring stronger in both themes.',
+      [{ value: 'normal', label: 'Normal' }, { value: 'high', label: 'High' }]),
+    choice('codeSize', 'codeSize', 'Code text size', 'Code always keeps its own code font. Larger makes it bigger than the other text.',
+      [{ value: 'text', label: 'Same as text size' }, { value: 'large', label: 'Larger' }]),
+  ];
+  if (speechSupported()) {
+    const select = h('select.input', { 'aria-label': 'Voice', style: { width: 'auto', maxWidth: '100%' } });
+    const fill = () => {
+      const list = voices('en');
+      const current = pickVoice('en', s.voice);
+      select.replaceChildren(...(list.length ? list : [null]).map((v) => (v ? h('option', { value: v.voiceURI, selected: !!current && v.voiceURI === current.voiceURI }, `${v.name}${v.localService ? '' : ' (online)'}`) : h('option', { value: '' }, 'Default voice'))));
+    };
+    fill();
+    const off = onVoices(() => { if (!select.isConnected) { off(); return; } fill(); });
+    select.addEventListener('change', () => { set(() => { s.voice = select.value; }); log('setting', { name: 'voice', value: 'changed' }); });
+    const out = h('output.small', `${s.speechRate.toFixed(1)}x`);
+    const range = h('input', { type: 'range', min: '0.7', max: '1.3', step: '0.1', value: String(s.speechRate), 'aria-label': 'Speaking speed', 'aria-valuetext': `${s.speechRate.toFixed(1)} times normal speed` });
+    range.addEventListener('input', () => {
+      const v = Math.min(1.3, Math.max(0.7, Number(range.value) || 1));
+      out.textContent = `${v.toFixed(1)}x`;
+      range.setAttribute('aria-valuetext', `${v.toFixed(1)} times normal speed`);
+      set(() => { s.speechRate = Math.round(v * 10) / 10; });
+    });
+    range.addEventListener('change', () => log('setting', { name: 'speechRate', value: s.speechRate }));
+    const tryIt = listenButton(() => 'This is how I sound. Reading aloud can help you follow a lesson.', 'Try the voice');
+    rows.push(
+      row('Show Listen buttons', 'A Listen button on lesson cards and questions reads the text aloud with a voice from your device. Nothing is sent anywhere.',
+        switchEl(s.listen !== false, (v) => { stopSpeech(); set(() => { s.listen = v; }); log('setting', { name: 'listen', value: v }); }, 'Show Listen buttons')),
+      h('div.set-row.set-row--col',
+        h('div.grow', h('b', 'Voice and speed'), h('span', 'Voices on your device are listed first. The reading never includes answers before you have answered.')),
+        h('div.row-wrap', select),
+        h('div.row-wrap', h('label.small', { for: 'speech-rate' }, 'Speed'), Object.assign(range, { id: 'speech-rate' }), out, tryIt)));
+  }
+  return group('Reading comfort', ...rows);
 }
 
 let note = null;

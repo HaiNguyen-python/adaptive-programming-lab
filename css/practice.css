@@ -1,0 +1,23 @@
+/* Practise this idea, and the review of what was missed. */
+
+/* Lesson sheet: the practice card */
+.practise-card { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.practise-card .practise-text { flex: 1 1 220px; display: grid; gap: 2px; }
+.practise-card .practise-go { flex: none; }
+
+/* Summary: what to look at again */
+.summary .missed { width: 100%; justify-self: stretch; text-align: left; display: grid; gap: 10px; padding: 14px 16px; border-radius: var(--r-l); background: var(--surface); border: 1px solid var(--line); }
+.missed-h { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1rem; font-weight: 700; }
+.missed-ico { display: inline-flex; flex: none; color: var(--accent-text); }
+.missed-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; }
+.missed-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.missed-item { display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--r-m); background: var(--surface-2); border-left: 3px solid var(--accent-text); }
+.missed-q { font-weight: 600; font-size: .95rem; overflow-wrap: anywhere; }
+.missed-a { font-size: .9rem; display: grid; gap: 3px; justify-items: start; }
+.missed-a code { display: block; max-width: 100%; padding: 4px 8px; border-radius: var(--r-s); background: var(--code-bg); color: var(--code-text); overflow-wrap: anywhere; white-space: pre-wrap; }
+.missed-k { font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); }
+.missed-why { font-size: .88rem; color: var(--text-2); overflow-wrap: anywhere; }
+.missed-note { margin: 0; font-size: .86rem; color: var(--text-3); }
+.missed-go { justify-self: start; }
+@media (max-width: 520px) { .missed-go { justify-self: stretch; width: 100%; } }
+.missed-text { font-weight: 600; overflow-wrap: anywhere; }

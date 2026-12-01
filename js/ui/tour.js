@@ -3,6 +3,7 @@
  * It starts once, on the Learn screen after the welcome (state.tour is set when it is finished or skipped), and
  * can be started again from Help. Steps whose element is not on the screen (for example on a phone) are skipped.
  */
+import { COURSES } from '../../content/index.js';
 import { h } from '../lib/dom.js';
 import { store, save } from '../store.js';
 import { log, now } from '../app.js';
@@ -11,7 +12,7 @@ import { access } from '../billing.js';
 function steps() {
   const free = access() === 'free';
   return [
-    { sel: '.course-btn', title: 'Choose what to learn', text: 'Switch between the 15 courses here. Your progress in each course is kept.' },
+    { sel: '.course-btn', title: 'Choose what to learn', text: `Switch between the ${COURSES.length} courses here. Your progress in each course is kept.` },
     { sel: '.next .btn--primary, .next .btn', title: 'Start here', text: 'Your next lesson is always here. Lessons are short: about 5 minutes.' },
     { sel: '.map .unit', title: 'Your course map', text: free ? 'Each circle is a lesson. The first unit of every course is free; later units are part of Pro.' : 'Each circle is a lesson. Finished lessons show how well you remember them.' },
     { sel: 'a.rail-link[href="#/review"]', title: 'Memory checks', text: 'A day and a week after a lesson, a short check from memory makes the learning last. The number shows how many are ready.' },

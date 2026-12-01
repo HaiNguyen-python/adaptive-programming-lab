@@ -3,6 +3,7 @@
  * Flat geometric shapes in a few solid colours: clear at any size, inline SVG, no image files.
  */
 import { iconSvg } from './icons.js';
+import { outfitSvg } from './nova-outfits.js';
 
 let serial = 0;
 const r1 = (n) => Math.round(n * 10) / 10;
@@ -34,8 +35,9 @@ export const NOVA_COLORS = {
 /**
  * Nova's mark as SVG text: a spark on a soft tile. The mood changes the shape a little, never a cartoon face.
  * mood: happy, cheer, proud, think, oops, wow, wink, sleep. color: a key of NOVA_COLORS.
+ * outfit: optional id from js/lib/nova-outfits.js (a hat, scarf and so on); without it the drawing is unchanged.
  */
-export function novaSvg(mood = 'happy', color = 'ember', cls = 'nova') {
+export function novaSvg(mood = 'happy', color = 'ember', cls = 'nova', outfit = null) {
   const c = NOVA_COLORS[color] || NOVA_COLORS.ember;
   let mark;
   switch (mood) {
@@ -61,8 +63,9 @@ export function novaSvg(mood = 'happy', color = 'ember', cls = 'nova') {
     default:
       mark = `<path d="${sparkPath(60, 60, 36, 9)}" fill="${c.edge}"/><circle cx="60" cy="60" r="7" fill="${c.hi}"/>`;
   }
-  return `<svg class="${cls}" viewBox="0 0 120 120" role="img" aria-label="Nova">`
-    + `<rect x="4" y="4" width="112" height="112" rx="32" fill="${c.hi}"/>${mark}</svg>`;
+  const worn = outfit ? outfitSvg(outfit, mood, c) : '';
+  return `<svg class="${cls}" viewBox="0 0 120 120" role="img" aria-label="${worn ? `Nova, wearing ${outfit.replace(/-/g, " ")}` : "Nova"}">`
+    + `<rect x="4" y="4" width="112" height="112" rx="32" fill="${c.hi}"/>${mark}${worn}</svg>`;
 }
 
 function el(svg) {
@@ -71,7 +74,7 @@ function el(svg) {
   return t.content.firstChild;
 }
 
-export const nova = (mood, color, cls) => el(novaSvg(mood, color, cls));
+export const nova = (mood, color, cls, outfit) => el(novaSvg(mood, color, cls, outfit));
 
 /** The brand mark: a prompt chevron and a spark, the moment a program runs. */
 export function logoSvg() {

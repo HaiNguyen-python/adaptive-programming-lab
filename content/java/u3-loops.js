@@ -654,7 +654,7 @@ export default {
         {
           kind: 'teach',
           title: 'The plan: the rules of the game',
-          text: 'FizzBuzz is a counting game. Count from 1 upwards, but say `Fizz` for numbers that can be divided by 3, `Buzz` for numbers that can be divided by 5, and `FizzBuzz` for numbers that can be divided by both.\n\nHere "divided by" means evenly, with nothing left over. The tool is `%`. When `n % 3 == 0`, nothing is left over, so `n` can be divided by 3.',
+          text: 'FizzBuzz is a counting game. Count from 1 upwards. Say `Fizz` for numbers that can be divided by 3. Say `Buzz` for numbers that can be divided by 5. Say `FizzBuzz` for numbers that can be divided by both.\n\nHere "divided by" means evenly, with nothing left over. The tool is `%`. When `n % 3 == 0`, nothing is left over, so `n` can be divided by 3.',
           code: ['int n = 9;', 'System.out.println(n % 3 == 0);', 'System.out.println(n % 5 == 0);'],
           output: ['true', 'false'],
         },

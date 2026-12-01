@@ -241,7 +241,7 @@ export default {
         {
           kind: 'teach',
           title: 'Where we are',
-          text: 'In part 1 you wrote the HTML of the Nova Camp Shop page. Here it is again, with the three product cards shortened to a comment.\n\nIn this part you style it with ideas from the whole course: the shop color in a CSS variable, the header in a row with flexbox, and the product cards in a grid, each styled with the box model.',
+          text: 'In part 1 you wrote the HTML of the Nova Camp Shop page. Here it is again, with the three product cards shortened to a comment.\n\nIn this part you style it with ideas from the whole course. The shop color goes in a CSS variable. The header becomes a row with flexbox. The product cards go in a grid, each styled with the box model.',
           code: ['<header>', '  <h1>Nova Camp Shop</h1>', '  <nav>', '    <a href="https://example.com">Gear</a>', '    <a href="https://example.com">Ask us</a>', '  </nav>', '</header>', '<main>', '  <section>', '    <h2>Our gear</h2>', '    <!-- three article cards -->', '  </section>', '</main>', '<footer><p>Made by the Nova team</p></footer>'],
         },
         {

@@ -224,7 +224,7 @@ export default {
         {
           kind: 'teach',
           title: 'Where we are',
-          text: 'This is the Forest Cup code from part 1: an enum `Outcome` whose raw values are points, a struct `Team`, and a function `result` that turns a score into an outcome for the first team.\n\nIn this part you add the main logic: a table with all teams, and a function that plays a match.',
+          text: 'This is the Forest Cup code from part 1. It has an enum `Outcome` whose raw values are points, a struct `Team`, and a function `result` that turns a score into an outcome for the first team.\n\nIn this part you add the main logic: a table with all teams, and a function that plays a match.',
           code: ['enum Outcome: Int {', '    case win = 3, draw = 1, loss = 0', '}', 'struct Team { let name: String; var points = 0 }', 'func result(_ a: Int, _ b: Int) -> Outcome {', '    if a > b { return .win }', '    if a == b { return .draw }', '    return .loss', '}', 'print(result(2, 1), result(1, 1))'],
           output: 'win draw',
         },

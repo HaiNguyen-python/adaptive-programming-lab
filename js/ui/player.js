@@ -15,7 +15,8 @@ import { store, save } from '../store.js';
 import { rng, now, log, tutorCtx, emitChange, clockShift } from '../app.js';
 import * as catalog from '../catalog.js';
 import { isBuildItem } from '../engine/content.js';
-import { current, needsConfidence, requestHelp, recordItem, advance, summarize, progress, stopPlacement, ensureFinished, nextLesson } from '../engine/tutor.js';
+import { current, needsConfidence, requestHelp, recordItem, advance, summarize, progress, stopPlacement, ensureFinished, nextLesson, startRedo } from '../engine/tutor.js';
+import { missedItems } from '../engine/missed.js';
 import { availableArms, helpSeekingFlags, explainChoice, HELP_NAME } from '../engine/help-policy.js';
 import { CONF_LEVELS, checkFeedback } from '../engine/calibration.js';
 import { getConcept, flames } from '../engine/mastery.js';
@@ -27,6 +28,11 @@ import { openSheet, confirmSheet, toast, codeBlock, resultTable, previewFrame, f
 import { reactPreview } from '../run/runners.js';
 import { askNova } from './tutor-chat.js';
 import { teachView, traceView, itemView } from './items.js';
+import { listenQuestion } from './listen.js';
+import { snapshot, detectMilestones, markShown } from '../engine/milestones.js';
+import { unlockedOutfits } from '../engine/outfits.js';
+import { celebrate } from './celebrate.js';
+import { shareButton } from './share-card.js';
 
 const ROLE = {
   warmup: { tag: 'Memory check', title: 'First, something from before' },
@@ -43,6 +49,9 @@ const ROLE = {
   'test-post': { tag: 'Unit test', title: 'Show what you learned' },
   'test-delayed': { tag: 'One-week unit test', title: 'What stayed with you?' },
 };
+/** Pages of history the player added and then removed again: their popstate events are not the learner's. */
+let skipPops = 0;
+if (typeof window !== 'undefined') window.addEventListener('popstate', (e) => { if (skipPops > 0) { skipPops--; e.stopImmediatePropagation(); } });
 const pickOf = (list) => list[Math.floor(Math.random() * list.length)];
 
 function defaultWhy(item, res) {
@@ -73,6 +82,9 @@ function feedbackEl(kind, title, xp, ...body) {
  */
 export function openPlayer({ session, course, onClose }) {
   const state = store.state;
+  // Where the learner stood before this session, to find real milestones at the end (never in a study).
+  const before = state.study ? null : snapshot(state, now(), catalog.courses());
+  const outfitsBefore = state.study ? [] : unlockedOutfits(state, now(), catalog.courses());
   const ctx = () => tutorCtx(session, course);
   const prog = h('i');
   const progBox = h('div.player-progress', { role: 'progressbar', 'aria-label': 'Progress', 'aria-valuemin': '0', 'aria-valuemax': '100' }, prog);
@@ -117,6 +129,30 @@ export function openPlayer({ session, course, onClose }) {
   }
   document.addEventListener('keydown', onKey);
   document.body.append(root);
+  // On phones the on-screen keyboard covers the bottom of the screen without resizing the page, which would hide
+  // the Check button. Keep the player inside the part of the screen that is really visible.
+  const vv = window.visualViewport;
+  function fitKeyboard() {
+    if (!vv || closed) return;
+    const covered = window.innerHeight - vv.height - vv.offsetTop;
+    if (covered > 80) {
+      root.classList.add('kb-open');
+      root.style.bottom = 'auto';
+      root.style.top = `${Math.round(vv.offsetTop)}px`;
+      root.style.height = `${Math.round(vv.height)}px`;
+      const f = document.activeElement;
+      if (f && root.contains(f) && f.scrollIntoView) f.scrollIntoView({ block: 'nearest' });
+    } else { root.classList.remove('kb-open'); root.style.top = ''; root.style.bottom = ''; root.style.height = ''; }
+  }
+  if (vv) { vv.addEventListener('resize', fitKeyboard); vv.addEventListener('scroll', fitKeyboard); }
+  // The Back button (or the phone's back gesture) asks before leaving, instead of throwing the lesson away.
+  let backEntry = false;
+  function onPop() {
+    if (closed) return;
+    try { history.pushState({ hclPlayer: true }, ''); } catch { /* ignore */ }
+    tryClose();
+  }
+  try { history.pushState({ hclPlayer: true }, ''); backEntry = true; window.addEventListener('popstate', onPop); } catch { /* no history access */ }
   // The app behind the player cannot be reached with the keyboard or a screen reader while it is open.
   const appEl = document.getElementById('app');
   if (appEl) appEl.inert = true;
@@ -175,7 +211,7 @@ export function openPlayer({ session, course, onClose }) {
     const paint = () => {
       if (!view) return;
       if (view.atEnd()) setBar({ main: primary('Continue', next) });
-      else setBar({ left: [quiet('Skip', next)], main: primary('Next line', () => view.next()) });
+      else setBar({ left: [quiet('Skip this step', next)], main: primary('Next line', () => view.next()) });
     };
     view = traceView(entry.step, paint);
     stage.replaceChildren(view.el);
@@ -236,6 +272,7 @@ export function openPlayer({ session, course, onClose }) {
     stage.replaceChildren(h('div.stage',
       tags.length ? h('div.stage-tags', tags) : null,
       md(item.prompt, 'prompt'),
+      listenQuestion(item, () => it.view.el),
       it.view.el));
     stage.scrollTop = 0;
     log('item_shown', { session: session.id, itemId: item.id, lessonId: entry.lessonId, kind: item.kind, role: entry.role, solo: entry.solo });
@@ -467,7 +504,8 @@ export function openPlayer({ session, course, onClose }) {
     return box;
   }
 
-  function workedNode(w, lang, stepwise, onDone) {
+  function workedNode(w, courseLang, stepwise, onDone) {
+    const lang = w.shell ? 'shell' : courseLang;
     const steps = w.steps.map((st, i) => h('div.worked-step', h('div.num', String(i + 1)),
       h('div', h('h4', st.label), st.text ? md(st.text) : null, st.code !== undefined ? codeBlock(st.code, lang) : null)));
     const final = h('div.stack', h('h4', 'The finished solution'));
@@ -581,6 +619,27 @@ export function openPlayer({ session, course, onClose }) {
 
   function tile(value, label, cls = '') { return h(`div.tile${cls ? `.${cls}` : ''}`, h('b', value), h('span', label)); }
 
+  /** "What to look at again": the items missed on the first try, with a short answer, and a second go from memory. */
+  function missedSection(missed) {
+    const list = h('ul.missed-list', missed.map((m) => h('li.missed-item',
+      h('div.missed-q', mdInline(m.prompt)),
+      m.answer ? h('div.missed-a', h('span.missed-k', 'Answer'), h(m.kind === 'mcq' || m.kind === 'fill' ? 'span.missed-text' : 'code', m.answer)) : null,
+      m.explain ? h('div.missed-why', mdInline(m.explain)) : null)));
+    const again = () => {
+      const s2 = startRedo({ state, items: missed, now: now(), log, max: 4, findLesson: catalog.findLesson });
+      if (!s2) return;
+      log('redo_start', { lessonId: session.lessonId, items: missed.length });
+      save();
+      close();
+      openPlayer({ session: s2, course });
+    };
+    return h('section.missed', { 'aria-labelledby': 'missed-h' },
+      h('h4.missed-h', { id: 'missed-h' }, h('span.missed-ico', { html: iconSvg('reset') }), h('span', 'What to look at again')),
+      list,
+      h('p.missed-note', 'Missing a question first is normal: trying again from memory is what makes it stick.'),
+      h('button.btn.btn--primary.btn--sm.missed-go', { type: 'button', onclick: again }, 'Try the missed ones again'));
+  }
+
   function badgeRows(badges) {
     return badges.map((b) => h('div.badge-pop', svgEl(medalSvg(b.icon)), h('div', h('div.small.muted', 'New badge'), h('b', b.name), h('div.small', b.how))));
   }
@@ -613,6 +672,8 @@ export function openPlayer({ session, course, onClose }) {
           : h('div.note-card', { html: iconSvg('flame', 'ic') }, h('div',
             h('h4', h('span', 'Extra practice '), flamesEl(flames(concept))),
             md('Practice keeps an idea fresh. Your memory checks stay on their own schedule.', 'small'))));
+      const missed = missedItems({ session, state });
+      if (missed.length) box.append(missedSection(missed));
       if (s.helpTotal) {
         const passed = s.checks.right === s.checks.total;
         box.append(h('div.note-card', { html: iconSvg('bulb', 'ic') }, h('div', h('h4', `You asked for help ${s.helpTotal === 1 ? 'once' : `${s.helpTotal} times`}`),
@@ -625,6 +686,7 @@ export function openPlayer({ session, course, onClose }) {
           md('Nova can explain the idea with a new example and ask you questions, so it really clicks.', 'small'),
           h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => { log('nova_after_lesson', { lessonId: lesson.id }); close(); setTimeout(() => askNova(ask), 80); } }, 'Ask Nova about this lesson'))));
       }
+      if (out.firstTime) box.append(h('div.row', { style: { justifyContent: 'center' } }, shareButton({ kind: finishedCourse ? 'course' : out.badges && out.badges.length ? 'badge' : 'streak' })));
       if (s.skipped) box.append(h('div.note-card', { html: iconSvg('bolt', 'ic') }, h('div', h('h4', 'Fast track'), md(`You answered so well that Nova skipped ${plural(s.skipped, 'easier question')}.`, 'small'))));
     } else if (session.type === 'test') {
       const unit = course.units.find((u) => u.id === session.unitId);
@@ -706,8 +768,14 @@ export function openPlayer({ session, course, onClose }) {
     box.append(...badgeRows(out.badges || []));
     stage.replaceChildren(box);
     setBar({ main: primary(session.type === 'placement' ? 'Start learning' : 'Continue', done) });
-    if (session.type !== 'placement' && (s.checks.right > 0 || session.type === 'lesson' || out.daily)) { play('done'); confetti(); }
-    if (mainBtn) mainBtn.focus({ preventScroll: true });
+    const moments = before ? detectMilestones(before, snapshot(state, now(), catalog.courses()), state, catalog.courses()) : [];
+    if (moments.length) {
+      markShown(state, moments, now());
+      save();
+      const fresh = unlockedOutfits(state, now(), catalog.courses()).filter((id) => !outfitsBefore.includes(id));
+      celebrate(moments, { outfits: fresh, onClose: () => { if (mainBtn) mainBtn.focus({ preventScroll: true }); } });
+    } else if (session.type !== 'placement' && (s.checks.right > 0 || session.type === 'lesson' || out.daily)) { play('done'); confetti(); }
+    if (mainBtn && !moments.length) mainBtn.focus({ preventScroll: true });
   }
 
   // ---------------------------------------------------------------- leaving
@@ -733,6 +801,9 @@ export function openPlayer({ session, course, onClose }) {
     if (closed) return;
     closed = true;
     document.removeEventListener('keydown', onKey);
+    if (vv) { vv.removeEventListener('resize', fitKeyboard); vv.removeEventListener('scroll', fitKeyboard); }
+    window.removeEventListener('popstate', onPop);
+    if (backEntry && history.state && history.state.hclPlayer) { skipPops++; try { history.back(); } catch { skipPops--; } }
     root.remove();
     if (appEl) appEl.inert = false;
     save();

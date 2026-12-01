@@ -1,18 +1,18 @@
 /** The Learn screen: the next lesson with its code, memory checks that are due, Quick fire and the course map. */
-import { h, md, plural, relDay, formatDate } from '../lib/dom.js';
+import { h, md, plural, relDay, formatDate, esc } from '../lib/dom.js';
 import { iconSvg } from '../lib/icons.js';
 import { nova, novaSvg, lanternSvg, svgEl } from '../lib/art.js';
 import { store, save } from '../store.js';
-import { now, log, emitChange } from '../app.js';
+import { now, log, emitChange, rng } from '../app.js';
 import * as catalog from '../catalog.js';
 import { APP, PLANS } from '../config.js';
-import { startLesson, startReview, startPlacement, startDaily, startNotebook, lessonStatus, nextLesson, courseProgress, isDone } from '../engine/tutor.js';
+import { startLesson, startReview, startPlacement, startDaily, startNotebook, startLessonPractice, lessonStatus, nextLesson, courseProgress, isDone } from '../engine/tutor.js';
 import { dailyPick, dailyStreak, dailyDoneToday, dailyTriedToday, notebook, DAILY_XP } from '../engine/habits.js';
 import { needsPro, unitNeedsPro, proSheet } from './pro.js';
 import { startTour } from './tour.js';
 import { access } from '../billing.js';
 import { dueConcepts, flames, isDue, daysBetween, strength } from '../engine/mastery.js';
-import { levelInfo, streak, xpToday } from '../engine/rewards.js';
+import { levelInfo, streak } from '../engine/rewards.js';
 import { openSheet, flamesEl, bar, codeBlock, resultTable, previewFrame } from './common.js';
 import { openQuickFire, quickFirePool } from './quickfire.js';
 import { openPlayer } from './player.js';
@@ -20,6 +20,8 @@ import { teachView } from './items.js';
 import { sharePanel } from './certificate.js';
 import { coachNotice, goalsCard } from './coach-ui.js';
 import { pathsView } from './paths-ui.js';
+import { heroModel } from '../engine/hero.js';
+import { shareButton } from './share-card.js';
 import { warmUp } from '../run/runners.js';
 import { testStatus, startUnitTest, skipPreTest, dueDelayedTests } from '../engine/unit-tests.js';
 
@@ -126,7 +128,7 @@ export function lockedLessonIds(state) {
   return catalog.allLessonIds().filter((id) => { const l = catalog.findLesson(id); return l && lockedFor(state, l); });
 }
 
-function lessonSheet(course, lesson) {
+export function lessonSheet(course, lesson) {
   const state = store.state;
   const status = lessonStatus(state, course, lesson);
   const unit = course.units.find((u) => u.id === lesson.unitId);
@@ -165,6 +167,16 @@ function lessonSheet(course, lesson) {
   } else {
     foot = [h('button.btn.btn--primary', { type: 'button', onclick: () => { sheet.close(); launchLesson(course, lesson); } }, status === 'done' ? 'Practise again' : 'Start lesson')];
     if (status === 'done') foot.unshift(h('button.btn.btn--ghost', { type: 'button', onclick: () => { sheet.close(); notesSheet(course, lesson); } }, 'Read the notes'));
+    // Retrieval practice on this idea: about five unaided questions. Free practice, so memory checks keep their dates.
+    if (status === 'done' && !state.study && lesson.pool.length) {
+      body.append(h('div.card.stack.practise-card',
+        h('div.practise-text', h('b', 'Test yourself'), h('div.small.muted', 'About 5 quick questions on this lesson, from memory and without help. Trying to remember is what makes an idea stick.')),
+        h('button.btn.btn--ghost.btn--sm.practise-go', { type: 'button', onclick: () => {
+          const session = startLessonPractice({ state, lesson, now: now(), log, max: 5, locked: !!lock, rng });
+          if (!session) return;
+          sheet.close(); save(); openPlayer({ session, course });
+        } }, 'Practise this idea')));
+    }
   }
   const sheet = openSheet({ title: lesson.title, body, foot });
 }
@@ -328,8 +340,8 @@ let typedOnce = false;
 function codeShowcase(course, lesson) {
   const step = lesson.steps.find((s) => s.kind === 'teach' && s.code) || lesson.steps.find((s) => s.code);
   if (!step) return null;
-  const lang = course.lang;
-  const file = { python: 'lesson.py', javascript: 'lesson.js', typescript: 'lesson.ts', react: 'App.jsx', sql: 'query.sql', web: 'page.html', java: 'Main.java', c: 'main.c', go: 'main.go', rust: 'main.rs', kotlin: 'Main.kt', csharp: 'Program.cs', swift: 'main.swift' }[lang] || 'lesson';
+  const lang = step.shell || step.lang === 'shell' ? 'shell' : course.lang;
+  const file = { shell: 'terminal', python: 'lesson.py', javascript: 'lesson.js', typescript: 'lesson.ts', react: 'App.jsx', sql: 'query.sql', web: 'page.html', java: 'Main.java', c: 'main.c', go: 'main.go', rust: 'main.rs', kotlin: 'Main.kt', csharp: 'Program.cs', swift: 'main.swift' }[lang] || 'lesson';
   const shows = ['python', 'javascript', 'typescript', 'java', 'c', 'go', 'rust', 'kotlin', 'csharp', 'swift'].includes(lang) || (lang === 'react' && step.output !== undefined);
   const block = codeBlock(step.code, lang === 'web' ? 'web' : lang, shows ? { output: step.error ? `${step.output ? `${step.output}\n` : ''}${step.error}` : step.output, error: !!step.error, outLabel: lang === 'react' ? 'The page shows' : undefined } : {});
   const extra = lang === 'sql' && step.result ? resultTable(step.result) : lang === 'web' && step.preview ? previewFrame(step.code, 120) : null;
@@ -360,39 +372,49 @@ function codeShowcase(course, lesson) {
   return panel;
 }
 
+/** A progress ring (an SVG circle) with a label in the middle. ratio 0 to 1. */
+export function ringEl(ratio, { size = 84, stroke = 9, center = '', label, cls = '' } = {}) {
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const r1 = Math.max(0, Math.min(1, ratio));
+  const wrap = h(`div.pring${cls ? `.${cls}` : ''}`, { style: { '--pring-size': `${size}px` } },
+    svgEl(`<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="${esc(label || '')}"><circle class="pring-track" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke-width="${stroke}"/>`
+      + (r1 <= 0 ? '' : `<circle class="pring-fill" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${(c * r1).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>`) + '</svg>'),
+    h('span.pring-center', center));
+  return wrap;
+}
+
+/** The Continue hero: the next lesson as one large card, the course ring, today's goal ring and one main button. */
 function nextPanel(course) {
   const state = store.state;
-  const goal = state.settings.dailyGoal;
-  const today = xpToday(state, now());
-  const st = streak(state, now());
   const next = nextLesson(state, course);
-  let line;
-  if (today >= goal) line = 'Daily goal reached. Anything more is a bonus.';
-  else if (today > 0) line = `${goal - today} XP to go for today's goal.`;
-  else line = st.count ? `One lesson today keeps your ${st.count}-day streak.` : 'One short lesson starts a streak.';
-  const goalMeter = h('div.goal', { title: `${today} of ${goal} XP today` },
-    h('div.goal-text', h('b', `${Math.min(today, goal)}/${goal} XP`), h('span', line)),
-    h('div.goal-bar', { role: 'img', 'aria-label': `${today} of ${goal} XP today` }, h('i', { style: { width: `${Math.min(100, Math.round((today / goal) * 100))}%` } })));
+  const m = heroModel({ state, course, next, now: now() });
+  const rings = h('div.hero-rings',
+    h('div.hero-stat', ringEl(m.course.ratio, { size: 76, stroke: 9, center: `${m.course.pct}%`, label: `${course.title}: ${m.course.done} of ${m.course.total} lessons done`, cls: 'pring--course' }),
+      h('div', h('b', course.title), h('span', `${m.course.done} of ${m.course.total}`))),
+    h(`div.hero-stat${m.goal.reached ? '.is-reached' : ''}`, ringEl(m.goal.ratio, { size: 76, stroke: 9, center: m.goal.reached ? h('span', { html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' }) : `${m.goal.pct}%`, label: `Today's goal: ${m.goal.today} of ${m.goal.goal} XP`, cls: 'pring--goal' }),
+      h('div', h('b', 'Today'), h('span', `${Math.min(m.goal.today, m.goal.goal)}/${m.goal.goal} XP`))));
+  const top = h('div.hero-top', h('p.hero-greet', m.greeting), h('p.hero-line', m.line));
   if (!next) {
-    return h('section.next.next--done',
-      h('div.next-text', h('p.next-where', `${course.title}, all lessons done`), h('h1.next-title', 'You finished the course'),
-        h('p.next-line', 'Memory checks keep it fresh. Quick fire keeps it fast.'),
-        h('div.next-actions', h('button.btn.btn--primary.btn--lg', { type: 'button', onclick: () => certificate(course), html: iconSvg('award') }, 'See your certificate')),
-        goalMeter));
+    return h(`section.next.next--done.hero.hero--${m.mode}`, { 'aria-label': 'Your course' },
+      h('div.next-text',
+        top,
+        h('p.next-where', `${course.title}, all lessons done`), h('h1.next-title', 'You finished the course'),
+        h('div.next-actions', h('button.btn.btn--primary.btn--lg', { type: 'button', onclick: () => certificate(course), html: iconSvg('award') }, m.button)),
+        rings));
   }
   const unit = course.units.find((u) => u.id === next.unitId);
   const ui = course.units.indexOf(unit);
   const li = unit.lessons.indexOf(next);
-  const started = today || state.xp;
-  return h('section.next', { 'aria-label': 'Your next lesson' },
+  return h(`section.next.hero.hero--${m.mode}`, { 'aria-label': 'Your next lesson' },
     h('div.next-text',
+      top,
       h('p.next-where', `Unit ${ui + 1}, lesson ${li + 1} of ${unit.lessons.length}`),
       h('h1.next-title', next.title),
-      h('ul.next-goals', next.goals.slice(0, 3).map((g) => h('li', md(g)))),
       h('div.next-actions',
-        h('button.btn.btn--primary.btn--lg', { type: 'button', onclick: () => launchLesson(course, next) }, started ? 'Continue' : 'Start the first lesson'),
+        h('button.btn.btn--primary.btn--lg', { type: 'button', onclick: () => launchLesson(course, next) }, m.button),
         h('span.next-time', `About ${Math.max(3, Math.round(next.steps.length * 0.55))} min`)),
-      goalMeter),
+      rings),
     codeShowcase(course, next));
 }
 
@@ -533,6 +555,7 @@ export function learnPage(root) {
       h('span.grow'),
       access(state) === 'free' ? h('a.pill.pill--pro', { href: '#/pro', title: 'Try Pro free for 7 days' }, 'PRO') : null,
       h(`span.pill.pill--streak${st.doneToday ? '' : '.is-dim'}`, { title: st.doneToday ? 'Streak: days in a row' : 'Learn today to keep your streak', html: iconSvg('flame') }, h('span', String(st.count)), h('span.sr', ' day streak')),
+      st.count >= 1 ? shareButton({ kind: 'streak', label: '', cls: 'btn.btn--quiet.btn--sm.share-btn--icon' }) : null,
       h('span.pill.pill--xp', { title: `Level ${levelInfo(state.xp).level}`, html: iconSvg('bolt') }, h('span', String(state.xp)), h('span.sr', ' XP'))),
     nextPanel(course),
     notices.length ? h('div.notices', notices) : null,

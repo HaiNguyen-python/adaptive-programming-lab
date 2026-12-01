@@ -4,11 +4,29 @@
 
 export const STATE_VERSION = 3;
 
+export const READ_FONTS = ['standard', 'easy', 'dyslexia'];
+export const READ_LEADINGS = ['normal', 'roomy', 'extra'];
+export const READ_WIDTHS = ['normal', 'narrow'];
+export const CONTRASTS = ['normal', 'high'];
+export const CODE_SIZES = ['text', 'large'];
+
+
 export const DEFAULT_SETTINGS = {
   theme: 'night',           // night (default since v3) | day | auto (follows the device)
   sound: true,
   textSize: 'm',            // s | m | l
   reduceMotion: false,
+  // Reading comfort (Settings > Reading comfort; applied as data attributes by applyLook, css/comfort.css)
+  readFont: 'standard',     // standard | easy | dyslexia
+  readLeading: 'normal',    // normal | roomy | extra
+  readWidth: 'normal',      // normal | narrow
+  contrast: 'normal',       // normal | high
+  codeSize: 'text',         // text (follows the text size) | large
+  // Read aloud (js/lib/speech.js): the browser's own voices; nothing is sent anywhere
+  listen: true,             // show the Listen buttons (only where the browser can speak)
+  voice: '',                // voiceURI of the chosen voice ('' = the best local voice for English)
+  speechRate: 1,            // 0.7 to 1.3
+  // Reading comfort (Settings > Reading comfort; applied as data attributes by applyLook, css/comfort.css)
   dailyGoal: 50,            // XP per day
   weeklyDays: 5,            // how many days a week the learner wants to learn (weekly goal)
   reminder: '18:00',        // time for the calendar reminder (Settings > Daily reminder)
@@ -37,6 +55,7 @@ export function newState(profile) {
     onboarded: false,
     study: null,             // set when the learner was enrolled in a study: { id, pid, cond, ... }
     course: null,
+    goal: null,              // what the learner wants to do (js/engine/recommend.js), asked once in the welcome
     xp: 0,
     days: {},                // 'YYYY-MM-DD' -> XP earned that day
     lessons: {},             // lessonId -> { done, runs, testedOut }
@@ -57,6 +76,8 @@ export function newState(profile) {
     model: null,             // personal memory model, learned on this device (js/engine/forecast.js)
     coach: { dismissed: {} }, // coach cards the learner closed: id -> time (js/engine/coach.js)
     quests: null,            // this week's goals (js/engine/quests.js); not used in studies
+    milestones: {},          // celebrations already shown: id -> time (js/engine/milestones.js)
+    outfit: null,            // the outfit Nova wears (js/engine/outfits.js)
   };
 }
 
@@ -72,6 +93,7 @@ export function repairState(state) {
   for (const key of ['days', 'lessons', 'concepts', 'bandit', 'badges', 'placement', 'tests', 'quickfire']) {
     if (!out[key] || typeof out[key] !== 'object') out[key] = {};
   }
+  if (typeof out.goal !== 'string' || !out.goal) out.goal = null;
   if (!Array.isArray(out.decisions)) out.decisions = [];
   if (!Array.isArray(out.recentItems)) out.recentItems = [];
   if (!Array.isArray(out.mistakes)) out.mistakes = [];
@@ -82,6 +104,8 @@ export function repairState(state) {
   out.coach = { ...fresh.coach, ...obj(out.coach) };
   out.coach.dismissed = obj(out.coach.dismissed);
   if (out.quests !== null && (typeof out.quests !== 'object' || !Array.isArray(out.quests.items))) out.quests = null;
+  out.milestones = { ...obj(out.milestones) };
+  if (typeof out.outfit !== 'string') out.outfit = null;
   if (!Array.isArray(out.freeze.used)) out.freeze.used = [];
   for (const k of ['have', 'earnedAt']) if (!Number.isFinite(out.freeze[k])) out.freeze[k] = 0;
   for (const k of ['streak', 'best', 'total']) if (!Number.isFinite(out.daily[k])) out.daily[k] = 0;
@@ -89,6 +113,13 @@ export function repairState(state) {
   if ((state.v || 1) < 2 && out.settings.theme === 'auto') out.settings.theme = 'day';
   // Version 3 (the studio design) made the dark theme the default: learners move to it once; they can switch back.
   if ((state.v || 1) < 3 && out.settings.theme === 'day') out.settings.theme = 'night';
+  const pick = (k, allowed) => { if (!allowed.includes(out.settings[k])) out.settings[k] = fresh.settings[k]; };
+  pick('readFont', READ_FONTS); pick('readLeading', READ_LEADINGS); pick('readWidth', READ_WIDTHS);
+  pick('contrast', CONTRASTS); pick('codeSize', CODE_SIZES);
+  out.settings.listen = out.settings.listen !== false;
+  if (typeof out.settings.voice !== 'string') out.settings.voice = '';
+  const rate = Number(out.settings.speechRate);
+  out.settings.speechRate = Number.isFinite(rate) ? Math.min(1.3, Math.max(0.7, rate)) : 1;
   out.v = STATE_VERSION;
   return out;
 }

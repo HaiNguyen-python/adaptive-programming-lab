@@ -1,6 +1,6 @@
 /**
  * Syntax highlighting for Python, JavaScript, TypeScript, React (JSX), SQL, HTML, CSS, Java, C, Swift, Go, Rust,
- * Kotlin and C#.
+ * Kotlin, C# and terminal commands (shell).
  * Returns HTML text made only of escaped code and <span class="t?"> wrappers.
  *
  * Blanks: a lesson's fill item marks gaps with ___ . Before highlighting, each gap is swapped for one
@@ -73,6 +73,28 @@ const JS = [
   [/=>|[+\-*/%=<>!&|^~?]+/y, 'to'],
   [/\s+/y, ''],
 ];
+
+/** Terminal commands (the Git course). A line that starts with "$ " is a command; other lines are output. */
+const SHELL = [
+  [/#.*/y, 'tc'],
+  [/"(?:[^"\\\n]|\\.)*"?|'[^'\n]*'?/y, 'ts'],
+  [/--?[A-Za-z][\w-]*/y, 'tn'],
+  [/\bgit\b/y, 'tk'],
+  [/\b(?:init|add|commit|status|log|diff|restore|switch|branch|merge|rebase|stash|reset|revert|clone|remote|push|pull|fetch|tag|show|blame|rm|mv|checkout|config|cherry-pick|bisect|clean|reflog|apply)\b/y, 'tf'],
+  [/\b(?:echo|printf|cat|cd|ls|mkdir|touch|cp)\b/y, 'tb'],
+  [/[A-Za-z0-9_./~:@=+,-]+/y, ''],
+  [/>>?|[|&;]+/y, 'to'],
+  [/\s+/y, ''],
+];
+
+function shell(src) {
+  const lines = src.split('\n');
+  const hasPrompt = lines.some((l) => l.startsWith('$ '));
+  return lines.map((l) => {
+    if (l.startsWith('$ ')) return span('tc', '$ ') + scan(l.slice(2), SHELL);
+    return hasPrompt ? escHtml(l) : scan(l, SHELL);
+  }).join('\n');
+}
 
 const JAVA = [
   [/\/\/.*/y, 'tc'],
@@ -307,6 +329,7 @@ export function highlight(code, lang) {
     case 'csharp': return scan(src, CSHARP);
     case 'web': case 'html': return html(src);
     case 'css': return css(src);
+    case 'shell': return shell(src);
     default: return escHtml(src);
   }
 }

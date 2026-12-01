@@ -7,12 +7,12 @@ export const PATHS = [
   {
     id: 'web', title: 'Web developer', icon: 'tent',
     blurb: 'From your first page to a small web app with a server, data and security.',
-    courses: ['web', 'javascript', 'sql', 'typescript', 'react', 'fullstack'],
+    courses: ['web', 'javascript', 'git', 'sql', 'typescript', 'react', 'fullstack'],
   },
   {
     id: 'data-ai', title: 'Data and AI', icon: 'bolt',
     blurb: 'Write Python, ask questions of data and see how machines learn.',
-    courses: ['python', 'sql', 'ai'],
+    courses: ['python', 'dsa', 'sql', 'ai'],
   },
   {
     id: 'systems', title: 'Systems and speed', icon: 'wrench',

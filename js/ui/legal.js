@@ -5,7 +5,7 @@
  * starting point for a small EU (Finnish) app, not legal advice.
  */
 import { h, md } from '../lib/dom.js';
-import { APP, SELLER, PLANS } from '../config.js';
+import { APP, SELLER, PLANS, PRO_ENABLED } from '../config.js';
 
 export const LEGAL_UPDATED = '29 November 2026';
 
@@ -25,17 +25,18 @@ function section(title, ...paras) {
 function terms() {
   const s = seller();
   return [
-    md(`These terms apply when you use **${APP.name}** (the "app"), the website and app for learning to code at hainguyen-python.github.io/adaptive-programming-lab. Please read them. By creating an account or buying Pro you agree to them.`),
+    md(`These terms apply when you use **${APP.name}** (the "app"), the website and app for learning to code at ${APP.host}. Please read them. By creating an account or buying Pro you agree to them.`),
     section('1. Who we are',
       `The app is run by **${s.name}**, business ID ${s.id}, ${s.address}, ${s.country}. Email: ${s.email}.`,
       'Our order process is conducted by our online reseller **Paddle.com**. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns.'),
     section('2. What the app offers',
       'The app teaches programming with short lessons, practice, memory checks and a code playground. Without an account, your progress stays in your browser. With a free account, a copy of your progress is kept on our server so you can continue on other devices.',
-      `**Free:** the first unit of every course, the playground, memory checks and progress charts. **Pro:** every unit of every course, Nova the AI tutor, and course certificates.`),
+      PRO_ENABLED ? `**Free:** the first unit of every course, the playground, memory checks and progress charts. **Pro:** every unit of every course, Nova the AI tutor, and course certificates.` : 'At the moment every lesson and feature is free. A paid plan called Pro may be offered later; the rules for it are in section 4.'),
     section('3. Accounts and age',
       'You must give a correct email address and keep your password safe. One account is for one person.',
       'The app is suitable from about 10 years old. Anyone under 18 needs a parent or legal guardian to create the account and to buy Pro. In Finland, children under 13 need a parent\'s consent for the account; the app also works fully without an account.'),
     section('4. Pro, the free trial and payment',
+      ...(PRO_ENABLED ? [] : ['Pro is not on sale at the moment, so nothing in this section applies to you today.']),
       `Pro costs **${PLANS.month.price} per month** or **${PLANS.year.price} per year**. Prices include VAT. New subscribers get a **${PLANS.trialDays}-day free trial**: if you cancel before it ends, you pay nothing. Otherwise your plan starts when the trial ends and **renews automatically** each month or year until you cancel.`,
       'Payment is taken by Paddle, which sends you a receipt. You can cancel at any time in Settings > Manage subscription, or through the link in Paddle\'s emails. After cancelling you keep Pro until the end of the period you have paid for, and you are not charged again.',
       'If we change the price, we tell you by email at least 30 days before it applies to you, and you can cancel before then.'),
@@ -69,7 +70,7 @@ function privacy() {
       'When you create an account we store your **email address** and a protected (hashed) version of your password, or the identity from **Google, Apple or Facebook** if you sign in with one of them (usually your email address and name). We also store a copy of your **learning progress**, including the nickname you chose, so you can continue on other devices, and how many messages you sent to Nova each day.',
       'This data is stored by our processor **Supabase** in the European Union (Stockholm, Sweden).'),
     section('Nova, the AI tutor',
-      'When you write to Nova, your message, the conversation so far and a short summary of your progress (course, lessons done, ideas to revisit; no name or email) are sent to **Anthropic** (United States) to write the reply. Anthropic acts as our processor under its commercial terms, does not use this data to train its models, and keeps it only for a limited time for safety reasons. Transfers to the United States are protected by the EU standard contractual clauses. Your chat history stays in your browser tab and disappears when you close it.'),
+      'When you write to Nova, your message, the conversation so far and a short summary of your progress (course, lessons done, ideas to revisit; no name or email) are sent to **Anthropic** (United States) to write the reply. Anthropic acts as our processor under its commercial terms, does not use this data to train its models, and keeps it only for a limited time for safety reasons. Transfers to the United States are protected by the EU standard contractual clauses. Your chat history stays in your browser tab and disappears when you close it. If you ask Nova about code in the Playground, that code and its output or error message are sent too, so do not put personal data or passwords in code you share with Nova.'),
       'Your memory forecast, your weekly goals and the coach messages are worked out on your device from your own answers and are not sent anywhere. Only if a teacher or researcher has turned on the AI tutor and you press "Write my coach note", a few totals about your learning (for example how many ideas you remember, days learned, lessons per week) are sent to **Anthropic** in the same way as above, with no name, no code and no answers.',
     section('Payments',
       '**Paddle** sells Pro as the merchant of record. Paddle collects your name, email, country, payment details and, where needed for tax, your address, under its own privacy policy (paddle.com/legal/privacy). We receive only what we need to give you Pro: the status and dates of your subscription and Paddle\'s customer number. We never see your card number.'),

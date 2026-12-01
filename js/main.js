@@ -17,6 +17,7 @@ import { openWelcome } from './ui/welcome.js';
 import { readStudyParams, setPendingStudy } from './study.js';
 import { startSync } from './sync.js';
 import { startCloudSync, finishProviderSignIn, reconcile } from './account.js';
+import { newPasswordSheet } from './ui/account-ui.js';
 import { setScreenContext } from './tutor-profile.js';
 import { mountTutor, syncTutor } from './ui/tutor-chat.js';
 import { startBilling, access, onAccessChange } from './billing.js';
@@ -183,6 +184,8 @@ async function boot() {
       emitChange();
       toast(result === 'cloud' ? 'Signed in. Your saved progress is back.' : 'Signed in. Your progress is saved in the cloud.', 'check');
     } catch (e) { toast(e.message, 'x'); }
+    // The link in a password-reset email signs the learner in; now they choose the new password.
+    if (providerSignIn.recovery) newPasswordSheet({ recovery: true });
     // Back to where the learner was when they chose to sign in (for example the Pro page).
     try {
       const back = sessionStorage.getItem('hcl.afterSignIn');

@@ -369,7 +369,7 @@ async function runTypeScript(code, options = {}) {
 }
 
 const REACT_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/';
-const REACT_SCRIPTS = `<script src="${REACT_BASE}react/18.3.1/umd/react.production.min.js"></script><script src="${REACT_BASE}react-dom/18.3.1/umd/react-dom.production.min.js"></script>`;
+const REACT_SCRIPTS = `<script src="${REACT_BASE}react/18.3.1/umd/react.production.min.js" crossorigin="anonymous"></script><script src="${REACT_BASE}react-dom/18.3.1/umd/react-dom.production.min.js" crossorigin="anonymous"></script>`;
 const REACT_STYLE = '<style>body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:12px;color:#1b1b1b;background:#fff;line-height:1.5}button{font:inherit;padding:4px 12px;margin:2px}input{font:inherit;padding:4px 8px}</style>';
 
 /**

@@ -61,7 +61,7 @@ async function auth(path, body, { method = 'POST', token = null } = {}) {
 
 /** Plain-language text for what Supabase Auth reports. Uses the error code when there is one, else the message. */
 const BY_CODE = {
-  invalid_credentials: 'The email or password is not right.',
+  invalid_credentials: 'The email or password is not right. If you made your account on haiedutech.com with Google, use "Continue with your HaiEduTech account" instead.',
   email_not_confirmed: 'Confirm your email first: open the email we sent and click the link.',
   user_already_exists: 'There is already an account with this email. Sign in instead.',
   email_exists: 'There is already an account with this email. Sign in instead.',

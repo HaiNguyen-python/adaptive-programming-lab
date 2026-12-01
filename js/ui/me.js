@@ -191,7 +191,7 @@ function skillsCard(state, course) {
   if (!done.length) return null;
   const p = courseProgress(state, course);
   return h('div.card.stack.span-2', { 'data-accent': course.accent },
-    h('div.row', h('span.glyph', course.glyph), h('div.grow', h('h2.h3', course.title), h('div.small.muted', `${p.done} of ${p.total} lessons`)), h('div', { style: { width: '120px' } }, bar(p.ratio, 'bar--thin'))),
+    h('div.row', h('span.glyph', { 'data-logo': course.id, 'aria-hidden': 'true' }, course.glyph), h('div.grow', h('h2.h3', course.title), h('div.small.muted', `${p.done} of ${p.total} lessons`)), h('div', { style: { width: '120px' } }, bar(p.ratio, 'bar--thin'))),
     h('div', done.map((l) => {
       const c = state.concepts[l.id];
       const due = isDue(c, t);

@@ -55,7 +55,9 @@ function terms() {
       'Nothing in these terms limits your rights as a consumer under the law. Apart from that, we are not responsible for indirect losses, and our total responsibility for a paid subscription is limited to what you paid in the last 12 months.'),
     section('11. Law and disputes',
       'These terms follow the laws of Finland. If you are a consumer, you also keep the protection of the laws of the country where you live. If we cannot solve a problem together, consumers in Finland can contact the Consumer Advisory Service and take the matter to the Consumer Disputes Board (kuluttajariita.fi).'),
-    section('12. Contact', `Questions about these terms: ${s.email}.`),
+    section('12. Names and logos',
+      'Programming language, tool and company names and logos (for example Python, JavaScript, Java, Git, React) belong to their owners. We show them only to help you recognise what each course teaches. They do not mean that the owners support or approve this app, and we are not connected with them. The credits are in the file docs/CREDITS.md of the source code.'),
+    section('13. Contact', `Questions about these terms: ${s.email}.`),
   ];
 }
 

@@ -74,7 +74,7 @@ export function openWelcome({ onDone, onCancel }) {
     if (data.aimView === 'pick') {
       return h('div.welcome-body',
         h('h1.step-title', 'Choose a course'),
-        h('div.choices', list.map((c) => choice(c.id === data.course, () => { data.course = c.id; data.aimView = 'result'; render(); }, c.title, c.tagline, h('span.glyph', { 'data-accent': c.accent, style: { background: 'var(--accent)', color: 'var(--accent-ink)' } }, c.glyph)))));
+        h('div.choices', list.map((c) => choice(c.id === data.course, () => { data.course = c.id; data.aimView = 'result'; render(); }, c.title, c.tagline, h('span.glyph', { 'data-accent': c.accent, 'data-logo': c.id, 'aria-hidden': 'true' }, c.glyph)))));
     }
     const rec = recommend(data.aim, list);
     const c = metaOf(data.course) || rec.course;
@@ -85,7 +85,7 @@ export function openWelcome({ onDone, onCancel }) {
       h('p.aim-kicker', own ? 'Your choice' : 'Nova suggests'),
       h('div.aim-card', { 'data-accent': c.accent },
         h('div.aim-head',
-          h('span.glyph.glyph--lg', c.glyph),
+          h('span.glyph.glyph--lg', { 'data-logo': c.id, 'aria-hidden': 'true' }, c.glyph),
           h('div', h('h1.aim-title', c.title), rec.path ? h('span.tag.aim-path', `${rec.path.title} path`) : null)),
         h('p.aim-why', own ? c.tagline : rec.reason),
         lessonLine),
@@ -165,7 +165,7 @@ export function openWelcome({ onDone, onCancel }) {
     if (which === 'course') {
       return h('div.welcome-body',
         h('h1.step-title', 'What do you want to learn first?'),
-        h('div.choices', list.map((c) => choice(c.id === data.course, () => { data.course = c.id; render(); }, c.title, c.tagline, h('span.glyph', { 'data-accent': c.accent, style: { background: 'var(--accent)', color: 'var(--accent-ink)' } }, c.glyph)))),
+        h('div.choices', list.map((c) => choice(c.id === data.course, () => { data.course = c.id; render(); }, c.title, c.tagline, h('span.glyph', { 'data-accent': c.accent, 'data-logo': c.id, 'aria-hidden': 'true' }, c.glyph)))),
         h('h3', { style: { marginTop: '8px' } }, 'Have you done this before?'),
         h('div.choices',
           choice(!data.knows, () => { data.knows = false; render(); }, 'I am new to this', 'Start with the very first lesson.'),

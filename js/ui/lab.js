@@ -41,7 +41,7 @@ export function labPage(root) {
     tabs.replaceChildren(...LAB_LANGS.map((l) => h(`button.lab-tab${l.id === lang ? '.is-on' : ''}`, {
       type: 'button', role: 'tab', 'aria-selected': l.id === lang ? 'true' : 'false', 'data-accent': l.accent,
       onclick: () => { lang = l.id; state.lab.lang = lang; save(); paintTabs(); paintBody(); },
-    }, h('span.glyph', l.glyph), h('span', l.title))));
+    }, h('span.glyph', { 'data-logo': l.id, 'aria-hidden': 'true' }, l.glyph), h('span', l.title))));
   }
 
   function paintBody() {

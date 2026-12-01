@@ -214,7 +214,7 @@ export function notesSheet(course, lesson) {
 
 export function courseIntro(course) {
   const body = h('div.stack-l', { 'data-accent': course.accent },
-    h('div.row', h('span.glyph.glyph--lg', course.glyph), h('div', h('b', course.title), h('div.small.muted', `${plural(course.units.length, 'unit')}, ${plural(course.lessons.length, 'lesson')}`))),
+    h('div.row', h('span.glyph.glyph--lg', { 'data-logo': course.id, 'aria-hidden': 'true' }, course.glyph), h('div', h('b', course.title), h('div.small.muted', `${plural(course.units.length, 'unit')}, ${plural(course.lessons.length, 'lesson')}`))),
     md(course.about || course.tagline),
     h('ol.unit-list', course.units.map((u, i) => h('li', h('span.n', String(i + 1)), h('div', h('b', u.title), h('div.small.muted', u.blurb))))));
   const sheet = openSheet({
@@ -241,7 +241,7 @@ export function coursePicker() {
   };
   const list = h('div.course-grid', catalog.courses().map((c) => {
       const p = courseProgress(state, c);
-      return h(`button.course-row${c.id === state.course ? '.is-on' : ''}`, { type: 'button', 'data-accent': c.accent, onclick: () => choose(c) }, h('span.glyph.glyph--lg', c.glyph), h('div.grow', h('b', c.title), h('span', c.tagline), h('div', { style: { marginTop: '8px' } }, bar(p.ratio, 'bar--thin'))), h('span.small.muted', `${p.done}/${p.total}`));
+      return h(`button.course-row${c.id === state.course ? '.is-on' : ''}`, { type: 'button', 'data-accent': c.accent, onclick: () => choose(c) }, h('span.glyph.glyph--lg', { 'data-logo': c.id, 'aria-hidden': 'true' }, c.glyph), h('div.grow', h('b', c.title), h('span', c.tagline), h('div', { style: { marginTop: '8px' } }, bar(p.ratio, 'bar--thin'))), h('span.small.muted', `${p.done}/${p.total}`));
     }));
   const paths = pathsView({ onPick: (id) => { const c = catalog.getCourse(id); if (c) choose(c); } });
   paths.hidden = true;
@@ -551,7 +551,7 @@ export function learnPage(root) {
   if (qf) notices.push(qf);
   const main = h('div.learn-main',
     h('div.topbar',
-      h('button.course-btn', { type: 'button', 'aria-label': `Course: ${course.title}. Change course.`, onclick: coursePicker, html: `<span class="glyph">${course.glyph}</span><span>${course.title}</span>${iconSvg('down')}` }),
+      h('button.course-btn', { type: 'button', 'aria-label': `Course: ${course.title}. Change course.`, onclick: coursePicker, html: `<span class="glyph" data-logo="${course.id}" aria-hidden="true">${course.glyph}</span><span>${course.title}</span>${iconSvg('down')}` }),
       h('span.grow'),
       access(state) === 'free' ? h('a.pill.pill--pro', { href: '#/pro', title: 'Try Pro free for 7 days' }, 'PRO') : null,
       h(`span.pill.pill--streak${st.doneToday ? '' : '.is-dim'}`, { title: st.doneToday ? 'Streak: days in a row' : 'Learn today to keep your streak', html: iconSvg('flame') }, h('span', String(st.count)), h('span.sr', ' day streak')),

@@ -70,7 +70,7 @@ export function skillMap(state, course) {
   const rows = unitProgress(state, course);
   if (!rows.some((r) => r.done)) return null;
   return h('div.card.stack.chart-card', { 'data-accent': course.accent },
-    h('div.row', h('span.glyph', course.glyph), h('h2.h3.grow', `${course.title} skill map`)),
+    h('div.row', h('span.glyph', { 'data-logo': course.id, 'aria-hidden': 'true' }, course.glyph), h('h2.h3.grow', `${course.title} skill map`)),
     h('div.skillmap', rows.map((r) => h('div.sm-row',
       h('span.sm-title', { title: r.title }, r.title),
       h('span.sm-bar', { role: 'img', 'aria-label': `${r.done} of ${r.n} lessons done, ${r.kept} kept a week` },

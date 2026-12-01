@@ -615,7 +615,7 @@ export default {
         },
         {
           kind: 'spot',
-          prompt: 'The page should count one view when it opens: `Views: 1`. But it stops with an error, because the page keeps drawing itself. Tap the line with the bug.',
+          prompt: 'The page should count one view when it opens: `Views: 1`. But the page never settles, because it keeps drawing itself again and again. Tap the line with the bug.',
           code: ['import { useState, useEffect } from "react";', 'function App() {', '  const [views, setViews] = useState(0);', '  useEffect(() => {', '    setViews((v) => v + 1);', '  });', '  return <p>Views: {views}</p>;', '}'],
           bugLine: 6,
           fix: '  }, []);',

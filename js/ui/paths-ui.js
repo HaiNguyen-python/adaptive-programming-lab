@@ -22,7 +22,7 @@ export function pathsView({ onPick }) {
       bar(p.ratio, 'bar--thin' + (p.finished ? ' bar--ok' : '')),
       h('ol.path-steps', p.items.map((i, n) => h('li', { class: `is-${i.status}` },
         h('button.path-step', { type: 'button', 'data-accent': i.accent, 'aria-label': `${i.title}: ${i.done} of ${i.total} lessons${STATUS_LABEL[i.status] ? `, ${STATUS_LABEL[i.status].toLowerCase()}` : ''}`, onclick: () => onPick(i.id) },
-          h('span.glyph', i.finished ? { html: iconSvg('check') } : i.glyph),
+          h('span.glyph', { 'data-logo': i.id, 'aria-hidden': 'true' }, i.glyph),
           h('span.path-step-name', h('b', i.title), h('span.tiny.muted', i.finished ? 'Finished' : `${i.done}/${i.total}`)),
           n < p.items.length - 1 ? h('span.path-arrow', { 'aria-hidden': 'true', html: iconSvg('right') }) : null)))),
       next ? h('div', h('button.btn.btn--primary.btn--sm', { type: 'button', onclick: () => onPick(next.id) }, next.done ? `Continue ${next.title}` : `Start ${next.title}`)) : h('p.small', { style: { color: 'var(--ok-text)' } }, 'Path finished. Well done.'));

@@ -1,0 +1,33 @@
+/* Language and course logos. Every course badge (.glyph) with data-logo="<course id>" shows its logo on a light tile.
+   The images are in assets/img/langs (Devicon, MIT licence, for the well-known languages; original drawings for SQL, AI,
+   Full-Stack and Data Structures). Logos are trademarks of their owners and only identify the language: see docs/CREDITS.md. */
+.glyph[data-logo] {
+  background-color: #ffffff;
+  background-image: var(--logo);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 64%;
+  color: transparent;
+  font-size: 0;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / .14);
+}
+.glyph--lg[data-logo] { background-size: 66%; }
+.course-btn .glyph[data-logo] { background-size: 66%; }
+.lab-tab .glyph[data-logo] { background-size: 68%; }
+.glyph[data-logo="python"] { --logo: url("../assets/img/langs/python.svg"); }
+.glyph[data-logo="javascript"] { --logo: url("../assets/img/langs/javascript.svg"); }
+.glyph[data-logo="sql"] { --logo: url("../assets/img/langs/sql.svg"); }
+.glyph[data-logo="web"] { --logo: url("../assets/img/langs/web.svg"); }
+.glyph[data-logo="java"] { --logo: url("../assets/img/langs/java.svg"); }
+.glyph[data-logo="c"] { --logo: url("../assets/img/langs/c.svg"); }
+.glyph[data-logo="ai"] { --logo: url("../assets/img/langs/ai.svg"); }
+.glyph[data-logo="typescript"] { --logo: url("../assets/img/langs/typescript.svg"); }
+.glyph[data-logo="react"] { --logo: url("../assets/img/langs/react.svg"); }
+.glyph[data-logo="swift"] { --logo: url("../assets/img/langs/swift.svg"); }
+.glyph[data-logo="go"] { --logo: url("../assets/img/langs/go.svg"); }
+.glyph[data-logo="rust"] { --logo: url("../assets/img/langs/rust.svg"); }
+.glyph[data-logo="kotlin"] { --logo: url("../assets/img/langs/kotlin.svg"); }
+.glyph[data-logo="csharp"] { --logo: url("../assets/img/langs/csharp.svg"); }
+.glyph[data-logo="fullstack"] { --logo: url("../assets/img/langs/fullstack.svg"); }
+.glyph[data-logo="git"] { --logo: url("../assets/img/langs/git.svg"); }
+.glyph[data-logo="dsa"] { --logo: url("../assets/img/langs/dsa.svg"); }

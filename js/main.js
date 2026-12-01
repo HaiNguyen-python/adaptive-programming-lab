@@ -6,7 +6,6 @@ import { applyLook, onAppChange, log, emitChange, now } from './app.js';
 import { setEffects } from './lib/effects.js';
 import { h, md } from './lib/dom.js';
 import { iconSvg } from './lib/icons.js';
-import { logoSvg } from './lib/art.js';
 import { APP } from './config.js';
 import { learnPage, dueCount, launchPlacement, courseIntro, currentCourse } from './ui/learn.js';
 import { reviewPage } from './ui/review.js';
@@ -16,7 +15,7 @@ import { settingsPage } from './ui/settings.js';
 import { openWelcome } from './ui/welcome.js';
 import { readStudyParams, setPendingStudy } from './study.js';
 import { startSync } from './sync.js';
-import { startCloudSync, finishProviderSignIn, reconcile } from './account.js';
+import { startCloudSync, finishProviderSignIn, reconcile, trySilentHaiEduTechSignIn } from './account.js';
 import { newPasswordSheet } from './ui/account-ui.js';
 import { setScreenContext } from './tutor-profile.js';
 import { mountTutor, syncTutor } from './ui/tutor-chat.js';
@@ -119,7 +118,8 @@ function render() {
   const due = dueCount();
   mainEl = h('main.main', { id: 'main' });
   const rail = h('nav.rail', { 'aria-label': 'Main' },
-    h('a.brand', { href: '#/learn', 'aria-label': `${APP.name} home`, html: logoSvg() }, h('b', APP.short, h('span', APP.rest))),
+    h('a.brand', { href: '#/learn', 'aria-label': `${APP.name} home` },
+      h('img', { src: 'assets/img/haiedutech-logo.png', alt: '', width: 38, height: 38 }), h('b', APP.short, h('span', APP.rest))),
     ROUTES.filter((r) => !r.when || r.when(state)).map((r) => h(`a.rail-link${r.id === id ? '.is-on' : ''}`, { href: `#/${r.id}`, 'aria-current': r.id === id ? 'page' : null, html: iconSvg(r.icon) },
       h('span', r.label),
       r.id === 'review' && due ? h('span.dot', { 'aria-label': `${due} memory checks ready` }, String(due)) : null)),
@@ -140,6 +140,8 @@ function render() {
 async function boot() {
   // Coming back from Google, Apple or Facebook: finish signing in first (it restores the address).
   const providerSignIn = await finishProviderSignIn();
+  // Signed in on another HaiEduTech site but not here: sign in here too through haiedutech.com (once per tab).
+  if (!providerSignIn && trySilentHaiEduTechSignIn()) return;
   initStore();
   // A study link only enrols someone who has not started yet.
   const study = readStudyParams(location.search);

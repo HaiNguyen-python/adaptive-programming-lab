@@ -22,7 +22,10 @@ export function onAccountChange(fn) { listeners.add(fn); return () => listeners.
 function changed() { for (const fn of listeners) { try { fn(); } catch { /* ignore */ } } }
 
 function load() { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; } }
-function keep(s) { try { if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s)); else localStorage.removeItem(SESSION_KEY); } catch { /* blocked */ } }
+function keep(s) {
+  try { if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s)); else localStorage.removeItem(SESSION_KEY); } catch { /* blocked */ }
+  setSignedInMarker(!!s);
+}
 const fromAuth = (j, old = {}) => ({
   access: j.access_token, refresh: j.refresh_token, expires: Date.now() + (j.expires_in || 3600) * 1000,
   email: (j.user && j.user.email) || old.email, userId: (j.user && j.user.id) || old.userId, lastPush: old.lastPush || 0,
@@ -200,6 +203,9 @@ export async function signInWithProvider(provider) {
  * or null when there was nothing to finish.
  */
 export async function finishProviderSignIn() {
+  // Back from haiedutech.com with a one-time sign-in code (see "sign in with the HaiEduTech account" below).
+  const fromHub = await finishHaiEduTechSignIn();
+  if (fromHub !== undefined) return fromHub;
   // Back from the email confirmation link: Supabase puts the session (or an error) in the #hash.
   const frag = location.hash.replace(/^#\/?/, '');
   if (/(^|&)(access_token|error_description)=/.test(frag)) {
@@ -236,6 +242,82 @@ export async function finishProviderSignIn() {
     return { provider: saved.provider };
   } catch (e) {
     return { error: e.message };
+  }
+}
+
+// ---------------------------------------------------------------- sign in with the HaiEduTech account
+//
+// One account for haiedutech.com, its subdomains, coding.haiedutech.com and space.haiedutech.com. Every site keeps
+// its own session, and haiedutech.com is the sign-in hub (any method works there, Google too):
+//   1. This app goes to https://haiedutech.com/sso?return=<this page>&state=<random>.
+//   2. The hub signs the learner in if needed, then comes back to <this page>#hai_sso=<one-time code>&hai_state=<random>.
+//   3. This app checks the state it saved and swaps the code for its own session (POST /auth/v1/verify).
+// A cookie on .haiedutech.com, "hai_signed_in=1" (no token in it), says someone is signed in on a HaiEduTech site.
+// Only then does this app try step 1 silently (once per tab), so visitors who are not signed in never bounce.
+
+const HUB_URL = 'https://haiedutech.com/sso';
+const SSO_KEY = 'hcl.sso';
+const SSO_TRIED_KEY = 'hcl.sso.tried';
+const MARKER = 'hai_signed_in';
+// Guarded: the marker is a convenience and must never break saving (tests and workers have no location/document).
+const onHaiEduTech = () => typeof location !== 'undefined' && /(^|\.)haiedutech\.com$/i.test(location.hostname);
+
+function setSignedInMarker(on) {
+  if (!onHaiEduTech() || typeof document === 'undefined') return;
+  try {
+    document.cookie = `${MARKER}=${on ? '1' : ''}; Domain=.haiedutech.com; Path=/; Secure; SameSite=Lax; Max-Age=${on ? 60 * 60 * 24 * 400 : 0}`;
+  } catch { /* cookies blocked */ }
+}
+const hasSignedInMarker = () => typeof document !== 'undefined' && document.cookie.split(';').some((c) => c.trim() === `${MARKER}=1`);
+
+function goToHub(silent) {
+  const state = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+  // The app's screen lives in the #hash, which the hub replaces with the code: remember it to come back to it.
+  sessionStorage.setItem(SSO_KEY, JSON.stringify({ state, search: location.search, hash: location.hash, silent, t: Date.now() }));
+  const q = new URLSearchParams({ return: location.origin + location.pathname, state });
+  if (silent) q.set('silent', '1');
+  location.assign(`${HUB_URL}?${q.toString()}`);
+}
+
+/** Leave the app to sign in with the HaiEduTech account. The app comes back to the same screen, signed in. */
+export function signInWithHaiEduTech() { goToHub(false); }
+
+/**
+ * At start-up, when signed out here: if the learner is signed in on another HaiEduTech site, sign in here too
+ * without asking (once per tab). Returns true when the page is leaving for the hub.
+ */
+export function trySilentHaiEduTechSignIn() {
+  if (load() || !onHaiEduTech() || !hasSignedInMarker()) return false;
+  try {
+    if (sessionStorage.getItem(SSO_TRIED_KEY)) return false;
+    sessionStorage.setItem(SSO_TRIED_KEY, '1');
+  } catch { return false; }
+  goToHub(true);
+  return true;
+}
+
+/** Finish step 3. Returns undefined when the address has no hub answer, null when there is nothing to report. */
+async function finishHaiEduTechSignIn() {
+  const p = new URLSearchParams(location.hash.replace(/^#/, ''));
+  const code = p.get('hai_sso');
+  const failed = p.get('hai_sso_error');
+  if (!code && !failed) return undefined;
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(SSO_KEY) || 'null'); } catch { /* ignore */ }
+  sessionStorage.removeItem(SSO_KEY);
+  history.replaceState(null, '', location.pathname + ((saved && saved.search) || '') + ((saved && saved.hash) || ''));
+  // Only a code this tab asked for (so nobody can sign a learner in to someone else's account with a link).
+  if (!saved || p.get('hai_state') !== saved.state) return null;
+  if (failed) {
+    if (saved.silent) return null; // not signed in on haiedutech.com either: just carry on
+    return { error: 'Signing in with your HaiEduTech account did not work. Try again, or use email and password.' };
+  }
+  try {
+    keep(fromAuth(await auth('verify', { type: 'magiclink', token_hash: code })));
+    changed();
+    return { provider: 'haiedutech' };
+  } catch {
+    return { error: 'Signing in with your HaiEduTech account did not work. Try again, or use email and password.' };
   }
 }
 

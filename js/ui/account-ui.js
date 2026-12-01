@@ -1,6 +1,6 @@
 /** Account screens: the Settings card and the sign-in / create-account sheet. */
 import { h, md } from '../lib/dom.js';
-import { account, signIn, signUp, signOut, reconcile, pushProgress, deleteCloudCopy, onAccountChange, PROVIDERS, enabledProviders, signInWithProvider, resendConfirmation, requestPasswordReset, updatePassword } from '../account.js';
+import { account, signIn, signUp, signOut, reconcile, pushProgress, deleteCloudCopy, onAccountChange, PROVIDERS, enabledProviders, signInWithProvider, signInWithHaiEduTech, resendConfirmation, requestPasswordReset, updatePassword } from '../account.js';
 import { openSheet, confirmSheet, toast } from './common.js';
 import { access, subscription, subIsLive, openPortal, deleteAccountOnServer, onAccessChange } from '../billing.js';
 import { PLANS, PRO_ENABLED } from '../config.js';
@@ -156,6 +156,14 @@ export function signInSheet({ mode = 'in', onDone, reason } = {}) {
       kind === 'in' ? h('button.btn.btn--quiet.btn--sm.forgot-link', { type: 'button', onclick: () => { kind = 'forgot'; say(''); render(); } }, 'Forgot password?') : null,
       note,
       h('div.row', kind === 'forgot' ? h('button.btn.btn--ghost', { type: 'button', onclick: () => { kind = 'in'; say(''); render(); } }, 'Back to sign in') : swap, main));
+    // One account for every HaiEduTech site: sign in on haiedutech.com (email, password or Google) and come back.
+    const haiedutech = kind === 'forgot' ? null : h('div.stack.social-signin',
+      h('button.btn.btn--primary', {
+        type: 'button',
+        onclick: (e) => { e.currentTarget.disabled = true; say('Opening haiedutech.com…'); signInWithHaiEduTech(); },
+      }, 'Continue with your HaiEduTech account'),
+      md('Use the same account as on haiedutech.com. If you signed up there with Google, use this button.', 'tiny.muted'),
+      h('div.or-line', h('span', 'or use your email')));
     const social = h('div.stack.social-signin');
     if (kind !== 'forgot') {
       enabledProviders().then((on) => {
@@ -175,7 +183,7 @@ export function signInSheet({ mode = 'in', onDone, reason } = {}) {
     }
     body.replaceChildren(
       md(kind === 'forgot' ? 'Enter your email. We send you a link to choose a new password.' : reason || 'With an account your progress is saved in the cloud, so you can continue on any device.', 'small.muted'),
-      social, form,
+      ...(haiedutech ? [haiedutech] : []), social, form,
       md('Your email is used only to sign in. Your progress is visible only to you.', 'tiny.muted'));
     paint();
   }

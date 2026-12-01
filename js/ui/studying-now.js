@@ -1,6 +1,6 @@
 /** "🔥 23 learners studying now": a small pill (bottom left) and a list of who is studying across HaiEduTech. */
 import { h } from '../lib/dom.js';
-import { onStudyingChange, studyingLearners, showMe, setShowMe } from '../presence.js';
+import { onStudyingChange, studyingLearners, studyingActive, showMe, setShowMe } from '../presence.js';
 
 const SUBJECTS = {
   codelab: ['🧑‍💻', 'Code Lab'], space: ['🚀', 'Space trip'], english: ['🇬🇧', 'English'], chinese: ['🇨🇳', 'Chinese'],
@@ -35,9 +35,10 @@ function openPanel() {
   const toggle = h('input', { type: 'checkbox', checked: showMe(), onchange: (e) => setShowMe(e.target.checked) });
   panel = h('div.sn-panel', { role: 'dialog', 'aria-label': 'Learners studying now' },
     h('div.sn-head',
-      h('b', me ? `You and ${others.length} other ${others.length === 1 ? 'learner are' : 'learners are'} studying right now 💪`
+      h('b', !others.length ? 'No one else is studying right now. When other learners join, their names will appear here 💪'
+        : me ? `You and ${others.length} other ${others.length === 1 ? 'learner are' : 'learners are'} studying right now 💪`
         : `${others.length} ${others.length === 1 ? 'learner is' : 'learners are'} studying right now 💪`),
-      top.length ? h('p.small.muted', top.map(([s, n]) => `${subject(s)[0]} ${n} ${subject(s)[1]}`).join('  ·  ')) : null),
+      others.length && top.length ? h('p.small.muted', top.map(([s, n]) => `${subject(s)[0]} ${n} ${subject(s)[1]}`).join('  ·  ')) : null),
     h('ul.sn-list', listed.map((l) => h('li',
       initial(l, 26),
       h('span.sn-name', l.first || 'A learner', l.me ? h('span.muted', ' (you)') : null),
@@ -50,9 +51,11 @@ function openPanel() {
 function render() {
   const all = studyingLearners();
   const others = all.filter((l) => !l.me);
-  if (!others.length) { if (pill) pill.hidden = true; closePanel(); return; }
+  // Signed-in learners always see the pill, even when nobody else is online yet.
+  if (!studyingActive()) { if (pill) pill.hidden = true; closePanel(); return; }
   const count = all.length;
-  const label = `${count} ${count === 1 ? 'learner' : 'learners'} studying now`;
+  const label = others.length ? `${count} ${count === 1 ? 'learner' : 'learners'} studying now`
+    : all.length ? "You're studying now" : 'Study together';
   const next = h('button.sn-pill', { type: 'button', 'aria-label': label, onclick: () => (panel ? closePanel() : openPanel()) },
     h('span.sn-dot', { 'aria-hidden': 'true' }),
     h('span.sn-faces', others.slice(0, 3).map((l) => initial(l))),

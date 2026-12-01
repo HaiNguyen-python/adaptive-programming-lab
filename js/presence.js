@@ -34,6 +34,8 @@ let client = null, channel = null, joined = false, myKey = '', first = '', userI
 export function onStudyingChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 const changed = () => { for (const fn of listeners) { try { fn(); } catch { /* ignore */ } } };
 export const studyingLearners = () => learners;
+/** True while this signed-in learner is connected to the channel (the pill shows even when nobody else is). */
+export const studyingActive = () => !!channel;
 
 const visibleKey = (id) => `hai-studying-visible:${id}`;
 export function showMe() {
@@ -111,6 +113,7 @@ async function doStart() {
       joined = status === 'SUBSCRIBED';
       if (joined) syncTracking();
     });
+  changed();
   // The access token expires after an hour: hand the channel a fresh one regularly.
   refreshTimer = setInterval(async () => {
     try { const t = await accessToken(); if (t && client) client.setAuth(t); } catch { /* try again next time */ }

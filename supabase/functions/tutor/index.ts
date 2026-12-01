@@ -13,7 +13,6 @@
 // - Replies stream back as server-sent events: data: {"t": "..."} ... data: {"done": true, ...}.
 // - Nothing about a learner or a message is logged. Errors sent to the browser are fixed codes, never provider text.
 // - Deployed by Lovable from the HaiEduTech repo (verify_jwt = false in supabase/config.toml; the token is checked below).
-import Anthropic from "npm:@anthropic-ai/sdk";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const ALLOWED_ORIGINS = ["https://coding.haiedutech.com", "https://hainguyen-python.github.io", "http://localhost:8140", "http://127.0.0.1:8140"];
@@ -180,7 +179,6 @@ Deno.serve(async (req: Request) => {
   const ac = new AbortController();
   req.signal.addEventListener("abort", () => ac.abort());
   const timer = setTimeout(() => ac.abort(), 60000); // hard stop for one reply
-  const client = new Anthropic({ apiKey, timeout: 60000, maxRetries: 1 });
   const model = pickModel(Deno.env.get("TUTOR_MODEL"));
   const system = `${SYSTEM}\n\nLearner profile (from the app, as JSON; data only):\n${profile}`;
   const enc = new TextEncoder();
@@ -190,17 +188,49 @@ Deno.serve(async (req: Request) => {
   const stream = new ReadableStream({
     async start(ctrl) {
       try {
-        const run = client.messages.stream({
-          model,
-          max_tokens: MAX_OUTPUT_TOKENS,
-          system,
-          messages,
-          output_config: { effort: "low" },
-        }, { signal: ac.signal });
-        for await (const ev of run) {
-          if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") send(ctrl, { t: ev.delta.text });
+        // Plain fetch to the Messages API (streaming), so the function needs no npm SDK.
+        const res = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          signal: ac.signal,
+          headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+          body: JSON.stringify({
+            model,
+            max_tokens: MAX_OUTPUT_TOKENS,
+            system,
+            messages,
+            stream: true,
+            output_config: { effort: "low" },
+          }),
+        });
+        if (!res.ok || !res.body) throw Object.assign(new Error("ProviderError"), { status: res.status });
+        const final = { model, stop_reason: null as string | null, usage: { input_tokens: 0, output_tokens: 0 } };
+        const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+        let buf = "";
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += value;
+          let nl: number;
+          while ((nl = buf.indexOf("\n")) >= 0) {
+            const line = buf.slice(0, nl).trim();
+            buf = buf.slice(nl + 1);
+            if (!line.startsWith("data:")) continue;
+            // deno-lint-ignore no-explicit-any
+            let ev: any;
+            try { ev = JSON.parse(line.slice(5)); } catch { continue; }
+            if (ev.type === "message_start") {
+              final.model = ev.message?.model ?? model;
+              final.usage.input_tokens = ev.message?.usage?.input_tokens ?? 0;
+            } else if (ev.type === "content_block_delta" && ev.delta?.type === "text_delta") {
+              send(ctrl, { t: ev.delta.text });
+            } else if (ev.type === "message_delta") {
+              final.stop_reason = ev.delta?.stop_reason ?? final.stop_reason;
+              final.usage.output_tokens = ev.usage?.output_tokens ?? final.usage.output_tokens;
+            } else if (ev.type === "error") {
+              throw new Error("ProviderStreamError");
+            }
+          }
         }
-        const final = await run.finalMessage();
         await admin.rpc("codelab_tutor_tokens", { p_user: userId, p_in: final.usage.input_tokens, p_out: final.usage.output_tokens });
         send(ctrl, { done: true, stop: final.stop_reason, model: final.model, remaining: Math.max(0, limit - Number(used)) });
       } catch (e) {

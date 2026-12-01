@@ -9,6 +9,7 @@ import { APP, STUDY_INFO } from '../config.js';
 import { enrol, getPendingStudy, setPendingStudy } from '../study.js';
 import { DATA_VERSION } from '../engine/help-policy.js';
 import { signInSheet } from './account-ui.js';
+import { ensureLearner } from '../account.js';
 import { GOALS } from '../engine/rewards.js';
 import { GOAL_OPTIONS, recommend } from '../engine/recommend.js';
 
@@ -135,7 +136,12 @@ export function openWelcome({ onDone, onCancel }) {
         // First run on this device: someone with an account can bring their progress here instead of starting over.
         !store.state && !data.study ? h('button.btn.btn--quiet.welcome-account', { type: 'button', onclick: () => signInSheet({
           mode: 'in',
-          onDone: () => { if (store.state && store.state.onboarded) { applyLook(); closeRoot(); onDone({ placement: false }); } },
+          // Signed in: bring the account's progress, or (an account with no progress yet) make a learner from the
+          // account, then go straight to the main page.
+          onDone: async () => {
+            try { await ensureLearner({ defaultCourse: data.course }); } catch { /* falls back to the welcome steps */ }
+            if (store.state && store.state.onboarded) { applyLook(); closeRoot(); onDone({ placement: false }); }
+          },
         }) }, 'I already have an account') : null);
     }
     if (which === 'name') {

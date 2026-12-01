@@ -1,7 +1,7 @@
 /** App start-up, navigation and the frame around every screen. */
 import { initStore, store, save as saveState } from './store.js';
 import { updateFreezes } from './engine/rewards.js';
-import { loadCatalog, onCatalogChange } from './catalog.js';
+import { loadCatalog, onCatalogChange, courseMetas } from './catalog.js';
 import { applyLook, onAppChange, log, emitChange, now } from './app.js';
 import { setEffects } from './lib/effects.js';
 import { h, md } from './lib/dom.js';
@@ -15,7 +15,7 @@ import { settingsPage } from './ui/settings.js';
 import { openWelcome } from './ui/welcome.js';
 import { readStudyParams, setPendingStudy } from './study.js';
 import { startSync } from './sync.js';
-import { startCloudSync, finishProviderSignIn, reconcile, trySilentHaiEduTechSignIn } from './account.js';
+import { startCloudSync, finishProviderSignIn, reconcile, ensureLearner, trySilentHaiEduTechSignIn } from './account.js';
 import { newPasswordSheet } from './ui/account-ui.js';
 import { setScreenContext } from './tutor-profile.js';
 import { mountTutor, syncTutor } from './ui/tutor-chat.js';
@@ -143,6 +143,18 @@ async function boot() {
   // Signed in on another HaiEduTech site but not here: sign in here too through haiedutech.com (once per tab).
   if (!providerSignIn && trySilentHaiEduTechSignIn()) return;
   initStore();
+  // Just signed in (HaiEduTech account, Google, an email link): before the first screen, bring back the account's
+  // progress, or make a learner from the account when it has none yet, so the learner lands on the main page
+  // instead of on the welcome screen.
+  let signInResult = null;
+  let signInError = null;
+  if (providerSignIn && !providerSignIn.error) {
+    try {
+      signInResult = await reconcile();
+      const first = courseMetas()[0];
+      if (await ensureLearner({ defaultCourse: first ? first.id : null })) signInResult = 'made';
+    } catch (e) { signInError = e; }
+  }
   // A study link only enrols someone who has not started yet.
   const study = readStudyParams(location.search);
   let lateStudy = null;
@@ -180,12 +192,14 @@ async function boot() {
   render();
   if (providerSignIn && providerSignIn.error) toast(providerSignIn.error, 'x');
   else if (providerSignIn) {
-    try {
-      const result = await reconcile();
-      log('account_signed_in', { result, provider: providerSignIn.provider });
+    if (signInError) toast(signInError.message, 'x');
+    else {
+      log('account_signed_in', { result: signInResult, provider: providerSignIn.provider });
       emitChange();
-      toast(result === 'cloud' ? 'Signed in. Your saved progress is back.' : 'Signed in. Your progress is saved in the cloud.', 'check');
-    } catch (e) { toast(e.message, 'x'); }
+      toast(signInResult === 'cloud' ? 'Signed in. Your saved progress is back.'
+        : signInResult === 'made' ? 'Signed in. Welcome! Your progress is saved to your account.'
+          : 'Signed in. Your progress is saved in the cloud.', 'check');
+    }
     // The link in a password-reset email signs the learner in; now they choose the new password.
     if (providerSignIn.recovery) newPasswordSheet({ recovery: true });
     // Back to where the learner was when they chose to sign in (for example the Pro page).

@@ -9,7 +9,7 @@
  * device (study data travels separately, see js/sync.js).
  */
 import { RESEARCH_DB, APP, SIGN_IN_PROVIDERS } from './config.js';
-import { store, saveNow, importProfile, refreshProfileEntry } from './store.js';
+import { store, saveNow, importProfile, refreshProfileEntry, createProfile } from './store.js';
 import { repairState } from './engine/state.js';
 import { onAppChange } from './app.js';
 import { chooseProgress, progressScore } from './progress-merge.js';
@@ -398,6 +398,31 @@ export async function reconcile() {
   }
   await pushProgress();
   return 'local';
+}
+
+/**
+ * After signing in (and reconcile): when this device still has no learner, because the account has no progress
+ * saved yet, make one from the account so the learner goes straight to the main page instead of back to the welcome
+ * screen. The name comes from the HaiEduTech profile (else the email before the @); everything else is the default
+ * and can be changed in Settings. Returns true when a learner was made.
+ */
+export async function ensureLearner({ defaultCourse = null } = {}) {
+  const s = load();
+  if (!s || (store.state && store.state.onboarded)) return false;
+  if (!store.state) {
+    let name = '';
+    try {
+      const rows = await api(`profiles?id=eq.${encodeURIComponent(s.userId)}&select=full_name`);
+      name = ((rows && rows[0] && rows[0].full_name) || '').trim();
+    } catch { /* no profile name: use the email below */ }
+    if (!name) name = (s.email || '').split('@')[0];
+    createProfile({ name: name.slice(0, 24), color: 'ember' });
+  }
+  if (!store.state.course && defaultCourse) store.state.course = defaultCourse;
+  store.state.onboarded = true;
+  saveNow();
+  try { await pushProgress(); verifiedFor = s.userId; ahead = false; } catch { /* saved on the device; the cloud copy follows on the next save */ }
+  return true;
 }
 
 let verifiedFor = null;

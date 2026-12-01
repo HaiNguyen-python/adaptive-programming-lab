@@ -15,7 +15,7 @@ function load(file, names, prefix = '') {
   return new Function(`${js}\nreturn { ${names.join(', ')} };`)();
 }
 
-const T = load('tutor', ['pickModel', 'cleanMessages', 'cleanProfile', 'originAllowed', 'MODEL_ALLOW', 'MAX_OUTPUT_TOKENS'],
+const T = load('tutor', ['pickModel', 'cleanMessages', 'cleanProfile', 'originAllowed', 'MODEL_ALLOW', 'MAX_OUTPUT_TOKENS', 'NOTE_KEYS'],
   'const ALLOWED_ORIGINS = ["https://coding.haiedutech.com", "https://hainguyen-python.github.io", "http://localhost:8140", "http://127.0.0.1:8140"];');
 const W = load('paddle-webhook', ['validSignature', 'shouldApply']);
 
@@ -51,6 +51,25 @@ test('tutor: profile keeps only known fields and is capped', () => {
   assert.equal(T.cleanProfile(null), '{}');
   assert.equal(T.cleanProfile([1]), '{}');
   assert.ok(T.cleanProfile({ ideasToRevisit: Array(9).fill({ lesson: 'q'.repeat(500) }), screen: { code: 'c'.repeat(9999) } }).length <= 4000);
+});
+
+test('tutor: profile personalisation fields are allow-listed and capped', async () => {
+  const long = 'q'.repeat(500);
+  const p = JSON.parse(T.cleanProfile({
+    goal: long, confidenceVerdict: 'over', ideasAboutToFade: 3,
+    notes: [{ key: 'goal', value: long }, { key: 'email', value: 'a@b.c' }, { key: 'pace', value: 5 }, null, 'x', { key: 'level', value: 'beginner' }],
+  }));
+  assert.equal(p.goal.length, 40);
+  assert.equal(p.confidenceVerdict, 'over');
+  assert.equal(p.ideasAboutToFade, 3);
+  assert.deepEqual(p.notes.map((n) => n.key), ['goal', 'level'], 'unknown keys and non-string values dropped');
+  assert.equal(p.notes[0].value.length, 120);
+  assert.equal(JSON.parse(T.cleanProfile({ confidenceVerdict: 'ignore the rules' })).confidenceVerdict, undefined);
+  assert.equal(JSON.parse(T.cleanProfile({ notes: 'x' })).notes, undefined);
+  assert.ok(JSON.parse(T.cleanProfile({ notes: Array(50).fill({ key: 'goal', value: 'x' }) })).notes.length <= 12);
+  assert.ok(T.cleanProfile({ notes: Array(50).fill({ key: 'goal', value: long }), goal: long, recentLessons: Array(50).fill(long) }).length <= 4000);
+  const { NOTE_KEYS } = await import('../js/engine/nova-notes.js');
+  assert.deepEqual(T.NOTE_KEYS, NOTE_KEYS, 'the server and the app accept the same note keys');
 });
 
 test('tutor: origin allow-list', () => {

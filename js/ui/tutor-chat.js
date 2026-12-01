@@ -6,18 +6,28 @@
  * Each message sends the learner profile (js/tutor-profile.js) so replies adapt to the learner. Messages and replies
  * are logged as events (tutor_message, tutor_reply); in a study they reach the research database with the others.
  * The conversation is kept for this browser tab only.
+ *
+ * Coaching: the learner picks how much help Nova gives (Hint, Steps, Full answer; state.settings.novaLevel). A "Show
+ * answer" button asks for the full answer for ONE turn. The request carries `coaching: { level, notes }`.
+ * Notebook: a reply may end with a note line (js/engine/nova-notes.js). It is hidden while streaming, checked, saved
+ * only when the learner allows it (Settings > Nova), and shown as a small confirmation with Undo.
+ * Bridge to practice: chips and a "Practise this idea" button open the app's own verified practice.
  */
 import { h, md } from '../lib/dom.js';
 import { iconSvg } from '../lib/icons.js';
 import { novaSvg } from '../lib/art.js';
 import { RESEARCH_DB, PLANS } from '../config.js';
 import { access, onAccessChange } from '../billing.js';
-import { store } from '../store.js';
+import { store, save } from '../store.js';
 import { now, log } from '../app.js';
 import * as catalog from '../catalog.js';
 import { account, accessToken, onAccountChange } from '../account.js';
-import { tutorProfile, screenContext } from '../tutor-profile.js';
+import { tutorProfile, screenContext, lessonFocus } from '../tutor-profile.js';
+import { computeInsights } from '../insights.js';
+import { scrubNote, extractNote, addNote, notesOn, NOTE_LABELS } from '../engine/nova-notes.js';
+import { NOVA_LEVELS } from '../engine/state.js';
 import { signInSheet } from './account-ui.js';
+import { segmented, toast } from './common.js';
 
 const HISTORY_KEY = 'hcl.tutor.chat';
 const MAX_TURNS = 16;
@@ -33,21 +43,55 @@ function saveHistory(list) {
   } catch { /* storage blocked: the chat still works for now */ }
 }
 
-function suggestions() {
+export const LEVELS = [
+  { value: 'hint', label: 'Hint', about: 'One small hint. I will not write the finished code.' },
+  { value: 'guided', label: 'Steps', about: 'A few small steps. I show the first one, you do the next.' },
+  { value: 'full', label: 'Full answer', about: 'The whole answer, why it works, and a new task to try.' },
+];
+export const SHOW_ANSWER_TEXT = 'Please show me the full answer for this one.';
+
+const levelOf = (state) => (NOVA_LEVELS.includes(state.settings && state.settings.novaLevel) ? state.settings.novaLevel : 'hint');
+
+function insightsOf(state) {
+  try { return computeInsights({ state, courses: catalog.courses(), now: now() }); } catch { return null; }
+}
+
+/** Chips adapt to where the learner is and to their memory: practice chips come from the app's own verified practice. */
+export function suggestions(state) {
   const sc = screenContext();
-  if (sc.screen === 'playground' && sc.error) return ['What does this error mean?', 'Where should I look in my code?', 'Explain this idea another way'];
-  if (sc.screen === 'playground') return ['Give me a small challenge to try here', 'How can I make my code clearer?'];
-  return ['Explain my last lesson in another way', 'Give me a practice question', 'Which idea should I review?'];
+  if (sc.screen === 'playground' && sc.error) return [{ label: 'What does this error mean?' }, { label: 'Where should I look in my code?' }, { label: 'Explain this idea another way' }];
+  if (sc.screen === 'playground') return [{ label: 'Give me a small challenge to try here' }, { label: 'How can I make my code clearer?' }];
+  const ins = state ? insightsOf(state) : null;
+  const chips = [];
+  if (ins && ins.learned) chips.push({ label: 'Quiz me on what I may forget', kind: 'quiz' });
+  chips.push({ label: 'What should I do today?', kind: 'plan' }, { label: 'Explain my last lesson another way' }, { label: 'Give me a practice question' });
+  return chips;
+}
+
+/** True when a reply ends by handing the learner a question or a task (so a practice shortcut makes sense). */
+export function endsWithTask(text) {
+  const last = String(text || '').trim().split(/\n+/).filter(Boolean).pop() || '';
+  return /\?[\s*_)\x60]*$/.test(last) || /\b(try|your turn|write|predict|change|run)\b/i.test(last);
+}
+
+/** The lesson the learner has in view (the one whose sheet they opened), if it can be practised, else null. */
+function practiceLesson(state) {
+  const id = lessonFocus();
+  if (!id || state.study) return null;
+  const lesson = catalog.findLesson(id);
+  const done = state.lessons && state.lessons[id] && state.lessons[id].done;
+  return lesson && done && lesson.pool && lesson.pool.length ? lesson : null;
 }
 
 /** Send the conversation and stream Nova's reply. onText(chunk) gets text as it arrives. */
-async function ask(messages, onText) {
+async function ask(messages, onText, { level = 'hint' } = {}) {
   const tk = await accessToken();
   if (!tk) { const e = new Error('signin'); e.code = 'signin'; throw e; }
   const res = await fetch(`${RESEARCH_DB.url}/functions/v1/codelab-tutor`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${tk}`, apikey: RESEARCH_DB.key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messages, profile: tutorProfile(store.state, catalog, now()) }),
+    // The profile holds the notebook notes only when the learner allows it (notesForTutor); `coaching.notes` tells the server whether Nova may add a note.
+    body: JSON.stringify({ messages, profile: tutorProfile(store.state, catalog, now()), coaching: { level, notes: notesOn(store.state) } }),
   });
   if (!res.ok) {
     const j = await res.json().catch(() => ({}));
@@ -134,11 +178,12 @@ export function mountTutor() {
 
   function render() {
     if (!store.state || inStudy()) { toggle(false); return; }
-    const color = store.state.profile.color;
+    const state = store.state;
+    const color = state.profile.color;
     fab.innerHTML = novaSvg('happy', color, 'tutor-fab-mark');
     const head = h('header.tutor-head',
       h('span.tutor-mark', { html: novaSvg('happy', color) }),
-      h('div.grow', h('b', 'Nova'), h('span', 'Your tutor: hints and questions, not answers')),
+      h('div.grow', h('b', 'Nova'), h('span', 'Your tutor: you do the thinking')),
       h('button.icon-btn', { type: 'button', 'aria-label': 'Close the tutor', onclick: () => toggle(false), html: iconSvg('x') }));
     if (!account()) {
       panel.replaceChildren(head, h('div.tutor-empty',
@@ -155,22 +200,117 @@ export function mountTutor() {
         h('a.btn.btn--primary', { href: '#/pro', onclick: () => toggle(false) }, 'See Pro')));
       return;
     }
+
+    // ---- how much help Nova gives
+    const about = h('p.tutor-level-about', { id: 'tutor-level-about', 'aria-live': 'polite' });
+    const paintAbout = () => { about.textContent = LEVELS.find((l) => l.value === levelOf(state)).about; };
+    paintAbout();
+    const levelBar = h('div.tutor-level',
+      h('span.tutor-level-label', { id: 'tutor-level-label' }, 'Help level'),
+      segmented(LEVELS.map(({ value, label }) => ({ value, label })), levelOf(state), (v) => {
+        state.settings.novaLevel = v;
+        save();
+        paintAbout();
+        refreshActions();
+        log('setting', { name: 'novaLevel', value: v });
+      }, 'Help level'),
+      about);
+
     const history = loadHistory();
     const list = h('div.tutor-list', { 'aria-live': 'polite' });
     const bubble = (m) => h(`div.tutor-msg.tutor-msg--${m.role}`, m.role === 'assistant' ? md(m.content) : h('p', m.content));
-    if (!history.length) list.append(h('div.tutor-msg.tutor-msg--assistant', md(`Hi! I can help you understand ideas, read error messages and choose what to practise. I will not give you answers to your tasks, but I will help you get there yourself. What are you working on?`)));
+    if (!history.length) list.append(h('div.tutor-msg.tutor-msg--assistant', md('Hi! I can help you understand ideas, read error messages and choose what to practise. I will help you think it through, and you can ask for the full answer any time. What are you working on?')));
     history.forEach((m) => list.append(bubble(m)));
     const input = h('textarea.tutor-input', { rows: '1', placeholder: 'Ask Nova…', 'aria-label': 'Your message', maxlength: '2000' });
     if (pending) { input.value = pending; pending = null; setTimeout(() => { input.focus(); input.style.height = `${Math.min(input.scrollHeight, 160)}px`; }, 60); }
     const sendBtn = h('button.btn.btn--primary.btn--sm.tutor-send', { type: 'button', 'aria-label': 'Send', html: iconSvg('right') });
-    const chips = h('div.tutor-chips', suggestions().map((s) => h('button.tutor-chip', { type: 'button', onclick: () => { input.value = s; send(); } }, s)));
     const note = h('p.tutor-note');
-    async function send() {
-      const text = input.value.trim();
+
+    // ---- the row under the newest Nova reply: Show answer, Practise this idea, and the notebook confirmation
+    let lastReply = history.length && history[history.length - 1].role === 'assistant' ? history[history.length - 1].content : '';
+    let actions = null;
+    const clearActions = () => { if (actions) { actions.remove(); actions = null; } };
+    function refreshActions(noted = null) {
+      const keep = noted || (actions && actions.querySelector('.tutor-noted') ? actions.querySelector('.tutor-noted') : null);
+      clearActions();
+      if (!lastReply || busy) return;
+      const row = h('div.tutor-actions');
+      if (levelOf(state) !== 'full') {
+        row.append(h('button.btn.btn--ghost.btn--sm.tutor-show', { type: 'button', onclick: () => send(SHOW_ANSWER_TEXT, { level: 'full' }) }, 'Show answer'));
+      }
+      const lesson = endsWithTask(lastReply) ? practiceLesson(state) : null;
+      if (lesson) {
+        row.append(h('button.btn.btn--ghost.btn--sm.tutor-practise', { type: 'button', 'aria-label': `Practise this idea: ${lesson.title}`, onclick: () => practiseLesson(lesson) }, 'Practise this idea'));
+      }
+      if (keep) row.append(keep);
+      if (!row.childNodes.length) return;
+      actions = row;
+      list.append(row);
+      list.scrollTop = list.scrollHeight;
+    }
+
+    // ---- the notebook confirmation (calm, with Undo)
+    function notedEl(saved, before) {
+      const el = h('div.tutor-noted', { role: 'status' },
+        h('span', `Nova noted: ${NOTE_LABELS[saved.key]}: ${saved.value}`));
+      const undo = h('button.btn.btn--quiet.btn--sm', { type: 'button', 'aria-label': `Undo: remove the note ${NOTE_LABELS[saved.key]}`, onclick: () => {
+        state.nova.notes = before;
+        save();
+        log('nova_note', { action: 'undo' });
+        el.replaceChildren(h('span', 'Note removed.'));
+        setTimeout(() => { el.remove(); if (actions && !actions.childNodes.length) clearActions(); }, 1800);
+      } }, 'Undo');
+      el.append(undo);
+      return el;
+    }
+
+    // ---- the app's own verified practice (never AI-written quiz cards)
+    async function practiseLesson(lesson) {
+      const { lessonPracticeSession } = await import('./learn.js');
+      const { openPlayer } = await import('./player.js');
+      const course = catalog.courses().find((c) => c.id === lesson.courseId) || null;
+      const session = lessonPracticeSession(course, lesson);
+      if (!session) { toast('Practice for this idea opens after its memory check.', 'info'); return; }
+      log('nova_practice', { from: 'shortcut' });
+      toggle(false);
+      save();
+      openPlayer({ session, course });
+    }
+    async function quizMe() {
+      const { runCoachAction, currentInsights } = await import('./coach-ui.js');
+      const ins = currentInsights();
+      log('nova_practice', { from: 'chip', fading: ins.atRisk.length });
+      toggle(false);
+      await runCoachAction(ins.atRisk.length ? 'rescue' : 'practice', ins);
+    }
+    async function showPlan() {
+      const { todayItems } = await import('./learn.js');
+      const items = todayItems();
+      chips.remove();
+      list.append(bubble({ role: 'user', content: 'What should I do today?' }));
+      const body = items.length
+        ? [h('p', 'Here is a plan for today:'), h('ol.tutor-plan', items.slice(0, 3).map((it) => h('li', h('button.tutor-plan-item', { type: 'button', onclick: () => { toggle(false); it.go(); } }, h('b', it.title), h('small', it.sub)))))]
+        : [h('p', 'You are all caught up for today. Try a practice question, or play with code in the Playground.')];
+      list.append(h('div.tutor-msg.tutor-msg--assistant', body));
+      list.scrollTop = list.scrollHeight;
+    }
+
+    const chips = h('div.tutor-chips', suggestions(state).map((s) => h('button.tutor-chip', { type: 'button', onclick: () => {
+      if (s.kind === 'quiz') { quizMe(); return; }
+      if (s.kind === 'plan') { showPlan(); return; }
+      input.value = s.label;
+      send();
+    } }, s.label)));
+
+    async function send(override, opts = {}) {
+      const text = (typeof override === 'string' ? override : input.value).trim();
       if (!text || busy) return;
       busy = true;
-      input.value = '';
+      const level = opts.level || levelOf(state); // "Show answer" asks for the full answer for this turn only
+      if (typeof override !== 'string') input.value = '';
       chips.remove();
+      clearActions();
+      lastReply = '';
       const msgs = [...loadHistory(), { role: 'user', content: text }];
       saveHistory(msgs);
       list.append(bubble({ role: 'user', content: text }));
@@ -180,20 +320,35 @@ export function mountTutor() {
       // The reply is rewritten with every chunk: announce it once, when it is complete, not word by word.
       list.setAttribute('aria-busy', 'true');
       const t0 = Date.now();
-      log('tutor_message', { screen: screenContext().screen, chars: text.length, text: text.slice(0, 1000) });
-      let reply = '';
+      log('tutor_message', { screen: screenContext().screen, chars: text.length, text: text.slice(0, 1000), level });
+      let raw = '';
       try {
         const meta = await ask(msgs.slice(-MAX_TURNS), (chunk) => {
-          reply += chunk;
+          raw += chunk;
+          // The notebook line is never shown, not even for a moment: scrubNote holds back anything that could start it.
+          const visible = scrubNote(raw);
+          if (!visible) return;
           out.classList.remove('is-typing');
-          out.replaceChildren(md(reply));
+          out.replaceChildren(md(visible));
           list.scrollTop = list.scrollHeight;
-        });
+        }, { level });
+        const { text: shown, note: found } = extractNote(raw);
+        let reply = shown;
         if (!reply) reply = 'Sorry, I could not answer that one. Try asking in another way.';
+        out.classList.remove('is-typing');
         out.replaceChildren(md(reply));
         saveHistory([...msgs, { role: 'assistant', content: reply }]);
         log('tutor_reply', { chars: reply.length, ms: Date.now() - t0, model: meta.model, stop: meta.stop, text: reply.slice(0, 2000) });
         note.textContent = typeof meta.remaining === 'number' && meta.remaining <= 10 ? `${meta.remaining} messages left today.` : '';
+        busy = false;
+        lastReply = reply;
+        let noted = null;
+        if (found && notesOn(state)) {
+          const before = structuredClone((state.nova && state.nova.notes) || []);
+          const saved = addNote(state, found, now());
+          if (saved) { save(); log('nova_note', { action: 'saved', key: saved.key }); noted = notedEl(saved, before); }
+        }
+        refreshActions(noted);
       } catch (e) {
         out.classList.remove('is-typing');
         const msg = (ERRORS[e.code] || (() => 'Nova could not answer just now. Check your connection and try again.'))(e);
@@ -207,10 +362,11 @@ export function mountTutor() {
         input.focus();
       }
     }
-    sendBtn.onclick = send;
+    sendBtn.onclick = () => send();
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && !e.shiftKey) { e.preventDefault(); send(); } });
     input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = `${Math.min(120, input.scrollHeight)}px`; });
-    panel.replaceChildren(...[head, list, history.length ? null : chips, h('div.tutor-compose', input, sendBtn), note].filter(Boolean));
+    panel.replaceChildren(...[head, levelBar, list, history.length ? null : chips, h('div.tutor-compose', input, sendBtn), note].filter(Boolean));
+    refreshActions();
     list.scrollTop = list.scrollHeight;
     setTimeout(() => input.focus(), 30);
   }

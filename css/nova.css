@@ -19,3 +19,27 @@
 @keyframes nv-pulse { 0%, 100% { opacity: .2; transform: scale(1); } 50% { opacity: .42; transform: scale(1.22); } }
 @keyframes nv-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
 [data-motion="off"] .nv-halo, [data-motion="off"] .nv-eyes { animation: none !important; }
+
+/* ==== Nova chat: help level, Show answer, notebook, plan (js/ui/tutor-chat.js, Settings > Nova) ==== */
+.tutor-level { display: grid; gap: 6px; padding: 10px 14px 10px; border-bottom: 1px solid var(--line); }
+.tutor-level-label { font-size: .74rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); }
+.tutor-level .seg { display: flex; width: 100%; }
+.tutor-level .seg button { flex: 1; min-height: 34px; padding: 0 8px; font-size: .84rem; }
+.tutor-level-about { margin: 0; font-size: .8rem; line-height: 1.4; color: var(--text-2); }
+.tutor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; align-self: flex-start; max-width: 100%; }
+.tutor-actions .btn { min-height: 36px; }
+.tutor-noted { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; flex-basis: 100%; padding: 6px 6px 6px 12px; border-radius: 12px; background: color-mix(in srgb, var(--mint, #3ddc97) 14%, transparent); border: 1px solid color-mix(in srgb, var(--mint, #3ddc97) 40%, transparent); font-size: .82rem; line-height: 1.35; color: var(--text); }
+.tutor-noted span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.tutor-noted .btn { min-height: 32px; }
+.tutor-plan { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.tutor-plan-item { width: 100%; display: grid; gap: 1px; text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.tutor-plan-item small { color: var(--text-2); font-size: .78rem; }
+.tutor-plan-item:hover { background: var(--surface-2); }
+.tutor-plan-item:focus-visible, .tutor-chip:focus-visible, .tutor-actions .btn:focus-visible { outline: 3px solid var(--text, #fff); outline-offset: 2px; }
+@media (max-width: 480px) { .tutor-chips { gap: 5px; padding-bottom: 8px; } .tutor-chip { padding: 5px 10px; } .tutor-level { padding: 8px 14px; gap: 4px; } }
+
+.nova-notes { display: grid; gap: 8px; justify-items: start; width: 100%; }
+.nova-note-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; width: 100%; }
+.nova-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 8px 8px 8px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); }
+.nova-note-key { font-size: .74rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); flex: 0 0 auto; }
+.nova-note-value { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; }

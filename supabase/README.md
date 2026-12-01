@@ -23,9 +23,17 @@ it as `supabase/schema.sql` so the next review has something to read.
 
 | Function | File | Verify JWT | Secrets it reads | Tables / functions it uses (service role) |
 |---|---|---|---|---|
-| `tutor` | `functions/tutor/index.ts` | **ON** | `ANTHROPIC_API_KEY`, `TUTOR_DAILY_LIMIT`, `TUTOR_GLOBAL_DAILY_LIMIT`, `TUTOR_MODEL` | `has_pro`, `tutor_use`, `tutor_tokens`, `tutor_global_use` (new, SQL below) |
+| `tutor` | `functions/tutor/index.ts` and `functions/tutor/coaching.ts` (the coaching levels; imported by index.ts, so deploy both files) | **ON** | `ANTHROPIC_API_KEY`, `TUTOR_DAILY_LIMIT`, `TUTOR_GLOBAL_DAILY_LIMIT`, `TUTOR_MODEL` | `has_pro`, `tutor_use`, `tutor_tokens`, `tutor_global_use` (new, SQL below) |
 | `account` | `functions/account/index.ts` | **ON** | `PADDLE_API_KEY`, `PADDLE_ENV` | `subscriptions` (read), `auth.admin.deleteUser` |
 | `paddle-webhook` | `functions/paddle-webhook/index.ts` | **OFF** (Paddle sends no Supabase token; the Paddle signature is the check) | `PADDLE_WEBHOOK_SECRET` | `subscriptions` (read, insert, update) |
+
+The `tutor` request body is `{ messages, profile, coaching }`. `coaching` is `{ level: "hint" | "guided" | "full", notes: boolean }`: any other value
+becomes `hint` / `false`, and nothing else in it is read. `coaching.ts` turns the level into a block that is appended to the system
+prompt and a short reminder that is appended to the newest learner message, so the level is never ignored (the learner's own text is
+data, not instructions). When `notes` is true the model may end a reply with one line `<<note: {"key":..., "value":...}>>`; the **app**
+hides, checks and stores it (`js/engine/nova-notes.js`), the function neither stores nor logs it. `profile` also carries `goal`,
+`confidenceVerdict`, `ideasAboutToFade` and `notes` (allow-listed keys, values cut to 120 characters). Nova's notes live in the app's
+saved progress (`state.nova.notes`), not in a new table, so no new SQL is needed.
 
 `SUPABASE_URL` and the Supabase keys are provided to every function automatically. Both `tutor` and `account` also
 verify the token themselves with `auth.getUser(token)`, which asks Supabase Auth and so rejects expired or revoked

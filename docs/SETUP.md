@@ -37,10 +37,14 @@ Dashboard > **Edge Functions** > **Secrets** > add:
   is ignored and the default is used. The browser can never choose the model.
 
 Changing a secret needs no redeploy. Changing the function code does: paste `supabase/functions/tutor/index.ts` into the
-function in the dashboard and press Deploy. Until the key is set, learners see
+function in the dashboard, add `supabase/functions/tutor/coaching.ts` next to it (index.ts imports it as `./coaching.ts`), and press Deploy. Until the key is set, learners see
 "The tutor is not switched on yet."
 
 Usage per learner and day (messages and tokens) is in the table `public.tutor_usage`.
+
+Nova's coaching levels (Hint, Steps, Full answer) and Nova's notebook need no new secret or SQL. The notebook notes are part of the
+learner's saved progress (`state.nova.notes`, at most 12 short notes the learner can see and delete in Settings > Nova); the app
+sends them to the tutor with each message only when the learner has the notebook switched on.
 
 **Set a spend cap at Anthropic before launch** (console.anthropic.com > Settings > Limits): a monthly spend limit,
 and use a key made only for this app (Settings > API keys), so it can be revoked alone. Add a billing alert at

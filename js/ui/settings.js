@@ -18,6 +18,8 @@ import { syncEnabled, syncNow, syncStatus, onSyncChange, lastSent } from '../syn
 import { AI_MODELS, getKey, setKey, testConnection, aiModel } from '../ai.js';
 import { supported as speechSupported, voices, pickVoice, onVoices, stop as stopSpeech } from '../lib/speech.js';
 import { listenButton } from './listen.js';
+import { NOTE_LABELS, removeNote, clearNotes } from '../engine/nova-notes.js';
+import { LEVELS } from './tutor-chat.js';
 
 const row = (title, sub, control) => h('div.set-row', h('div.grow', h('b', title), sub ? h('span', sub) : null), control);
 const group = (title, ...rows) => h('section.set-group', h('h2', title), rows);
@@ -105,6 +107,9 @@ export function settingsPage(root) {
       (() => { note = h('div', md(modeNote(s.helpMode), 'small.muted')); return note; })()),
     ...helpRows,
     row('Walkthrough as a last step', 'When every hint is used and you are still stuck, Nova can show the solution, and you then build it yourself.', switchEl(s.allow.walkthrough, (v) => { set(() => { s.allow.walkthrough = v; }); log('setting', { name: 'allow.walkthrough', value: v }); }, 'Walkthrough'))));
+
+  // ---- Nova, the chat tutor: help level and the notebook (the chat is never offered in a study)
+  if (!study) page.append(novaGroup(state, set));
 
   // ---- AI tutor (optional)
   // The older bring-your-own-key AI option stays for studies that use it and for anyone who already saved a key;
@@ -261,6 +266,33 @@ function comfortGroup(s, set) {
         h('div.row-wrap', h('label.small', { for: 'speech-rate' }, 'Speed'), Object.assign(range, { id: 'speech-rate' }), out, tryIt)));
   }
   return group('Reading comfort', ...rows);
+}
+
+/** Nova's chat: how much help it gives, and its notebook (what it remembers, with full control). */
+function novaGroup(state, set) {
+  const s = state.settings;
+  const listEl = h('div.nova-notes');
+  const status = h('span.small.muted', { 'aria-live': 'polite' });
+  const paintList = () => {
+    const notes = (state.nova && state.nova.notes) || [];
+    const items = notes.map((n) => h('li.nova-note',
+      h('span.nova-note-key', NOTE_LABELS[n.key] || n.key),
+      h('span.nova-note-value', n.value),
+      h('button.btn.btn--quiet.btn--sm', { type: 'button', 'aria-label': `Delete the note ${NOTE_LABELS[n.key] || n.key}: ${n.value}`, onclick: () => { removeNote(state, n.key); save(); log('nova_note', { action: 'delete' }); status.textContent = 'Note deleted.'; paintList(); } }, 'Delete')));
+    listEl.replaceChildren(...[
+      items.length ? h('ul.nova-note-list', items) : h('p.small.muted', s.novaMemory ? 'Nothing yet. When you tell Nova something lasting, like your goal, it can note it here.' : 'The notebook is empty.'),
+      items.length ? h('div', h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => { clearNotes(state); save(); log('nova_note', { action: 'clear' }); status.textContent = 'All notes cleared.'; paintList(); } }, 'Clear all')) : null,
+      items.length && !s.novaMemory ? h('p.small.muted', 'Nova is not using these notes while the switch above is off.') : null].filter(Boolean));
+  };
+  paintList();
+  return group('Nova, your tutor',
+    row('Help level in the chat', 'Hint gives one small hint. Steps gives a few small steps. Full answer gives the whole answer and why it works. In the chat you can also tap Show answer for one reply.',
+      segmented(LEVELS.map(({ value, label }) => ({ value, label })), s.novaLevel, (v) => { set(() => { s.novaLevel = v; }); log('setting', { name: 'novaLevel', value: v }); }, 'Help level in the chat')),
+    row('Let Nova remember my goals and preferences', 'Nova can note things like your goal or how you like to learn, so its help fits you. You decide: switch it off and nothing is remembered or sent.',
+      switchEl(s.novaMemory !== false, (v) => { set(() => { s.novaMemory = v; }); log('setting', { name: 'novaMemory', value: v }); paintList(); }, 'Let Nova remember my goals and preferences')),
+    h('div.set-row.set-row--col',
+      h('div.grow', h('b', "Nova's notebook"), h('span', 'Notes are stored on this device, and in your saved progress if you have an account. They are sent to the tutor with your messages so Nova can use them. Nova never notes names, contact details or links.')),
+      listEl, status));
 }
 
 let note = null;

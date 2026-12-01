@@ -2,6 +2,8 @@
  * The learner's saved state. Everything lives on the learner's own device.
  */
 
+import { repairNotes } from './nova-notes.js';
+
 export const STATE_VERSION = 3;
 
 export const READ_FONTS = ['standard', 'easy', 'dyslexia'];
@@ -9,6 +11,7 @@ export const READ_LEADINGS = ['normal', 'roomy', 'extra'];
 export const READ_WIDTHS = ['normal', 'narrow'];
 export const CONTRASTS = ['normal', 'high'];
 export const CODE_SIZES = ['text', 'large'];
+export const NOVA_LEVELS = ['hint', 'guided', 'full'];
 
 
 export const DEFAULT_SETTINGS = {
@@ -36,6 +39,8 @@ export const DEFAULT_SETTINGS = {
   floor: 0.2,               // minimum probability of each kind of help (adaptive mode)
   costWeight: 0.05,         // how much the cost of more specific help counts against it
   unitTests: true,          // offer a pre-test before each unit and a post-test after it (always on in a study)
+  novaLevel: 'hint',        // how much help Nova's chat gives: hint | guided (steps) | full (full answer); js/ui/tutor-chat.js
+  novaMemory: true,         // let Nova remember goals and preferences (state.nova.notes); Settings > Nova
   ai: { enabled: false, model: 'claude-opus-5-5' },   // optional AI tutor (js/ai.js); the key is stored separately
 };
 
@@ -78,6 +83,7 @@ export function newState(profile) {
     quests: null,            // this week's goals (js/engine/quests.js); not used in studies
     milestones: {},          // celebrations already shown: id -> time (js/engine/milestones.js)
     outfit: null,            // the outfit Nova wears (js/engine/outfits.js)
+    nova: { notes: [] },     // Nova's notebook: durable notes the learner allowed, at most 12 (js/engine/nova-notes.js)
   };
 }
 
@@ -116,6 +122,9 @@ export function repairState(state) {
   const pick = (k, allowed) => { if (!allowed.includes(out.settings[k])) out.settings[k] = fresh.settings[k]; };
   pick('readFont', READ_FONTS); pick('readLeading', READ_LEADINGS); pick('readWidth', READ_WIDTHS);
   pick('contrast', CONTRASTS); pick('codeSize', CODE_SIZES);
+  pick('novaLevel', NOVA_LEVELS);
+  out.settings.novaMemory = out.settings.novaMemory !== false;
+  out.nova = { notes: repairNotes(obj(out.nova).notes) };
   out.settings.listen = out.settings.listen !== false;
   if (typeof out.settings.voice !== 'string') out.settings.voice = '';
   const rate = Number(out.settings.speechRate);

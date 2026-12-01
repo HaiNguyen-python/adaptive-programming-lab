@@ -23,6 +23,7 @@ import { pathsView } from './paths-ui.js';
 import { heroModel } from '../engine/hero.js';
 import { shareButton } from './share-card.js';
 import { warmUp } from '../run/runners.js';
+import { setLessonFocus } from '../tutor-profile.js';
 import { testStatus, startUnitTest, skipPreTest, dueDelayedTests } from '../engine/unit-tests.js';
 
 export function currentCourse() {
@@ -128,8 +129,16 @@ export function lockedLessonIds(state) {
   return catalog.allLessonIds().filter((id) => { const l = catalog.findLesson(id); return l && lockedFor(state, l); });
 }
 
+/** The free practice session for one finished lesson (about 5 unaided questions), or null when it is not available now. Shared with Nova's chat. */
+export function lessonPracticeSession(course, lesson) {
+  const state = store.state;
+  const lock = lockedFor(state, lesson);
+  return startLessonPractice({ state, lesson, now: now(), log, max: 5, locked: !!lock, rng });
+}
+
 export function lessonSheet(course, lesson) {
   const state = store.state;
+  setLessonFocus(lesson.id);
   const status = lessonStatus(state, course, lesson);
   const unit = course.units.find((u) => u.id === lesson.unitId);
   const concept = state.concepts[lesson.id];
@@ -172,7 +181,7 @@ export function lessonSheet(course, lesson) {
       body.append(h('div.card.stack.practise-card',
         h('div.practise-text', h('b', 'Test yourself'), h('div.small.muted', 'About 5 quick questions on this lesson, from memory and without help. Trying to remember is what makes an idea stick.')),
         h('button.btn.btn--ghost.btn--sm.practise-go', { type: 'button', onclick: () => {
-          const session = startLessonPractice({ state, lesson, now: now(), log, max: 5, locked: !!lock, rng });
+          const session = lessonPracticeSession(course, lesson);
           if (!session) return;
           sheet.close(); save(); openPlayer({ session, course });
         } }, 'Practise this idea')));
@@ -486,7 +495,8 @@ function quickFireRow(course) {
  * Today's plan, from the learner's own memory model: memory checks that are due first (they measure and
  * strengthen what was learned), then the next lesson, then the finished lesson that is fading the most.
  */
-function todayPlan(course) {
+export function todayItems(course = currentCourse()) {
+  if (!course) return [];
   const state = store.state;
   const t = now();
   const items = [];
@@ -500,6 +510,11 @@ function todayPlan(course) {
     .filter((x) => x.s < 0.6)
     .sort((a, b) => a.s - b.s)[0];
   if (fading) items.push({ icon: 'reset', title: fading.l.title, sub: `Fading: ${Math.round(fading.s * 100)}% remembered. A quick practice helps.`, go: () => lessonSheet(course, fading.l) });
+  return items;
+}
+
+function todayPlan(course) {
+  const items = todayItems(course);
   if (!items.length) return null;
   return h('div.side-card.today',
     h('h3', "Today's plan"),

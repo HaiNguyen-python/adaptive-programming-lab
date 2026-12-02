@@ -9,6 +9,7 @@
     "verify": "node tools/verify-content.mjs",
     "test": "node --test tests/",
     "build:sw": "node tools/build-sw.mjs",
+    "build:seo": "node tools/build-seo.mjs",
     "merge": "node tools/merge-exports.mjs",
     "simulate": "node tools/simulate.mjs"
   },

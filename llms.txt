@@ -1,0 +1,32 @@
+# Code Lab (Adaptive Programming Lab)
+
+> Learn to code in short lessons that adapt to the learner, at https://coding.haiedutech.com/. 17 courses and 503 lessons. Made by HaiEduTech (https://haiedutech.com), Hai Nguyen's online school; one HaiEduTech account works on both sites.
+
+How it works: try first, get a nudge when you need it, and prove a day and a week later that it stuck. When a learner is stuck, Nova, the AI tutor, gives a hint or a question instead of the answer. Python, JavaScript and SQL code runs in the browser, nothing to install. The first unit of every course is free.
+
+## Courses
+
+- [Python](https://coding.haiedutech.com/courses/python/): Clear and friendly. A great first language. 11 units, 43 lessons: First steps; Decisions; Loops; Lists and dictionaries; Functions; Text and errors; Data toolkit; Think like a programmer; Classes and objects; Smarter Python; Capstone project.
+- [JavaScript](https://coding.haiedutech.com/courses/javascript/): The language of the web. Make pages come alive. 10 units, 39 lessons: First steps; Decisions; Loops; Arrays and objects; Functions; Smarter collections; Modern JavaScript; Classes; More tools; Capstone project.
+- [SQL](https://coding.haiedutech.com/courses/sql/): Ask questions of data and get answers back. 8 units, 31 lessons: Asking questions; Finding patterns; Summaries; Joining and changing data; Deeper queries; Designing data; Advanced analysis; Capstone project.
+- [HTML & CSS](https://coding.haiedutech.com/courses/web/): Build and style your own web pages. 7 units, 27 lessons: HTML basics; CSS basics; Layout and build; Forms and polish; Pages for everyone; Responsive design; Capstone project.
+- [Java](https://coding.haiedutech.com/courses/java/): Strong and structured. Used for apps, games and big systems. 7 units, 27 lessons: First steps; Decisions; Loops; Methods; Arrays and lists; Strings and objects; Capstone project.
+- [C](https://coding.haiedutech.com/courses/c/): Close to the machine. See how computers really work. 7 units, 27 lessons: First steps; Decisions; Loops; Functions; Arrays and text; Pointers and structs; Capstone project.
+- [AI Foundations](https://coding.haiedutech.com/courses/ai/): How machines learn from data, built step by step in Python. 7 units, 27 lessons: What is AI?; Working with data; Making predictions; Learning from mistakes; Neural networks; Language AI and using AI well; Capstone project.
+- [TypeScript](https://coding.haiedutech.com/courses/typescript/): JavaScript with types. Catch mistakes before the code runs. 7 units, 27 lessons: Types; Functions and arrays; Objects and interfaces; Safer code; Classes and generics; Real-world TypeScript; Capstone project.
+- [React](https://coding.haiedutech.com/courses/react/): Build interactive pages from small components. 7 units, 27 lessons: Components and JSX; Lists and conditions; State and events; Thinking in React; Forms and effects; Reducers, context and custom hooks; Capstone project.
+- [Swift](https://coding.haiedutech.com/courses/swift/): Apple's language for iPhone, iPad and Mac apps. 7 units, 27 lessons: First steps; Decisions and loops; Collections and functions; Optionals and structs; Enums and protocols; Closures, classes and errors; Capstone project.
+- [Go](https://coding.haiedutech.com/courses/go/): Simple and fast. Used for servers and cloud tools. 7 units, 27 lessons: First steps; Decisions and loops; Slices, maps and functions; Structs, methods and errors; Interfaces; Strings, sorting and more; Capstone project.
+- [Rust](https://coding.haiedutech.com/courses/rust/): Fast and safe. Memory rules checked by the compiler. 7 units, 27 lessons: First steps; Decisions and loops; Functions and collections; Ownership, structs and enums; Traits and generics; Iterators, maps and errors; Capstone project.
+- [Kotlin](https://coding.haiedutech.com/courses/kotlin/): Modern and concise. The main language for Android. 7 units, 27 lessons: First steps; Decisions and loops; Functions and collections; Classes and null safety; Lambdas and collection tools; Inheritance, interfaces and sealed classes; Capstone project.
+- [C#](https://coding.haiedutech.com/courses/csharp/): Used for Windows apps, websites and games. 7 units, 27 lessons: First steps; Decisions and loops; Methods and collections; Classes and objects; Inheritance and interfaces; LINQ, records and exceptions; Capstone project.
+- [Full-Stack Web](https://coding.haiedutech.com/courses/fullstack/): Build both sides of a web app: pages, APIs, data and security. 9 units, 35 lessons: How the web works; Data on the wire; A server is a function; REST APIs; Storing data; The browser side; Users and security; Shipping it; Capstone: a mini full-stack app.
+- [Git](https://coding.haiedutech.com/courses/git/): Save your work, undo mistakes and team up without losing anything. 7 units, 27 lessons: Saving your work; Working with changes; Branches; Conflicts and history; Remotes and teamwork; Good habits; Capstone: a team project.
+- [Data Structures and Algorithms](https://coding.haiedutech.com/courses/dsa/): Think about speed, then build lists, maps, trees and graphs in Python. 8 units, 31 lessons: Thinking about cost; Lists and strings in depth; Hashing: dictionaries and sets; Stacks, queues and linked lists; Recursion and trees; Searching and sorting; Graphs and planning ahead; Capstone: three small systems.
+
+## Pages
+
+- [Start learning](https://coding.haiedutech.com/)
+- [All courses](https://coding.haiedutech.com/courses/)
+- [Help](https://coding.haiedutech.com/#/help)
+- [HaiEduTech: English, Chinese, Finnish and programming with Teacher Hai](https://haiedutech.com/)

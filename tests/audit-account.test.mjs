@@ -26,8 +26,17 @@ globalThis.fetch = async (url, init = {}) => {
     cloud = { state: JSON.parse(JSON.stringify(body.state)), updated_at: stamp() };
     return json([{ updated_at: cloud.updated_at }], 201);
   }
+  if (u.pathname.endsWith("/rest/v1/rpc/codelab_claim_legacy_progress")) {
+    claims += 1;
+    if (!legacy) return json("none");
+    cloud = { state: legacy, updated_at: stamp() }; // the server put the old progress into the cloud copy
+    legacy = null;
+    return json("restored");
+  }
   return json({});
 };
+let claims = 0;
+let legacy = null;
 const signIn = (userId) => mem.set('hcl.account', JSON.stringify({ access: 't', refresh: 'r', expires: Date.now() + 3600000, email: 'a@b.c', userId }));
 signIn('u1');
 
@@ -135,6 +144,22 @@ test('a shared device: a second learner never takes or replaces the account prog
   store.state.xp = 720;
   assert.equal(await account.pushProgress(), 'saved');
   assert.equal(cloud.state.xp, 720);
+});
+
+test('progress from before 1 December comes back: once per tab, then the device takes it like any newer progress', async () => {
+  initStore();
+  signIn("u-old");
+  createProfile({ name: "Returning learner" });
+  store.state.xp = 15;
+  legacy = { ...JSON.parse(JSON.stringify(store.state)), xp: 1300 };
+  const before = claims;
+  assert.equal(await account.reconcile(), "cloud");
+  assert.equal(store.state.xp, 1300, "the old progress is on the device");
+  assert.equal(store.state.profile.name, "Returning learner");
+  assert.equal(claims, before + 1);
+  assert.equal(await account.checkCloud(), "same");
+  assert.equal(claims, before + 1, "asked only once per tab");
+  signIn("u1");
 });
 
 test('parallel calls with an expired token refresh it only once (the refresh token is single-use)', async () => {

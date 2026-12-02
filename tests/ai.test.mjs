@@ -1,10 +1,10 @@
-// Tests for Nova's optional AI tutor, with a fake Claude client (no network, no key).
+// Tests for Nova's in-lesson AI help in the app, with a fake server (no network). The server side is tests/ai-function.test.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { COURSES } from '../content/index.js';
 import u1 from '../content/python/u1-first-steps.js';
 import { normalizeCourse } from '../js/engine/content.js';
-import { setClientFactory, generateHelp, leaksAnswer, answerForms, taskContext, feedbackOnExplanation, playgroundHint, aiActive, setKey } from '../js/ai.js';
+import { setTransport, generateHelp, leaksAnswer, answerForms, taskContext, feedbackOnExplanation, playgroundHint, aiActive } from '../js/ai.js';
 import { runJs } from '../tools/jsrun.mjs';
 
 const course = normalizeCourse(COURSES.find((c) => c.id === 'python'), { units: [u1] });
@@ -12,15 +12,14 @@ const lesson = course.byId['py-numbers'];
 const write = lesson.steps.find((s) => s.kind === 'write');
 const fill = course.byId['py-print'].steps.find((s) => s.kind === 'fill');
 
-/** A fake client that returns `payload` as the model's JSON answer and records the requests. */
-function fake(payload, { failBeta = false, stop = 'end_turn' } = {}) {
+/** A fake server: returns `payload` as the model's JSON answer (or fails with `error`) and records the requests. */
+function fake(payload, { error = null } = {}) {
   const calls = [];
-  const respond = (req) => ({ stop_reason: stop, model: req.model, usage: { input_tokens: 10, output_tokens: 5 }, content: [{ type: 'text', text: JSON.stringify(payload) }] });
-  const client = {
-    beta: { messages: { create: async (req) => { calls.push({ beta: true, req }); if (failBeta) throw Object.assign(new Error('fallbacks is not supported'), { status: 400 }); return respond(req); } } },
-    messages: { create: async (req) => { calls.push({ beta: false, req }); return respond(req); } },
-  };
-  setClientFactory(() => client);
+  setTransport(async (req) => {
+    calls.push(req);
+    if (error) throw Object.assign(new Error(error), { code: error });
+    return { data: payload, model: "claude-sonnet-5-5", usage: { input_tokens: 10, output_tokens: 5 } };
+  });
   return calls;
 }
 
@@ -35,36 +34,32 @@ test('the answer key is never sent, and the leak guard knows every form of the a
   assert.equal(leaksAnswer('Use `print("Pizza time!")` here', fill), true, 'the filled-in line of a fill item counts as the answer');
 });
 
-test('hints: the chosen kind is written by the AI; with explain it also gives a question', async () => {
-  const calls = fake({ hint: 'Which operator multiplies?', question: 'In your words, what does * do here?' });
-  const h = await generateHelp({ arm: 'explain', lesson, item: write, attempt: 'x', model: 'claude-opus-5-5' });
-  assert.deepEqual([h.kind, h.hint, h.question], ['explain', 'Which operator multiplies?', 'In your words, what does * do here?']);
-  const req = calls[0].req;
-  assert.equal(req.model, 'claude-opus-5-5');
-  assert.equal(req.output_config.format.type, 'json_schema');
-  assert.deepEqual(req.betas, ['server-side-fallback-2026-07-01']);
-  assert.equal(req.fallbacks, 'default');
-  assert.match(req.system, /Never give the answer/);
+test('hints: the chosen kind is written by the server; only task data is sent, never the answer key or a prompt', async () => {
+  const calls = fake({ hint: "Which operator multiplies?", question: "In your words, what does * do here?" });
+  const h = await generateHelp({ arm: "explain", lesson, item: write, attempt: "x" });
+  assert.deepEqual([h.kind, h.hint, h.question], ["explain", "Which operator multiplies?", "In your words, what does * do here?"]);
+  assert.equal(calls[0].task, "explain");
+  assert.equal(calls[0].lang, "python");
+  assert.equal(calls[0].previous, false);
+  assert.ok(!JSON.stringify(calls[0]).includes("price * tickets"), "the solution is never sent");
+  assert.ok(!("system" in calls[0]) && !("model" in calls[0]), "the prompt and the model are chosen by the server");
+  await generateHelp({ arm: "hint", lesson, item: write, previous: ["Look at the operator."] });
+  assert.equal(calls[1].task, "hint");
+  assert.equal(calls[1].previous, true);
 });
 
 test('a hint that contains the answer is rejected (the app then shows the written hint)', async () => {
   fake({ hint: 'Just write print(price * tickets).' });
-  await assert.rejects(generateHelp({ arm: 'hint', lesson, item: write, model: 'm' }), (e) => e.code === 'leak');
+  await assert.rejects(generateHelp({ arm: 'hint', lesson, item: write }), (e) => e.code === 'leak');
 });
 
-test('if the fallback beta is refused, the request is repeated once without it', async () => {
-  const calls = fake({ hint: 'Look at the operator.' }, { failBeta: true });
-  const h = await generateHelp({ arm: 'hint', lesson, item: write, model: 'claude-haiku-5-5' });
-  assert.equal(h.hint, 'Look at the operator.');
-  assert.deepEqual(calls.map((c) => c.beta), [true, false]);
-  assert.equal(calls[1].req.fallbacks, undefined);
-});
-
-test('refusals and cut-off answers fall back to written help', async () => {
-  fake({ hint: 'x' }, { stop: 'refusal' });
-  await assert.rejects(generateHelp({ arm: 'hint', lesson, item: write, model: 'm' }), (e) => e.code === 'refusal');
-  fake({ hint: 'x' }, { stop: 'max_tokens' });
-  await assert.rejects(generateHelp({ arm: 'hint', lesson, item: write, model: 'm' }), (e) => e.code === 'max_tokens');
+test('server errors (refusal, limit, signed out, offline) fall back to written help', async () => {
+  for (const code of ["refusal", "max_tokens", "limit", "signin", "network"]) {
+    fake(null, { error: code });
+    await assert.rejects(generateHelp({ arm: "hint", lesson, item: write }), (e) => e.code === code);
+  }
+  fake({});
+  await assert.rejects(generateHelp({ arm: "hint", lesson, item: write }), (e) => e.code === "format", "an empty hint is not shown");
 });
 
 const workedJs = {
@@ -77,33 +72,35 @@ const runner = async (lang, code) => { const r = runJs(code); return { out: r.ou
 
 test('an AI worked example is run, and the real output is shown', async () => {
   fake(workedJs);
-  const w = await generateHelp({ arm: 'worked', lesson, item: jsItem, model: 'm', run: runner });
+  const w = await generateHelp({ arm: 'worked', lesson, item: jsItem, run: runner });
   assert.equal(w.worked.output, '15', 'the output comes from running the code, not from the model');
   assert.equal(w.worked.steps.length, 3);
   assert.equal(w.worked.steps[1].code, undefined, 'empty step code is dropped');
   fake({ ...workedJs, code: 'console.log(box * boxes);' });
-  await assert.rejects(generateHelp({ arm: 'worked', lesson, item: jsItem, model: 'm', run: runner }), (e) => e.code === 'invalid_example');
+  await assert.rejects(generateHelp({ arm: 'worked', lesson, item: jsItem, run: runner }), (e) => e.code === 'invalid_example');
   fake({ ...workedJs, code: 'const price = 1;\nconst tickets = 2;\nconsole.log(price * tickets);' });
-  await assert.rejects(generateHelp({ arm: 'worked', lesson, item: jsItem, model: 'm', run: runner }), (e) => e.code === 'leak', 'an example that is the learner task itself is rejected');
+  await assert.rejects(generateHelp({ arm: 'worked', lesson, item: jsItem, run: runner }), (e) => e.code === 'leak', 'an example that is the learner task itself is rejected');
 });
 
 test('feedback on explanations and playground hints', async () => {
   fake({ hint: 'Good: you saw that * multiplies. What does the + do instead?' });
-  const fb = await feedbackOnExplanation({ lesson, item: write, hint: 'h', explanation: 'I need to multiply', model: 'm' });
+  const fb = await feedbackOnExplanation({ lesson, item: write, hint: 'h', explanation: 'I need to multiply' });
   assert.match(fb.text, /multiplies/);
   fake({ hint: 'Look at line 2: is the name spelled the same as on line 1?' });
-  const ph = await playgroundHint({ lang: 'python', code: 'x = 1\nprint(y)', error: 'NameError', model: 'm' });
+  const ph = await playgroundHint({ lang: 'python', code: 'x = 1\nprint(y)', error: 'NameError' });
   assert.match(ph.text, /line 2/);
 });
 
-test('AI help is on only with a key, and in a study only when the study link turns it on', () => {
-  globalThis.localStorage = { store: {}, getItem(k) { return this.store[k] ?? null; }, setItem(k, v) { this.store[k] = v; }, removeItem(k) { delete this.store[k]; } };
-  const state = { settings: { ai: { enabled: true } }, study: null };
-  assert.equal(aiActive(state), false, 'no key');
-  setKey('sk-test');
-  assert.equal(aiActive(state), true);
-  assert.equal(aiActive({ ...state, study: { id: 'S' } }), false, 'a study without ai=1 never uses AI');
-  assert.equal(aiActive({ settings: { ai: { enabled: false } }, study: { id: 'S', ai: true } }), true, 'a study with ai=1 uses it');
-  setKey('');
+test('AI help needs a signed-in account; a learner can switch it off; in a study only when the study link turns it on', () => {
+  const mem = {};
+  globalThis.localStorage = { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } };
+  const state = { settings: { ai: {} }, study: null };
+  assert.equal(aiActive(state), false, "signed out");
+  mem["hcl.account"] = JSON.stringify({ access: "t", refresh: "r", expires: Date.now() + 3600000, email: "learner@example.com", userId: "u1" });
+  assert.equal(aiActive(state), true, "on by default when signed in");
+  assert.equal(aiActive({ settings: { ai: { off: true } }, study: null }), false, "switched off by the learner");
+  assert.equal(aiActive({ settings: { ai: { enabled: false, model: "claude-opus-5-5" } }, study: null }), true, "old settings from the key era do not switch it off");
+  assert.equal(aiActive({ ...state, study: { id: "S" } }), false, "a study without ai=1 never uses AI");
+  assert.equal(aiActive({ settings: { ai: {} }, study: { id: "S", ai: true } }), true, "a study with ai=1 uses it");
   delete globalThis.localStorage;
 });

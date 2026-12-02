@@ -15,7 +15,7 @@ import { segmented, switchEl, confirmSheet, toast } from './common.js';
 import { openWelcome } from './welcome.js';
 import { accountCard } from './account-ui.js';
 import { syncEnabled, syncNow, syncStatus, onSyncChange, lastSent } from '../sync.js';
-import { AI_MODELS, getKey, setKey, testConnection, aiModel } from '../ai.js';
+import { testConnection } from '../ai.js';
 import { supported as speechSupported, voices, pickVoice, onVoices, stop as stopSpeech } from '../lib/speech.js';
 import { listenButton } from './listen.js';
 import { NOTE_LABELS, removeNote, clearNotes } from '../engine/nova-notes.js';
@@ -111,10 +111,8 @@ export function settingsPage(root) {
   // ---- Nova, the chat tutor: help level and the notebook (the chat is never offered in a study)
   if (!study) page.append(novaGroup(state, set));
 
-  // ---- AI tutor (optional)
-  // The older bring-your-own-key AI option stays for studies that use it and for anyone who already saved a key;
-  // everyone else uses Nova (Pro).
-  if (study ? study.ai : getKey()) page.append(aiGroup(state, study, set));
+  // ---- AI-written help in lessons (runs on the HaiEduTech server; in a study only when the study link turned it on)
+  if (!study || study.ai) page.append(aiGroup(state, study, set));
 
   // ---- learners
   const nameInput = h('input.input', { type: 'text', maxlength: '24', value: state.profile.name, 'aria-label': 'Your name' });
@@ -302,44 +300,27 @@ function modeNote(mode) {
     : 'You always get a hint first, then a more specific hint, then a worked example.';
 }
 
-/** Settings for Nova's optional AI tutor. The key is kept in this browser only and never exported. */
+/** Settings for Nova's AI-written help in lessons. It runs on the HaiEduTech server: there is no key to enter. */
 function aiGroup(state, study, set) {
   const s = state.settings;
-  const keyInput = h('input.input', { type: 'password', autocomplete: 'off', spellcheck: 'false', placeholder: getKey() ? 'A key is saved on this device' : 'Paste a Claude API key', 'aria-label': 'Claude API key' });
-  const status = h('span.small.muted', { 'aria-live': 'polite' }, getKey() ? 'A key is saved on this device.' : 'No key saved.');
-  const saveKey = h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => {
-    if (!keyInput.value.trim()) return;
-    setKey(keyInput.value);
-    keyInput.value = '';
-    keyInput.placeholder = 'A key is saved on this device';
-    status.textContent = 'Key saved on this device.';
-    log('setting', { name: 'aiKey', value: 'saved' });
-  } }, 'Save key');
-  const removeKey = h('button.btn.btn--quiet.btn--sm', { type: 'button', onclick: () => {
-    setKey('');
-    keyInput.placeholder = 'Paste a Claude API key';
-    status.textContent = 'Key removed.';
-    log('setting', { name: 'aiKey', value: 'removed' });
-  } }, 'Remove key');
-  const test = h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: async () => {
-    if (!getKey()) { status.textContent = 'Save a key first.'; return; }
+  const signedIn = !!account();
+  const status = h('span.small.muted', { 'aria-live': 'polite' }, signedIn ? '' : 'Sign in (Settings > Account) to use AI-written help. Without an account, Nova uses the written hints.');
+  const test = h('button.btn.btn--ghost.btn--sm', { type: 'button', disabled: !signedIn, onclick: async () => {
     status.textContent = 'Testing…';
     test.disabled = true;
-    try { status.textContent = `It works. Nova says: ${await testConnection(aiModel(state))}`; } catch (e) { status.textContent = `It did not work: ${(e && e.message) || 'unknown error'}. Check the key and your internet connection.`; }
+    try { status.textContent = `It works. Nova says: ${await testConnection()}`; } catch (e) { status.textContent = `It did not work: ${(e && e.message) || 'unknown error'} Check your internet connection, or try again later.`; }
     test.disabled = false;
   } }, 'Test');
   const rows = [];
   if (!study) {
-    rows.push(h('div.set-row', h('div.grow', h('b', 'Use the AI tutor'), h('span', 'Nova writes hints, explanation questions and worked examples for the answer each learner gives. The help policy still chooses which kind of help; the written hints are used whenever the AI is not available.')),
-      switchEl(s.ai.enabled, (v) => { set(() => { s.ai.enabled = v; }); log('setting', { name: 'aiEnabled', value: v }); }, 'Use the AI tutor')));
-    rows.push(h('div.set-row.set-row--col', h('div.grow', h('b', 'Model'), h('span', AI_MODELS.map((m) => `${m.label}: ${m.note}`).join('. ') + '.')),
-      segmented(AI_MODELS.map((m) => ({ value: m.id, label: m.label.replace('Claude ', '') })), s.ai.model, (v) => { set(() => { s.ai.model = v; }); log('setting', { name: 'aiModel', value: v }); }, 'Model')));
+    rows.push(h('div.set-row', h('div.grow', h('b', 'AI-written help'), h('span', 'When you are stuck, Nova writes hints, explanation questions and worked examples for your own answer. Nova still chooses which kind of help, and never gives the answer. The written hints are used whenever the AI is not available.')),
+      switchEl(!s.ai.off, (v) => { set(() => { s.ai.off = !v; }); log('setting', { name: 'aiHelp', value: v }); }, 'AI-written help')));
+  } else {
+    rows.push(h('div.set-row', h('div.grow', h('b', 'AI-written help'), h('span', 'This study uses AI-written help. It needs a signed-in account.'))));
   }
-  rows.push(h('div.set-row.set-row--col',
-    h('div.grow', h('b', 'Claude API key'), h('span', study ? 'This study uses the AI tutor. The researcher enters the key on this device.' : 'For teachers and researchers. The key stays in this browser only: it is not exported, backed up or shown again. Usage is billed to the account the key belongs to.')),
-    h('div.row-wrap', keyInput, saveKey, removeKey, test), status));
-  rows.push(h('div.set-row.set-row--col', h('div.callout.callout--warn', md('**Privacy:** when the AI tutor is on, the task, the current answer of the learner and any explanation they write are sent to Anthropic to write the help. If the learner asks for a coach note, a few totals about their learning (for example how many ideas they remember, days learned, lessons per week) are sent too, with no name, code or answers. Names are never sent. Tell learners (and parents) before switching it on, and check that your ethics approval covers it in a study.', 'small'))));
-  return h('section.set-group', h('h2', 'AI tutor (optional)'), rows);
+  rows.push(h('div.set-row', h('div.grow', h('b', 'Check that it works'), status), test));
+  rows.push(h('div.set-row.set-row--col', h('div.callout.callout--warn', md('**Privacy:** with AI-written help, the task, your current answer and any explanation you write are sent through the HaiEduTech server to Anthropic (the maker of Claude) to write the help. For a coach note, a few totals about your learning (for example how many ideas you remember, days learned, lessons per week) are sent too, with no name, code or answers. Names are never sent. Parents and teachers: you can switch it off here.', 'small'))));
+  return h('section.set-group', h('h2', 'AI-written help'), rows);
 }
 
 /** For study participants: whether their data reached the research database. */

@@ -12,7 +12,7 @@ import {
   ensureQuests, questProgress, completeQuests, weekKey, weekStartTs, QUEST_XP, QUEST_BONUS_XP,
 } from '../js/engine/quests.js';
 import { checkBadges, BADGES } from '../js/engine/rewards.js';
-import { coachNote, setClientFactory } from '../js/ai.js';
+import { coachNote, setTransport } from '../js/ai.js';
 
 const DAY = 86400000;
 const HOUR = 3600000;
@@ -331,26 +331,26 @@ test('coach: confidence advice follows the calibration verdict', () => {
 
 test('AI coach: sends only aggregate numbers and returns a trimmed note', async () => {
   const sent = [];
-  setClientFactory(async () => ({
-    beta: { messages: { create: async (req) => {
-      sent.push(req);
-      return { stop_reason: 'end_turn', model: 'fake', usage: {}, content: [{ type: 'text', text: JSON.stringify({ summary: '  You kept   ideas for a week. ', tryNext: 'Try one memory check after breakfast.' }) }] };
-    } } },
-  }));
+  setTransport(async (req) => {
+    sent.push(req);
+    return { data: { summary: '  You kept   ideas for a week. ', tryNext: 'Try one memory check after breakfast.' }, model: 'fake', usage: {} };
+  });
   const s = fresh();
   s.profile.name = 'Secret Name';
   learnedConcept(s, 'l-a');
   const facts = coachFacts(computeInsights({ state: s, courses: COURSES, now: NOW }));
-  const note = await coachNote({ facts, model: 'claude-haiku-5-5' });
+  const note = await coachNote({ facts });
+  globalThis.__coachFacts = facts;
   assert.equal(note.summary, 'You kept ideas for a week.');
   assert.match(note.tryNext, /memory check/);
   const wire = JSON.stringify(sent[0]);
   assert.equal(wire.includes('Secret Name'), false);
   assert.equal(wire.includes('L-ABCDEF'), false);
   assert.ok(wire.includes('ideasLearned'));
-  setClientFactory(async () => ({ beta: { messages: { create: async () => ({ stop_reason: 'end_turn', content: [{ type: 'text', text: '{"summary":"","tryNext":"x"}' }] }) } } }));
-  await assert.rejects(coachNote({ facts, model: 'm' }), /empty/);
-  setClientFactory(null);
+  assert.equal(sent[0].task, 'coach');
+  setTransport(async () => ({ data: { summary: '', tryNext: 'x' }, model: 'fake', usage: {} }));
+  await assert.rejects(coachNote({ facts }), /empty/);
+  setTransport(null);
 });
 
 test('flame of recall: applyMemoryCheck still follows the fixed design with the model in play', () => {

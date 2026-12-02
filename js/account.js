@@ -473,6 +473,18 @@ export function pushProgress({ keepalive = false } = {}) {
 }
 
 /**
+ * Progress saved before 1 December 2026 lives under the old accounts. Once per tab and account, ask the server to put
+ * it into this account's cloud copy (only for a confirmed email that matches, and only when it has more learning;
+ * see codelab_claim_legacy_progress). The normal comparison right after this then brings it to the device.
+ */
+let legacyFor = null;
+async function claimLegacy(s) {
+  if (legacyFor === s.userId) return;
+  legacyFor = s.userId;
+  try { await api('rpc/codelab_claim_legacy_progress', { method: 'POST', body: {} }); } catch { /* not available: nothing to bring */ }
+}
+
+/**
  * Look for newer progress from another device (at start-up and when the learner comes back to the tab). Writes
  * nothing when the cloud copy is unchanged. Returns 'cloud' when this device took the cloud progress, else 'same',
  * 'saved', 'new', 'busy', 'other' or 'none'.
@@ -482,6 +494,7 @@ export function checkCloud() {
     const s = load();
     if (!s || !store.state || forceNext) return 'none';
     if (otherLearnerActive(s)) return 'other';
+    await claimLegacy(s);
     const at = baseAt(s);
     if (at) {
       const rows = await api(`codelab_progress?user_id=eq.${s.userId}&select=updated_at`);
@@ -510,6 +523,7 @@ export function reconcile() {
   return serial(async () => {
     const s = load();
     if (!s) return 'new';
+    await claimLegacy(s);
     const cloud = await pullProgress();
     if (!cloud || !cloud.state) { if (store.state) await writeCloud(s); return 'new'; }
     if (!store.state) { importProfile(repairState(cloud.state)); setBase(cloud.updated_at); return 'cloud'; }

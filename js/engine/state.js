@@ -41,7 +41,7 @@ export const DEFAULT_SETTINGS = {
   unitTests: true,          // offer a pre-test before each unit and a post-test after it (always on in a study)
   novaLevel: 'hint',        // how much help Nova's chat gives: hint | guided (steps) | full (full answer); js/ui/tutor-chat.js
   novaMemory: true,         // let Nova remember goals and preferences (state.nova.notes); Settings > Nova
-  ai: { enabled: false, model: 'claude-opus-5-5' },   // optional AI tutor (js/ai.js); the key is stored separately
+  ai: { off: false },        // AI-written help in lessons (js/ai.js, on the server); the learner can switch it off
 };
 
 /** A short, random code that identifies the learner in exported data without using a name. */

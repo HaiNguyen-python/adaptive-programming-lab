@@ -207,7 +207,7 @@ export function researchDbPanel() {
     detail.replaceChildren(h('div.card.stack',
       h('h3', `Participant links for ${st.id}`),
       md('Give each participant their own link. It enrols them on first use: they read the information, agree, and from then on their device sends its data here. Use codes, never names.', 'small.muted'),
-      codes, h('div.row-wrap', cond, h('label.row', { for: 'rdb-ai', style: { gap: '8px' } }, ai, h('span.small', 'Nova\'s AI tutor writes the help (needs a Claude key on each device)'))),
+      codes, h('div.row-wrap', cond, h('label.row', { for: 'rdb-ai', style: { gap: '8px' } }, ai, h('span.small', 'Nova\'s AI writes the help (participants must be signed in)'))),
       h('div', h('button.btn.btn--primary.btn--sm', { type: 'button', onclick: make }, 'Make links')), out));
     detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }

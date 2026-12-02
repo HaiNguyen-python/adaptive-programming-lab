@@ -15,7 +15,7 @@ import { settingsPage } from './ui/settings.js';
 import { openWelcome } from './ui/welcome.js';
 import { readStudyParams, setPendingStudy } from './study.js';
 import { startSync } from './sync.js';
-import { startCloudSync, finishProviderSignIn, reconcile, ensureLearner, trySilentHaiEduTechSignIn } from './account.js';
+import { startCloudSync, finishProviderSignIn, reconcile, ensureLearner, trySilentHaiEduTechSignIn, account, checkCloud, onCloudProgress } from './account.js';
 import { newPasswordSheet } from './ui/account-ui.js';
 import { startStudyingNow } from './presence.js';
 import { mountStudyingNow } from './ui/studying-now.js';
@@ -156,6 +156,12 @@ async function boot() {
       const first = courseMetas()[0];
       if (await ensureLearner({ defaultCourse: first ? first.id : null })) signInResult = 'made';
     } catch (e) { signInError = e; }
+  } else if (account()) {
+    // Already signed in on this device: bring the progress made on another device since this one was last used
+    // (or the account's progress, when this device has no learner). Never wait long: offline, the app starts as it is.
+    const first = courseMetas()[0];
+    const bring = store.state ? checkCloud() : reconcile().then(() => ensureLearner({ defaultCourse: first ? first.id : null }));
+    await Promise.race([bring.catch(() => {}), new Promise((r) => setTimeout(r, 4000))]);
   }
   // A study link only enrols someone who has not started yet.
   const study = readStudyParams(location.search);
@@ -185,6 +191,15 @@ async function boot() {
     });
   });
   onAppChange(render);
+  // Progress made on another device arrived while this page was open (it is already saved here): show it.
+  onCloudProgress(() => {
+    openSheet({
+      title: 'Progress from your other device',
+      body: md('You learned more on another device, so that progress is now on this one too. Reload to continue from there.'),
+      dismissable: false,
+      foot: [h('button.btn.btn--primary', { type: 'button', onclick: () => location.reload() }, 'Continue')],
+    });
+  });
   startSync();
   startCloudSync();
   // "Studying now": who else is learning on HaiEduTech right now (signed-in learners only).

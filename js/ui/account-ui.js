@@ -264,7 +264,15 @@ export function accountCard() {
     box.replaceChildren(...[h('h2', 'Account'),
       h('div.set-row', h('div.grow', h('b', a.email), h('span', `Progress saved in the cloud: ${when}.`)),
         h('div.row-wrap',
-          h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: async () => { try { await pushProgress(); toast('Saved.', 'check'); } catch (e) { toast(e.message, 'x'); } } }, 'Save now'),
+          h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: async () => {
+            try {
+              const r = await pushProgress();
+              if (r === 'cloud') { toast('You learned more on another device. That progress is here now.', 'check'); emitChange(); }
+              else if (r === 'other') toast('This account saves another learner on this device. Switch to that learner to save.', 'x');
+              else if (r === 'busy') toast('Another device saved just now. Try again in a moment.', 'x');
+              else toast('Saved.', 'check');
+            } catch (e) { toast(e.message, 'x'); }
+          } }, 'Save now'),
           h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: async () => { await signOut(); toast('Signed out. Your progress stays on this device.', 'check'); emitChange(); } }, 'Sign out'))),
       h('div.set-row', h('div.grow', h('b', 'Password'), h('span', 'Choose a new password for this account.')),
         h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => newPasswordSheet() }, 'Change password')),

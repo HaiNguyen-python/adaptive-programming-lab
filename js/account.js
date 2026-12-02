@@ -12,7 +12,7 @@ import { RESEARCH_DB, APP, SIGN_IN_PROVIDERS } from './config.js';
 import { store, saveNow, importProfile, refreshProfileEntry, createProfile } from './store.js';
 import { repairState } from './engine/state.js';
 import { onAppChange } from './app.js';
-import { chooseProgress, progressScore } from './progress-merge.js';
+import { chooseProgress } from './progress-merge.js';
 
 const SESSION_KEY = 'hcl.account';
 const PUSH_DELAY = 6000;
@@ -329,8 +329,8 @@ export async function signOut({ skipPush = false } = {}) {
     try { await fetch(`${RESEARCH_DB.url}/auth/v1/logout`, { method: 'POST', headers: { apikey: RESEARCH_DB.key, Authorization: `Bearer ${s.access}` } }); } catch { /* offline */ }
   }
   keep(null);
-  verifiedFor = null;
-  ahead = false;
+  clearBase();
+  forceNext = false;
   changed();
 }
 
@@ -350,6 +350,38 @@ export async function api(path, { method = 'GET', body, headers = {}, keepalive 
   return res.status === 204 ? null : res.json();
 }
 
+// ---------------------------------------------------------------- the cloud copy of the learner's progress
+//
+// One row per account in `codelab_progress`. Every device remembers which cloud copy its progress is based on (that
+// copy's `updated_at`, the "base"). A save only goes through while the cloud copy is still that base (a conditional
+// update), so a device that was left open, or not used for a while, can never write its older progress over what was
+// learned on another device. When the cloud copy changed elsewhere, the copy with more learning is kept (see
+// progress-merge.js): usually this device takes the newer cloud progress.
+
+const BASE_KEY = 'hcl.cloudBase';
+function readBase() { try { return JSON.parse(localStorage.getItem(BASE_KEY) || 'null'); } catch { return null; } }
+function setBase(at) {
+  if (!store.state) return;
+  const s = load();
+  try { localStorage.setItem(BASE_KEY, JSON.stringify({ userId: s && s.userId, profileId: store.state.profile.id, at })); } catch { /* storage blocked: the next save compares with the cloud again */ }
+}
+function clearBase() { try { localStorage.removeItem(BASE_KEY); } catch { /* blocked */ } }
+/** The cloud copy this device's active learner is based on, or null (never synced here, or another account or learner). */
+function baseAt(s) {
+  const b = readBase();
+  return b && s && store.state && b.userId === s.userId && b.profileId === store.state.profile.id ? b.at : null;
+}
+/**
+ * On a shared device (for example siblings), the account syncs with one learner only: the one it last synced with
+ * here. While another learner on this device is active, nothing is saved or brought, so neither learner's progress
+ * replaces the other's.
+ */
+function otherLearnerActive(s) {
+  const b = readBase();
+  return !!(b && s && store.state && b.userId === s.userId && b.profileId !== store.state.profile.id
+    && store.profiles.list.some((x) => x.id === b.profileId));
+}
+
 /** The cloud copy of this account's progress ({ state, updated_at }) or null. */
 export async function pullProgress() {
   const s = load();
@@ -358,15 +390,106 @@ export async function pullProgress() {
   return rows && rows[0] ? rows[0] : null;
 }
 
-/** Save the active learner's progress to the cloud. */
-export async function pushProgress({ keepalive = false } = {}) {
-  const s = load();
-  if (!s || !store.state) return;
+/**
+ * Write the active learner's progress to the cloud. With `ifAt`, only when the cloud copy is still the one saved at
+ * that time; returns false when it was changed in the meantime (nothing is written then).
+ */
+async function writeCloud(s, { keepalive = false, ifAt = null } = {}) {
   saveNow();
-  const body = { user_id: s.userId, state: store.state, app_version: APP.version, updated_at: new Date().toISOString() };
-  await api('codelab_progress?on_conflict=user_id', { method: 'POST', body, keepalive: keepalive && JSON.stringify(body).length < 60000, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
+  const fields = { state: store.state, app_version: APP.version, updated_at: new Date().toISOString() };
+  const ka = (body) => keepalive && JSON.stringify(body).length < 60000;
+  let rows;
+  if (ifAt) {
+    rows = await api(`codelab_progress?user_id=eq.${s.userId}&updated_at=eq.${encodeURIComponent(ifAt)}&select=updated_at`,
+      { method: 'PATCH', body: fields, keepalive: ka(fields), headers: { Prefer: 'return=representation' } });
+    if (!Array.isArray(rows) || !rows.length) return false;
+  } else {
+    const body = { user_id: s.userId, ...fields };
+    rows = await api('codelab_progress?on_conflict=user_id&select=updated_at',
+      { method: 'POST', body, keepalive: ka(body), headers: { Prefer: 'resolution=merge-duplicates,return=representation' } });
+  }
+  setBase((Array.isArray(rows) && rows[0] && rows[0].updated_at) || fields.updated_at);
   keep({ ...load(), lastPush: Date.now() });
   changed();
+  return true;
+}
+
+const cloudListeners = new Set();
+/** Runs when this device took newer progress from the cloud (learned on another device) while the app was open. */
+export function onCloudProgress(fn) { cloudListeners.add(fn); return () => cloudListeners.delete(fn); }
+
+/** Replace the active learner's progress with the cloud copy (the learner on this device keeps its id). */
+function adoptCloud(cloud, { notify = true } = {}) {
+  const next = repairState(cloud.state);
+  next.profile = { ...next.profile, id: store.state.profile.id };
+  next.onboarded = true;
+  store.state = next;
+  refreshProfileEntry();
+  setBase(cloud.updated_at);
+  if (notify) for (const fn of cloudListeners) { try { fn(); } catch { /* ignore */ } }
+}
+
+// One cloud operation at a time, so two saves never race each other.
+let chain = Promise.resolve();
+function serial(fn) {
+  const run = chain.then(fn, fn);
+  chain = run.catch(() => {});
+  return run;
+}
+
+let forceNext = false;
+
+/**
+ * The cloud copy changed since this device last synced (or this device never synced): keep the copy with more
+ * learning. Returns 'cloud' (this device took the cloud progress), 'saved' or 'new' (the cloud now has this
+ * device's), or 'busy' (another save got in first; the next save looks again).
+ */
+async function settle(s, { keepalive = false } = {}) {
+  const cloud = await pullProgress();
+  if (!cloud || !cloud.state) { await writeCloud(s, { keepalive }); return 'new'; }
+  if (chooseProgress(store.state, cloud.state, Date.parse(cloud.updated_at) || 0) === 'cloud') { adoptCloud(cloud); return 'cloud'; }
+  return (await writeCloud(s, { keepalive, ifAt: cloud.updated_at })) ? 'saved' : 'busy';
+}
+
+/**
+ * Save the active learner's progress to the cloud, safely: never over newer progress from another device (that
+ * progress is brought here instead). Returns 'saved', 'new', 'cloud' (took the cloud progress), 'busy', 'other'
+ * (another learner on this device is the one linked to the account) or 'none'.
+ */
+export function pushProgress({ keepalive = false } = {}) {
+  return serial(async () => {
+    const s = load();
+    if (!s || !store.state) return 'none';
+    if (otherLearnerActive(s)) { forceNext = false; return 'other'; }
+    if (forceNext) {
+      await writeCloud(s, { keepalive });
+      forceNext = false;
+      return 'saved';
+    }
+    const at = baseAt(s);
+    if (at && await writeCloud(s, { keepalive, ifAt: at })) return 'saved';
+    return settle(s, { keepalive });
+  });
+}
+
+/**
+ * Look for newer progress from another device (at start-up and when the learner comes back to the tab). Writes
+ * nothing when the cloud copy is unchanged. Returns 'cloud' when this device took the cloud progress, else 'same',
+ * 'saved', 'new', 'busy', 'other' or 'none'.
+ */
+export function checkCloud() {
+  return serial(async () => {
+    const s = load();
+    if (!s || !store.state || forceNext) return 'none';
+    if (otherLearnerActive(s)) return 'other';
+    const at = baseAt(s);
+    if (at) {
+      const rows = await api(`codelab_progress?user_id=eq.${s.userId}&select=updated_at`);
+      const now = rows && rows[0] ? rows[0].updated_at : null;
+      if (now && Date.parse(now) === Date.parse(at)) return 'same';
+    }
+    return settle(s);
+  });
 }
 
 /** Delete the cloud copy (the progress on this device stays). */
@@ -374,6 +497,7 @@ export async function deleteCloudCopy() {
   const s = load();
   if (!s) return;
   await api(`codelab_progress?user_id=eq.${s.userId}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+  clearBase();
   keep({ ...load(), lastPush: 0 });
   changed();
 }
@@ -382,22 +506,17 @@ export async function deleteCloudCopy() {
  * Right after signing in: compare the cloud copy with this device and keep the one with more progress.
  * Returns 'cloud' (this device now has the cloud progress), 'local' (the cloud now has this device's), or 'new'.
  */
-export async function reconcile() {
-  const cloud = await pullProgress();
-  const user = (load() || {}).userId || null;
-  if (!cloud || !cloud.state) { await pushProgress(); verifiedFor = user; ahead = false; return 'new'; }
-  verifiedFor = user; ahead = false; // this device now has the better copy (or takes the cloud one below)
-  if (!store.state) { importProfile(repairState(cloud.state)); return 'cloud'; }
-  const pick = chooseProgress(store.state, cloud.state, Date.parse(cloud.updated_at) || 0);
-  if (pick === 'cloud') {
-    const next = repairState(cloud.state);
-    next.profile = { ...next.profile, id: store.state.profile.id };
-    store.state = next;
-    refreshProfileEntry();
-    return 'cloud';
-  }
-  await pushProgress();
-  return 'local';
+export function reconcile() {
+  return serial(async () => {
+    const s = load();
+    if (!s) return 'new';
+    const cloud = await pullProgress();
+    if (!cloud || !cloud.state) { if (store.state) await writeCloud(s); return 'new'; }
+    if (!store.state) { importProfile(repairState(cloud.state)); setBase(cloud.updated_at); return 'cloud'; }
+    if (chooseProgress(store.state, cloud.state, Date.parse(cloud.updated_at) || 0) === 'cloud') { adoptCloud(cloud, { notify: false }); return 'cloud'; }
+    if (await writeCloud(s, { ifAt: cloud.updated_at })) return 'local';
+    return (await settle(s)) === 'cloud' ? 'cloud' : 'local';
+  });
 }
 
 /**
@@ -421,54 +540,46 @@ export async function ensureLearner({ defaultCourse = null } = {}) {
   if (!store.state.course && defaultCourse) store.state.course = defaultCourse;
   store.state.onboarded = true;
   saveNow();
-  try { await pushProgress(); verifiedFor = s.userId; ahead = false; } catch { /* saved on the device; the cloud copy follows on the next save */ }
+  // A safe save: if the account does have progress in the cloud (sign-in could not fetch it just now), that progress
+  // is brought here instead of being replaced by this new, empty learner.
+  try { await pushProgress(); } catch { /* saved on the device; the cloud copy follows on the next save */ }
   return true;
 }
 
-let verifiedFor = null;
-let ahead = false;
-/** True when the cloud copy has more progress than this device, so automatic saving is paused (nothing is overwritten). */
-export const cloudAhead = () => ahead;
-
-/**
- * Save to the cloud automatically, but never over a cloud copy that has more progress than this device (for example
- * another device learned more since this one last signed in). The first save of a session checks that first.
- * Returns true when saved.
- */
-export async function pushProgressSafely(opts) {
-  const s = load();
-  if (!s || !store.state) return false;
-  if (verifiedFor !== s.userId) {
-    const cloud = await pullProgress();
-    if (cloud && cloud.state && progressScore(cloud.state) > progressScore(store.state)) {
-      if (!ahead) { ahead = true; changed(); }
-      return false;
-    }
-    verifiedFor = s.userId;
-    ahead = false;
-  }
-  await pushProgress(opts);
-  return true;
-}
-
-/** The learner chose to start over on purpose: the next automatic save may replace the (larger) cloud copy. */
+/** The learner chose to start over on purpose: the next save replaces the (larger) cloud copy. */
 export function allowCloudOverwrite() {
-  const s = load();
-  if (s) { verifiedFor = s.userId; ahead = false; }
+  if (load()) forceNext = true;
 }
 
 let started = false;
-/** Keep the cloud copy up to date while signed in: a few seconds after changes, and when the tab is hidden. */
+/**
+ * Keep the cloud copy up to date while signed in: a few seconds after changes, and right away when the tab is hidden.
+ * When the learner comes back to the tab, look for progress made on another device in the meantime.
+ */
 export function startCloudSync() {
   if (started) return;
   started = true;
   let t = null;
+  let dirty = false; // changed since the last successful save
+  const save = (opts) => {
+    clearTimeout(t);
+    t = null;
+    dirty = false;
+    // Not saved (offline, or another device saved first): try again with the next change or when the tab is hidden.
+    pushProgress(opts).then((r) => { if (r === 'busy') dirty = true; }, () => { dirty = true; });
+  };
   onAppChange(() => {
     if (!load()) return;
+    dirty = true;
     clearTimeout(t);
-    t = setTimeout(() => { pushProgressSafely().catch(() => {}); }, PUSH_DELAY);
+    t = setTimeout(() => save(), PUSH_DELAY);
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden' && load()) pushProgressSafely({ keepalive: true }).catch(() => {});
+    if (!load()) return;
+    // Hidden: save now what changed (the tab may be closing). An unchanged tab saves nothing, so it never makes
+    // the other devices think there is newer progress.
+    if (document.visibilityState === 'hidden') { if (dirty) save({ keepalive: true }); } else {
+      checkCloud().catch(() => {});
+    }
   });
 }

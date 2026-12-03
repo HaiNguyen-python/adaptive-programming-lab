@@ -6,23 +6,23 @@
 export const PATHS = [
   {
     id: 'web', title: 'Web developer', icon: 'tent',
-    blurb: 'From your first page to a small web app with a server, data and security.',
-    courses: ['web', 'javascript', 'git', 'sql', 'typescript', 'react', 'fullstack'],
+    blurb: 'From your first page to a small web app with a server, data and security, built the way software teams work.',
+    courses: ['web', 'javascript', 'git', 'sql', 'typescript', 'react', 'fullstack', 'swe'],
   },
   {
     id: 'data-ai', title: 'Data and AI', icon: 'bolt',
-    blurb: 'Write Python, ask questions of data and see how machines learn.',
-    courses: ['python', 'dsa', 'sql', 'ai'],
+    blurb: 'Write Python, ask questions of data, see how machines learn and build the pipelines that feed them.',
+    courses: ['python', 'dsa', 'sql', 'ai', 'dataeng'],
   },
   {
     id: 'systems', title: 'Systems and speed', icon: 'wrench',
-    blurb: 'Get close to the machine: memory, performance, safe concurrency and the Linux command line.',
-    courses: ['c', 'go', 'rust', 'linux'],
+    blurb: 'Get close to the machine: memory, performance, safe concurrency, the Linux command line and keeping systems secure.',
+    courses: ['c', 'go', 'rust', 'linux', 'security'],
   },
   {
     id: 'apps', title: 'Apps and games', icon: 'play',
-    blurb: 'Build apps for phones, desktops and games with the languages behind them.',
-    courses: ['java', 'kotlin', 'swift', 'csharp'],
+    blurb: 'Build apps for phones, desktops and games, and learn how games work inside.',
+    courses: ['java', 'kotlin', 'swift', 'csharp', 'gamedev'],
   },
 ];
 

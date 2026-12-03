@@ -34,6 +34,7 @@ export const ACCENT_COLORS = {
   sky: '#4f8cff', flame: '#f7d046', aurora: '#2ee6b6', lingon: '#ff5c8a', orange: '#ff8a3d', violet: '#9b8cff', cyan: '#a3e635',
   ts: '#4a8fe0', react: '#61dafb', swift: '#f05138', fullstack: '#7c83ff', git: '#f1613c', dsa: '#e879f9', go: '#00add8',
   rust: '#dea584', kotlin: '#c757bc', csharp: '#b58cf0', linux: '#5fd068',
+  dataeng: '#ffb020', security: '#ff6b6b', swe: '#38bdf8', gamedev: '#f472b6',
 };
 export const accentColor = (id) => ACCENT_COLORS[id] || MINT;
 

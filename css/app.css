@@ -1205,7 +1205,7 @@ body:has(.player.kb-open) .tutor-fab { display: none; }
 :root {
   --mint: #3ddc97; --mint-deep: #1fa66d; --mint-ink: #04140c;
   --violet: #8b7bff; --gold: #ffb547;
-  --lang-python: #4f8cff; --lang-js: #f7d046; --lang-sql: #2ee6b6; --lang-web: #ff5c8a; --lang-java: #ff8a3d; --lang-c: #9b8cff; --lang-ai: #a3e635; --lang-ts: #4a8fe0; --lang-react: #61dafb; --lang-swift: #f05138; --lang-go: #00add8; --lang-rust: #dea584; --lang-kotlin: #c757bc; --lang-csharp: #b58cf0; --lang-fullstack: #7c83ff; --lang-git: #f1613c; --lang-dsa: #e879f9; --lang-linux: #5fd068;
+  --lang-python: #4f8cff; --lang-js: #f7d046; --lang-sql: #2ee6b6; --lang-web: #ff5c8a; --lang-java: #ff8a3d; --lang-c: #9b8cff; --lang-ai: #a3e635; --lang-ts: #4a8fe0; --lang-react: #61dafb; --lang-swift: #f05138; --lang-go: #00add8; --lang-rust: #dea584; --lang-kotlin: #c757bc; --lang-csharp: #b58cf0; --lang-fullstack: #7c83ff; --lang-git: #f1613c; --lang-dsa: #e879f9; --lang-linux: #5fd068; --lang-dataeng: #ffb020; --lang-security: #ff6b6b; --lang-swe: #38bdf8; --lang-gamedev: #f472b6;
   --r-m: 12px; --r-l: 16px; --r-xl: 22px;
 }
 
@@ -1247,6 +1247,10 @@ body:has(.player.kb-open) .tutor-fab { display: none; }
 [data-accent="git"] { --accent: var(--lang-git); --accent-ink: #0b0e1a; --accent-text: #b53a1a; }
 [data-accent="linux"] { --accent: var(--lang-linux); --accent-ink: #0b0e1a; --accent-text: #1f7a2e; }
 [data-accent="dsa"] { --accent: var(--lang-dsa); --accent-ink: #0b0e1a; --accent-text: #a21caf; }
+[data-accent="dataeng"] { --accent: var(--lang-dataeng); --accent-ink: #0b0e1a; --accent-text: #9a5b00; }
+[data-accent="security"] { --accent: var(--lang-security); --accent-ink: #0b0e1a; --accent-text: #b42323; }
+[data-accent="swe"] { --accent: var(--lang-swe); --accent-ink: #0b0e1a; --accent-text: #0369a1; }
+[data-accent="gamedev"] { --accent: var(--lang-gamedev); --accent-ink: #0b0e1a; --accent-text: #be185d; }
 [data-accent="go"] { --accent: var(--lang-go); --accent-ink: #0b0e1a; --accent-text: #00718f; }
 [data-accent="rust"] { --accent: var(--lang-rust); --accent-ink: #0b0e1a; --accent-text: #8a5a2b; }
 [data-accent="kotlin"] { --accent: var(--lang-kotlin); --accent-ink: #0b0e1a; --accent-text: #97328d; }
@@ -1265,6 +1269,10 @@ body:has(.player.kb-open) .tutor-fab { display: none; }
 [data-theme="night"] [data-accent="git"] { --accent: var(--lang-git); --accent-ink: #0b0e1a; --accent-text: #ff9a80; }
 [data-theme="night"] [data-accent="linux"] { --accent: var(--lang-linux); --accent-ink: #0b0e1a; --accent-text: #8ff09a; }
 [data-theme="night"] [data-accent="dsa"] { --accent: var(--lang-dsa); --accent-ink: #0b0e1a; --accent-text: #f5b5fc; }
+[data-theme="night"] [data-accent="dataeng"] { --accent: var(--lang-dataeng); --accent-ink: #0b0e1a; --accent-text: #ffd27a; }
+[data-theme="night"] [data-accent="security"] { --accent: var(--lang-security); --accent-ink: #0b0e1a; --accent-text: #ffaaaa; }
+[data-theme="night"] [data-accent="swe"] { --accent: var(--lang-swe); --accent-ink: #0b0e1a; --accent-text: #9ddcfb; }
+[data-theme="night"] [data-accent="gamedev"] { --accent: var(--lang-gamedev); --accent-ink: #0b0e1a; --accent-text: #fbb6d9; }
 [data-theme="night"] [data-accent="go"] { --accent: var(--lang-go); --accent-ink: #0b0e1a; --accent-text: #6fdcf5; }
 [data-theme="night"] [data-accent="rust"] { --accent: var(--lang-rust); --accent-ink: #0b0e1a; --accent-text: #f0c9a8; }
 [data-theme="night"] [data-accent="kotlin"] { --accent: var(--lang-kotlin); --accent-ink: #0b0e1a; --accent-text: #eaa0e2; }

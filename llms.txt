@@ -1,6 +1,6 @@
 # Code Lab (Adaptive Programming Lab)
 
-> Learn to code in short lessons that adapt to the learner, at https://coding.haiedutech.com/. 18 courses and 534 lessons. Made by HaiEduTech (https://haiedutech.com), Hai Nguyen's online school; one HaiEduTech account works on both sites.
+> Learn to code in short lessons that adapt to the learner, at https://coding.haiedutech.com/. 22 courses and 658 lessons. Made by HaiEduTech (https://haiedutech.com), Hai Nguyen's online school; one HaiEduTech account works on both sites.
 
 How it works: try first, get a nudge when you need it, and prove a day and a week later that it stuck. When a learner is stuck, Nova, the AI tutor, gives a hint or a question instead of the answer. Python, JavaScript and SQL code runs in the browser, nothing to install. The first unit of every course is free.
 
@@ -24,6 +24,10 @@ How it works: try first, get a nudge when you need it, and prove a day and a wee
 - [Git](https://coding.haiedutech.com/courses/git/): Save your work, undo mistakes and team up without losing anything. 7 units, 27 lessons: Saving your work; Working with changes; Branches; Conflicts and history; Remotes and teamwork; Good habits; Capstone: a team project.
 - [Linux Command Line](https://coding.haiedutech.com/courses/linux/): Work in the terminal: files, pipes, permissions, sudo and scripts. 8 units, 31 lessons: First steps in the terminal; Finding your way; Working with files; Reading and searching text; Pipes and redirection; Users, permissions and sudo; Variables and scripts; Capstone: a camp helper.
 - [Data Structures and Algorithms](https://coding.haiedutech.com/courses/dsa/): Think about speed, then build lists, maps, trees and graphs in Python. 8 units, 31 lessons: Thinking about cost; Lists and strings in depth; Hashing: dictionaries and sets; Stacks, queues and linked lists; Recursion and trees; Searching and sorting; Graphs and planning ahead; Capstone: three small systems.
+- [Data Engineering & AI](https://coding.haiedutech.com/courses/dataeng/): Clean, move and prepare data for reports and AI, in Python. 8 units, 31 lessons: Data and pipelines; Cleaning and validating; Transforming data; Pipelines that scale; Orchestration and reliability; Data for machine learning; Data for AI assistants; Capstone: three small pipelines.
+- [Cybersecurity](https://coding.haiedutech.com/courses/security/): Protect people and systems: passwords, crypto, safe code and detection. 8 units, 31 lessons: Thinking like a defender; Passwords and logging in; Codes and keys; Safe input and output; Who may do what; Spotting trouble; Safer systems; Capstone: a defender's toolkit.
+- [Software Engineering](https://coding.haiedutech.com/courses/swe/): Design, test and change code with confidence, in TypeScript. 8 units, 31 lessons: From idea to code; Testing; Designing with types; Structuring code; Design patterns; Changing code safely; Shipping and teamwork; Capstone: a library service.
+- [Game Development](https://coding.haiedutech.com/courses/gamedev/): Game loops, movement, collisions, enemies and polish, in JavaScript. 8 units, 31 lessons: How games work; Movement and math; Collisions; Input and scenes; Entities and game structure; Randomness and game AI; Feel and polish; Capstone: three small games.
 
 ## Pages
 

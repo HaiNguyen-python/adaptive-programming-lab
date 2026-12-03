@@ -32,3 +32,7 @@
 .glyph[data-logo="git"] { --logo: url("../assets/img/langs/git.svg"); }
 .glyph[data-logo="linux"] { --logo: url("../assets/img/langs/linux.svg"); }
 .glyph[data-logo="dsa"] { --logo: url("../assets/img/langs/dsa.svg"); }
+.glyph[data-logo="dataeng"] { --logo: url("../assets/img/langs/dataeng.svg"); }
+.glyph[data-logo="security"] { --logo: url("../assets/img/langs/security.svg"); }
+.glyph[data-logo="swe"] { --logo: url("../assets/img/langs/swe.svg"); }
+.glyph[data-logo="gamedev"] { --logo: url("../assets/img/langs/gamedev.svg"); }

@@ -94,8 +94,8 @@ text learners wrote when explaining hints.
 
 ## Content and its accuracy
 
-534 lessons in 138 units across 18 courses, each course ending in a capstone project (see
-`docs/SYLLABUS.md`; the Full-Stack Web, Git, Linux Command Line and Data Structures and Algorithms courses are specified in `docs/FULLSTACK_BRIEF.md`, `docs/GIT_BRIEF.md`, `docs/LINUX_BRIEF.md` and `docs/DSA_BRIEF.md`; every Git command shown is replayed against the real `git` by `tools/gitrun.mjs`, and every Linux command shown is run on real Ubuntu by `tools/linuxrun.mjs`). Learning paths (Web developer, Data and AI, Systems and speed, Apps and games) suggest an order through the courses (`js/paths.js`). Every course has a cheat sheet and glossary built from the finished lessons
+658 lessons in 170 units across 22 courses, each course ending in a capstone project (see
+`docs/SYLLABUS.md`; the Full-Stack Web, Git, Linux Command Line, Data Structures and Algorithms, Data Engineering & AI, Cybersecurity, Software Engineering and Game Development courses are specified in `docs/FULLSTACK_BRIEF.md`, `docs/GIT_BRIEF.md`, `docs/LINUX_BRIEF.md`, `docs/DSA_BRIEF.md`, `docs/DATAENG_BRIEF.md`, `docs/SECURITY_BRIEF.md`, `docs/SWE_BRIEF.md` and `docs/GAMEDEV_BRIEF.md`; every Git command shown is replayed against the real `git` by `tools/gitrun.mjs`, and every Linux command shown is run on real Ubuntu by `tools/linuxrun.mjs`). Learning paths (Web developer, Data and AI, Systems and speed, Apps and games) suggest an order through the courses (`js/paths.js`). Every course has a cheat sheet and glossary built from the finished lessons
 (`#/sheet`), teachers can run a class (`#/class`), and streak freezes, a weekly goal and calendar
 reminders help learners keep a habit. Learners can also solve a daily challenge, redo missed questions
 in a mistake notebook, collect badges, climb opt-in weekly leagues (`#/league`, nickname only, off in

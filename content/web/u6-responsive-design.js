@@ -361,13 +361,13 @@ export default {
       ],
       worked: {
         title: 'Worked example: a sticker sheet',
-        problem: 'Make `.stickers` a grid with four equal columns and 6px of space between the cells.',
+        problem: 'Make `.stickers` a grid with two equal columns and 6px of space between the cells.',
         steps: [
           { label: 'Find the parent', text: 'The stickers are the children. The rule is for their parent, `.stickers`.' },
           { label: 'Turn on grid', code: ['.stickers {', '  display: grid;', '}'] },
-          { label: 'Add the columns and the gap', text: 'Four equal columns are `repeat(4, 1fr)`.', code: ['.stickers {', '  display: grid;', '  grid-template-columns: repeat(4, 1fr);', '  gap: 6px;', '}'] },
+          { label: 'Add the columns and the gap', text: 'Two equal columns are `repeat(2, 1fr)`.', code: ['.stickers {', '  display: grid;', '  grid-template-columns: repeat(2, 1fr);', '  gap: 6px;', '}'] },
         ],
-        code: ['<style>', '  .stickers {', '    display: grid;', '    grid-template-columns: repeat(4, 1fr);', '    gap: 6px;', '  }', '</style>', '<div class="stickers">', '  <p>A</p><p>B</p><p>C</p><p>D</p>', '</div>'],
+        code: ['<style>', '  .stickers {', '    display: grid;', '    grid-template-columns: repeat(2, 1fr);', '    gap: 6px;', '  }', '</style>', '<div class="stickers">', '  <p>A</p><p>B</p>', '  <p>C</p><p>D</p>', '</div>'],
       },
       pool: [
         {

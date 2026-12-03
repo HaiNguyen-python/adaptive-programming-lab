@@ -24,9 +24,12 @@ research-question analyses added in app version 1.1.
    - `arms` (optional): the help types the policy may use, set with the teachers, for example
      `arms=hint,explain`. Unknown names are ignored. Default: all three.
    - `ai=1` (optional): Nova's AI tutor writes the content of the help (section 9). Leave it out to use the
-     written hints only. With `ai=1` the researcher enters a Claude API key on each participant device.
+     written hints only. With `ai=1` the participant must be signed in (the AI runs on the HaiEduTech server);
+     signed out, the written help is used and each decision records `aiError: signin`. Check before the study
+     that study participants are allowed by the server's access rule (`codelab_has_pro`), or every request falls back.
    - `floor` (optional): the minimum probability of each allowed help type in the adaptive condition,
-     0 to 1/3 (capped). Default 0.2.
+     0 to 1/3 (capped). Default 0.2. Do not use 0: help types could then get probability 0, and the
+     inverse-probability analyses need every type to stay possible.
    - A link without a valid `pid` does not enrol anyone: the participant is asked for their personal link.
    - Someone who already uses the app on that device is offered to join as a **new learner**; their
      existing progress is kept separately and is never mixed with the study data.
@@ -71,8 +74,12 @@ testing tool was in use (not possible in a study). `session` links events of one
 | `item_shown` | itemId, lessonId, kind, role, solo | an item appeared |
 | `confidence` | itemId, role, conf (1 to 5) | rating given before an item |
 | `attempt` | itemId, kind, role, solo, attempt, correct, helps, ms | every answer attempt; `ms` since the item appeared |
+| `help_request` | session, itemId, lessonId, ms, helpsOnItem, fails, rapid, heavy, nudged | every click on help, logged before any nudge. Use it for help-seeking timing (`rapidShare` in the analyses): a nudged request that ends with "I will try again" has no `help_decision` |
 | `nudge` | itemId, helps, ms | the "one more look first?" prompt after rapid help requests |
-| `help_decision` | the full decision record (section 3) | one per help request |
+| `help_decision` | the full decision record (section 3) | one per help given. It is written when the policy chooses, before anyone writes the help: `help_source` completes it |
+| `help_source` | decision, source, model, aiMs, aiError | who wrote the help of a decision (`authored` or `ai`) and why the AI was not used |
+| `help_again` | session, itemId, lessonId, kind, decision | the learner opened the same help again (no new decision) |
+| `run` | itemId, error, explained | a Run of a coding task (not an attempt). `explained: true` means Nova's plain-language error reading was shown, a small form of help that can come before the first Check |
 | `help_outcome` | decision, kind (`proximal`, `nextDay`, `week`), value (0/1), role, itemId, arm, sinceMs or gapDays | an outcome attached to a decision, logged when it happens |
 | `explain` | decision, chars, text, ms | what the learner wrote when explaining a hint |
 | `walkthrough` | itemId, fails, helps | last-resort solution shown (logged separately from the three help types) |
@@ -84,12 +91,12 @@ testing tool was in use (not possible in a study). `session` links events of one
 | `ai_explain_feedback` | decision, itemId, model, text | the AI tutor answered what the learner wrote when explaining a hint |
 | `lab_ai_hint` | lang, chars, hadError, model, text | a hint about the learner's own code in the Playground |
 | `test_skipped` | test, unit, course | the learner skipped a unit's starting check (not possible in a study) |
-| `notes_opened` | lessonId, course, shown, lock | the learner opened a lesson's notes after finishing it. `shown: false` means the notes stayed closed because an unaided measure was due first: `lock: memory` (the lesson's memory check) or `lock: unit-test` (its unit's one-week test). While locked, the lesson cannot be practised either, and free practice leaves those ideas out |
+| `notes_opened` | lessonId, course, shown, lock | the learner opened a lesson's notes after finishing it. `shown: false` means the notes stayed closed because an unaided measure was due first: `lock: memory` (the lesson's memory check), `lock: unit-test` (its unit's one-week test) or, in a study, `lock: study` (the lesson's one-week checks are not done yet). While locked, the lesson cannot be practised or replayed either, and free practice leaves those ideas out |
 | `tutor_opened` | screen | the learner opened the chatbot tutor (not available in lessons, checks or tests) |
 | `tutor_message` | screen, chars, text | a message to the chatbot tutor (text up to 1000 characters) |
 | `tutor_reply` | chars, ms, model, stop, text | the tutor's reply (text up to 2000 characters) |
 | `tutor_error` | code | the tutor could not answer (`limit`, `not_configured`, `signin`, network) |
-| `account_signed_in` | result, provider | the learner signed in; `result` says which copy of the progress was kept (`cloud`, `local`, `new`); `provider` is set for Google, Apple or Facebook |
+| `account_signed_in` | result, provider | the learner signed in; `result` says which copy of the progress was kept (`cloud`, `local`, `new`, or `study`: a participant's progress never syncs with an account, so signing in cannot change the condition); `provider` is set for Google, Apple or Facebook |
 | `account_deleted` | | the learner deleted their account (Settings) |
 | `tour_started`, `tour_finished` | forced, steps / completed, step, of | the guided tour for new learners; `completed` is false when skipped |
 | `paywall_shown` | title | a free learner opened something that is part of Pro (never shown in studies) |
@@ -141,12 +148,13 @@ One row per help request.
 | `floor`, `costWeight`, `allow` | the settings in force |
 | `arm`, `cost` | help type given (`hint`, `explain`, `worked`) and its cost (worked 2, others 1) |
 | `source`, `model`, `aiMs`, `aiError` | who wrote the help: `authored` (the written hints) or `ai`; the model and the time it took; why the AI was not used when it was on |
+| `stage` | memory stage of the lesson when the help was given: 0 while learning it, 1 before its next-day check, 2 before its one-week check, 3+ later |
 | `proximal`, `proximalRole`, `proximalItemId`, `proximalAt` | 1/0 on the first unaided check after the help (same session, same lesson) and which check it was |
-| `nextDay`, `nextDayGap` | 1/0 on the first stage-1 memory check after the day of the decision, and days elapsed |
-| `week`, `weekGap` | the same for the stage-2 (one-week) check |
+| `nextDay`, `nextDayGap` | 1/0 on the first stage-1 memory check after the day of the decision, and days elapsed. Only for help given before that check (`stage` 0) |
+| `week`, `weekGap` | the same for the stage-2 (one-week) check, only for help given before it (`stage` 0 or 1) |
 | `cond`, `shift` | study condition and clock shift |
 
-`null` means the outcome has not happened (yet). Use `help_outcome` events as the complete record: the
+`null` means the outcome has not happened (yet), or cannot happen: help given after a lesson passed a check (for example in a replay, outside a study) never gets that check as its outcome. Use `help_outcome` events as the complete record: the
 `decisions` list in the saved state keeps the latest 1000 decisions only.
 
 ### Unaided checks (CSV `unaided-checks`, built from the full event log)
@@ -170,7 +178,9 @@ the table for durable learning (retention by stage and gap) and calibration (con
 - **Calibration.** Confidence (1 to 5, mapped to 0, 0.25, ..., 1) is rated before solo checks. `bias` is
   mean confidence minus accuracy (positive = overconfident). The analysis tool also reports the Brier score.
 - **Durable learning.** The main delayed outcome is the unaided one-week check (`week`, stage-2 checks).
-  The check is on the same concept but with a different item from the lesson's pool of five.
+  The check is on the same concept but with a different item from the lesson's pool (10 items; the learner's
+  own unit-test and one-week-test items are never used for checks). The one-week check is due 7 days after the
+  next-day check, so at least 8 days after the lesson.
 
 ## 4. Known limitations (read before analysing)
 
@@ -180,13 +190,17 @@ the table for durable learning (retention by stage and gap) and calibration (con
    help decision, inserts a `retry` check like any item not right on the first try; it has no decision to
    give an outcome to.) It is the first unaided check of
    that lesson in the same session. Normally that is the `helpcheck` inserted right after the item, but
-   if the limit of inserted checks was reached it is the `final` check. Filter on `proximalRole`. If the
+   after 5 help checks in one lesson (a budget separate from the 2 retries of missed items) it is the
+   `final` check. Filter on `proximalRole`. If the
    learner leaves the session first, it stays `null`.
 3. **Several decisions can share one outcome.** Two help requests on one item, or two items before the
-   next check, receive the same `proximal` value. Treat decisions as clustered within learner and lesson.
+   next check, receive the same `proximal` value, and the policy learns from that one check once per
+   decision. Treat decisions as clustered within learner and lesson.
 4. **Delayed outcomes are labelled by stage, not elapsed time.** `nextDay` is the first stage-1 memory
    check on a later calendar day, however late; use `nextDayGap` and `weekGap`. A missed next-day check
-   delays the week check, which also shows up in `weekGap`.
+   delays the week check, which also shows up in `weekGap`. Days are calendar days in local time: a lesson
+   finished at 23:30 can be checked "the next day" half an hour later (`gapDays` 1). Lateness is
+   `gapDays` minus the interval that was planned.
 5. **Policy learning is per learner and small.** Beliefs start from theory-based priors (`PRIORS` in
    `js/engine/help-policy.js`) and are updated only from that learner's outcomes. Posteriors are logged,
    so you can see how much any learner's policy moved from the prior.
@@ -195,7 +209,7 @@ the table for durable learning (retention by stage and gap) and calibration (con
    random choice, so inverse-probability weights are valid for this policy.
 7. **Knowledge tracing uses fixed parameters** (`BKT` in `js/engine/mastery.js`), not parameters fitted to
    data. `pL` is a rough context variable, not a calibrated measure of knowledge.
-8. **Item difficulty is not equated.** Check items come from pools of five written to the same concept;
+8. **Item difficulty is not equated.** Check items come from pools of ten written to the same concept;
    the verifier proves each answer is unambiguous but not that items are equally hard. Include `itemId`
    as a random effect.
 9. **Outside study mode learners choose the condition themselves**, so comparisons there are
@@ -204,15 +218,27 @@ the table for durable learning (retention by stage and gap) and calibration (con
     export and keep the lesson files for that version.
 11. **Consent wording is a placeholder.** The app's text is plain-language and generic. It must be
     replaced with what your ethics approval requires.
+12. **About 30% of practice items have no written hints** (typed "what does it print?" items). Help on them
+    can only be a worked example, with probability 1 in both conditions, so those decisions are not
+    randomised; `arms` shows it. The analysis tools leave single-arm decisions out of the contrasts.
+13. **The walkthrough is not limited by `arms`.** After two more failed tries once every hint is used, the
+    full solution can be shown (logged as `walkthrough`, outside the three help types) in both conditions.
+14. **Unit-test items are rotated, not exactly balanced.** The starting item comes from a hash of the learner
+    code and the lesson, so item counts per test differ by chance between participants (and are not
+    stratified by condition). Include `itemId` in models of test scores.
+15. **A participant code can be enrolled again on another device** (or after the learner is deleted), and is
+    then randomised again unless the link gives `cond`. The dashboard flags codes seen on several devices; for
+    a randomised study, give `cond` in each link from your allocation list.
 
 ## 5. What the simulator says about power
 
 `tools/simulate.mjs` uses the app's own policy code on synthetic learners (default: expertise-reversal
-effects of 0.15 on the pass probability of the next solo check, base 0.55). With the default floor of
-0.2, the adaptive policy beats the fixed ladder by only about 0.005 to 0.02 in pass rate even after 150
-decisions per learner, because a floor of 0.2 with three help types keeps at least 60% of the probability
-on exploration. With floor 0.1 the gap is about 0.02, and about 0.05 with floor 0.05 and a larger effect
-(0.25). Plan accordingly: the main analysis power comes from the **within-learner contrasts between help
+effects of 0.15 on the pass probability of the next solo check, base 0.55). Like the app, it models which
+help is left on an item (two hints, then the worked example; about 30% of items without hints), so the fixed
+ladder gives about 60% hints and 40% worked examples. With the default floor of 0.2, the adaptive policy beats
+the fixed ladder by only about 0.005 in pass rate after 150 decisions per learner (SE 0.008, 60 learners),
+because a floor of 0.2 with three help types keeps at least 60% of the probability on exploration. With
+floor 0.1 the gap is about 0.017, and about 0.034 with floor 0.05 and a larger effect (0.25). Plan accordingly: the main analysis power comes from the **within-learner contrasts between help
 types** (randomised at every decision), not from the overall adaptive versus fixed difference. Re-run the
 simulator with your own assumed effects before fixing the floor and the sample size.
 
@@ -232,9 +258,11 @@ Paper III describes overall learning with pre-, post- and delayed post-tests. Th
 - a **unit test** (`post`) once every lesson of the unit is done;
 - a **one-week test** (`delayed`), due 7 calendar days after the unit test.
 
-Each test has one question per lesson, from the lesson's pool of five check items. The three tests use three
-different items per lesson; the starting item is rotated by a hash of the learner code and the lesson
-(`testItem` in `js/engine/unit-tests.js`), which counterbalances item difficulty across learners. Questions
+Each test has one question per lesson, from the first five items of the lesson's pool. The three tests use
+three different items per lesson; the starting item is rotated by a hash of the learner code and the lesson
+(`testItem` in `js/engine/unit-tests.js`), which spreads item difficulty across learners (by chance, not in
+exact balance). The learner's unit-test and one-week-test items are never shown in lessons, checks or
+practice before the tests. Questions
 are unaided, confidence is rated before each one, and no feedback on correctness is shown until the end.
 Test answers do not change the memory-check schedule and give the same small XP for right and wrong answers.
 In a study the tests are always on and the starting check cannot be skipped; outside a study learners can
@@ -265,9 +293,9 @@ unbiased even when that model is wrong; the tests check this on simulated data w
 
 ## 9. Nova's AI tutor (optional)
 
-The plan studies LLM tutors. Nova can use one: a teacher or researcher switches it on in Settings with their
-own Claude API key (kept in that browser only, never exported or backed up). Off by default; in a study it is
-used only when the study link has `ai=1`.
+The plan studies LLM tutors. Nova uses one, written on the HaiEduTech server (Edge Function `ai`); no API key is
+ever in the browser. Outside a study it is on for signed-in learners, who can switch it off in Settings. In a
+study it is used only when the study link has `ai=1`, and only while the participant is signed in.
 
 - **The design is unchanged.** The help policy still chooses the kind of help (hint, hint with a
   self-explanation question, worked example) with the same logged probabilities. The AI only writes the
@@ -275,22 +303,24 @@ used only when the study link has `ai=1`.
 - **What is sent.** The lesson, the task, the code or pieces offered, the learner's current answer and the
   feedback they saw, and help already given on that item. The answer key is never sent; names are never sent.
 - **Guards before anything is shown.** Every response is checked for the answer (the solution lines, the
-  filled-in line, the right order, the corrected line, the expected output); a response that contains it is
-  discarded (`ai_fallback`, `reason: leak`). An AI worked example is run in the learner's runtime and the
+  filled-in line and each filled-in value the task does not already show, the right order or all but one of
+  its lines, the corrected line, the expected output); a response that contains it is discarded
+  (`ai_fallback`, `reason: leak`). The written help passes a matching check in `npm run verify`. An AI worked example is run in the learner's runtime and the
   real output is shown; if it does not run, it is discarded (`invalid_example`). On any problem the written
   help is shown, so a decision always gets help.
-- **Requests.** Anthropic's JavaScript SDK (`RUNTIME.anthropicSdk` in `js/config.js`), structured JSON output,
-  effort `low` for hints and `medium` for worked examples, and Anthropic's server-side refusal fallback
-  (`fallbacks: "default"`), retried once without it if the model does not accept it. Default model Claude Opus
-  5.5; Sonnet 5.5 and Haiku 5.5 can be chosen in Settings. What the AI wrote is in `ai_help` events.
+- **Requests.** The server holds the prompts and the key, and asks for structured JSON output with effort
+  `low` for hints and `medium` for worked examples. The model is chosen on the server only (`CODELAB_AI_MODEL`,
+  default Claude Sonnet 5.5; Opus 5.5 and Haiku 5.5 are allowed). The server serves signed-in learners with
+  access (`codelab_has_pro`). What the AI wrote is in `ai_help` events; `help_source` says who wrote each help.
 - **Self-explanation feedback.** When a learner explains a hint in their own words, Nova answers in one or two
   sentences: what is right, and one question if something is missing (`ai_explain_feedback`).
 - **Ethics.** Learners' answers and explanations go to Anthropic while it is on. The app says so in Settings.
   Make sure participants (and parents) are told and that the ethics approval covers it.
 
 Nova also explains error messages without any AI: `js/engine/errors.js` gives a plain-language reading of the
-common Python, JavaScript and SQL errors (what it means and what to check, never the fixed code). It is shown
-under error output in coding tasks and the Playground, in both conditions. Its patterns are tested against the
+common Python, JavaScript and SQL errors (what it means and what to check). It is shown under error output in
+coding tasks and the Playground, in both conditions, and each time it is shown in a task is logged (`run`,
+`explained: true`). Its patterns are tested against the
 real messages of CPython, Node and SQLite (`tests/errors.test.mjs`).
 
 ## 10. The research database (automatic collection)

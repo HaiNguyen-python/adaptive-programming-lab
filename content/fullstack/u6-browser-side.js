@@ -335,14 +335,15 @@ export default {
       ],
       worked: {
         title: 'Worked example: a team badge',
-        problem: 'The helper `esc` is ready. Write `badge(label)`. It returns the label inside `<span>` tags, escaped. Print the badge for `R&D <team>`.',
+        problem: 'To keep the code short, the helper `esc` here only handles `&`, `<` and the single quote. Write `badge(label)`. It returns the label inside `<span>` tags, escaped. Print the badge for `Kim\'s R&D <3`.',
         steps: [
           { label: 'Find the text from a user', text: 'The label may hold any characters, so it must be escaped. The `<span>` tags are your own and stay as they are.' },
+          { label: 'Check the helper', text: 'The `&` line comes first, so the entities made later are not changed again. A real app uses the full helper with all five characters.', code: ['const esc = (s) => s', '  .replaceAll("&", "&amp;")'] },
           { label: 'Escape inside the template', text: 'Call `esc` inside `${ }`, at the place where the label goes into the HTML.', code: '`<span>${esc(label)}</span>`' },
-          { label: 'Print the result', text: 'The `&` becomes `&amp;`, and `<` and `>` become `&lt;` and `&gt;`.', code: 'console.log(badge("R&D <team>"));' },
+          { label: 'Print the result', text: 'The quote becomes `&#39;`, the `&` becomes `&amp;` and the `<` becomes `&lt;`.', code: 'console.log(badge("Kim\'s R&D <3"));' },
         ],
-        code: ['const esc = (s) => s', '  .replaceAll("&", "&amp;")', '  .replaceAll("<", "&lt;")', '  .replaceAll(">", "&gt;")', '  .replaceAll(\'"\', "&quot;")', '  .replaceAll("\'", "&#39;");', 'const badge = (label) =>', '  `<span>${esc(label)}</span>`;', 'console.log(badge("R&D <team>"));'],
-        output: '<span>R&amp;D &lt;team&gt;</span>',
+        code: ['const esc = (s) => s', '  .replaceAll("&", "&amp;")', '  .replaceAll("<", "&lt;")', '  .replaceAll("\'", "&#39;");', 'const badge = (label) =>', '  `<span>${esc(label)}</span>`;', 'console.log(badge("Kim\'s R&D <3"));'],
+        output: '<span>Kim&#39;s R&amp;D &lt;3</span>',
       },
       pool: [
         {

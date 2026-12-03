@@ -115,12 +115,25 @@ export function explainChoice(decision) {
     return 'Help comes in a fixed order here: a hint, then a more specific hint, then a worked example.';
   }
   if (decision.arms.length === 1) return 'This was the only kind of help left for this question.';
-  const lead = {
-    low: 'This idea is still new for you, so Nova leans towards showing how a similar problem is solved.',
-    mid: 'You know part of this idea, so Nova leans towards a hint that you put into your own words.',
-    high: 'You know this idea quite well, so Nova leans towards a short hint and leaves the rest to you.',
-  }[decision.pk];
-  return `${lead} Nova also tries the other kinds of help now and then, to learn which one works best for you.`;
+  // The sentence follows the chances actually shown (they also reflect how earlier help worked for this learner),
+  // so it can never contradict them.
+  const known = {
+    low: 'This idea is still new for you.',
+    mid: 'You know part of this idea.',
+    high: 'You know this idea quite well.',
+  }[decision.pk] || '';
+  const p = decision.probs || {};
+  const ranked = [...decision.arms].sort((a, b) => (p[b] || 0) - (p[a] || 0));
+  const lean = {
+    worked: 'showing how a similar problem is solved',
+    explain: 'a hint that you put into your own words',
+    hint: 'a short hint that leaves the rest to you',
+  };
+  const ahead = ranked.length > 1 && (p[ranked[0]] || 0) - (p[ranked[1]] || 0) >= 0.03;
+  const lead = ahead
+    ? `From that and from how earlier help worked for you, Nova leans towards ${lean[ranked[0]]}.`
+    : 'No kind of help is clearly ahead for you yet.';
+  return `${known} ${lead} Nova also tries the other kinds of help now and then, to learn which one works best for you.`.trim();
 }
 
 /** Per kind of help: how often it was used and how often the solo check after it was passed. */

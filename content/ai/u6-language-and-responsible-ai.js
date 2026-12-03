@@ -146,11 +146,11 @@ export default {
         problem: 'Count the tokens in `"Snow snow SNOW rain"` and print the dictionary.',
         steps: [
           { label: 'Make the tokens', text: 'Lowercase first, so all three snow words match.', code: ['text = "Snow snow SNOW rain"', 'tokens = text.lower().split()'] },
-          { label: 'Start an empty dictionary', code: 'counts = {}' },
-          { label: 'Count each token', code: ['for t in tokens:', '    if t in counts:', '        counts[t] = counts[t] + 1', '    else:', '        counts[t] = 1'] },
-          { label: 'Show the counts', code: 'print(counts)' },
+          { label: 'Start an empty dictionary', code: 'tally = {}' },
+          { label: 'Count each token', text: 'Another way to count: a new word first gets the count 0. Then every word, new or old, gets 1 more.', code: ['for word in tokens:', '    if word not in tally:', '        tally[word] = 0', '    tally[word] += 1'] },
+          { label: 'Show the counts', code: 'print(tally)' },
         ],
-        code: ['text = "Snow snow SNOW rain"', 'tokens = text.lower().split()', 'counts = {}', 'for t in tokens:', '    if t in counts:', '        counts[t] = counts[t] + 1', '    else:', '        counts[t] = 1', 'print(counts)'],
+        code: ['text = "Snow snow SNOW rain"', 'tokens = text.lower().split()', 'tally = {}', 'for word in tokens:', '    if word not in tally:', '        tally[word] = 0', '    tally[word] += 1', 'print(tally)'],
         output: "{'snow': 3, 'rain': 1}",
       },
       pool: [
@@ -564,15 +564,15 @@ export default {
       ],
       worked: {
         title: 'Worked example: slow and fast songs',
-        problem: 'A music model was tested on slow and fast songs. Print the accuracy for the "slow" group.',
+        problem: 'A music model was tested on slow and fast songs. Each row is a pair: `[group, model was right]`. Print the accuracy for the "slow" group.',
         steps: [
-          { label: 'Store the results', code: ['groups = ["fast", "slow", "fast", "slow"]', 'ok = [True, True, True, False]'] },
-          { label: 'Start two counters', text: '`total` counts slow songs, `right` counts slow songs the model got right.', code: ['total = 0', 'right = 0'] },
-          { label: 'Count only the slow rows', code: ['for i in range(len(groups)):', '    if groups[i] == "slow":', '        total = total + 1', '        if ok[i]:', '            right = right + 1'] },
-          { label: 'Show the group accuracy', text: '1 of 2 slow songs is right. The fast songs are all right.', code: 'print(right / total)' },
+          { label: 'Store the results', text: 'Here each row keeps the group and the result together.', code: ['songs = [["fast", True], ["slow", True],', '         ["slow", False], ["fast", True],', '         ["slow", False], ["slow", True],', '         ["slow", False]]'] },
+          { label: 'Start two counters', text: '`seen` counts slow songs, `hits` counts slow songs the model got right.', code: ['seen = 0', 'hits = 0'] },
+          { label: 'Count only the slow rows', text: 'Position 0 of a row is the group, position 1 is the result.', code: ['for song in songs:', '    if song[0] == "slow":', '        seen += 1', '        if song[1]:', '            hits += 1'] },
+          { label: 'Show the group accuracy', text: '2 of 5 slow songs are right. The fast songs are all right.', code: 'print(hits / seen)' },
         ],
-        code: ['groups = ["fast", "slow", "fast", "slow"]', 'ok = [True, True, True, False]', 'total = 0', 'right = 0', 'for i in range(len(groups)):', '    if groups[i] == "slow":', '        total = total + 1', '        if ok[i]:', '            right = right + 1', 'print(right / total)'],
-        output: '0.5',
+        code: ['songs = [["fast", True], ["slow", True],', '         ["slow", False], ["fast", True],', '         ["slow", False], ["slow", True],', '         ["slow", False]]', 'seen = 0', 'hits = 0', 'for song in songs:', '    if song[0] == "slow":', '        seen += 1', '        if song[1]:', '            hits += 1', 'print(hits / seen)'],
+        output: '0.4',
       },
       pool: [
         {

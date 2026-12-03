@@ -307,14 +307,15 @@ export default {
         },
       ],
       worked: {
-        title: 'Worked example: a plant shop router',
-        problem: 'The plant shop has one route, `GET /plants`, and one known path, `/plants`. Write `route(req)` and print the status for `GET /plants`, `PUT /plants` and `GET /trees`.',
+        title: 'Worked example: a table by path',
+        problem: 'The plant shop keeps its routes in a different shape: one key per path, and inside it one key per method. Write `pick(req)` and print the status for `GET /plants`, `PUT /plants` and `GET /trees`.',
         steps: [
-          { label: 'Look for an exact match', text: 'Build the key from the method and the path. If the table has it, return the handler result.', code: ['const h = routes[`${req.method} ${req.path}`];', 'if (h) return h(req);'] },
-          { label: 'Decide between two errors', text: 'No exact match. If the path is known, the method is wrong, so use 405. Otherwise use 404.', code: ['const known = paths.includes(req.path);', 'return { status: known ? 405 : 404 };'] },
+          { label: 'Shape the table', text: 'The outer key is the path. Its value is a small object from method to handler.', code: 'const table = { "/plants": { GET: list } };' },
+          { label: 'Check the path first', text: 'If the table has no entry for the path, nobody knows this place: 404.', code: ['const methods = table[req.path];', 'if (!methods) return { status: 404 };'] },
+          { label: 'Then check the method', text: 'The path is known. If its object has no handler for the method, the method is wrong: 405.', code: ['const fn = methods[req.method];', 'if (!fn) return { status: 405 };', 'return fn(req);'] },
           { label: 'Try three requests', text: 'One request for each outcome shows that the router works.' },
         ],
-        code: ['const t = (m, p) => ({ method: m, path: p });', 'const ok = () => ({ status: 200 });', 'const routes = { "GET /plants": ok };', 'const paths = ["/plants"];', 'function route(req) {', '  const h = routes[`${req.method} ${req.path}`];', '  if (h) return h(req);', '  const known = paths.includes(req.path);', '  return { status: known ? 405 : 404 };', '}', 'console.log(route(t("GET", "/plants")).status);', 'console.log(route(t("PUT", "/plants")).status);', 'console.log(route(t("GET", "/trees")).status);'],
+        code: ['const ask = (m, p) => ({ method: m, path: p });', 'const list = () => ({ status: 200 });', 'const table = { "/plants": { GET: list } };', 'function pick(req) {', '  const methods = table[req.path];', '  if (!methods) return { status: 404 };', '  const fn = methods[req.method];', '  if (!fn) return { status: 405 };', '  return fn(req);', '}', 'console.log(pick(ask("GET", "/plants")).status);', 'console.log(pick(ask("PUT", "/plants")).status);', 'console.log(pick(ask("GET", "/trees")).status);'],
         output: ['200', '405', '404'],
       },
       pool: [
@@ -715,14 +716,15 @@ export default {
       ],
       worked: {
         title: 'Worked example: a name is required',
-        problem: 'Write a middleware `needName(req, next)`. If `req.query.name` is missing, it returns status `400`. Otherwise it passes the request on. Print the status for each case.',
+        problem: 'Write a middleware `needName(req, next)`. If `req.query.name` is missing, it returns status `400`. Otherwise it passes the request on, prints `done` when the handler has answered, and returns that answer. Print the status for each case.',
         steps: [
           { label: 'Decide what stops the request', text: 'The request must stop when the name is missing.', code: 'if (!req.query.name)' },
           { label: 'Stop with a response', text: 'Return the 400 response. The handler will not run.', code: 'return { status: 400 };' },
-          { label: 'Pass on', text: 'When the name is there, call `next` and return its answer.', code: 'return next(req);' },
+          { label: 'Pass on and keep the answer', text: 'When the name is there, call `next` and keep its answer in a name, so there is work left to do after it.', code: 'const res = next(req);' },
+          { label: 'Work after, then return', text: 'Print `done`, then return the answer of the handler.', code: ['console.log("done");', 'return res;'] },
         ],
-        code: ['const needName = (req, next) => {', '  if (!req.query.name) {', '    return { status: 400 };', '  }', '  return next(req);', '};', 'const ok = () => ({ status: 200 });', 'const a = { query: {} };', 'const b = { query: { name: "Lu" } };', 'console.log(needName(a, ok).status);', 'console.log(needName(b, ok).status);'],
-        output: ['400', '200'],
+        code: ['const needName = (req, next) => {', '  if (!req.query.name) {', '    return { status: 400 };', '  }', '  const res = next(req);', '  console.log("done");', '  return res;', '};', 'const ok = () => ({ status: 200 });', 'const a = { query: {} };', 'const b = { query: { name: "Lu" } };', 'console.log(needName(a, ok).status);', 'console.log(needName(b, ok).status);'],
+        output: ['400', 'done', '200'],
       },
       pool: [
         {

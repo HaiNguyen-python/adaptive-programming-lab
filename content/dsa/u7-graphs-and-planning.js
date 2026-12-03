@@ -565,11 +565,11 @@ export default {
         title: 'Worked example: steps of a robot',
         problem: 'A robot moves `1`, `2` or `3` steps at a time. `ways(n)` is the number of different move sequences for `n` steps: `1` for 0 or 1 steps, and `2` for 2 steps. Compute `ways(10)` with a cache and print the value and the number of calls.',
         steps: [
-          { label: 'Set up the memory', text: 'One list counts the calls. The dictionary saves the answers, and it starts with the three small cases: `1`, `1` and `2`.', code: ['calls = [0]', 'cache = {0: 1, 1: 1, 2: 2}'] },
-          { label: 'Look before you work', text: 'Count the call. If the answer is saved, return it at once.', code: ['def ways(n):', '    calls[0] += 1', '    if n in cache:', '        return cache[n]'] },
-          { label: 'Compute once and save', text: 'Add the three smaller answers, save the sum under `n`, and give it back.', code: ['    total = ways(n - 1) + ways(n - 2)', '    cache[n] = total + ways(n - 3)', '    return cache[n]'] },
+          { label: 'Set up the memory', text: 'One list counts the calls. The dictionary `saved` keeps the answers, and it starts with the three small cases: `1`, `1` and `2`.', code: ['runs = [0]', 'saved = {0: 1, 1: 1, 2: 2}'] },
+          { label: 'Work only when the answer is new', text: 'Count the call. Compute only when `steps` is not a key of `saved` yet.', code: ['def ways(steps):', '    runs[0] += 1', '    if steps not in saved:'] },
+          { label: 'Compute once and save', text: 'Add the three smaller answers and save the sum under `steps`. Then give back the saved answer, new or old.', code: ['        a = ways(steps - 1) + ways(steps - 2)', '        saved[steps] = a + ways(steps - 3)', '    return saved[steps]'] },
         ],
-        code: ['calls = [0]', 'cache = {0: 1, 1: 1, 2: 2}', 'def ways(n):', '    calls[0] += 1', '    if n in cache:', '        return cache[n]', '    total = ways(n - 1) + ways(n - 2)', '    cache[n] = total + ways(n - 3)', '    return cache[n]', 'print(ways(10))', 'print(calls[0])'],
+        code: ['runs = [0]', 'saved = {0: 1, 1: 1, 2: 2}', 'def ways(steps):', '    runs[0] += 1', '    if steps not in saved:', '        a = ways(steps - 1) + ways(steps - 2)', '        saved[steps] = a + ways(steps - 3)', '    return saved[steps]', 'print(ways(10))', 'print(runs[0])'],
         output: ['274', '25'],
       },
       pool: [

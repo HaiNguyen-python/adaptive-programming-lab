@@ -334,16 +334,16 @@ export default {
         },
       ],
       worked: {
-        title: 'Worked example: the highest temperature',
-        problem: 'The temperatures of a week of camping are `{ 14, 19, 17, 22, 16 }`. Print the highest one, like `Highest: 22`.',
+        title: 'Worked example: the tallest jump',
+        problem: 'The high jumps of a sports day, in centimetres, are `{ 95, 110, 102, 118, 99 }`. Print the highest one, like `Highest: 118`.',
         steps: [
-          { label: 'Store the values', code: 'int[] temps = { 14, 19, 17, 22, 16 };' },
-          { label: 'Start with a guess', text: 'Start with the first item as the highest so far.', code: 'int highest = temps[0];' },
-          { label: 'Visit every item', text: 'For each temperature, if it is higher than the highest so far, remember it instead.', code: ['foreach (int t in temps)', '{', '    if (t > highest)', '        highest = t;', '}'] },
+          { label: 'Store the values', code: 'int[] jumps = { 95, 110, 102, 118, 99 };' },
+          { label: 'Start with a guess', text: 'Start with the first item as the highest so far.', code: 'int highest = jumps[0];' },
+          { label: 'Visit every item', text: 'For each jump, if it is higher than the highest so far, remember it instead.', code: ['foreach (int j in jumps)', '{', '    if (j > highest)', '        highest = j;', '}'] },
           { label: 'Show the result', code: 'Console.WriteLine($"Highest: {highest}");' },
         ],
-        code: ['int[] temps = { 14, 19, 17, 22, 16 };', 'int highest = temps[0];', 'foreach (int t in temps)', '{', '    if (t > highest)', '        highest = t;', '}', 'Console.WriteLine($"Highest: {highest}");'],
-        output: 'Highest: 22',
+        code: ['int[] jumps = { 95, 110, 102, 118, 99 };', 'int highest = jumps[0];', 'foreach (int j in jumps)', '{', '    if (j > highest)', '        highest = j;', '}', 'Console.WriteLine($"Highest: {highest}");'],
+        output: 'Highest: 118',
       },
       pool: [
         {

@@ -573,14 +573,14 @@ export default {
       ],
       worked: {
         title: 'Worked example: one name list',
-        problem: 'Make one list of names: the campers who live in Tampere and the Cooking products that cost more than 40. Sort by name.',
+        problem: 'Make one list with two columns, `name` and `detail`. It has the campers who live in Tampere with their town, and the Cooking products that cost more than 40 with their category. Sort by name.',
         steps: [
-          { label: 'Write the first part', text: 'The campers from Tampere come from `campers`.', code: ['SELECT name FROM campers', "WHERE town = 'Tampere'"] },
-          { label: 'Write the second part', text: 'The Cooking products come from `products`. It also selects only `name`, so the column counts match.', code: ['SELECT name FROM products', "WHERE category = 'Cooking'", '  AND price > 40'] },
+          { label: 'Write the first part', text: 'The campers come from `campers`. The town is the second column. `AS` names it `detail`.', code: ['SELECT name, town AS detail FROM campers', "WHERE town = 'Tampere'"] },
+          { label: 'Write the second part', text: 'The products come from `products`. This part also has two columns, so the column counts match. The names of the columns come from the first part.', code: ['SELECT name, category FROM products', "WHERE category = 'Cooking'", '  AND price > 40'] },
           { label: 'Stack them and sort', text: '`UNION` goes between the parts. One `ORDER BY` at the end sorts all the rows.' },
         ],
-        code: ['SELECT name FROM campers', "WHERE town = 'Tampere'", 'UNION', 'SELECT name FROM products', "WHERE category = 'Cooking'", '  AND price > 40', 'ORDER BY name;'],
-        result: { columns: ['name'], rows: [['Camp stove'], ['Linh']] },
+        code: ['SELECT name, town AS detail FROM campers', "WHERE town = 'Tampere'", 'UNION', 'SELECT name, category FROM products', "WHERE category = 'Cooking'", '  AND price > 40', 'ORDER BY name;'],
+        result: { columns: ['name', 'detail'], rows: [['Camp stove', 'Cooking'], ['Linh', 'Tampere']] },
       },
       pool: [
         {

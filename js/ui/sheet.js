@@ -65,7 +65,7 @@ export function sheetPage(root) {
     const lock = done ? lockedFor(state, lesson) : null;
     const head = h('div.cs-head', h('b', lesson.title), h('span.small.muted', lesson.concept));
     if (!done) return h('div.sheet-entry.is-todo', head, h('p.small.muted', 'Not learned yet. Finish the lesson to see its cheat sheet.'));
-    if (lock) return h('div.sheet-entry.is-locked', head, h('p.small', { html: iconSvg('lock') }, lock === 'memory' ? ' A memory check for this lesson is ready. Take it first, from memory; this entry opens again right after.' : ' The one-week test for this unit is ready. Take it first; this entry opens again right after.'));
+    if (lock) return h('div.sheet-entry.is-locked', head, h('p.small', { html: iconSvg('lock') }, lock === 'memory' ? ' A memory check for this lesson is ready. Take it first, from memory; this entry opens again right after.' : lock === 'study' ? ' In this study, this entry opens again after its one-week checks.' : ' The one-week test for this unit is ready. Take it first; this entry opens again right after.'));
     const examples = lesson.steps.filter((s) => s.kind === 'teach' && s.code !== undefined && !s.error);
     const details = h('details.sheet-entry', h('summary.cs-head', h('b', lesson.title), h('span.small.muted', lesson.concept)),
       h('ul.recap-list', lesson.goals.map((g) => h('li', { html: iconSvg('check') }, md(g)))),

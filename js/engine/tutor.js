@@ -28,12 +28,15 @@ import {
 import { priorKnowledge, contextKey, availableArms, chooseHelp, updateBandit, HELP_COST } from './help-policy.js';
 import { XP, addXp, checkBadges } from './rewards.js';
 import { calibration } from './calibration.js';
-import { isTestRole, saveTestResult } from './unit-tests.js';
+import { isTestRole, saveTestResult, testItem } from './unit-tests.js';
 import { addMistake, clearMistake, markDaily, DAILY_XP } from './habits.js';
 import { getModel, featuresOf, predictFeatures, learnFromCheck } from './forecast.js';
 import { completeQuests } from './quests.js';
 
-export const MAX_INSERTED = 2;
+export const MAX_INSERTED = 2;     // retries of missed ideas per lesson
+// Help checks have their own budget, so the check after help is not used up by retries (README: after help the next
+// item is a solo check). Five keeps enough unused pool items: a pool has 10, two are kept for the unit tests.
+export const MAX_HELPCHECKS = 5;
 export const MAX_SKIPS = 2;
 const PLACEMENT_PASS = 0.75;
 
@@ -44,7 +47,7 @@ const checkEntry = (lessonId, role, extra) => ({ type: 'item', item: null, lesso
 function baseSession(type, now, extra) {
   return {
     id: uid('s', now), type, startedAt: now, endedAt: null, queue: [], pos: 0,
-    xp: 0, results: [], inserted: 0, skipped: 0, clean: 0, notes: [], done: false, outcome: null, ...extra,
+    xp: 0, results: [], inserted: 0, helpchecks: 0, skipped: 0, clean: 0, notes: [], done: false, outcome: null, ...extra,
   };
 }
 
@@ -197,6 +200,13 @@ export function startPlacement({ course, now, log }) {
 
 // ---------------------------------------------------------------- reading the queue
 
+/** Ids of the pool items this learner will get in the unit test and the one-week test of a lesson. */
+export function testItemsFor(state, lesson) {
+  const code = state.profile && state.profile.code;
+  if (!code || !lesson.pool || !lesson.pool.length) return [];
+  return ['post', 'delayed'].map((k) => testItem(code, lesson, k)).filter(Boolean).map((it) => it.id);
+}
+
 /** The entry the learner is on. Check items are chosen from the pool only when they come up. */
 export function current(session, { state, findLesson, now, rng }) {
   for (;;) {
@@ -205,7 +215,11 @@ export function current(session, { state, findLesson, now, rng }) {
     const lesson = findLesson(e.lessonId);
     const concept = getConcept(state, e.lessonId);
     const usedHere = session.queue.filter((q) => q.item && q.lessonId === e.lessonId).map((q) => q.item.id);
-    e.item = lesson ? (pickPoolItem(lesson, concept, rng, now, usedHere) || pickPoolItem(lesson, concept, rng, now)) : null;
+    // This learner's unit-test and one-week-test items for the lesson are never shown (with their answers) in
+    // practice or checks, so those tests stay a clean measure.
+    const reserved = lesson ? testItemsFor(state, lesson) : [];
+    e.item = lesson ? (pickPoolItem(lesson, concept, rng, now, [...usedHere, ...reserved])
+      || pickPoolItem(lesson, concept, rng, now, reserved) || pickPoolItem(lesson, concept, rng, now)) : null;
     if (e.item) return e;
     session.queue.splice(session.pos, 1);
   }
@@ -244,6 +258,9 @@ export function requestHelp({ session, state, lesson, entry, item, now, rng, log
     // Everything needed to recompute the probabilities and the draw (off-policy evaluation, audits).
     floor: settings.floor, costWeight: settings.costWeight, posterior: choice.posterior || null, u: choice.u ?? null,
     cond: state.study ? state.study.cond : null, shift: shift || 0, allow: { ...settings.allow },
+    // Memory stage of the lesson when the help was given: 0 while learning it, 1 before its next-day check, 2 before
+    // its one-week check. A delayed outcome belongs only to help given before that check (see recordItem).
+    stage: concept.stage,
     proximal: null, nextDay: null, week: null,
   };
   state.decisions.push(decision);
@@ -333,11 +350,14 @@ export function recordItem({ session, state, outcome, now, log }) {
         for (const d of state.decisions) {
           if (d.lessonId !== entry.lessonId || d.t >= today) continue;
           const gapDays = daysBetween(d.t, now);
-          if (stageBefore === 1 && d.nextDay === null) {
+          // Help given after the lesson already passed this check (for example in "Practise again" a few days
+          // later) does not get it as its next-day or one-week outcome. Older decisions have no stage: as before.
+          const before = (limit) => d.stage === undefined || d.stage < limit;
+          if (stageBefore === 1 && d.nextDay === null && before(1)) {
             d.nextDay = ok; d.nextDayGap = gapDays;
             updateBandit(state.bandit, d.key, d.arm, ok, 0.5);
             if (log) log('help_outcome', { decision: d.id, kind: 'nextDay', value: ok, role: entry.role, itemId: item.id, lessonId: d.lessonId, arm: d.arm, gapDays });
-          } else if (stageBefore === 2 && d.week === null) {
+          } else if (stageBefore === 2 && d.week === null && before(2)) {
             d.week = ok; d.weekGap = gapDays;
             updateBandit(state.bandit, d.key, d.arm, ok, 1);
             if (log) log('help_outcome', { decision: d.id, kind: 'week', value: ok, role: entry.role, itemId: item.id, lessonId: d.lessonId, arm: d.arm, gapDays });
@@ -364,14 +384,18 @@ export function recordItem({ session, state, outcome, now, log }) {
   if (session.type === 'lesson' && !entry.solo) {
     const finalAt = session.queue.findIndex((e) => e.role === 'final');
     const limit = finalAt >= 0 ? finalAt : session.queue.length - 1;
-    if (helps.length && session.inserted < MAX_INSERTED) {
-      session.queue.splice(session.pos + 1, 0, checkEntry(entry.lessonId, 'helpcheck'));
-      session.inserted++;
+    if (helps.length) {
+      if ((session.helpchecks || 0) < MAX_HELPCHECKS) {
+        session.queue.splice(session.pos + 1, 0, checkEntry(entry.lessonId, 'helpcheck', { capXp: XP.checkTried }));
+        session.helpchecks = (session.helpchecks || 0) + 1;
+      }
     } else if (!helps.length && !res.firstTry && res.attempts > 0 && session.inserted < MAX_INSERTED) {
-      session.queue.splice(Math.min(session.pos + 3, limit), 0, checkEntry(entry.lessonId, 'retry'));
+      session.queue.splice(Math.min(session.pos + 3, limit), 0, checkEntry(entry.lessonId, 'retry', { capXp: XP.checkTried }));
       session.inserted++;
     }
     session.clean = res.firstTry && !helped ? session.clean + 1 : 0;
+  } else if (session.type === 'lesson' && entry.solo && res.attempts > 0 && !res.firstTry) {
+    session.clean = 0;   // a missed check in the lesson also ends a clean run, so fast track does not skip ahead
   }
 
   // Mistake notebook: practice steps missed on the first try are kept to redo; right first time clears them.
@@ -523,10 +547,27 @@ export function summarize(session) {
     calibration: calibration(checks.map((r) => ({ conf: r.conf, ok: r.firstTry }))),
     skipped: session.skipped,
     inserted: session.inserted,
+    helpchecks: session.helpchecks || 0,
   };
 }
 
 export const isDone = (state, lessonId) => !!(state.lessons[lessonId] && state.lessons[lessonId].done);
+
+/**
+ * In a study, a finished lesson is not practised, replayed or looked up again until its one-week memory check has
+ * been taken and, once its unit test is done, the unit's one-week test too. Extra practice with feedback before
+ * those checks would change the main outcome for some participants and not others (the same reason Quick fire is
+ * hidden in a study). Outside a study nothing is held back.
+ */
+export function studyHoldsPractice(state, lessonId, unitId) {
+  if (!state.study || !isDone(state, lessonId)) return false;
+  const c = state.concepts[lessonId];
+  const weekTaken = !!c && (c.best >= 3 || c.stage >= 3
+    || (c.checks || []).some((k) => (k.role === 'memory' || k.role === 'warmup') && k.stage >= 2));
+  if (!weekTaken) return true;
+  const rec = unitId && state.tests ? state.tests[unitId] : null;
+  return !!(rec && rec.post && !rec.delayed);
+}
 
 /** 'done', 'open' or 'locked'. A lesson opens when the one before it is done. */
 export function lessonStatus(state, course, lesson) {

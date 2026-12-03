@@ -296,7 +296,9 @@ test('help-seeking flags, explanations and outcome table', () => {
   assert.deepEqual(heavy, { rapid: false, heavy: true });
   assert.match(explainChoice({ policy: 'fixed-ladder', arms: ['hint'], pk: 'low' }), /fixed order/);
   assert.match(explainChoice({ policy: 'thompson-floor-1', arms: ['hint'], pk: 'low' }), /only kind/);
-  assert.match(explainChoice({ policy: 'thompson-floor-1', arms: ['hint', 'worked'], pk: 'low' }), /new for you/);
+  assert.match(explainChoice({ policy: 'thompson-floor-1', arms: ['hint', 'worked'], pk: 'low', probs: { hint: 0.3, worked: 0.7 } }), /new for you.*similar problem/);
+  assert.match(explainChoice({ policy: 'thompson-floor-1', arms: ['hint', 'worked'], pk: 'low', probs: { hint: 0.7, worked: 0.3 } }), /short hint/, 'the reason follows the chances shown, not only prior knowledge');
+  assert.match(explainChoice({ policy: 'thompson-floor-1', arms: ['hint', 'worked'], pk: 'high', probs: { hint: 0.5, worked: 0.5 } }), /clearly ahead/);
   const table = helpOutcomes([
     { arm: 'hint', proximal: 1, week: null }, { arm: 'hint', proximal: 0, week: 1 }, { arm: 'worked', proximal: null, week: null },
   ]);

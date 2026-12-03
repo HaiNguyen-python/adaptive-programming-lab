@@ -128,11 +128,11 @@ export default {
         problem: 'Show the order `id`, the product `name` and the `quantity` of every order of a Food product with a quantity of 3 or more. Sort by order id.',
         steps: [
           { label: 'Find where the facts are', text: 'The quantity is in `orders`, but the name and the category are in `products`. So the query needs a join.' },
-          { label: 'Join the tables', text: 'Each order\'s `product_id` matches a product\'s `id`.', code: ['FROM orders AS o', 'JOIN products AS p', '  ON o.product_id = p.id'] },
+          { label: 'Join the tables', text: 'A product\'s `id` matches each order\'s `product_id`. The two sides of `=` can come in either order.', code: ['FROM orders AS o', 'JOIN products AS p', '  ON p.id = o.product_id'] },
           { label: 'Filter with columns from both tables', text: 'The category comes from `p`, the quantity from `o`.', code: ["WHERE p.category = 'Food'", '  AND o.quantity >= 3'] },
-          { label: 'Choose the columns and sort', code: ['SELECT o.id, p.name, o.quantity', 'FROM orders AS o', 'JOIN products AS p', '  ON o.product_id = p.id', "WHERE p.category = 'Food'", '  AND o.quantity >= 3', 'ORDER BY o.id;'] },
+          { label: 'Choose the columns and sort', code: ['SELECT o.id, p.name, o.quantity', 'FROM orders AS o', 'JOIN products AS p', '  ON p.id = o.product_id', "WHERE p.category = 'Food'", '  AND o.quantity >= 3', 'ORDER BY o.id;'] },
         ],
-        code: ['SELECT o.id, p.name, o.quantity', 'FROM orders AS o', 'JOIN products AS p', '  ON o.product_id = p.id', "WHERE p.category = 'Food'", '  AND o.quantity >= 3', 'ORDER BY o.id;'],
+        code: ['SELECT o.id, p.name, o.quantity', 'FROM orders AS o', 'JOIN products AS p', '  ON p.id = o.product_id', "WHERE p.category = 'Food'", '  AND o.quantity >= 3', 'ORDER BY o.id;'],
         result: { columns: ['id', 'name', 'quantity'], rows: [[2, 'Hot chocolate', 4], [5, 'Marshmallows', 5], [13, 'Marshmallows', 3]] },
       },
       pool: [
@@ -355,15 +355,15 @@ export default {
         },
       ],
       worked: {
-        title: 'Worked example: older campers',
-        problem: 'Show every camper older than 30 with the number of orders they made, also 0. Name the count `orders_made` and sort by name.',
+        title: 'Worked example: Helsinki campers',
+        problem: 'Show every camper from Helsinki with the number of orders they made, also 0. Name the count `order_count` and sort by name.',
         steps: [
           { label: 'Keep every camper', text: 'Campers with no orders must stay, so `campers` is the left table of a `LEFT JOIN`.', code: ['FROM campers AS c', 'LEFT JOIN orders AS o', '  ON o.camper_id = c.id'] },
-          { label: 'Filter the campers', text: 'The age belongs to the camper, so the condition uses `c.age`.', code: 'WHERE c.age > 30' },
-          { label: 'Count per camper', text: 'Group by the camper. `COUNT(o.id)` skips `NULL`, so a camper with no orders gets 0.', code: ['SELECT c.name, COUNT(o.id) AS orders_made', 'FROM campers AS c', 'LEFT JOIN orders AS o', '  ON o.camper_id = c.id', 'WHERE c.age > 30', 'GROUP BY c.id, c.name', 'ORDER BY c.name;'] },
+          { label: 'Filter the campers', text: 'The town belongs to the camper, so the condition uses `c.town`.', code: "WHERE c.town = 'Helsinki'" },
+          { label: 'Count per camper', text: 'Group by the camper. `COUNT(o.id)` skips `NULL`, so a camper with no orders gets 0.', code: ['SELECT c.name, COUNT(o.id) AS order_count', 'FROM campers AS c', 'LEFT JOIN orders AS o', '  ON o.camper_id = c.id', "WHERE c.town = 'Helsinki'", 'GROUP BY c.id, c.name', 'ORDER BY c.name;'] },
         ],
-        code: ['SELECT c.name, COUNT(o.id) AS orders_made', 'FROM campers AS c', 'LEFT JOIN orders AS o', '  ON o.camper_id = c.id', 'WHERE c.age > 30', 'GROUP BY c.id, c.name', 'ORDER BY c.name;'],
-        result: { columns: ['name', 'orders_made'], rows: [['Elsa', 0], ['Mateo', 2], ['Zara', 2]] },
+        code: ['SELECT c.name, COUNT(o.id) AS order_count', 'FROM campers AS c', 'LEFT JOIN orders AS o', '  ON o.camper_id = c.id', "WHERE c.town = 'Helsinki'", 'GROUP BY c.id, c.name', 'ORDER BY c.name;'],
+        result: { columns: ['name', 'order_count'], rows: [['Aino', 3], ['Elsa', 0], ['Noah', 1]] },
       },
       pool: [
         {

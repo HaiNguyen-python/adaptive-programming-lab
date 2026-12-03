@@ -346,10 +346,10 @@ export default {
         problem: 'Write `pour(level)`. It throws an error with the message `Jug is empty` when `level` is `0` or less. Call `pour(0)` inside a try block. Print the message in catch and print `Closed` in finally.',
         steps: [
           { label: 'Write the check', text: 'Test the bad case with `if`. Raise the error with `throw`, and use the exact message from the problem.', code: ['const pour = (level) => {', '  if (level <= 0) {', '    throw new Error("Jug is empty");', '  }', '};'] },
-          { label: 'Try the risky call', text: 'Put the call in a try block. The catch block gets the error as `err`.', code: ['try {', '  pour(0);', '} catch (err) {'] },
-          { label: 'Print the message and close', text: 'Print `err.message` in catch. The finally block runs at the end in every case.', code: ['  console.log(err.message);', '} finally {', '  console.log("Closed");', '}'] },
+          { label: 'Try the risky call', text: 'Put the call in a try block. You pick the name the catch block gives the error. Here it is `e`.', code: ['try {', '  pour(0);', '} catch (e) {'] },
+          { label: 'Print the message and close', text: 'Print `e.message` in catch. The finally block runs at the end in every case.', code: ['  console.log(e.message);', '} finally {', '  console.log("Closed");', '}'] },
         ],
-        code: ['const pour = (level) => {', '  if (level <= 0) {', '    throw new Error("Jug is empty");', '  }', '};', 'try {', '  pour(0);', '} catch (err) {', '  console.log(err.message);', '} finally {', '  console.log("Closed");', '}'],
+        code: ['const pour = (level) => {', '  if (level <= 0) {', '    throw new Error("Jug is empty");', '  }', '};', 'try {', '  pour(0);', '} catch (e) {', '  console.log(e.message);', '} finally {', '  console.log("Closed");', '}'],
         output: ['Jug is empty', 'Closed'],
       },
       pool: [

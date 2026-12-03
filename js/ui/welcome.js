@@ -3,7 +3,7 @@ import { h, md } from '../lib/dom.js';
 import { iconSvg } from '../lib/icons.js';
 import { novaSvg, NOVA_COLORS, svgEl } from '../lib/art.js';
 import { store, save, createProfile } from '../store.js';
-import { applyLook, log } from '../app.js';
+import { applyLook, log, setClockShift } from '../app.js';
 import * as catalog from '../catalog.js';
 import { APP, STUDY_INFO } from '../config.js';
 import { enrol, getPendingStudy, setPendingStudy } from '../study.js';
@@ -121,7 +121,8 @@ export function openWelcome({ onDone, onCancel }) {
           h('div', h('h1.aim-title', c.title), rec.path ? h('span.tag.aim-path', `${rec.path.title} path`) : null)),
         h('p.aim-why', own ? c.tagline : rec.reason),
         lessonLine),
-      h('div.aim-know', { role: 'group', 'aria-label': 'Have you done this before?' },
+      // No placement in a study: it would show check items with their answers before the unit's starting check.
+      data.study ? null : h('div.aim-know', { role: 'group', 'aria-label': 'Have you done this before?' },
         h('b', 'Have you done this before?'),
         h('div.aim-chips',
           h(`button.know-chip${!data.knows ? '.is-on' : ''}`, { type: 'button', 'aria-pressed': String(!data.knows), onclick: () => { data.knows = false; render(); } }, 'I am new to this'),
@@ -215,8 +216,8 @@ export function openWelcome({ onDone, onCancel }) {
       return h('div.welcome-body',
         h('h1.step-title', 'What do you want to learn first?'),
         h('div.choices', list.map((c) => choice(c.id === data.course, () => { data.course = c.id; render(); }, c.title, c.tagline, h('span.glyph', { 'data-accent': c.accent, 'data-logo': c.id, 'aria-hidden': 'true' }, c.glyph)))),
-        h('h3', { style: { marginTop: '8px' } }, 'Have you done this before?'),
-        h('div.choices',
+        data.study ? null : h('h3', { style: { marginTop: '8px' } }, 'Have you done this before?'),
+        data.study ? null : h('div.choices',
           choice(!data.knows, () => { data.knows = false; render(); }, 'I am new to this', 'Start with the very first lesson.'),
           choice(data.knows, () => { data.knows = true; render(); }, 'I know some already', 'Nova asks a few questions and skips what you know.')),
         h('p.small.muted', 'You can switch courses any time.'));
@@ -241,6 +242,8 @@ export function openWelcome({ onDone, onCancel }) {
   }
 
   function finish() {
+    // A clock moved with the testing tool (Settings) must not carry into a participant's dates.
+    if (data.study) setClockShift(0);
     const state = createProfile({ name: data.name, color: data.color });
     state.settings.dailyGoal = data.goal;
     state.settings.helpMode = data.helpMode;
@@ -258,7 +261,7 @@ export function openWelcome({ onDone, onCancel }) {
     }
     log('onboarded', { goal: data.aim || null, course: data.course, knows: data.knows, goal: data.goal, helpMode: state.settings.helpMode, tzOffsetMin: new Date().getTimezoneOffset(), dataVersion: DATA_VERSION });
     closeRoot();
-    onDone({ placement: data.knows });
+    onDone({ placement: data.knows && !data.study });
   }
 
   function go(d) {

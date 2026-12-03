@@ -418,6 +418,13 @@ const cloudListeners = new Set();
 /** Runs when this device took newer progress from the cloud (learned on another device) while the app was open. */
 export function onCloudProgress(fn) { cloudListeners.add(fn); return () => cloudListeners.delete(fn); }
 
+/**
+ * A study participant's progress never travels with an account, in either direction: taking a cloud copy would end
+ * the study (its condition and locked settings), and saving it would put study progress into a personal account.
+ * Study data reaches the researcher separately (js/sync.js). A cloud copy made by a study is never taken either.
+ */
+const inStudy = (st) => !!(st && st.study);
+
 /** Replace the active learner's progress with the cloud copy (the learner on this device keeps its id). */
 function adoptCloud(cloud, { notify = true } = {}) {
   const next = repairState(cloud.state);
@@ -447,7 +454,7 @@ let forceNext = false;
 async function settle(s, { keepalive = false } = {}) {
   const cloud = await pullProgress();
   if (!cloud || !cloud.state) { await writeCloud(s, { keepalive }); return 'new'; }
-  if (chooseProgress(store.state, cloud.state, Date.parse(cloud.updated_at) || 0) === 'cloud') { adoptCloud(cloud); return 'cloud'; }
+  if (!inStudy(cloud.state) && chooseProgress(store.state, cloud.state, Date.parse(cloud.updated_at) || 0) === 'cloud') { adoptCloud(cloud); return 'cloud'; }
   return (await writeCloud(s, { keepalive, ifAt: cloud.updated_at })) ? 'saved' : 'busy';
 }
 
@@ -460,6 +467,7 @@ export function pushProgress({ keepalive = false } = {}) {
   return serial(async () => {
     const s = load();
     if (!s || !store.state) return 'none';
+    if (inStudy(store.state)) { forceNext = false; return 'study'; }
     if (otherLearnerActive(s)) { forceNext = false; return 'other'; }
     if (forceNext) {
       await writeCloud(s, { keepalive });
@@ -493,6 +501,7 @@ export function checkCloud() {
   return serial(async () => {
     const s = load();
     if (!s || !store.state || forceNext) return 'none';
+    if (inStudy(store.state)) return 'study';
     if (otherLearnerActive(s)) return 'other';
     await claimLegacy(s);
     const at = baseAt(s);
@@ -523,11 +532,15 @@ export function reconcile() {
   return serial(async () => {
     const s = load();
     if (!s) return 'new';
+    if (inStudy(store.state)) return 'study';
     await claimLegacy(s);
     const cloud = await pullProgress();
     if (!cloud || !cloud.state) { if (store.state) await writeCloud(s); return 'new'; }
-    if (!store.state) { importProfile(repairState(cloud.state)); setBase(cloud.updated_at); return 'cloud'; }
-    if (chooseProgress(store.state, cloud.state, Date.parse(cloud.updated_at) || 0) === 'cloud') { adoptCloud(cloud, { notify: false }); return 'cloud'; }
+    if (!store.state) {
+      if (inStudy(cloud.state)) return 'new';
+      importProfile(repairState(cloud.state)); setBase(cloud.updated_at); return 'cloud';
+    }
+    if (!inStudy(cloud.state) && chooseProgress(store.state, cloud.state, Date.parse(cloud.updated_at) || 0) === 'cloud') { adoptCloud(cloud, { notify: false }); return 'cloud'; }
     if (await writeCloud(s, { ifAt: cloud.updated_at })) return 'local';
     return (await settle(s)) === 'cloud' ? 'cloud' : 'local';
   });

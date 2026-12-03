@@ -374,13 +374,13 @@ export default {
       ],
       worked: {
         title: 'Worked example: a sign-up corner',
-        problem: 'Show the lantern image with alt text. Add a label `Email` for a box with the id `mail`. Give `.alert` `black` text on a `yellow` background.',
+        problem: 'Show the robot image `nova.svg` with alt text. Add a label `Email` for a box with the id `mail`. Give `.alert` `black` text on a `yellow` background.',
         steps: [
-          { label: 'Describe the picture', text: 'The alt text says what the image shows.', code: ['<img src="assets/img/lantern.svg"', '     alt="A glowing lantern">'] },
+          { label: 'Describe the picture', text: 'The alt text says what the image shows: a small robot with a dark visor.', code: ['<img src="assets/img/nova.svg"', '     alt="A small robot with a dark visor">'] },
           { label: 'Connect the label', text: 'The `for` value is the same as the box `id`.', code: ['<label for="mail">Email</label>', '<input type="email" id="mail">'] },
           { label: 'Choose strong colors', text: 'Black on yellow differs a lot, so it is easy to read.', code: ['.alert {', '  color: black;', '  background-color: yellow;', '}'] },
         ],
-        code: ['<style>', '  .alert {', '    color: black;', '    background-color: yellow;', '  }', '</style>', '<img src="assets/img/lantern.svg"', '     alt="A glowing lantern">', '<label for="mail">Email</label>', '<input type="email" id="mail">', '<p class="alert">Join us!</p>'],
+        code: ['<style>', '  .alert {', '    color: black;', '    background-color: yellow;', '  }', '</style>', '<img src="assets/img/nova.svg"', '     alt="A small robot with a dark visor">', '<label for="mail">Email</label>', '<input type="email" id="mail">', '<p class="alert">Join us!</p>'],
       },
       pool: [
         {
@@ -833,13 +833,13 @@ export default {
       ],
       worked: {
         title: 'Worked example: a star club page',
-        problem: 'Build a page with a `<header>` holding an `<h1>` `Star Club`. In `<main>` show the campfire picture with alt text and a table with the caption `Meetings`, a header row `Day` and `Place`, and one data row. Give `th` a `gold` background.',
+        problem: 'Build a page with a `<header>` holding an `<h1>` `Star Club`. In `<main>` show the campfire picture with alt text and a table with the caption `Meetings`, a header row `Day` and `Place`, and one data row. Give `th` a `lightblue` background.',
         steps: [
           { label: 'Write the header and the main area', text: 'The header holds the club name. The picture goes in `<main>` with its alt text.', code: ['<header><h1>Star Club</h1></header>', '<main>', '  <img src="assets/img/campfire.svg"', '       alt="A campfire">', '</main>'] },
           { label: 'Add the table', text: 'The caption comes first, then a header row with `<th>`, then a data row with `<td>`.', code: ['<table>', '  <caption>Meetings</caption>', '  <tr><th>Day</th><th>Place</th></tr>', '  <tr><td>Fri</td><td>Hill</td></tr>', '</table>'] },
-          { label: 'Style the headers', text: 'Only the `th` cells change.', code: ['th { background-color: gold; }'] },
+          { label: 'Style the headers', text: 'Only the `th` cells change.', code: ['th { background-color: lightblue; }'] },
         ],
-        code: ['<style>', '  th { background-color: gold; }', '</style>', '<header><h1>Star Club</h1></header>', '<main>', '  <img src="assets/img/campfire.svg"', '       alt="A campfire">', '  <table>', '    <caption>Meetings</caption>', '    <tr><th>Day</th><th>Place</th></tr>', '    <tr><td>Fri</td><td>Hill</td></tr>', '  </table>', '</main>'],
+        code: ['<style>', '  th { background-color: lightblue; }', '</style>', '<header><h1>Star Club</h1></header>', '<main>', '  <img src="assets/img/campfire.svg"', '       alt="A campfire">', '  <table>', '    <caption>Meetings</caption>', '    <tr><th>Day</th><th>Place</th></tr>', '    <tr><td>Fri</td><td>Hill</td></tr>', '  </table>', '</main>'],
       },
       pool: [
         {

@@ -138,12 +138,12 @@ export default {
         title: 'Worked example: a reading neuron',
         problem: 'A neuron scores a book for a reader. The inputs are `funny = 1`, `long = 1`, `scary = 0`, with weights `2`, `-1` and `-3`, and the bias is `1`. Print the weighted sum plus the bias.',
         steps: [
-          { label: 'Put the numbers in lists', text: 'Inputs and weights must be in the same order.', code: ['inputs = [1, 1, 0]', 'weights = [2, -1, -3]', 'bias = 1'] },
-          { label: 'Start at the bias', code: 'total = bias' },
-          { label: 'Add each input times its weight', text: 'The scary input is 0, so its weight changes nothing this time.', code: ['for i in range(len(inputs)):', '    total = total + inputs[i] * weights[i]'] },
-          { label: 'Show the result', text: '1 + 2 - 1 + 0 is 2.', code: 'print(total)' },
+          { label: 'Put the numbers in lists', text: 'The book facts and their weights must be in the same order.', code: ['book = [1, 1, 0]', 'w = [2, -1, -3]', 'b = 1'] },
+          { label: 'Start at the bias', text: 'The score starts at the bias, so the bias is part of it.', code: 'score = b' },
+          { label: 'Add each input times its weight', text: 'The scary input is 0, so its weight changes nothing this time.', code: ['for k in range(len(book)):', '    score += book[k] * w[k]'] },
+          { label: 'Show the result', text: '1 + 2 - 1 + 0 is 2.', code: 'print(score)' },
         ],
-        code: ['inputs = [1, 1, 0]', 'weights = [2, -1, -3]', 'bias = 1', 'total = bias', 'for i in range(len(inputs)):', '    total = total + inputs[i] * weights[i]', 'print(total)'],
+        code: ['book = [1, 1, 0]', 'w = [2, -1, -3]', 'b = 1', 'score = b', 'for k in range(len(book)):', '    score += book[k] * w[k]', 'print(score)'],
         output: '2',
       },
       pool: [

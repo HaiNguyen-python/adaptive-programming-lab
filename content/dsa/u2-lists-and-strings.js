@@ -811,15 +811,16 @@ export default {
         },
       ],
       worked: {
-        title: 'Worked example: a secret code word',
-        problem: 'A game uses a secret code word. A player may enter any word that uses the same letters as the code word. Check whether `notes` has the same letters as the code word `stone`, and print `True` or `False`.',
+        title: 'Worked example: spelling with letter tiles',
+        problem: 'In a word game you hold the letter tiles `tonne`. Each tile can be used once. Write `can_spell(word, tiles)` that returns `True` when the word can be made from the tiles. Print the result for `note` and for `noon`.',
         steps: [
-          { label: 'Write a helper that counts letters', text: 'The helper gives a dictionary with one count for each letter.', code: ['def count(word):', '    counts = {}', '    for ch in word:', '        if ch in counts:', '            counts[ch] += 1', '        else:', '            counts[ch] = 1', '    return counts'] },
-          { label: 'Plan', text: 'Same letters with the same counts means the two dictionaries are equal.' },
-          { label: 'Compare the two words', code: 'print(count("stone") == count("notes"))' },
+          { label: 'Plan', text: 'Count the tiles in a dictionary. Then let the word use them up, one letter at a time. If a letter has no tile left, the word cannot be made.' },
+          { label: 'Count the tiles', text: 'Another way to count: a new letter first gets the count 0. Then every letter gets 1 more.', code: ['    left = {}', '    for t in tiles:', '        if t not in left:', '            left[t] = 0', '        left[t] = left[t] + 1'] },
+          { label: 'Use up a tile for each letter', text: 'A letter that is missing, or whose tiles are all used, is enough to say `False`.', code: ['    for ch in word:', '        if ch not in left or left[ch] == 0:', '            return False', '        left[ch] -= 1', '    return True'] },
+          { label: 'Try two words', text: '`note` needs one `o`, and there is one. `noon` needs two `o` tiles, but there is only one.', code: ['print(can_spell("note", "tonne"))', 'print(can_spell("noon", "tonne"))'] },
         ],
-        code: ['def count(word):', '    counts = {}', '    for ch in word:', '        if ch in counts:', '            counts[ch] += 1', '        else:', '            counts[ch] = 1', '    return counts', 'print(count("stone") == count("notes"))'],
-        output: 'True',
+        code: ['def can_spell(word, tiles):', '    left = {}', '    for t in tiles:', '        if t not in left:', '            left[t] = 0', '        left[t] = left[t] + 1', '    for ch in word:', '        if ch not in left or left[ch] == 0:', '            return False', '        left[ch] -= 1', '    return True', 'print(can_spell("note", "tonne"))', 'print(can_spell("noon", "tonne"))'],
+        output: ['True', 'False'],
       },
       pool: [
         {

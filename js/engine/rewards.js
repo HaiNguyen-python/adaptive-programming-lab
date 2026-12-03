@@ -140,6 +140,9 @@ export const BADGES = [
  * Returns the newly earned badges.
  */
 export function checkBadges(state, now, catalog = []) {
+  // No badges in a study: some depend on the kinds of help a condition can give (five self-explanations is only
+  // reachable when the policy may choose them), so they would reward one condition more than the other.
+  if (state.study) return [];
   const done = (id) => !!(state.lessons[id] && state.lessons[id].done);
   const concepts = Object.values(state.concepts);
   const c = state.counters;

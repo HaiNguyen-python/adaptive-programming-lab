@@ -381,15 +381,15 @@ export default {
       ],
       worked: {
         title: "Worked example: a game score list",
-        problem: "A game keeps score notes for players, and a note may contain `<` or `&`. Write `show(p)` that gives the `<li>` items of the player `p` with escaped notes, and print the list of `kai`.",
+        problem: "A game keeps score notes for players, and a note may contain `>` or `&`. To keep the code short, the helper `clean` here only handles those two characters. Write `show(p)` that gives the `<li>` items of the player `p` with escaped notes, and print the list of `kai`.",
         steps: [
-          { label: "Keep the escape", text: 'Reuse the `esc` function. Text from players is escaped when it goes into HTML.' },
-          { label: "Name the data", code: ['const scores = [', '  { player: "kai", note: "Level 2 <fast>" },', '  { player: "lea", note: "Combo & jump" },', '];'] },
-          { label: "Filter, then wrap", text: 'Keep the rows of one player, then turn each note into an `<li>` with `esc`.', code: ['.filter((s) => s.player === p)', '.map((s) => `<li>${esc(s.note)}</li>`)'] },
-          { label: "Join and print", code: ['.join("")'] },
+          { label: "Keep an escape", text: 'Text from players is escaped when it goes into HTML. The `&` line comes first. A real page uses the full escape from unit 6.', code: ['const clean = (t) => t.replaceAll("&", "&amp;")', '  .replaceAll(">", "&gt;");'] },
+          { label: "Name the data", code: ['const scores = [', '  { player: "kai", note: "Score > 90" },', '  { player: "lea", note: "Level 3" },', '  { player: "kai", note: "Combo & jump" },', '];'] },
+          { label: "Filter, then wrap", text: 'Keep the rows of one player, then turn each note into an `<li>` with `clean`.', code: ['.filter((s) => s.player === p)', '.map((s) => `<li>${clean(s.note)}</li>`)'] },
+          { label: "Join and print", text: 'Kai has two notes, so the list has two items.', code: ['.join("")'] },
         ],
-        code: ['const esc = (s) => s.replaceAll("&", "&amp;")', '  .replaceAll("<", "&lt;")', '  .replaceAll(">", "&gt;");', 'const scores = [', '  { player: "kai", note: "Level 2 <fast>" },', '  { player: "lea", note: "Combo & jump" },', '];', 'const show = (p) => scores', '  .filter((s) => s.player === p)', '  .map((s) => `<li>${esc(s.note)}</li>`)', '  .join("");', 'console.log(show("kai"));'],
-        output: '<li>Level 2 &lt;fast&gt;</li>',
+        code: ['const clean = (t) => t.replaceAll("&", "&amp;")', '  .replaceAll(">", "&gt;");', 'const scores = [', '  { player: "kai", note: "Score > 90" },', '  { player: "lea", note: "Level 3" },', '  { player: "kai", note: "Combo & jump" },', '];', 'const show = (p) => scores', '  .filter((s) => s.player === p)', '  .map((s) => `<li>${clean(s.note)}</li>`)', '  .join("");', 'console.log(show("kai"));'],
+        output: '<li>Score &gt; 90</li><li>Combo &amp; jump</li>',
       },
       pool: [
         {

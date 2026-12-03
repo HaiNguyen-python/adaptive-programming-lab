@@ -565,14 +565,15 @@ export default {
       ],
       worked: {
         title: 'Worked example: plants by room',
-        problem: 'A user picks a room. The variable `room` holds their text. Use `buildQuery` to make a query `SELECT * FROM plants WHERE room = ?`, then print the text and the values.',
+        problem: 'A user picks a room. The variable `room` holds their text. Use `buildQuery` to make a query `SELECT * FROM plants WHERE room = ?`. Print the text, the number of values, and the first value.',
         steps: [
           { label: 'Keep the text fixed', text: 'The command is written by you and never changes. A `?` marks where the value goes.', code: '"SELECT * FROM plants WHERE room = ?"' },
           { label: 'Put the user text in the array', text: 'The value goes in a separate array, never into the text.', code: '[room]' },
-          { label: 'Call buildQuery and print both parts', text: 'The result has a `text` and a `values` part. Print each one.', code: ['const q = buildQuery(sql, [room]);', 'console.log(q.text);', 'console.log(JSON.stringify(q.values));'] },
+          { label: 'Call buildQuery', text: 'Keep the result in a name. It has a `text` part and a `values` part.', code: 'const plantQuery = buildQuery(sql, [room]);' },
+          { label: 'Print the parts', text: 'The text still has its `?`. The odd user text sits in the array, as its first item.', code: ['console.log(plantQuery.text);', 'console.log(plantQuery.values.length);', 'console.log(plantQuery.values[0]);'] },
         ],
-        code: ['const buildQuery = (sql, values) =>', '  ({ text: sql, values });', 'const room = "hall\' OR \'1\'=\'1";', 'const sql =', '  "SELECT * FROM plants WHERE room = ?";', 'const q = buildQuery(sql, [room]);', 'console.log(q.text);', 'console.log(JSON.stringify(q.values));'],
-        output: ['SELECT * FROM plants WHERE room = ?', '["hall\' OR \'1\'=\'1"]'],
+        code: ['const buildQuery = (sql, values) =>', '  ({ text: sql, values });', 'const room = "hall\' OR \'1\'=\'1";', 'const sql =', '  "SELECT * FROM plants WHERE room = ?";', 'const plantQuery = buildQuery(sql, [room]);', 'console.log(plantQuery.text);', 'console.log(plantQuery.values.length);', 'console.log(plantQuery.values[0]);'],
+        output: ['SELECT * FROM plants WHERE room = ?', '1', "hall' OR '1'='1"],
       },
       pool: [
         {

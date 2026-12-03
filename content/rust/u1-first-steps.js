@@ -772,13 +772,13 @@ export default {
         title: 'Worked example: a fruit stand',
         problem: 'A fruit stand sells `5` apples for `2` coins each and `3` melons for `6` coins each. Print the total, then how much change you get from `50` coins.',
         steps: [
-          { label: 'Name the values', text: 'Start a running total at `0`. It changes, so it needs `mut`.', code: 'let mut total = 0;' },
-          { label: 'Calculate', text: 'Add each kind of fruit: count times price.', code: ['total = total + 5 * 2;', 'total = total + 3 * 6;'] },
-          { label: 'Find the change', text: 'The change is the money paid minus the total.', code: 'let change = 50 - total;' },
-          { label: 'Show the result', code: ['println!("Total: {}", total);', 'println!("Change: {}", change);'] },
+          { label: 'Name the values', text: 'Start a running bill at `0`. It changes, so it needs `mut`.', code: 'let mut bill = 0;' },
+          { label: 'Calculate', text: 'Add each kind of fruit: count times price.', code: ['bill = bill + 5 * 2;', 'bill = bill + 3 * 6;'] },
+          { label: 'Find the change', text: 'The change is the money paid minus the bill.', code: 'let change = 50 - bill;' },
+          { label: 'Show the result', code: ['println!("Bill: {}", bill);', 'println!("Change: {}", change);'] },
         ],
-        code: ['let mut total = 0;', 'total = total + 5 * 2;', 'total = total + 3 * 6;', 'let change = 50 - total;', 'println!("Total: {}", total);', 'println!("Change: {}", change);'],
-        output: ['Total: 28', 'Change: 22'],
+        code: ['let mut bill = 0;', 'bill = bill + 5 * 2;', 'bill = bill + 3 * 6;', 'let change = 50 - bill;', 'println!("Bill: {}", bill);', 'println!("Change: {}", change);'],
+        output: ['Bill: 28', 'Change: 22'],
       },
       pool: [
         {

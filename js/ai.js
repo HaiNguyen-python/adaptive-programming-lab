@@ -115,10 +115,48 @@ export function answerForms(item) {
   return forms.filter((f) => squash(f).length >= 4);
 }
 
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Smaller pieces of the answer that AI help must not name either (stricter than answerForms, which the content
+ * checker also uses): each fill-in value that the task does not already show, all but one line of an order task in
+ * order, and shorter lines of a written solution.
+ */
+function answerPieces(item) {
+  const pieces = { tokens: [], squashed: [] };
+  if (item.kind === 'fill') {
+    const visible = `${item.code}\n${item.prompt || ''}`;
+    for (const accepted of item.blanks) {
+      for (const v of [].concat(accepted)) {
+        const val = String(v).trim();
+        if (!val) continue;
+        const wordy = /^[a-z]+$/.test(val);
+        // A plain lowercase word that the task itself shows (or a very short one) is too common to block.
+        if (wordy && (val.length < 3 || new RegExp(`\\b${escapeRe(val)}\\b`).test(visible))) continue;
+        pieces.tokens.push(val);
+      }
+    }
+  }
+  if (item.kind === 'order' && item.lines.length >= 3) {
+    pieces.squashed.push(item.lines.slice(0, -1).join('\n'), item.lines.slice(1).join('\n'));
+  }
+  if (item.kind === 'write' && item.solution) {
+    for (const line of String(item.solution).split('\n')) {
+      const n = squash(line).length;
+      if (n >= 6 && n < 10 && !(item.starter || '').includes(line.trim())) pieces.squashed.push(line);
+    }
+  }
+  return pieces;
+}
+
 /** True when the text contains the task's answer. */
 export function leaksAnswer(text, item) {
   const t = squash(text);
-  return answerForms(item).some((f) => t.includes(squash(f)));
+  if (answerForms(item).some((f) => t.includes(squash(f)))) return true;
+  const pieces = answerPieces(item);
+  if (pieces.squashed.some((f) => squash(f).length >= 4 && t.includes(squash(f)))) return true;
+  const raw = String(text || '');
+  return pieces.tokens.some((v) => new RegExp(`(^|[^A-Za-z0-9_])${escapeRe(v)}($|[^A-Za-z0-9_])`).test(raw));
 }
 
 // ---------------------------------------------------------------- the three kinds of help

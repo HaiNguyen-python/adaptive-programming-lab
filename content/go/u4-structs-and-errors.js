@@ -550,11 +550,11 @@ export default {
         title: 'Worked example: adding two typed numbers',
         problem: 'Two numbers arrive as text: `"15"` and `"27"`. Turn both into numbers, handle any error, and print `Sum: 42`.',
         steps: [
-          { label: 'Convert the first number', text: 'Check the error right after the call, and leave if there is one.', code: ['a, err := strconv.Atoi("15")', 'if err != nil {', '    fmt.Println("Bad first number")', '    return', '}'] },
-          { label: 'Convert the second number', text: '`b` is new, so `:=` is allowed again. `err` is simply given a new value.', code: ['b, err := strconv.Atoi("27")', 'if err != nil {', '    fmt.Println("Bad second number")', '    return', '}'] },
+          { label: 'Convert the first number', text: 'Here each error gets its own name, like `errA`. Check it right after the call, and leave if there is one.', code: ['a, errA := strconv.Atoi("15")', 'if errA != nil {', '    fmt.Println("Bad first number")', '    return', '}'] },
+          { label: 'Convert the second number', text: 'The second error is `errB`, so it is clear which call failed.', code: ['b, errB := strconv.Atoi("27")', 'if errB != nil {', '    fmt.Println("Bad second number")', '    return', '}'] },
           { label: 'Show the result', text: 'Both checks passed, so both numbers can be used.', code: 'fmt.Println("Sum:", a+b)' },
         ],
-        code: ['a, err := strconv.Atoi("15")', 'if err != nil {', '    fmt.Println("Bad first number")', '    return', '}', 'b, err := strconv.Atoi("27")', 'if err != nil {', '    fmt.Println("Bad second number")', '    return', '}', 'fmt.Println("Sum:", a+b)'],
+        code: ['a, errA := strconv.Atoi("15")', 'if errA != nil {', '    fmt.Println("Bad first number")', '    return', '}', 'b, errB := strconv.Atoi("27")', 'if errB != nil {', '    fmt.Println("Bad second number")', '    return', '}', 'fmt.Println("Sum:", a+b)'],
         output: 'Sum: 42',
       },
       pool: [

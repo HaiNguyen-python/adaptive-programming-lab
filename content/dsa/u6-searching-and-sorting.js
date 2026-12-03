@@ -761,21 +761,22 @@ export default {
       ],
       worked: {
         title: 'Worked example: bubble sort, biggest first',
-        problem: 'Write `bubble_desc(a)` that sorts a list from biggest to smallest with bubble sort. Print the result for `[3, 9, 4, 7]`.',
+        problem: 'Write `bubble_desc(nums)` that sorts a list from biggest to smallest with bubble sort. Print the result for `[3, 9, 4, 7]`.',
         steps: [
           {
             label: 'Plan the passes',
             text: 'Each pass compares neighbours. After a pass, the item that belongs at the end is in place, so each pass is one place shorter.',
-            code: ['    for i in range(len(a) - 1):', '        for j in range(len(a) - 1 - i):'],
+            code: ['    for p in range(len(nums) - 1):', '        for k in range(len(nums) - 1 - p):'],
           },
           {
             label: 'Change the test',
             text: 'For biggest first, swap when the left item is smaller than the right one.',
-            code: '            if a[j] < a[j + 1]:',
+            code: '            if nums[k] < nums[k + 1]:',
           },
           {
             label: 'Swap and return',
-            code: ['                a[j], a[j + 1] = a[j + 1], a[j]', '    return a'],
+            text: 'A swap with a helper variable: keep the right item in `big`, copy the left item to the right, then put `big` on the left.',
+            code: ['                big = nums[k + 1]', '                nums[k + 1] = nums[k]', '                nums[k] = big', '    return nums'],
           },
           {
             label: 'Check by hand',
@@ -783,12 +784,14 @@ export default {
           },
         ],
         code: [
-          'def bubble_desc(a):',
-          '    for i in range(len(a) - 1):',
-          '        for j in range(len(a) - 1 - i):',
-          '            if a[j] < a[j + 1]:',
-          '                a[j], a[j + 1] = a[j + 1], a[j]',
-          '    return a',
+          'def bubble_desc(nums):',
+          '    for p in range(len(nums) - 1):',
+          '        for k in range(len(nums) - 1 - p):',
+          '            if nums[k] < nums[k + 1]:',
+          '                big = nums[k + 1]',
+          '                nums[k + 1] = nums[k]',
+          '                nums[k] = big',
+          '    return nums',
           '',
           'print(bubble_desc([3, 9, 4, 7]))',
         ],

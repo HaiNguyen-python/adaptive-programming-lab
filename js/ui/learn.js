@@ -6,7 +6,7 @@ import { store, save } from '../store.js';
 import { now, log, emitChange, rng } from '../app.js';
 import * as catalog from '../catalog.js';
 import { APP, PLANS } from '../config.js';
-import { startLesson, startReview, startPlacement, startDaily, startNotebook, startLessonPractice, lessonStatus, nextLesson, courseProgress, isDone } from '../engine/tutor.js';
+import { startLesson, startReview, startPlacement, startDaily, startNotebook, startLessonPractice, lessonStatus, nextLesson, courseProgress, isDone, studyHoldsPractice } from '../engine/tutor.js';
 import { dailyPick, dailyStreak, dailyDoneToday, dailyTriedToday, notebook, DAILY_XP } from '../engine/habits.js';
 import { needsPro, unitNeedsPro, proSheet } from './pro.js';
 import { startTour } from './tour.js';
@@ -104,6 +104,7 @@ export function launchNotebook() {
 }
 
 export function launchPlacement(course) {
+  if (store.state.study) return;   // a study measures with the unit's starting check instead
   const session = startPlacement({ course, now: now(), log });
   openPlayer({ session, course });
 }
@@ -116,11 +117,14 @@ export function dueCount() {
 
 /**
  * Why a finished lesson cannot be practised or looked up right now: its memory check is due ('memory'), or the
- * one-week test of its unit is due ('unit-test'). Both are unaided measures, so they come first. Otherwise null.
+ * one-week test of its unit is due ('unit-test'). Both are unaided measures, so they come first. In a study, a
+ * lesson also waits until its one-week checks are done ('study'). Otherwise null.
  */
 export function lockedFor(state, lesson) {
-  if (isDue(state.concepts[lesson.id], now())) return 'memory';
+  // The one-week unit test gives no feedback, so it goes before a memory check with feedback on the same lesson.
   if (testsOn(state) && dueDelayedTests(state, catalog.courses(), now()).some(({ unit }) => unit.id === lesson.unitId)) return 'unit-test';
+  if (isDue(state.concepts[lesson.id], now())) return 'memory';
+  if (studyHoldsPractice(state, lesson.id, lesson.unitId)) return 'study';
   return null;
 }
 
@@ -170,6 +174,9 @@ export function lessonSheet(course, lesson) {
   else if (lock === 'memory') {
     body.append(h('div.callout', md('Take the **memory check** for this lesson first, from memory. Practice and notes open again right after.')));
     foot = [h('button.btn.btn--primary', { type: 'button', onclick: () => { sheet.close(); launchReview(); } }, 'Take the memory check')];
+  } else if (lock === 'study') {
+    body.append(h('div.callout', md('In this study, a lesson opens again for practice and notes after its **one-week checks**. You will see them on the trail when they are ready.')));
+    foot = [h('button.btn.btn--primary', { type: 'button', onclick: () => sheet.close() }, 'OK')];
   } else if (lock === 'unit-test') {
     body.append(h('div.callout', md('The **one-week test** for this unit is ready. Take it first, from memory. Practice and notes open again right after.')));
     foot = [h('button.btn.btn--primary', { type: 'button', onclick: () => { sheet.close(); launchTest(course, unitOf, 'delayed'); } }, 'Take the one-week test')];
@@ -200,6 +207,14 @@ export function notesSheet(course, lesson) {
   log('notes_opened', { lessonId: lesson.id, course: course.id, shown: !lock, lock: lock || undefined });
   if (lock) {
     const unitOf = course.units.find((u) => u.id === lesson.unitId);
+    if (lock === 'study') {
+      const held = openSheet({
+        title: `Notes: ${lesson.title}`,
+        body: h('div.stack', md('In this study, the notes for a lesson open again after its **one-week checks**.')),
+        foot: [h('button.btn.btn--primary', { type: 'button', onclick: () => held.close() }, 'OK')],
+      });
+      return;
+    }
     const sheet = openSheet({
       title: `Notes: ${lesson.title}`,
       body: h('div.stack', md(lock === 'memory'
@@ -230,7 +245,7 @@ export function courseIntro(course) {
     title: `Welcome to ${course.title}`,
     body,
     foot: [
-      h('button.btn.btn--ghost', { type: 'button', onclick: () => { sheet.close(); launchPlacement(course); } }, 'I know some already'),
+      store.state.study ? null : h('button.btn.btn--ghost', { type: 'button', onclick: () => { sheet.close(); launchPlacement(course); } }, 'I know some already'),
       h('button.btn.btn--primary', { type: 'button', onclick: () => sheet.close() }, 'Start at the beginning'),
     ],
   });

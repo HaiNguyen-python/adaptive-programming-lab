@@ -246,8 +246,9 @@ test('the scenario played as planned', () => {
   assert.equal(A.state.decisions.length, 2);
   assert.equal(A.truth.decisions.length, 2);
   assert.deepEqual(A.state.tests[U1.id].pre && [A.state.tests[U1.id].pre.right, A.state.tests[U1.id].pre.total], [2, 4]);
-  assert.equal(s2.inserted, 2, 'lesson 2 used both inserted checks before the help request');
-  assert.ok(!s2.queue.some((q) => q.role === 'helpcheck'), 'so the help in lesson 2 got no helpcheck');
+  assert.equal(s2.inserted, 2, 'lesson 2 used both retries before the help request');
+  assert.equal(s2.helpchecks, 1, 'help checks have their own budget, so the help in lesson 2 still got its check');
+  assert.ok(s2.queue.some((q) => q.role === 'helpcheck'));
   assert.equal(r1.results.length, 2);
   assert.deepEqual(s3.results.filter((r) => r.role === 'warmup').map((r) => r.lessonId), [L2.id]);
   assert.equal(snap.postStatus, 'post');
@@ -268,8 +269,9 @@ test('help decisions get proximal, next-day and one-week outcomes at the right t
   assert.equal(D1.nextDayGap, 1);
   assert.equal(D1.week, 1);
   assert.equal(D1.weekGap, 8);
-  assert.equal(D2.proximal, 0, 'the lesson\'s final check is the first unaided check after the help');
-  assert.equal(D2.proximalRole, 'final');
+  assert.equal(D2.proximal, 1, 'the help check right after the help is its proximal outcome');
+  assert.equal(D2.proximalRole, 'helpcheck');
+  assert.deepEqual([D1.stage, D2.stage], [0, 0], 'both helps were given while the lesson was being learned');
   assert.equal(D2.nextDay, 0);
   assert.equal(D2.nextDayGap, 1);
   assert.equal(D2.week, 0, 'the warmup on day 3 was still a stage-1 check; the stage-2 check is on day 10');
@@ -383,7 +385,7 @@ test('decisionsCsv has one complete row per decision', () => {
   assert.deepEqual([r1.cond, r1.pid, r1.lessonId, r1.time], ['adaptive', 'P01', L1.id, new Date(D1.t).toISOString()]);
   assert.deepEqual(JSON.parse(r1.probs), D1.probs);
   const r2 = rows.find((r) => r.id === D2.id);
-  assert.deepEqual([r2.proximal, r2.proximalRole, r2.nextDay, r2.week], ['0', 'final', '0', '0']);
+  assert.deepEqual([r2.proximal, r2.proximalRole, r2.nextDay, r2.week], ['1', 'helpcheck', '0', '0']);
 });
 
 test('checkRows: one row per unaided check, matching what happened and the concept record', () => {
@@ -466,14 +468,10 @@ test('streak and week report', () => {
   assert.equal(r.last.checks, 2);
 });
 
-test('badges are awarded in the session where they were earned', () => {
-  const firstWith = (id) => A.sessions.find((s) => s.outcome.badges.some((b) => b.id === id));
-  assert.equal(firstWith('first-spark'), s1);
-  assert.equal(firstWith('daily-first'), d0);
-  assert.equal(firstWith('still-there'), r1);
-  assert.equal(firstWith('camp-reached'), s4);
-  assert.equal(firstWith('built-to-last'), r8);
-  for (const id of ['streak-3', 'keeper', 'daily-7', 'fixer', 'builder', 'polyglot', 'two-trails', 'fifty', 'level-10']) assert.equal(A.state.badges[id], undefined, id);
+test('no badges in a study (some depend on the kinds of help a condition can give)', () => {
+  assert.ok(A.state.study, 'the scenario learner is a study participant');
+  assert.ok(A.sessions.every((s) => s.outcome.badges.length === 0));
+  assert.deepEqual(A.state.badges, {});
 });
 
 // ---------------------------------------------------------------- calibration and unit tests
@@ -605,7 +603,7 @@ test('research database: rebuilt exports, participant status and condition balan
   const memory = soloTruth.filter((x) => x.role === 'memory' || x.role === 'warmup');
   assert.deepEqual(a, {
     pid: 'P01', learner: 'L-E2E001', cond: 'adaptive', lastActive: new Date(Math.max(...EV.map((e) => e.t))).toISOString(), daysSince: 0,
-    events: EV.length, lessonsDone: 4, helpDecisions: 2, soloAfterHelp: 0.5, memoryChecks: memory.length,
+    events: EV.length, lessonsDone: 4, helpDecisions: 2, soloAfterHelp: 1, memoryChecks: memory.length,
     memoryPassed: memory.filter((x) => x.firstTry).length / memory.length, preTest: 0.5, postTest: 0.75, delayedTest: 0.5, notesOpened: 0, flags: '',
   });
   assert.equal(memory.length, 7);

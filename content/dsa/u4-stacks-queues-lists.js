@@ -129,15 +129,15 @@ export default {
         },
       ],
       worked: {
-        title: 'Worked example: matching square brackets',
-        problem: 'Write `ok(text)` that returns `True` when every `[` has a matching `]` after it and every `]` closes an earlier `[`. Print `ok("[a[b]]")` and `ok("[]]")`.',
+        title: 'Worked example: matching tags',
+        problem: 'A page is a list of tags. A tag like `"b"` opens a part, and `"/b"` closes it. Write `tags_ok(tags)` that returns `True` when every closing tag closes the newest tag that is still open, and nothing is left open. Print the result for `["b", "i", "/i", "/b"]` and `["b", "i", "/b", "/i"]`.',
         steps: [
-          { label: 'Plan with a stack', text: 'Push each `[`. When a `]` comes, pop one. A `]` with an empty stack is a mistake. At the end the stack must be empty.' },
-          { label: 'Go through the text', text: 'Make an empty stack and look at each character.', code: ['stack = []', 'for ch in text:'] },
-          { label: 'Handle both brackets', text: 'The opening bracket is pushed. The closing bracket needs a partner on the stack.', code: ['    if ch == "[":', '        stack.append(ch)', '    elif ch == "]":', '        if not stack:', '            return False', '        stack.pop()'] },
-          { label: 'Decide at the end', text: 'The text is fine only when no `[` is left open.', code: 'return len(stack) == 0' },
+          { label: 'Plan with a stack', text: 'Push the name of each opening tag. A closing tag must match the name on the top, so pop it and compare.' },
+          { label: 'Tell the tags apart', text: 'A closing tag starts with `/`. Its name is everything after the first character, `tag[1:]`.', code: ['for tag in tags:', '    if tag[0] != "/":', '        opened.append(tag)'] },
+          { label: 'Check each closing tag', text: 'It fails when nothing is open, or when the popped name is a different tag.', code: ['    elif opened == []:', '        return False', '    elif opened.pop() != tag[1:]:', '        return False'] },
+          { label: 'Decide at the end', text: 'Every opened tag must be closed, so the stack must end empty.', code: 'return opened == []' },
         ],
-        code: ['def ok(text):', '    stack = []', '    for ch in text:', '        if ch == "[":', '            stack.append(ch)', '        elif ch == "]":', '            if not stack:', '                return False', '            stack.pop()', '    return len(stack) == 0', 'print(ok("[a[b]]"))', 'print(ok("[]]"))'],
+        code: ['def tags_ok(tags):', '    opened = []', '    for tag in tags:', '        if tag[0] != "/":', '            opened.append(tag)', '        elif opened == []:', '            return False', '        elif opened.pop() != tag[1:]:', '            return False', '    return opened == []', 'print(tags_ok(["b", "i", "/i", "/b"]))', 'print(tags_ok(["b", "i", "/b", "/i"]))'],
         output: ['True', 'False'],
       },
       pool: [
@@ -601,10 +601,10 @@ export default {
         steps: [
           { label: 'Build the chain', text: 'The head is the first song. Its `next` is the second song.', code: 'head = Node("Echo", Node("Storm"))' },
           { label: 'Insert at the head', text: 'The new node links to the old head. Then it becomes the head.', code: 'head = Node("Dawn", head)' },
-          { label: 'Walk and collect', text: 'Start at the head. Take each value, then move to the next node, until `cur` is `None`.', code: ['titles = []', 'cur = head', 'while cur is not None:', '    titles.append(cur.value)', '    cur = cur.next'] },
+          { label: 'Walk and collect', text: 'Start at the head. Take each title, then follow the link to the song after it, until `song` is `None`.', code: ['titles = []', 'song = head', 'while song is not None:', '    titles.append(song.value)', '    song = song.next'] },
           { label: 'Show the result', code: 'print(titles)' },
         ],
-        code: ['class Node:', '    def __init__(self, value, nxt=None):', '        self.value = value', '        self.next = nxt', 'head = Node("Echo", Node("Storm"))', 'head = Node("Dawn", head)', 'titles = []', 'cur = head', 'while cur is not None:', '    titles.append(cur.value)', '    cur = cur.next', 'print(titles)'],
+        code: ['class Node:', '    def __init__(self, value, nxt=None):', '        self.value = value', '        self.next = nxt', 'head = Node("Echo", Node("Storm"))', 'head = Node("Dawn", head)', 'titles = []', 'song = head', 'while song is not None:', '    titles.append(song.value)', '    song = song.next', 'print(titles)'],
         output: "['Dawn', 'Echo', 'Storm']",
       },
       pool: [

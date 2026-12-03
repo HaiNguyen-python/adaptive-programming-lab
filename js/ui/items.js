@@ -18,6 +18,8 @@ import { gradeMcq, gradePredict, gradeFill, gradeOrder, gradeSpot, gradeWriteRun
 import { run, checkWeb, previewDoc, runtimeStatus, reactPreview, updateReactPreview, NATIVE_LANGS } from '../run/runners.js';
 import { codeBlock, outputPanel, resultTable, previewFrame, errorHelp } from './common.js';
 import { listenTeach } from './listen.js';
+import { log } from '../app.js';
+import { explainError } from '../engine/errors.js';
 
 const pretty = (s) => (s === '' ? '(nothing)' : s);
 
@@ -478,6 +480,11 @@ function writeView(item, { onChange, course }) {
   }
   function showRun(res) {
     outBox.replaceChildren();
+    // Runs are not attempts, but Nova's plain-language error reading is a kind of help: log what was shown, so an
+    // answer that is right first time after it can be told apart in the data.
+    const err = res.err;
+    const explained = !!(err && explainError(lang, err));
+    log('run', { itemId: item.id, error: err ? String(err.name || err.type || 'error') : null, explained });
     if (lang === 'sql') {
       if (res.err) outBox.append(outputPanel(res.err.text, { error: true, label: 'Error' }), errorHelp('sql', res.err) || '');
       else if (res.result) outBox.append(resultTable(res.result));
@@ -512,7 +519,8 @@ function writeView(item, { onChange, course }) {
 
   return {
     el: h('div.stack', parts),
-    ready: () => editor.getValue().trim() !== '',
+    // Pressing Check on the untouched starter code is not a real attempt, so it does not count or open help.
+    ready: () => editor.getValue().trim() !== '' && editor.getValue().trim() !== String(item.starter || '').trim(),
     answerText: () => `Their code:
 ${editor.getValue()}`,
     focus: () => editor.focus(),

@@ -315,15 +315,16 @@ export default {
         },
       ],
       worked: {
-        title: 'Worked example: the walk to the pond',
-        problem: 'Paths between the places `P`, `Q`, `R`, `S` and `T` are one-way. Return the shortest route from `P` to `T` as a list.',
+        title: 'Worked example: how far is the pond?',
+        problem: 'Paths between the places `P`, `Q`, `R`, `S` and `T` are one-way. Write `hops_from(g, start)` that gives back a dictionary with the fewest number of paths from `start` to every place you can reach. Print the dictionary for the start `P`.',
         steps: [
-          { label: 'Start with one route', text: 'The line holds the route that has only the start. The visited set holds the start.', code: '    line, seen = deque([[a]]), {a}' },
-          { label: 'Take, test, extend', text: 'Take the oldest route. If it ends at the goal, return it. Otherwise queue a longer route for each new place.', code: ['        route = line.popleft()', '        if route[-1] == b:', '            return route', '        for n in g[route[-1]]:', '            if n not in seen:', '                seen.add(n)', '                line.append(route + [n])'] },
-          { label: 'Call it', text: 'The map has two routes to `T`. BFS finds the one with fewer edges first.', code: 'print(shortest(paths, "P", "T"))' },
+          { label: 'Plan with BFS', text: 'BFS reaches places in order of distance. So the first time a place is reached, its number of hops is already the smallest.' },
+          { label: 'One dictionary for two jobs', text: 'The dictionary `dist` holds the hops of every place reached so far. It also works as the visited set. The waiting line holds places, not routes.', code: ['    dist = {start: 0}', '    waiting = deque([start])'] },
+          { label: 'One more hop than the place before', text: 'Take the oldest place. A new neighbour is one hop further than that place.', code: ['    while waiting:', '        place = waiting.popleft()', '        for nxt in g[place]:', '            if nxt not in dist:', '                dist[nxt] = dist[place] + 1', '                waiting.append(nxt)', '    return dist'] },
+          { label: 'Call it', text: '`T` can be reached in 2 hops through `R`, or in 3 through `Q` and `S`. BFS reaches it through `R` first.', code: 'print(hops_from(paths, "P"))' },
         ],
-        code: ['from collections import deque', 'paths = {"P": ["Q", "R"], "Q": ["S"],', '         "R": ["T"], "S": ["T"], "T": []}', 'def shortest(g, a, b):', '    line, seen = deque([[a]]), {a}', '    while line:', '        route = line.popleft()', '        if route[-1] == b:', '            return route', '        for n in g[route[-1]]:', '            if n not in seen:', '                seen.add(n)', '                line.append(route + [n])', 'print(shortest(paths, "P", "T"))'],
-        output: "['P', 'R', 'T']",
+        code: ['from collections import deque', 'paths = {"P": ["Q", "R"], "Q": ["S"],', '         "R": ["T"], "S": ["T"], "T": []}', 'def hops_from(g, start):', '    dist = {start: 0}', '    waiting = deque([start])', '    while waiting:', '        place = waiting.popleft()', '        for nxt in g[place]:', '            if nxt not in dist:', '                dist[nxt] = dist[place] + 1', '                waiting.append(nxt)', '    return dist', 'print(hops_from(paths, "P"))'],
+        output: "{'P': 0, 'Q': 1, 'R': 1, 'S': 2, 'T': 2}",
       },
       pool: [
         {

@@ -48,6 +48,11 @@ export function helpSeekingFeatures(learner, events) {
   const requestsOnItem = new Map();
   const attemptsSinceRequest = new Map();
   let requests = 0; let rapid = 0; let repeat = 0; let specific = 0;
+  // Since help_request events exist, rapid requests are counted at the click, before any "one more look first?"
+  // nudge (a nudged request that ends with "I will try again" makes no help_decision, so counting decisions would let
+  // the nudge hide the very requests it reacts to). Older exports have no help_request: decisions are used then.
+  const clicks = ev.some((e) => e.type === 'help_request');
+  let clickCount = 0; let rapidClicks = 0;
   const between = [];
   const practice = [];
   let walkthroughs = 0;
@@ -57,6 +62,10 @@ export function helpSeekingFeatures(learner, events) {
     if (e.type === 'attempt' && !e.solo) {
       lastAttempt.set(key, e.t);
       attemptsSinceRequest.set(key, (attemptsSinceRequest.get(key) || 0) + 1);
+    } else if (e.type === 'help_request') {
+      clickCount++;
+      const prev = lastAttempt.get(`${e.session}|${e.itemId}`);
+      if (prev !== undefined && e.t - prev < RAPID_MS) rapidClicks++;
     } else if (e.type === 'help_decision') {
       const k = `${e.sessionId}|${e.itemId}`;
       requests++;
@@ -84,7 +93,7 @@ export function helpSeekingFeatures(learner, events) {
     requests,
     practiceItems: items,
     helpRate: round(items ? requests / items : null),
-    rapidShare: round(requests ? rapid / requests : null),
+    rapidShare: round(clicks ? (clickCount ? rapidClicks / clickCount : null) : (requests ? rapid / requests : null)),
     repeatShare: round(requests ? repeat / requests : null),
     specificShare: round(requests ? specific / requests : null),
     walkthroughRate: round(items ? walkthroughs / items : null),
@@ -95,7 +104,7 @@ export function helpSeekingFeatures(learner, events) {
     nextDayRate: round(mean(nextDay)),
     calibrationBias: round(mean(rated)),
     ratedChecks: rated.length,
-    pattern: patternOf({ requests, items, rapid, repeat }),
+    pattern: patternOf({ requests, items, rapid: clicks ? (clickCount ? rapidClicks / clickCount : 0) * requests : rapid, repeat }),
   };
 }
 

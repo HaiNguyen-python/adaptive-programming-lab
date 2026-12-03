@@ -24,6 +24,9 @@ import { COURSES } from '../content/index.js';
 import { normalizeCourse, fillCode, countBlanks, isItem, POOL_KINDS } from '../js/engine/content.js';
 import { gradeFill, gradeOrder, normOut, gradeWriteRun, sameResult, sourceProblems } from '../js/engine/grade.js';
 import { runJs } from './jsrun.mjs';
+import { answerForms } from '../js/ai.js';
+
+const squashed = (s) => String(s || '').replace(/\s+/g, '').toLowerCase();
 import { runSql } from './sqlrun.mjs';
 import { runTs, runReact } from './tsrun.mjs';
 
@@ -471,6 +474,37 @@ function verifyLesson(course, lesson) {
   currentItem = lesson.worked || null;
   verifyWorked(course, lesson);
   currentItem = null;
+  verifyHelpHidesAnswers(lesson);
+}
+
+/**
+ * Written help must never give away the answer (README: "never shows the answer"). Only lesson steps get help:
+ * the lesson's worked example (a similar problem) and the item's own hints are checked with the same guard the
+ * app uses on AI-written help (js/ai.js leaksAnswer). A predict answer is often a short word that a different
+ * program may also print, so for predict items only the hints are checked.
+ */
+function verifyHelpHidesAnswers(lesson) {
+  const w = lesson.worked;
+  const workedText = w ? [w.problem, ...(w.steps || []).flatMap((st) => [st.text, st.code]), w.code, w.output]
+    .filter((x) => x !== undefined && x !== null).map((x) => (Array.isArray(x) ? x.join('\n') : String(x))).join('\n') : '';
+  lesson.steps.forEach((s, i) => {
+    if (!isItem(s) || s.kind === 'mcq') return;
+    const where = `${lesson.id} step ${i + 1} (${s.kind})`;
+    // A worked example of a similar problem may share an ordinary line (`FROM campers;`) with the task. It gives
+    // the task away when it holds the whole answer: every filled-in line, the whole order, or at least 60% of the
+    // characters of a written solution. A spot item's corrected line is normal code to see in a worked example.
+    const forms = answerForms(s);
+    const hits = (text) => forms.filter((f) => squashed(text).includes(squashed(f)));
+    const givesAway = (text) => {
+      const n = hits(text).length;
+      if (!forms.length || !n) return false;
+      if (s.kind === 'write') { const len = (fs) => fs.reduce((a, f) => a + squashed(f).length, 0); return len(hits(text)) >= 0.6 * len(forms); }
+      return n === forms.length;
+    };
+    const shown = (text) => hits(text).map((f) => JSON.stringify(String(f).trim().slice(0, 60))).join(', ');
+    if (workedText && (s.kind === 'fill' || s.kind === 'order' || s.kind === 'write') && givesAway(workedText)) error(where, `the lesson's worked example holds this item's answer: ${shown(workedText)} (help must show a similar problem, not the answer)`);
+    (s.hints || []).forEach((h, k) => { if (givesAway(h)) error(where, `hint ${k + 1} holds the answer: ${shown(h)}`); });
+  });
 }
 
 // ---------------------------------------------------------------- run jobs

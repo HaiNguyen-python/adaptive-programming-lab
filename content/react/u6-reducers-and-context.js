@@ -367,7 +367,7 @@ export default {
           mustUse: [{ re: '<Lang\\.Provider\\s+value', msg: 'Use `<Lang.Provider value=...>` around the greeting.' }],
           hints: [
             'A component gets a context value from a Provider above it. Right now there is none, so it gets the default.',
-            'In `App`, return `<Lang.Provider value="fi">` with `<Greeting />` inside it, and close the Provider tag.',
+            'In `App`, return the Provider of `Lang` with `<Greeting />` inside it. Give the Provider a `value` prop with the language that shows `Hei!`, and close its tag.',
           ],
           explain: 'Now `Greeting` is inside the Provider, so `useContext(Lang)` gives `"fi"` and the greeting is `Hei!`.',
         },

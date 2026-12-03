@@ -65,6 +65,7 @@ export function signInSheet({ mode = 'in', onDone, reason } = {}) {
     sheet.close();
     emitChange();
     if (syncError) toast('Signed in. Your progress could not be synced just now. It will try again.', 'check');
+    else if (result === 'study') toast('Signed in. Study progress stays on this device and goes to the researcher, not to the account.', 'check');
     else toast(result === 'cloud' ? 'Signed in. Your saved progress is back.' : 'Signed in. Your progress is saved in the cloud.', 'check');
     if (onDone) onDone(result);
   }
@@ -268,6 +269,7 @@ export function accountCard() {
             try {
               const r = await pushProgress();
               if (r === 'cloud') { toast('You learned more on another device. That progress is here now.', 'check'); emitChange(); }
+              else if (r === 'study') toast('Study progress is not saved to the account. It goes to the researcher instead.', 'check');
               else if (r === 'other') toast('This account saves another learner on this device. Switch to that learner to save.', 'x');
               else if (r === 'busy') toast('Another device saved just now. Try again in a moment.', 'x');
               else toast('Saved.', 'check');

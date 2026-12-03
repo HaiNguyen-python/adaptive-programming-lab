@@ -158,7 +158,7 @@ function helpCard(state) {
       meterRow(HELP_NAME[a], o.passed, o.checked, o.used ? 'not checked yet' : 'not used yet'),
       h('div.tiny.muted', o.used ? `Used ${o.used === 1 ? 'once' : `${o.used} times`}${o.weekChecked ? `. One week later: ${o.weekPassed} of ${o.weekChecked} remembered.` : '.'}` : '')));
   }
-  card.append(md(`The bars show how often you passed the solo check that follows the help. ${state.settings.helpMode === 'adaptive' ? 'Nova uses exactly this to choose your help, and still tries each kind now and then.' : 'Your help comes in a fixed order. You can let Nova adapt it in Settings.'}`, 'small.muted'));
+  card.append(md(`The bars show how often you passed the solo check that follows the help. ${state.settings.helpMode === 'adaptive' ? 'Nova uses this, and the later memory checks, to choose your help, and still tries each kind now and then.' : state.study ? 'Your help comes in a fixed order.' : 'Your help comes in a fixed order. You can let Nova adapt it in Settings.'}`, 'small.muted'));
   if (state.counters.helps.walkthrough) card.append(h('div.tiny.muted', `Walkthroughs used: ${state.counters.helps.walkthrough}.`));
   return card;
 }
@@ -247,7 +247,7 @@ export function mePage(root) {
     insightsSection(),
     h('div.section-title', h('h2', 'How you learn')),
     h('div.insight-grid', lastingCard(state), calibrationCard(state), helpCard(state), activityCard(state), testsCard(state),
-      h('div.card.stack.span-2', h('div.row', h('h3.grow', 'Badges'), h('span.small.muted', `${earned} of ${BADGES.length}`), shareButton({ kind: earned ? 'badge' : 'streak' })),
+      state.study ? null : h('div.card.stack.span-2', h('div.row', h('h3.grow', 'Badges'), h('span.small.muted', `${earned} of ${BADGES.length}`), shareButton({ kind: earned ? 'badge' : 'streak' })),
         h('div.badge-grid', BADGES.map((b) => h(`div.badge${state.badges[b.id] ? '.is-earned' : ''}`, { html: medalSvg(b.icon) }, h('b', b.name), h('span', b.how)))))));
   root.append(page);
   readEvents(state.profile.id).then((evs) => { if (accHolder.isConnected) accHolder.replaceWith(accuracyChart(evs, now())); });

@@ -348,7 +348,7 @@ export default {
           mustUse: [{ re: 'split\\(', msg: 'Cut the message into words with `split()`.' }, { re: 'in\\s+scores', msg: 'Check if each word is in `scores`, so unknown words add nothing.' }],
           hints: [
             'Visit every word of the message. Only words that the model knows have a score to add.',
-            'Use `for w in text.split():`, then `if w in scores:`, then add `scores[w]` to `total`. Keep the lines indented inside the function.',
+            'Loop over the words that `split()` gives you. Inside the loop, check that the word is a key of `scores`, and only then add its score to `total` with `+=`. Keep the lines indented inside the function.',
           ],
           explain: '`we won` adds 2 + 2 = 4, which is good news. In `the trip is off`, only `the` and `off` are known: -2 - 1 = -3, which is bad news.',
         },

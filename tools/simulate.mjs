@@ -9,6 +9,11 @@
  * after help depends on prior knowledge. With low prior knowledge a worked example is best, with high
  * prior knowledge a hint is best. `effect` is the gap between the best and the other kinds of help.
  * Both arms (adaptive and fixed ladder) see the same learners.
+ *
+ * Which kinds of help are available follows the app (availableArms): an item has two written hints (a hint or a
+ * self-explanation prompt uses one) and one worked example. So the fixed ladder gives a hint, a second hint, then a
+ * worked example on the third request for the same item. About 30% of practice items (typed "what does it print?")
+ * have no hints, so there only a worked example is possible, in both modes.
  */
 import { makeRng } from '../js/engine/rng.js';
 import { chooseHelp, updateBandit, contextKey, ARMS } from '../js/engine/help-policy.js';
@@ -27,6 +32,15 @@ const TRUTH = {
   high: { hint: BASE + EFFECT, explain: BASE, worked: BASE },
 };
 const PKS = ['low', 'mid', 'high'];
+const NO_HINTS = 0.3;                       // share of help requests on items without written hints
+const NTH_REQUEST = [0.6, 0.25, 0.15];      // first, second and third request for help on the same item
+
+/** The kinds of help left on an item, as in the app: hints while fewer than two were used, the worked example once. */
+function armsAt(nth, hasHints) {
+  if (!hasHints) return ['worked'];
+  const hintsUsed = Math.min(nth, 2);
+  return [...(hintsUsed < 2 ? ['hint', 'explain'] : []), 'worked'];
+}
 
 function run(mode, rng) {
   const bandit = {};
@@ -35,9 +49,12 @@ function run(mode, rng) {
   const share = { hint: 0, explain: 0, worked: 0 };
   for (let i = 0; i < K; i++) {
     const pk = PKS[Math.floor(rng() * 3)];
-    const key = contextKey(pk, rng() < 0.5 ? 1 : 2);
-    const c = chooseHelp({ mode, arms: [...ARMS], bandit, key, floor: FLOOR, costWeight: 0.05, rng });
-    for (const a of ARMS) if (mode === 'adaptive') minProb = Math.min(minProb, c.probs[a]);
+    const u = rng();
+    const nth = u < NTH_REQUEST[0] ? 0 : u < NTH_REQUEST[0] + NTH_REQUEST[1] ? 1 : 2;
+    const arms = armsAt(nth, rng() >= NO_HINTS);
+    const key = contextKey(pk, nth + 1);
+    const c = chooseHelp({ mode, arms, bandit, key, floor: FLOOR, costWeight: 0.05, rng });
+    if (mode === 'adaptive' && arms.length > 1) for (const a of arms) minProb = Math.min(minProb, c.probs[a]);
     share[c.arm]++;
     const ok = rng() < TRUTH[pk][c.arm] ? 1 : 0;
     wins += ok;

@@ -54,7 +54,11 @@ export function reviewPage(root) {
     page.append(h('div.section-title', h('h2', 'Coming up')), h('div.card', rows));
   }
 
-  if (learned.length) {
+  // In a study, ideas still waiting for their one-week checks are held back (lockedFor 'study'), so the card shows
+  // only when something can be practised.
+  const held = new Set(lockedLessonIds(state));
+  const practisable = learned.filter((id) => !held.has(id));
+  if (practisable.length) {
     page.append(h('div.card.row', h('div.grow', h('h2.h3', 'Practise your weakest ideas'), h('div.small.muted', 'Extra questions on the ideas that have faded most. This does not change when your memory checks are due.')),
       h('button.btn.btn--ghost', { type: 'button', onclick: () => {
         const session = startPractice({ state, lessonIds: ids, now: now(), log, exclude: lockedLessonIds(state), groupOf: unitGroupOf() });

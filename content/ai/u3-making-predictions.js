@@ -115,11 +115,11 @@ export default {
         title: 'Worked example: hot or cold drinks',
         problem: 'Labelled drink temperatures: cold drinks `[4, 8]` and hot drinks `[60, 70]`. Find the midpoint threshold and print it. Then predict the label for a drink at `30` degrees.',
         steps: [
-          { label: 'Find a typical value per group', code: ['cold = [4, 8]', 'hot = [60, 70]', 'a = sum(cold) / len(cold)', 'b = sum(hot) / len(hot)'] },
-          { label: 'Place the line halfway', text: 'The means are 6.0 and 65.0, so the midpoint is their sum divided by 2.', code: 'threshold = (a + b) / 2' },
-          { label: 'Use the line to predict', text: 'A drink at or above the threshold counts as hot.', code: ['if 30 >= threshold:', '    print("hot")', 'else:', '    print("cold")'] },
+          { label: 'Find a typical value per group', code: ['cold = [4, 8]', 'hot = [60, 70]', 'cold_mean = sum(cold) / len(cold)', 'hot_mean = sum(hot) / len(hot)'] },
+          { label: 'Place the line halfway', text: 'The means are 6.0 and 65.0, so the midpoint is their sum divided by 2.', code: 'cut = (cold_mean + hot_mean) / 2' },
+          { label: 'Use the line to predict', text: 'A drink at or above the line counts as hot.', code: ['if 30 >= cut:', '    print("hot")', 'else:', '    print("cold")'] },
         ],
-        code: ['cold = [4, 8]', 'hot = [60, 70]', 'a = sum(cold) / len(cold)', 'b = sum(hot) / len(hot)', 'threshold = (a + b) / 2', 'print(threshold)', 'if 30 >= threshold:', '    print("hot")', 'else:', '    print("cold")'],
+        code: ['cold = [4, 8]', 'hot = [60, 70]', 'cold_mean = sum(cold) / len(cold)', 'hot_mean = sum(hot) / len(hot)', 'cut = (cold_mean + hot_mean) / 2', 'print(cut)', 'if 30 >= cut:', '    print("hot")', 'else:', '    print("cold")'],
         output: ['35.5', 'cold'],
       },
       pool: [
@@ -552,11 +552,11 @@ export default {
         problem: 'Known songs have these tempos: `[70, 125, 95]`, with the labels `["calm", "dance", "pop"]`. Predict the label of a new song with tempo `118` from its nearest neighbour.',
         steps: [
           { label: 'Keep features and labels in order', code: ['tempos = [70, 125, 95]', 'labels = ["calm", "dance", "pop"]', 'new = 118'] },
-          { label: 'Start with a very big distance', text: 'Any real distance will be smaller, so the first example always becomes the best one so far.', code: ['best_d = 1000', 'best = ""'] },
-          { label: 'Keep the closest one', text: 'One feature, so the distance is `abs()` of the difference.', code: ['for i in range(len(tempos)):', '    d = abs(new - tempos[i])', '    if d < best_d:', '        best_d = d', '        best = labels[i]'] },
-          { label: 'Show the prediction', text: 'The distances are 48, 7 and 23, so the dance song is the nearest.', code: 'print(best)' },
+          { label: 'Start with a very big distance', text: 'Any real distance will be smaller, so the first example always becomes the closest one so far.', code: ['min_gap = 1000', 'guess = ""'] },
+          { label: 'Keep the closest one', text: 'One feature, so the distance is `abs()` of the difference.', code: ['for i in range(len(tempos)):', '    gap = abs(new - tempos[i])', '    if gap < min_gap:', '        min_gap = gap', '        guess = labels[i]'] },
+          { label: 'Show the prediction', text: 'The distances are 48, 7 and 23, so the dance song is the nearest.', code: 'print(guess)' },
         ],
-        code: ['tempos = [70, 125, 95]', 'labels = ["calm", "dance", "pop"]', 'new = 118', 'best_d = 1000', 'best = ""', 'for i in range(len(tempos)):', '    d = abs(new - tempos[i])', '    if d < best_d:', '        best_d = d', '        best = labels[i]', 'print(best)'],
+        code: ['tempos = [70, 125, 95]', 'labels = ["calm", "dance", "pop"]', 'new = 118', 'min_gap = 1000', 'guess = ""', 'for i in range(len(tempos)):', '    gap = abs(new - tempos[i])', '    if gap < min_gap:', '        min_gap = gap', '        guess = labels[i]', 'print(guess)'],
         output: 'dance',
       },
       pool: [

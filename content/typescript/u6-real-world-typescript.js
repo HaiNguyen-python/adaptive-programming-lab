@@ -114,7 +114,7 @@ export default {
           ],
           hints: [
             'A type guard returns a boolean, but its return type says which type the value has when the answer is yes.',
-            'Write `function isNumber(v: unknown): v is number {` and return the result of a `typeof` comparison.',
+            'Give the parameter `v` the type `unknown`, and put `v is number` where the return type goes. Inside, return the result of a `typeof` comparison.',
           ],
           explain: 'The guard returns `true` for 3 and 4 only, and it tells the checker that `v` is a number inside the `if`. So `sum + v` type-checks, and 3 + 4 is 7.',
         },

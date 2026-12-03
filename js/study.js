@@ -10,7 +10,7 @@
  *   pid     participant code chosen by the researcher (no names)
  *   cond    adaptive | fixed | random   (random is the default)
  *   arms    optional teacher-set bounds: the help types the policy may use, for example arms=hint,explain
- *   ai      optional: ai=1 makes Nova's AI tutor part of the condition (the researcher enters the key on the device)
+ *   ai      optional: ai=1 makes Nova's AI tutor part of the condition (the participant must be signed in; the AI runs on the server)
  *   floor   optional minimum probability of each allowed help type in the adaptive condition (0 to 0.33)
  *   upload  optional: upload=0 keeps the data on the device only (the participant sends the file instead)
  */

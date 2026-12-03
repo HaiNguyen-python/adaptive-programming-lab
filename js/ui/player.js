@@ -307,8 +307,8 @@ export function openPlayer({ session, course, onClose }) {
     if (hs.show) {
       left.push(h(`button.help-btn${hs.calling ? '.is-calling' : ''}`, { type: 'button', disabled: !hs.enabled || it.busy, onclick: () => {
         if (it.busy) return;
-        if (hs.again === 'walk') showWalkthrough(false);
-        else if (hs.again === 'help') showHelp(it.lastHelp, false);
+        if (hs.again === 'walk') { log('help_again', { session: session.id, itemId: it.item.id, lessonId: it.entry.lessonId, kind: 'walkthrough' }); showWalkthrough(false); }
+        else if (hs.again === 'help') { log('help_again', { session: session.id, itemId: it.item.id, lessonId: it.entry.lessonId, kind: it.lastHelp.decision.arm, decision: it.lastHelp.decision.id }); showHelp(it.lastHelp, false); }
         else if (hs.walk) showWalkthrough(true);
         else askHelp();
       }, html: iconSvg('bulb') }, h('span', hs.label)));
@@ -427,6 +427,9 @@ export function openPlayer({ session, course, onClose }) {
 
   function askHelp() {
     const flags = helpSeekingFlags(state.recentItems, { msSinceFeedback: now() - it.lastFeedbackAt, helpsOnItem: it.helps.length });
+    // Every click on help is logged here, before any nudge, so help-seeking timing is complete (RQ1).
+    log('help_request', { session: session.id, itemId: it.item.id, lessonId: it.entry.lessonId, ms: now() - it.lastFeedbackAt,
+      helpsOnItem: it.helps.length, fails: it.fails, rapid: flags.rapid, heavy: flags.heavy, nudged: flags.rapid && !it.nudged });
     if (flags.rapid && !it.nudged) {
       it.nudged = true;
       state.counters.nudges++;
@@ -460,7 +463,16 @@ export function openPlayer({ session, course, onClose }) {
     save();
     play('help');
     paintBar();
-    if (aiActive(state)) aiHelp(help); else showHelp(help, true);
+    if (aiActive(state)) { aiHelp(help); return; }
+    const d = help.decision;
+    // An AI study condition whose participant is signed out gets the written help: record why.
+    if (state.study && state.study.ai) {
+      d.aiError = 'signin';
+      log('ai_fallback', { decision: d.id, itemId: it.item.id, lessonId: it.entry.lessonId, arm: d.arm, reason: 'signin', message: 'not signed in' });
+    }
+    log('help_source', { decision: d.id, source: d.source, model: null, aiError: d.aiError || null });
+    save();
+    showHelp(help, true);
   }
 
   /**
@@ -485,6 +497,8 @@ export function openPlayer({ session, course, onClose }) {
       d.source = 'authored'; d.aiError = (e && (e.code || e.status || e.name)) || 'error';
       log('ai_fallback', { decision: d.id, itemId: mine.item.id, lessonId: mine.entry.lessonId, arm: d.arm, reason: String(d.aiError), message: String((e && e.message) || '').slice(0, 200) });
     }
+    // The help_decision event is written when the policy chooses, before anyone writes the help; this completes it.
+    log('help_source', { decision: d.id, source: d.source, model: d.model || null, aiMs: d.aiMs ?? null, aiError: d.aiError || null });
     save();
     wait.close();
     if (it === mine && !closed) showHelp(help, true);
@@ -499,7 +513,7 @@ export function openPlayer({ session, course, onClose }) {
     const box = h('details.why', h('summary', 'Why this kind of help?'), h('p', { style: { marginTop: '8px' } }, text));
     if (d.policy !== 'fixed-ladder' && d.arms.length > 1) {
       box.append(h('div.why-probs', d.arms.map((a) => h('span', `${HELP_NAME[a]}: ${Math.round(d.probs[a] * 100)}%`))),
-        h('p.tiny.muted', { style: { marginTop: '6px' } }, 'These were the chances of each kind this time. You can turn kinds of help on or off in Settings.'));
+        h('p.tiny.muted', { style: { marginTop: '6px' } }, state.study ? 'These were the chances of each kind this time.' : 'These were the chances of each kind this time. You can turn kinds of help on or off in Settings.'));
     }
     return box;
   }
@@ -707,7 +721,7 @@ export function openPlayer({ session, course, onClose }) {
           tile(pct(g.post), 'after the unit', ''),
           tile(pct(g.delayed), 'one week later', '')),
         h('div.note-card', { html: iconSvg('chart', 'ic') }, h('div', h('h4', `${s.checks.right} of ${s.checks.total} right this time`), md(lead, 'small'))));
-      if (session.testKind === 'post' && g.gain !== null) box.append(h('div.note-card', { html: iconSvg('trophy', 'ic') }, h('div', h('h4', g.gain > 0 ? `You improved by ${Math.round(g.gain * 100)} points` : 'Same score as at the start'), md(g.gain > 0 ? 'Compared with your starting check for this unit.' : 'Practise the lessons again or use your memory checks: they are made for this.', 'small'))));
+      if (session.testKind === 'post' && g.gain !== null) box.append(h('div.note-card', { html: iconSvg('trophy', 'ic') }, h('div', h('h4', g.gain > 0 ? `You improved by ${Math.round(g.gain * 100)} points` : 'Same score as at the start'), md(g.gain > 0 ? 'Compared with your starting check for this unit.' : state.study ? 'Your memory checks over the coming days are made for this.' : 'Practise the lessons again or use your memory checks: they are made for this.', 'small'))));
     } else if (session.type === 'placement') {
       const passed = session.unitScores.filter((u) => u.passed).length;
       const start = course.units[Math.min(passed, course.units.length - 1)];
@@ -749,7 +763,7 @@ export function openPlayer({ session, course, onClose }) {
           return h(`div.check-row.${r.firstTry ? 'is-ok' : 'is-bad'}`, { html: iconSvg(r.firstTry ? 'check' : 'x', 'state') },
             h('div.grow', h('b', lesson ? lesson.title : r.lessonId), h('span.small.muted', when)), flamesEl(flames(state.concepts[r.lessonId])));
         })));
-      if (review && right < all) box.append(h('div.note-card', { html: iconSvg('memory', 'ic') }, h('div', h('h4', 'Forgetting is normal'), md('The ideas you missed come back tomorrow. You can also open a lesson again from the trail to practise it.', 'small'))));
+      if (review && right < all) box.append(h('div.note-card', { html: iconSvg('memory', 'ic') }, h('div', h('h4', 'Forgetting is normal'), md(state.study ? 'The ideas you missed come back in your next memory checks.' : 'The ideas you missed come back tomorrow. You can also open a lesson again from the trail to practise it.', 'small'))));
     }
     if (s.calibration.n >= 2) {
       const c = s.calibration;

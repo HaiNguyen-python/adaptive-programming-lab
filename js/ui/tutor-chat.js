@@ -132,14 +132,120 @@ function withLessonScreen(profile) {
   return screen ? { ...profile, screen } : profile;
 }
 
-async function ask(messages, onText, { level = 'hint' } = {}) {
+// ---------------------------------------------------------------- Teach Nova (learning by teaching)
+//
+// Outside a study, from a finished lesson (js/features/teach-nova.js): the learner explains the lesson's idea and Nova
+// plays a curious beginner who asks one short question at a time, then gives a short summary of what the explanation
+// covered and what was missing (at the latest after TEACH_MAX_TURNS learner turns, or when the learner ends it).
+// The request carries `mode: 'teach'` and `teach: { task, title, concept, goals, lang, finish }`; the server has a
+// separate prompt for it (supabase/functions/tutor/index.ts). An older server ignores the mode: its done event then
+// has no `mode`, the reply is not shown and the learner is told that Teach Nova needs the newest server. The profile's
+// screen also describes the teaching (teachScreen), so even an old server's reply would be about the lesson.
+// Interview practice (js/features/interview.js) uses the same mode with task 'code' for one feedback reply.
+export const TEACH_MAX_TURNS = 5;
+const TEACH_OLD_KEY = 'hcl.tutor.teachOld';
+const TEACH_FINISH_TEXT = 'That is all I wanted to teach. What did you learn from me?';
+
+/** The `teach` field of a request: only these fields, cut to the sizes the server accepts. */
+export function teachPayload(t, { finish = false } = {}) {
+  const cut = (v, n) => String(v || '').slice(0, n);
+  const out = { task: t.task === 'code' ? 'code' : 'lesson', title: cut(t.title, 80), concept: cut(t.concept, 200), goals: (t.goals || []).slice(0, 5).map((g) => cut(g, 160)), lang: cut(t.lang, 30), finish: !!finish };
+  if (out.task === 'code') { out.code = cut(t.code, 1500); out.reference = cut(t.reference, 600); }
+  return out;
+}
+
+/** What an old server (without teach mode) is told through the profile's screen, so its reply fits the situation. */
+export function teachScreen(t) {
+  const goals = (t.goals || []).length ? `\nLesson goals: ${(t.goals || []).join('; ')}` : '';
+  const what = t.task === 'code'
+    ? `Interview practice: the learner explains this code. Give specific feedback on their explanation without explaining it yourself.\n${t.code || ''}`
+    : `Teach Nova: the learner is the teacher and explains the lesson "${t.title}" (${t.concept || ''}). Act as a curious beginner: ask one short question about a gap, never explain it yourself.${goals}`;
+  return { screen: 'teach', lang: t.lang || '', code: what.slice(0, 1500), error: '', output: '' };
+}
+
+/** The whole request body: the normal chat fields plus the mode. Notes are off in teach mode (the server writes none). */
+export function teachRequest(messages, profile, t, { finish = false } = {}) {
+  return { messages, profile: { ...profile, screen: teachScreen(t) }, coaching: { level: 'hint', notes: false }, mode: 'teach', teach: teachPayload(t, { finish }) };
+}
+
+/** Nova's summary ends with a marker line. Returns the text without it and whether it was there. */
+export function splitSummary(text) {
+  const raw = String(text || '');
+  const summary = /<<\s*summary\s*>>/i.test(raw);
+  return { text: raw.replace(/<<\s*summary\s*>>/gi, '').replace(/<<[^>]*$/, '').trim(), summary };
+}
+
+/** Nova's first line in a teaching session (shown on the device; it is not a request). */
+export function teachOpening(t) {
+  const idea = t.concept ? `**${t.concept}**` : `the idea of **${t.title}**`;
+  return `Hi! Today **you are the teacher**, and I am your student. I have never learned about ${idea}. Can you explain it to me in your own words? Start wherever you like.`;
+}
+
+const teachOld = () => { try { return sessionStorage.getItem(TEACH_OLD_KEY) === '1'; } catch { return false; } };
+const markTeachOld = () => { try { sessionStorage.setItem(TEACH_OLD_KEY, '1'); } catch { /* blocked storage */ } };
+/** True when this tab already learned that the server does not know the teach mode. */
+export const teachNeedsNewServer = () => teachOld();
+
+/** Whether Nova can be used now: 'ok', 'signin' (no account), 'pro' (free account while Pro is on sale) or 'study'. */
+export function novaStatus(state = store.state) {
+  if (!state || state.study) return 'study';
+  if (!account()) return 'signin';
+  if (access() === 'free') return 'pro';
+  return 'ok';
+}
+
+function requestBody(messages, { level = 'hint', teach = null, finish = false } = {}) {
+  const profile = tutorProfile(store.state, catalog, now());
+  if (teach) return teachRequest(messages, profile, teach, { finish });
+  // The profile holds the notebook notes only when the learner allows it (notesForTutor); `coaching.notes` tells the server whether Nova may add a note.
+  return { messages, profile: withLessonScreen(profile), coaching: { level, notes: notesOn(store.state) } };
+}
+
+/**
+ * One teach-mode reply without the chat panel (interview practice feedback). Throws an error with a code from
+ * ERRORS, or 'old_server' when the server does not know the teach mode. Logged as tutor_message and tutor_reply with
+ * mode 'teach'.
+ */
+export async function askTeachOnce(t, text, where = {}) {
+  if (teachOld()) { const e = new Error('old_server'); e.code = 'old_server'; throw e; }
+  const msgs = [{ role: 'user', content: String(text || '').slice(0, 2000) }];
+  const t0 = Date.now();
+  log('tutor_message', { screen: 'teach', mode: 'teach', task: t.task, ...where, chars: msgs[0].content.length, text: msgs[0].content.slice(0, 1000), level: 'hint' });
+  let raw = '';
+  try {
+    const meta = await ask(msgs, (chunk) => { raw += chunk; }, { teach: t });
+    if (meta.mode !== 'teach') { markTeachOld(); const e = new Error('old_server'); e.code = 'old_server'; throw e; }
+    const reply = splitSummary(raw).text || 'Sorry, I could not answer that one. Please try again.';
+    log('tutor_reply', { chars: reply.length, ms: Date.now() - t0, model: meta.model, stop: meta.stop, text: reply.slice(0, 2000), mode: 'teach', stage: meta.stage });
+    return reply;
+  } catch (e) {
+    log('tutor_error', { code: e.code || 'network', mode: 'teach' });
+    throw e;
+  }
+}
+
+/** The learner-facing text for an error from the tutor. */
+export function novaErrorText(e) {
+  return (ERRORS[e && e.code] || (() => 'Nova could not answer just now. Check your connection and try again.'))(e || {});
+}
+
+/**
+ * Start a teaching session about a finished lesson. Returns false when the chat is not mounted or not usable here.
+ * Callers check novaStatus() first and explain why when it is not 'ok'.
+ */
+export function startTeachNova(lesson, course) {
+  if (!teachStarter || !lesson) return false;
+  return teachStarter({ task: 'lesson', lessonId: lesson.id, courseId: course ? course.id : lesson.courseId, title: lesson.title, concept: lesson.concept || '', goals: lesson.goals || [], lang: (course && course.lang) || lesson.lang || '' });
+}
+let teachStarter = null;
+
+async function ask(messages, onText, opts = {}) {
   const tk = await accessToken();
   if (!tk) { const e = new Error('signin'); e.code = 'signin'; throw e; }
   const res = await fetch(`${RESEARCH_DB.url}/functions/v1/codelab-tutor`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${tk}`, apikey: RESEARCH_DB.key, 'Content-Type': 'application/json' },
-    // The profile holds the notebook notes only when the learner allows it (notesForTutor); `coaching.notes` tells the server whether Nova may add a note.
-    body: JSON.stringify({ messages, profile: withLessonScreen(tutorProfile(store.state, catalog, now())), coaching: { level, notes: notesOn(store.state) } }),
+    body: JSON.stringify(requestBody(messages, opts)),
   });
   if (!res.ok) {
     const j = await res.json().catch(() => ({}));
@@ -182,6 +288,8 @@ const ERRORS = {
   access: () => 'Nova could not check your access just now. Please try again in a moment.',
   usage: () => 'Nova could not check your daily messages just now. Please try again in a moment.',
   model: () => 'Nova could not answer just now. Please try again.',
+  teach: () => 'Nova could not start this teaching session. Please try again later.',
+  old_server: () => 'Teaching Nova needs the newest version of Nova, which is not switched on yet. The normal chat with Nova still works.',
 };
 
 let opener = null;
@@ -206,8 +314,16 @@ export function mountTutor() {
   document.body.append(fab, panel);
   let open = false;
   let busy = false;
+  let teach = null;   // the teaching session (Teach Nova), kept until the learner ends it
   const inStudy = () => !!(store.state && store.state.study);
   opener = (text) => { if (inStudy()) return; pending = text; toggle(true); };
+  teachStarter = (t) => {
+    if (inStudy() || busy) return false;
+    teach = { ...t, log: [], turns: 0, summary: false, stopped: false };
+    log('fx_teach_started', { lessonId: t.lessonId, course: t.courseId });
+    if (open) render(); else toggle(true);
+    return true;
+  };
   syncFab = () => {
     fab.style.display = inStudy() ? 'none' : '';
     if (inStudy() && open) toggle(false);
@@ -227,7 +343,8 @@ export function mountTutor() {
       render();
       log('tutor_opened', lessonCtx
         ? { screen: lessonCtx.kind === 'teach' ? 'lesson' : 'exercise', lessonId: lessonCtx.lessonId, itemId: lessonCtx.item ? lessonCtx.item.id : undefined }
-        : { screen: screenContext().screen });
+        : teach ? { screen: 'teach', mode: 'teach', lessonId: teach.lessonId }
+          : { screen: screenContext().screen });
     }
   };
   fab.addEventListener('click', () => toggle());
@@ -259,6 +376,8 @@ export function mountTutor() {
         h('a.btn.btn--primary', { href: '#/pro', onclick: () => toggle(false) }, 'See Pro')));
       return;
     }
+    // A teaching session has its own screen (inside a lesson the normal lesson chat is shown, and the session waits).
+    if (teach && !inLesson()) { renderTeach(); return; }
 
     // ---- how much help Nova gives
     // In a lesson there is no "Full answer": a learner who chose it gets "Steps" here, and the setting stays.
@@ -448,5 +567,104 @@ export function mountTutor() {
     refreshActions();
     list.scrollTop = list.scrollHeight;
     setTimeout(() => input.focus(), 30);
+  }
+
+  // ---------------------------------------------------------------- Teach Nova: the learner is the teacher
+  function renderTeach() {
+    const s = teach;
+    const color = store.state.profile.color;
+    const done = s.summary || s.stopped;
+    const endLabel = done || !s.turns ? 'Back to chat' : 'Finish teaching';
+    const endBtn = h('button.btn.btn--ghost.btn--sm.teach-end', { type: 'button', disabled: busy || null, onclick: () => endTeach() }, endLabel);
+    const head = h('header.tutor-head.teach-head',
+      h('span.tutor-mark', { html: novaSvg('happy', color) }),
+      h('div.grow', h('b', 'You are the teacher'), h('span', `Teach Nova: ${s.title}`)),
+      endBtn,
+      h('button.icon-btn', { type: 'button', 'aria-label': 'Close the tutor', onclick: () => toggle(false), html: iconSvg('x') }));
+    const intro = h('p.teach-intro', s.summary
+      ? 'Thank you for teaching Nova. Read what your explanation covered, then teach it again or go back to the chat.'
+      : s.stopped ? 'Teaching Nova is not available right now.'
+      : `Explain the idea in your own words. Nova asks short questions, then says what your explanation covered. Your turns: ${s.turns} of up to ${TEACH_MAX_TURNS}.`);
+    const list = h('div.tutor-list', { 'aria-live': 'polite' });
+    const bubble = (m) => h(`div.tutor-msg.tutor-msg--${m.role}${m.summary ? '.teach-summary' : ''}${m.error ? '.is-error' : ''}`, m.role === 'assistant' ? md(m.content) : h('p', m.content));
+    list.append(bubble({ role: 'assistant', content: teachOpening(s) }));
+    s.log.forEach((m) => list.append(bubble(m)));
+    let foot;
+    if (done) {
+      foot = h('div.teach-done',
+        s.summary ? h('button.btn.btn--primary.btn--sm', { type: 'button', onclick: () => {
+          log('fx_teach_ended', { lessonId: s.lessonId, turns: s.turns, summary: true });
+          teach = null;
+          teachStarter(s);
+        } }, 'Teach it again') : null,
+        h(`button.btn.btn--sm${s.summary ? '.btn--ghost' : '.btn--primary'}`, { type: 'button', onclick: () => endTeach() }, 'Back to chat'));
+    } else {
+      const input = h('textarea.tutor-input', { rows: '2', placeholder: 'Explain it to Nova…', 'aria-label': 'Your explanation', maxlength: '2000' });
+      const sendBtn = h('button.btn.btn--primary.btn--sm.tutor-send', { type: 'button', 'aria-label': 'Send', html: iconSvg('right') });
+      sendBtn.onclick = () => { const v = input.value.trim(); if (v) sendTeach(v); };
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && !e.shiftKey) { e.preventDefault(); sendBtn.click(); } });
+      input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = `${Math.min(140, input.scrollHeight)}px`; });
+      foot = h('div.tutor-compose', input, sendBtn);
+      setTimeout(() => input.focus(), 30);
+    }
+    if (busy) list.append(h('div.tutor-msg.tutor-msg--assistant.is-typing', h('span.tutor-dots', h('i'), h('i'), h('i'))));
+    panel.replaceChildren(head, intro, list, foot);
+    if (busy) list.setAttribute('aria-busy', 'true');
+    list.scrollTop = list.scrollHeight;
+  }
+
+  /** "Finish teaching" asks Nova for the summary; "Back to chat" leaves the session. */
+  function endTeach() {
+    const s = teach;
+    if (!s || busy) return;
+    if (!s.summary && !s.stopped && s.turns) { sendTeach(TEACH_FINISH_TEXT, { finish: true }); return; }
+    log('fx_teach_ended', { lessonId: s.lessonId, turns: s.turns, summary: s.summary });
+    teach = null;
+    render();
+  }
+
+  async function sendTeach(text, { finish = false } = {}) {
+    const s = teach;
+    if (!s || busy || s.summary || s.stopped) return;
+    if (teachOld()) { s.stopped = true; s.log.push({ role: 'assistant', content: ERRORS.old_server(), error: true }); render(); return; }
+    busy = true;
+    s.log.push({ role: 'user', content: text });
+    s.turns += 1;
+    const ending = finish || s.turns >= TEACH_MAX_TURNS;
+    render();
+    const msgs = s.log.filter((m) => !m.error).map(({ role, content }) => ({ role, content })).slice(-MAX_TURNS);
+    const t0 = Date.now();
+    const where = { screen: 'teach', mode: 'teach', lessonId: s.lessonId };
+    log('tutor_message', { ...where, chars: text.length, text: text.slice(0, 1000), level: 'hint', turn: s.turns, finish: ending || undefined });
+    let raw = '';
+    try {
+      // Not streamed: an old server's reply must not be shown, and the summary marker must never flash.
+      const meta = await ask(msgs, (chunk) => { raw += chunk; }, { teach: s, finish: ending });
+      if (teach !== s) return;   // the learner left the session meanwhile
+      if (meta.mode !== 'teach') {
+        markTeachOld();
+        s.log.pop();
+        s.turns -= 1;
+        s.stopped = true;
+        s.log.push({ role: 'assistant', content: ERRORS.old_server(), error: true });
+        log('fx_teach_unavailable', { reason: 'old_server', lessonId: s.lessonId });
+        return;
+      }
+      const { text: shown, summary } = splitSummary(raw);
+      const reply = shown || 'Sorry, I could not answer that one. Try explaining it in another way.';
+      const isSummary = summary || meta.stage === 'summary';
+      s.log.push({ role: 'assistant', content: reply, summary: isSummary || undefined });
+      log('tutor_reply', { chars: reply.length, ms: Date.now() - t0, model: meta.model, stop: meta.stop, text: reply.slice(0, 2000), mode: 'teach', stage: meta.stage });
+      if (isSummary) { s.summary = true; log('fx_teach_summary', { lessonId: s.lessonId, turns: s.turns, by: finish ? 'learner' : 'nova' }); }
+    } catch (e) {
+      if (teach !== s) return;
+      s.log.pop();
+      s.turns -= 1;
+      s.log.push({ role: 'assistant', content: novaErrorText(e), error: true });
+      log('tutor_error', { code: e.code || 'network', mode: 'teach' });
+    } finally {
+      busy = false;
+      if (open) render();
+    }
   }
 }

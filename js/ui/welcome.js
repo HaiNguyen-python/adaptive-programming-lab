@@ -11,7 +11,8 @@ import { DATA_VERSION } from '../engine/help-policy.js';
 import { signInSheet } from './account-ui.js';
 import { ensureLearner } from '../account.js';
 import { GOALS } from '../engine/rewards.js';
-import { GOAL_OPTIONS, recommend } from '../engine/recommend.js';
+import { WELCOME_GOALS, recommend } from '../engine/recommend.js';
+import { PATHS } from '../paths.js';
 
 const HOW = [
   ['target', 'You try first', 'Thinking before you get help is what makes new ideas stick.'],
@@ -99,7 +100,7 @@ export function openWelcome({ onDone, onCancel }) {
       return h('div.welcome-body.aim',
         h('h1.step-title', 'What would you like to do?'),
         h('p.aim-lead', 'Pick the one that sounds best. Nova will suggest where to start.'),
-        h('div.choices.aim-choices', GOAL_OPTIONS.map((g) => choice(g.id === data.aim, () => { data.aim = g.id; data.course = recommend(g.id, list).course.id; data.aimView = 'result'; render(); },
+        h('div.choices.aim-choices', WELCOME_GOALS.map((g) => choice(g.id === data.aim, () => { data.aim = g.id; data.course = recommend(g.id, list).course.id; data.aimView = 'result'; render(); },
           g.label, g.sub, h('span.aim-ic', { html: iconSvg(g.icon, 'ic') })))),
         h('p.small.muted', 'You can skip this and choose a course yourself.'));
     }
@@ -111,6 +112,11 @@ export function openWelcome({ onDone, onCancel }) {
     const rec = recommend(data.aim, list);
     const c = metaOf(data.course) || rec.course;
     const own = c.id !== rec.course.id;
+    // The path tag only when the starting course is on that path; the suggested order of courses for the goal below.
+    const pathDef = rec.path && PATHS.find((p) => p.id === rec.path.id);
+    const onPath = !!(pathDef && pathDef.courses.includes(c.id));
+    const order = !own && rec.steps && rec.steps.length > 1 ? h('p.aim-order.small',
+      h('span.muted', 'Suggested order: '), rec.steps.map((x) => x.title).join(', then ')) : null;
     const lessonLine = h('p.aim-lesson', { 'aria-live': 'polite' });
     firstLessonTitle(c).then((t) => { if (t) { lessonLine.replaceChildren(h('span', 'First lesson'), h('b', t)); } });
     return h('div.welcome-body.aim',
@@ -118,8 +124,9 @@ export function openWelcome({ onDone, onCancel }) {
       h('div.aim-card', { 'data-accent': c.accent },
         h('div.aim-head',
           h('span.glyph.glyph--lg', { 'data-logo': c.id, 'aria-hidden': 'true' }, c.glyph),
-          h('div', h('h1.aim-title', c.title), rec.path ? h('span.tag.aim-path', `${rec.path.title} path`) : null)),
+          h('div', h('h1.aim-title', c.title), rec.path && onPath ? h('span.tag.aim-path', `${rec.path.title} path`) : null)),
         h('p.aim-why', own ? c.tagline : rec.reason),
+        order,
         lessonLine),
       // No placement in a study: it would show check items with their answers before the unit's starting check.
       data.study ? null : h('div.aim-know', { role: 'group', 'aria-label': 'Have you done this before?' },

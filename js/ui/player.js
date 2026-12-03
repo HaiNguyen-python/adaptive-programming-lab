@@ -33,6 +33,7 @@ import { snapshot, detectMilestones, markShown } from '../engine/milestones.js';
 import { unlockedOutfits } from '../engine/outfits.js';
 import { celebrate } from './celebrate.js';
 import { shareButton } from './share-card.js';
+import { registry, emitFeature } from '../features/registry.js';
 
 const ROLE = {
   warmup: { tag: 'Memory check', title: 'First, something from before' },
@@ -44,6 +45,7 @@ const ROLE = {
   practice: { tag: 'Question', title: 'Next question' },
   daily: { tag: 'Daily challenge', title: 'Daily challenge' },
   notebook: { tag: 'Mistake notebook', title: 'From your notebook' },
+  drill: { tag: 'Practice', title: 'Next question' },
   placement: { tag: 'Placement check', title: '' },
   'test-pre': { tag: 'Starting check', title: 'What do you know already?' },
   'test-post': { tag: 'Unit test', title: 'Show what you learned' },
@@ -296,6 +298,8 @@ export function openPlayer({ session, course, onClose }) {
       if (entry.role === 'memory' || entry.role === 'warmup' || entry.role === 'extra') tags.push(h('span.tag', it.lesson.title));
     } else if (entry.role === 'daily' || entry.role === 'notebook') {
       tags.push(h('span.tag.tag--solo', { html: iconSvg(entry.role === 'daily' ? 'calendar' : 'book') }, ROLE[entry.role].tag), h('span.tag', it.lesson.title));
+    } else if (entry.role === 'drill') {
+      tags.push(h('span.tag.tag--solo', { html: iconSvg('bolt') }, (session.drill && session.drill.title) || ROLE.drill.tag), h('span.tag', it.lesson.title));
     }
     stage.replaceChildren(h('div.stage',
       tags.length ? h('div.stage-tags', tags) : null,
@@ -315,7 +319,7 @@ export function openPlayer({ session, course, onClose }) {
   function helpState() {
     const { entry, item, lesson } = it;
     // The daily challenge and the mistake notebook have no Nova help (so the help-policy data stays clean).
-    if (entry.solo || !isBuildItem(item) || entry.role === 'daily' || entry.role === 'notebook') return { show: false };
+    if (entry.solo || !isBuildItem(item) || entry.role === 'daily' || entry.role === 'notebook' || entry.role === 'drill') return { show: false };
     const allow = state.settings.allow;
     const arms = availableArms(item, lesson, { hints: it.hintsUsed, worked: it.workedUsed }, allow);
     if (it.walkthrough) return { show: true, enabled: true, label: 'Show the walkthrough', again: 'walk' };
@@ -373,6 +377,7 @@ export function openPlayer({ session, course, onClose }) {
     if (mine.firstTry === null) mine.firstTry = !!res.correct;
     mine.lastFeedbackAt = now();
     log('attempt', { session: session.id, itemId: item.id, lessonId: entry.lessonId, kind: item.kind, role: entry.role, solo: entry.solo, attempt: mine.attempts, correct: !!res.correct, helps: mine.helps.length, ms: now() - mine.t0 });
+    if (!state.study) emitFeature('itemChecked', { state, session, entry, item, correct: !!res.correct, attempt: mine.attempts, answer: mine.view.answerText ? mine.view.answerText() : '' });
     if (res.correct) { resolve(true, res); return; }
     mine.fails++;
     if (entry.solo || (!isBuildItem(item) && mine.attempts >= 2)) { resolve(false, res); return; }
@@ -776,6 +781,16 @@ export function openPlayer({ session, course, onClose }) {
         h('h1', 'Notebook practice done'),
         h('p.muted', cleared ? `You cleared ${plural(cleared, 'question')} from your notebook.` : 'Questions you miss stay in the notebook, so you can try again later.'),
         h('div.tiles', tile(`+${s.xp}`, 'XP earned', 'tile--xp'), tile(`${cleared}/${session.results.length}`, 'cleared'), tile(String(left), left === 1 ? 'question left' : 'questions left')));
+    } else if (session.type === 'drill') {
+      const right = session.results.filter((r) => r.firstTry).length;
+      const n = session.results.length;
+      box.append(
+        nova(n && right === n ? 'cheer' : 'proud', state.profile.color),
+        h('h1', `${(session.drill && session.drill.title) || 'Practice'} done`),
+        h('p.muted', n ? `${right} of ${n} right on the first try.` : 'Nothing to practise this time.'),
+        h('div.tiles', tile(`+${s.xp}`, 'XP earned', 'tile--xp'), tile(`${right}/${n}`, 'first try'), tile(String(s.minutes), s.minutes === 1 ? 'minute' : 'minutes')));
+      const extra = session.drill && registry.drillSummary[session.drill.kind];
+      if (extra) { try { const el = extra({ session, state }); if (el) box.append(el); } catch (e) { console.error(e); } }
     } else {
       const all = s.checks.total;
       const right = s.checks.right;

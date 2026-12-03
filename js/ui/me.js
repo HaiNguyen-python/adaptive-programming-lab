@@ -23,6 +23,7 @@ import { insightsSection } from './coach-ui.js';
 import { wardrobeCard } from './wardrobe.js';
 import { wornOutfit } from './celebrate.js';
 import { shareButton } from './share-card.js';
+import { collect } from '../features/registry.js';
 
 const pct = (x) => `${Math.round(x * 100)}%`;
 
@@ -221,6 +222,12 @@ function weekCard(state, t) {
     md(`**Streak freezes: ${st.freezes} of ${MAX_FREEZES}.** You earn one for every 7 days in a row. If you miss a day, a freeze keeps your streak alive.`, 'small.muted'));
 }
 
+/** Cards from growth features (projects, portfolio, interview practice...). Hidden in a study. */
+function workSection(state) {
+  const cards = collect('meCards', { state });
+  return cards.length ? [h('div.section-title', h('h2', 'Your work')), h('div.insight-grid', cards)] : [];
+}
+
 export function mePage(root) {
   const accHolder = h('div.card.stack.chart-card', h('h2.h3', 'Right on the first try'), h('p.small.muted', 'Loading…'));
   const state = store.state;
@@ -244,6 +251,7 @@ export function mePage(root) {
     h('div.section-title', h('h2', 'Your progress')),
     h('div.insight-grid.progress-grid', weekCard(state, t), activityCalendar(state, now(), state.settings.dailyGoal), keepChart(state), accHolder,
       ...catalog.courses().map((c) => skillMap(state, c)).filter(Boolean)),
+    ...workSection(state),
     insightsSection(),
     h('div.section-title', h('h2', 'How you learn')),
     h('div.insight-grid', lastingCard(state), calibrationCard(state), helpCard(state), activityCard(state), testsCard(state),

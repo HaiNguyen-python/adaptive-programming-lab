@@ -176,6 +176,28 @@ export function startDaily({ pick, courseId, now, log }) {
   return s;
 }
 
+/**
+ * A drill: a free practice session built by a growth feature (js/features/): practice gym, mixed review, bug hunt,
+ * missions, 2-minute mode. Never used in a study (the features are off there).
+ *   kind     short feature id, logged and used for the summary (registry.drillSummary[kind])
+ *   title    shown as the tag on every item
+ *   entries  [{ item, lessonId }] questions (any practice kind, run and graded as usual) or
+ *            [{ teach: { title, text, code? } }] a card to read (story text, a mission briefing)
+ *   meta     anything the feature wants back on the summary (session.drill.meta)
+ * Items are practice (help as in the notebook: none from the help policy, so its data stays clean) and count
+ * like notebook items for XP and mastery.
+ */
+export function startDrill({ kind, title, entries, now, log, meta = null }) {
+  const s = baseSession('drill', now, { drill: { kind, title, meta } });
+  for (const e of entries) {
+    if (e.teach) s.queue.push({ type: 'teach', step: { kind: 'teach', ...e.teach } });
+    else if (e.item) s.queue.push({ type: 'item', item: e.item, lessonId: e.lessonId, role: 'drill', solo: false });
+  }
+  s.queue.push({ type: 'summary' });
+  if (log) log('session_start', { session: s.id, kind: 'drill', drill: kind, items: s.queue.filter((q) => q.type === 'item').length });
+  return s;
+}
+
 /** Redo questions from the mistake notebook (entries from habits.js notebook()). Right first time clears one. */
 export function startNotebook({ entries, now, max = 8, log }) {
   const s = baseSession('notebook', now, {});

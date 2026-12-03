@@ -1,0 +1,59 @@
+/* Growth feature styles: nova (docs/GROWTH_BRIEF.md). Teach Nova (js/ui/tutor-chat.js, js/features/teach-nova.js)
+   and interview practice (js/features/interview.js, js/features/nova-interview-page.js). */
+
+/* ==== Lesson sheet buttons ==== */
+.fx-teach-btn, .fx-interview-btn { display: inline-flex; align-items: center; gap: 6px; }
+.fx-teach-icon { display: inline-flex; width: 18px; height: 18px; }
+.fx-teach-icon svg { width: 100%; height: 100%; }
+
+/* ==== Teach Nova inside the chat panel ==== */
+.teach-head { background: var(--surface-2); }
+.teach-head .grow b { color: var(--text); }
+.teach-end { white-space: nowrap; }
+.teach-intro { margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--line); color: var(--text-2); font-size: .84rem; line-height: 1.45; }
+.tutor-msg.teach-summary { max-width: 100%; background: var(--surface); box-shadow: inset 0 0 0 2px var(--line-2); }
+.teach-done { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); }
+.tutor-panel .btn:focus-visible, .tutor-panel .icon-btn:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+
+/* ==== Interview practice ==== */
+.fx-interview h1:focus, .fx-interview h2:focus { outline: none; }
+.fx-interview-switch { gap: 10px; cursor: pointer; }
+.fx-interview-select { min-height: 48px; }
+.fx-interview-input { width: 100%; resize: vertical; min-height: 150px; font: inherit; }
+.fx-interview-steps { margin: 0; padding-left: 1.3em; display: grid; gap: 2px; }
+.fx-interview-clock { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--r-m); background: var(--surface-2); }
+.fx-interview-clock-icon { display: inline-flex; width: 20px; height: 20px; color: var(--text-2); }
+.fx-interview-clock-icon svg { width: 100%; height: 100%; }
+.fx-interview-time { font-family: var(--font-code); font-size: 1.1rem; min-width: 3.2em; font-variant-numeric: tabular-nums; }
+.fx-interview-bar { flex: 1; min-width: 80px; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.fx-interview-bar i { display: block; height: 100%; background: var(--sky); border-radius: inherit; transition: width 1s linear; }
+.fx-interview-clock.is-up .fx-interview-bar i { background: var(--text-3); }
+[data-motion="off"] .fx-interview-bar i { transition: none; }
+@media (prefers-reduced-motion: reduce) { .fx-interview-bar i { transition: none; } }
+
+.fx-interview-pair { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; }
+.fx-interview-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.fx-interview-rubric .row { flex-wrap: wrap; gap: 8px; }
+.fx-interview-rubric p { margin: 0; }
+.fx-interview-look { display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--r-s); background: var(--surface-2); }
+.fx-interview-look .md p { margin: 0; }
+.fx-interview-look .md p + p { margin-top: 6px; }
+.fx-interview-point { display: inline-flex; align-items: center; gap: 6px; }
+.fx-interview-point span { display: inline-flex; width: 16px; height: 16px; }
+.fx-interview-point span svg { width: 100%; height: 100%; }
+.fx-interview-point.is-on { box-shadow: inset 0 0 0 2px var(--sky); color: var(--text); }
+
+.fx-interview-nova .md p { margin: 0; }
+.fx-interview-nova .md p + p { margin-top: 6px; }
+.fx-interview-mark { display: inline-flex; width: 22px; height: 22px; color: var(--text-2); }
+.fx-interview-mark svg { width: 100%; height: 100%; }
+
+.fx-interview-history { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.fx-interview-past { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.fx-interview-past:last-child { border-bottom: 0; }
+
+@media (max-width: 480px) {
+  .fx-interview-clock { padding: 8px 10px; }
+  .fx-interview-pair { grid-template-columns: 1fr; }
+  .teach-end { padding-inline: 10px; }
+}

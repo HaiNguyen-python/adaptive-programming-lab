@@ -3,18 +3,21 @@ import assert from 'node:assert/strict';
 import { COURSES } from '../content/index.js';
 import { PATHS } from '../js/paths.js';
 import { newState, repairState } from '../js/engine/state.js';
-import { GOAL_OPTIONS, recommend, goalFirst, pathOfGoal } from '../js/engine/recommend.js';
+import { GOAL_OPTIONS, WELCOME_GOALS, recommend, goalFirst, pathOfGoal, isGoal } from '../js/engine/recommend.js';
 
 const metas = COURSES.map(({ id, title }) => ({ id, title }));
 
 test('every goal gives an existing course, an existing path and a plain reason', () => {
-  assert.ok(GOAL_OPTIONS.length >= 5 && GOAL_OPTIONS.length <= 6);
+  assert.ok(WELCOME_GOALS.length >= 5 && WELCOME_GOALS.length <= 7, 'the welcome list stays short');
+  assert.equal(new Set(GOAL_OPTIONS.map((g) => g.id)).size, GOAL_OPTIONS.length);
   for (const g of GOAL_OPTIONS) {
     const r = recommend(g.id, metas);
     assert.equal(r.goal, g.id);
     assert.ok(metas.some((c) => c.id === r.course.id), g.id);
     assert.ok(PATHS.some((p) => p.id === r.path.id), g.id);
     assert.ok(r.reason.length > 20 && !/—|–|n't/.test(r.reason), r.reason);
+    assert.equal(r.steps[0].id, g.course, `${g.id}: the order starts with the first course`);
+    assert.equal(r.steps.length, g.steps.length, `${g.id}: every course in the order exists`);
   }
 });
 
@@ -48,4 +51,22 @@ test('goal path comes first and the goal is a defaulted field of the state', () 
   assert.equal(repairState(old).goal, null);
   assert.equal(repairState({ ...s, goal: 'web' }).goal, 'web');
   assert.equal(repairState({ ...s, goal: 7 }).goal, null);
+});
+
+test('saved goals from earlier versions stay valid', () => {
+  for (const id of ['web', 'data-ai', 'apps', 'machine', 'teamwork', 'try']) assert.ok(isGoal(id), id);
+  assert.ok(!WELCOME_GOALS.some((g) => g.id === 'machine'), 'machine is kept but no longer offered');
+  assert.equal(recommend('machine', metas).course.id, 'c');
+});
+
+test('career goals start where the career course needs them to', () => {
+  const at = (goal) => recommend(goal, metas);
+  assert.deepEqual(at('data-ai').steps.map((c) => c.id), ['python', 'dataeng']);
+  assert.deepEqual(at('security').steps.map((c) => c.id), ['python', 'security'], 'the security course needs basic Python');
+  assert.deepEqual(at('teamwork').steps.map((c) => c.id), ['javascript', 'git', 'typescript', 'swe'], 'swe needs TypeScript, which builds on JavaScript');
+  assert.deepEqual(at('games').steps.map((c) => c.id), ['javascript', 'gamedev']);
+  for (const g of WELCOME_GOALS) {
+    const path = PATHS.find((p) => p.id === g.path);
+    assert.ok(g.steps.slice(1).some((id) => path.courses.includes(id)) || path.courses.includes(g.course), `${g.id}: the path fits the goal`);
+  }
 });

@@ -1,0 +1,88 @@
+/* Growth feature styles: projects and the portfolio (docs/GROWTH_BRIEF.md, docs/PROJECTS_BRIEF.md). */
+
+/* ---------- the project card under a unit on the course map */
+.fx-proj-card {
+  display: flex; align-items: center; gap: 12px;
+  margin: 0 20px 12px 76px; padding: 12px 14px;
+  background: var(--surface); border: 1px dashed var(--line-2); border-radius: var(--r-l);
+}
+.fx-proj-card.is-ready { border-style: solid; border-color: var(--accent, var(--sky)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, var(--sky)) 14%, transparent); }
+.fx-proj-card.is-done { border-style: solid; background: var(--ok-bg); border-color: transparent; }
+.fx-proj-card.is-locked, .fx-proj-card.is-waiting { opacity: .86; }
+.fx-proj-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--surface-2); color: var(--text-2); }
+.fx-proj-icon svg { width: 20px; height: 20px; }
+.fx-proj-card.is-ready .fx-proj-icon { background: var(--accent, var(--sky)); color: var(--accent-ink, #fff); }
+.fx-proj-card.is-done .fx-proj-icon { background: transparent; color: var(--ok-text); }
+.fx-proj-kicker { font-size: .74rem; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); }
+.fx-proj-title { font-size: 1rem; margin: 2px 0 0; }
+.fx-proj-text { font-size: .86rem; color: var(--text-2); margin-top: 2px; }
+.fx-proj-card .btn { flex: none; }
+.fx-proj-holder:empty { display: none; }
+
+@media (max-width: 899px) {
+  .fx-proj-card { margin: 0 12px 12px; }
+}
+@media (max-width: 480px) {
+  .fx-proj-card { flex-wrap: wrap; }
+  .fx-proj-card .grow { flex: 1 1 calc(100% - 52px); }
+  .fx-proj-card .btn { margin-left: 48px; }
+}
+
+/* ---------- side card on Learn */
+.fx-proj-side .fx-proj-side-title { font-weight: 650; color: var(--text); font-size: .95rem; }
+
+/* ---------- the project page */
+.fx-proj-back { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); text-decoration: none; font-size: .9rem; font-weight: 600; }
+.fx-proj-back svg { width: 18px; height: 18px; }
+.fx-proj-back:hover { color: var(--text); }
+.fx-proj-head { display: grid; gap: 6px; }
+.fx-proj-premise { color: var(--text-2); max-width: 62ch; }
+.fx-proj-progress { display: grid; grid-template-columns: minmax(0, 320px) auto; gap: 12px; align-items: center; margin-top: 6px; }
+.fx-proj-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+@media (max-width: 999px) { .fx-proj-grid { grid-template-columns: minmax(0, 1fr); } .fx-proj-aside { order: -1; } }
+.fx-proj-main h2 { margin: 2px 0 0; }
+.fx-proj-goal { color: var(--text-2); }
+.fx-proj-prompt { border-top: 1px solid var(--line); padding-top: 12px; }
+.fx-proj-file { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-family: var(--font-code); font-size: .82rem; color: var(--text-2); }
+.fx-proj-hint { display: flex; gap: 10px; padding: 12px 14px; border-radius: var(--r-m); background: var(--warn-bg); }
+.fx-proj-hint svg { width: 20px; height: 20px; flex: none; color: var(--reward-text); margin-top: 2px; }
+.fx-proj-success { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r-l); background: var(--ok-bg); color: var(--text); animation: fx-proj-pop .35s var(--ease) both; }
+.fx-proj-success > span svg { width: 30px; height: 30px; color: var(--ok-text); }
+.fx-proj-success p { color: var(--text-2); font-size: .9rem; }
+.fx-proj-done { display: flex; gap: 8px; align-items: center; color: var(--ok-text); font-weight: 600; }
+.fx-proj-done svg { width: 20px; height: 20px; }
+.fx-proj-task summary { cursor: pointer; font-weight: 600; color: var(--text-2); }
+.fx-proj-task[open] summary { margin-bottom: 8px; }
+
+.fx-proj-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.fx-proj-step button {
+  width: 100%; display: flex; gap: 10px; align-items: flex-start; text-align: left;
+  padding: 8px 10px; border-radius: var(--r-m); border: 1px solid transparent; background: transparent; color: var(--text); cursor: pointer; font: inherit;
+}
+.fx-proj-step button:hover { background: var(--surface-2); }
+.fx-proj-step button:focus-visible { outline: 3px solid var(--accent, var(--sky)); outline-offset: 1px; }
+.fx-proj-step.is-current button { border-color: var(--line-2); background: var(--surface-2); }
+.fx-proj-step button > svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--text-3); }
+.fx-proj-step.is-done button > svg { color: var(--ok-text); }
+.fx-proj-step.is-ready button > svg { color: var(--accent-text, var(--sky)); }
+.fx-proj-step span { display: grid; gap: 1px; }
+.fx-proj-step b { font-weight: 600; font-size: .92rem; }
+.fx-proj-step small { color: var(--text-3); font-size: .8rem; }
+.fx-proj-step.is-locked b, .fx-proj-step.is-waiting b { color: var(--text-2); }
+
+/* ---------- portfolio (Me card and the shared page) */
+.fx-port-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.fx-port-item { display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--r-m); background: var(--surface-2); }
+.fx-port-item .row { justify-content: space-between; gap: 8px; }
+.fx-port-steps { margin: 0; padding-left: 18px; color: var(--text-2); font-size: .88rem; }
+.fx-port-cert { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+.fx-port-cert svg { width: 18px; height: 18px; color: var(--reward-text); flex: none; }
+.fx-port-share { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.fx-port-page { max-width: 760px; }
+.fx-port-hero { display: grid; gap: 6px; }
+.fx-port-hero h1 { margin: 0; }
+.fx-port-note { color: var(--text-3); font-size: .85rem; }
+
+@keyframes fx-proj-pop { from { transform: scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fx-proj-success { animation: none; } }
+:root[data-motion="off"] .fx-proj-success { animation: none; }

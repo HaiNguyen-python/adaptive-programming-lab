@@ -133,6 +133,25 @@ the forecasts (Brier score). The model never changes when checks are due. In a s
 leagues and the memory forecast screens are all off, so none of them can influence the results; the model itself still
 learns quietly so that `pred` is available for analysis.
 
+**Growth features (outside studies only).** Projects, the Practice hub (practice gym, "Which idea fits?", bug hunt,
+2-minute mode), the memory map, the due banner, story mode, workplace missions, Teach Nova, interview practice, the
+portfolio and class goals (`js/features/`, docs/GROWTH_BRIEF.md) are all switched off when `state.study` is set: no
+hook runs and no event below is logged in a study, so study data contains none of them. Outside a study they log:
+
+| Event | Fields | Meaning |
+|---|---|---|
+| `session_start` / `session_end` with kind `drill` | `drill` (gym, mix, bugs, quick, mission, memory-map) | a practice session built by a feature; its items log `item_result` with role `drill` |
+| `fx_projects_opened`, `_run`, `_check`, `_hint`, `_reset`, `_step_done`, `_finished` | course, step, passed, attempt, tries, hints | own project per course |
+| `fx_portfolio_shared`, `fx_portfolio_viewed` | counts only (the name is never logged) | shareable portfolio link |
+| `fx_practice_opened`, `_start`, `_again`, `_finished`, `_bug_saved`, `_bug_fixed` | mode, course, lessonId, items, variants, rating | Practice hub (no learner code is logged) |
+| `fx_memory_opened`, `_course`, `_tile`, `_practice`, `_check` | course, lesson, status, strength | memory map |
+| `fx_due_opened`, `_start`, `_calendar` | checks, tests, time, days | due banner and calendar reminder |
+| `fx_story_premise_opened`, `_chapter_opened`, `_chapter_read`, `_hidden`, `_shown` | course, unit, part | story mode |
+| `fx_missions_started`, `_finished` | mission, course, unit, right, n | workplace missions |
+| `fx_teach_started`, `_summary`, `_ended`, `_unavailable` | lessonId, turns, by, reason | Teach Nova (the chat events carry `mode: 'teach'`, `stage`, `turn`) |
+| `fx_interview_opened`, `_started`, `_skipped`, `_finished`, `_feedback` | lessonId, itemId, score, ms, timed, text (up to 1000 characters) | interview practice |
+| `fx_class_goal_set`, `_cleared`, `_opened`, `_reached` | metric, target, members | cooperative class goals |
+
 ### Help decisions (`decisions`, CSV `help-decisions`)
 
 One row per help request.

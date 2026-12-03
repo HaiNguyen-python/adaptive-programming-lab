@@ -35,6 +35,15 @@ hides, checks and stores it (`js/engine/nova-notes.js`), the function neither st
 `confidenceVerdict`, `ideasAboutToFade` and `notes` (allow-listed keys, values cut to 120 characters). Nova's notes live in the app's
 saved progress (`state.nova.notes`), not in a new table, so no new SQL is needed.
 
+Two optional fields add **Teach Nova** (outside studies only; the app never sends them in a study): `mode: "teach"` (any
+other value is the normal chat) and `teach: { task: "lesson" | "code", title, concept, goals[], lang, code, reference, finish }`.
+In teach mode the learner explains a finished lesson and Nova plays a curious beginner (at most 5 learner turns, then a
+short summary of what was covered and what was missing); with `task: "code"` Nova gives one reply of feedback on the
+learner's explanation of a code snippet (interview practice). Strings are cut (title 80, concept 200, five goals of 160,
+code 1500, reference 600 characters); a teach request without a usable `teach` object gets 400 `teach`. The same sign-in,
+Pro check and daily limits apply. The done event then carries `mode: "teach"` and `stage`; an older deployed function
+ignores both fields, and the app notices (no `mode` in the done event) and tells the learner Teach Nova is not available yet.
+
 `SUPABASE_URL` and the Supabase keys are provided to every function automatically. Both `tutor` and `account` also
 verify the token themselves with `auth.getUser(token)`, which asks Supabase Auth and so rejects expired or revoked
 tokens. Redeploy after every change to a file: Dashboard > Edge Functions > the function > Code > paste > **Deploy**.

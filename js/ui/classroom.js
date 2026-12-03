@@ -6,6 +6,8 @@
  *  - Students join a class with the code. Joining shares their cloud progress with that teacher only (database
  *    rules enforce this); they can leave at any time.
  * Both need an account. Progress reaches the teacher through the cloud copy, which the app saves automatically.
+ *  - Class goal (growth feature, never in a study): the teacher sets one weekly goal the class works on together;
+ *    members see the shared progress and their own part, never anyone else's (js/features/class-goals-core.js).
  */
 import { h, md } from '../lib/dom.js';
 import { iconSvg } from '../lib/icons.js';
@@ -13,9 +15,12 @@ import { store } from '../store.js';
 import { account, api, pushProgress, onAccountChange } from '../account.js';
 import { log, now } from '../app.js';
 import * as catalog from '../catalog.js';
-import { studentSummary, classCsv } from '../class-stats.js';
+import { studentSummary, classCsv, weekCounts } from '../class-stats.js';
 import { signInSheet } from './account-ui.js';
-import { confirmSheet, toast } from './common.js';
+import { confirmSheet, toast, segmented } from './common.js';
+import { featuresOn } from '../features/registry.js';
+import { METRICS, METRIC_IDS, backend, goalStatus, setGoal, suggestedTarget, teacherView, goalView, cleanTarget } from '../features/class-goals-core.js';
+import { refreshGoals, goalBar, goalBlock } from '../features/class-goals-ui.js';
 
 let offAccount = null;
 
@@ -108,12 +113,14 @@ export async function classPage(root) {
       h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: async () => {
         if (!(await confirmSheet({ title: 'Leave this class?', text: 'Your teacher will no longer see your progress. You can join again with the code.', yes: 'Leave' }))) return;
         try { await api(`codelab_class_members?class_id=eq.${m.class_id}&user_id=eq.${a.userId}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); log('class_left', {}); classPage(root); } catch (e) { toast(e.message, 'x'); }
-      } }, 'Leave')))) : md('You are not in a class yet.', 'small.muted'),
+      } }, 'Leave'),
+      h('div.fx-class-slot', { dataset: { classId: String(m.class_id) }, hidden: true })))) : md('You are not in a class yet.', 'small.muted'),
     h('div.card.stack',
       h('h3', 'Join a class'),
       h('div.row-wrap', h('label.stack', h('span.small', 'Class code'), codeInput), h('label.stack.grow', h('span.small', 'Your name for the teacher'), shownName)),
       h('label.row.class-agree', agree, h('span.small', 'I agree that the teacher of this class can see my progress: lessons, scores, memory checks and the name above. I can leave the class at any time.')),
       h('div', joinBtn))));
+  if (joined.length) memberGoals(wrap);
   wrap.append(md('Classroom uses the progress saved in each student\'s account. Students who learn without an account do not appear. See the privacy policy for details.', 'tiny.muted'));
 }
 
@@ -151,6 +158,7 @@ async function classDetail(root, k) {
       h('div.tile', h('b', String(withData.filter((r) => r.summary.activeDays7 > 0).length)), h('span', 'active this week')),
       h('div.tile', h('b', withData.length ? avg((m) => m.lessons).toFixed(1) : '–'), h('span', 'lessons each (average)')),
       h('div.tile', h('b', withData.length ? String(Math.round(avg((m) => m.keptWeek))) : '–'), h('span', 'ideas kept a week (average)'))),
+    featuresOn(store.state) ? teacherGoalCard(k, members.length) : null,
     members.length ? h('div.table-wrap', h('table.class-table',
       h('thead', h('tr', ...['Student', 'Last active', 'Lessons', 'Kept a week', 'Right first try', 'Checks waiting', 'Unit tests', 'Ideas to revisit'].map((t) => h('th', t)))),
       h('tbody', rows.map(({ member, summary: m }) => h('tr',
@@ -170,176 +178,93 @@ async function classDetail(root, k) {
         try { await api(`codelab_classes?id=eq.${k.id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); toast('Class deleted.', 'check'); classPage(root); } catch (e) { toast(e.message, 'x'); }
       } }, 'Delete class')),
     md('**Kept a week:** ideas the student still knew in the one-week memory check. **Checks waiting:** memory checks that are due. **Unit tests:** average score in the starting check and in the test after the unit. **Ideas to revisit:** finished lessons the student is forgetting fastest.', 'tiny.muted'));
-}new Blob([String.fromCharCode(0xFEFF)/**
- * Classroom mode (#/class).
- *  - Teachers make a class and share its 6-letter code, then see each student's progress: lessons done, activity,
- *    ideas kept for a week, right on the first try, memory checks waiting, unit test before/after, and the ideas
- *    that are fading. Download as CSV.
- *  - Students join a class with the code. Joining shares their cloud progress with that teacher only (database
- *    rules enforce this); they can leave at any time.
- * Both need an account. Progress reaches the teacher through the cloud copy, which the app saves automatically.
- */
-import { h, md } from '../lib/dom.js';
-import { iconSvg } from '../lib/icons.js';
-import { store } from '../store.js';
-import { account, api, pushProgress, onAccountChange } from '../account.js';
-import { log, now } from '../app.js';
-import * as catalog from '../catalog.js';
-import { studentSummary, classCsv } from '../class-stats.js';
-import { signInSheet } from './account-ui.js';
-import { confirmSheet, toast } from './common.js';
-
-let offAccount = null;
-
-async function rpc(name, body) {
-  return api(`rpc/${name}`, { method: 'POST', body });
 }
 
-const pct = (v) => (v === null || v === undefined ? '–' : `${Math.round(v * 100)}%`);
-const dayText = (d) => {
-  if (!d) return 'not yet';
-  const days = Math.round((Date.parse(new Date(now()).toISOString().slice(0, 10)) - Date.parse(d)) / 86400000);
-  return days <= 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`;
-};
+// ---------------------------------------------------------------- class goal (growth feature; never in a study)
 
-// The byte order mark makes Excel read names such as "Nguyễn" as UTF-8 instead of garbling them.
-function download(name, text) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([String.fromCharCode(0xFEFF), text], { type: 'text/csv;charset=utf-8' }));
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+/** Under each class the learner is in: that class's goal this week, if the teacher set one. */
+function memberGoals(wrap) {
+  const state = store.state;
+  if (!featuresOn(state)) return;
+  refreshGoals(state, now(), { force: true }).then((goals) => {
+    if (!goals || !wrap.isConnected) return;
+    const local = weekCounts(state, now());
+    const slots = [...wrap.querySelectorAll('.fx-class-slot')];
+    for (const g of goals) {
+      const slot = slots.find((x) => x.dataset.classId === String(g.class_id));
+      const v = goalView(g, local);
+      if (!slot || !v) continue;
+      slot.replaceChildren(goalBlock(v));
+      slot.hidden = false;
+    }
+  }).catch(() => {});
 }
 
-export async function classPage(root) {
-  const wrap = h('div.page.page--wide.stack-l.class-page');
-  root.replaceChildren(wrap);
-  const a = account();
-  if (!a) {
-    wrap.append(h('h1', 'Classroom'),
-      md('Teachers: make a class, share its code, and follow each student\'s progress. Students: join your teacher\'s class with the code. Both need a free account.'),
-      h('button.btn.btn--primary', { type: 'button', onclick: () => signInSheet({ mode: 'in', reason: 'Sign in to use Classroom.' }) }, 'Sign in'));
-    if (offAccount) offAccount();
-    offAccount = onAccountChange(() => { offAccount(); offAccount = null; if (wrap.isConnected) classPage(root); });
-    return;
-  }
-  wrap.append(h('h1', 'Classroom'), h('p.muted', 'Loading your classes…'));
-  await catalog.loadAll();
-  let mine = [];
-  let joined = [];
-  try {
-    [mine, joined] = await Promise.all([
-      api(`codelab_classes?teacher_id=eq.${a.userId}&select=id,name,code,created_at&order=created_at`),
-      api(`codelab_class_members?user_id=eq.${a.userId}&select=class_id,display_name,joined_at,classes:codelab_classes(name,teacher_id)`),
-    ]);
-  } catch (e) {
-    wrap.replaceChildren(h('h1', 'Classroom'), h('div.callout.callout--warn', `Could not load your classes: ${e.message}`));
-    return;
-  }
-  wrap.replaceChildren(h('h1', 'Classroom'));
+/** The teacher's card: the goal and the shared progress, or a form to set one. */
+function teacherGoalCard(k, students) {
+  const head = () => h('h2.h3', 'Class goal this week');
+  const card = h('section.card.stack.fx-class-card', { 'aria-label': 'Class goal' }, head(), h('p.small.muted', 'Loading the class goal…'));
+  const paint = async () => {
+    const row = await goalStatus(api, k.id);
+    if (row === null) {
+      card.replaceChildren(head(), h('p.small.muted', backend.missing
+        ? 'Class goals are not switched on for this app yet.'
+        : 'Could not load the class goal. Try again later.'));
+      return;
+    }
+    const v = row ? teacherView(row) : null;
+    if (!v) { card.replaceChildren(head(), goalForm(k, students, null, paint)); return; }
+    card.replaceChildren(head(),
+      h('div.fx-class-goal', h('div.grow.fx-class-body',
+        h('h3.fx-class-title', v.title),
+        h('p.fx-class-text', v.text),
+        goalBar({ ...v, mineRatio: 0 }),
+        h('p.tiny.muted', v.helpersText))),
+      md('Students see the class total and their own part, never each other\'s numbers. Progress starts again every Monday.', 'tiny.muted'),
+      h('div.row-wrap',
+        h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => card.replaceChildren(head(), goalForm(k, students, row, paint)) }, 'Change goal'),
+        h('button.btn.btn--quiet.btn--sm', { type: 'button', onclick: async () => {
+          if (!(await confirmSheet({ title: 'Remove the class goal?', text: 'Students no longer see a class goal. You can set a new one at any time.', yes: 'Remove goal' }))) return;
+          try { await setGoal(api, k.id, null, null); log('fx_class_goal_cleared', {}); toast('Class goal removed.', 'check'); paint(); } catch (e) { toast(e.message, 'x'); }
+        } }, 'Remove goal')));
+  };
+  paint().catch(() => {});
+  return card;
+}
 
-  // ---- teacher: my classes
-  const nameInput = h('input.input', { type: 'text', maxlength: '60', placeholder: 'Class name, for example 7B Programming', 'aria-label': 'Class name' });
-  const createBtn = h('button.btn.btn--primary', { type: 'button', onclick: async () => {
-    const name = nameInput.value.trim();
-    if (!name) { nameInput.focus(); return; }
-    createBtn.disabled = true;
+function goalForm(k, students, current, done) {
+  let metric = current ? current.metric : 'checks';
+  let edited = !!current;
+  const input = h('input.input.fx-class-target', { type: 'number', min: '1', max: '100000', step: '1', inputmode: 'numeric', id: `fx-class-target-${k.id}`,
+    value: String(current ? current.target : suggestedTarget(metric, students)), oninput: () => { edited = true; } });
+  const hint = h('p.tiny.muted', { 'aria-live': 'polite' });
+  const paintHint = () => {
+    const m = METRICS[metric];
+    hint.textContent = students
+      ? `A suggestion for ${students} ${students === 1 ? 'student' : 'students'}: about ${m.each} ${m.many} each, ${suggestedTarget(metric, students)} together.`
+      : `A suggestion: about ${m.each} ${m.many} for each student.`;
+  };
+  paintHint();
+  const btn = h('button.btn.btn--primary', { type: 'button', onclick: async () => {
+    const target = cleanTarget(input.value);
+    if (!target) { toast('Type a number above 0.', 'info'); input.focus(); return; }
+    btn.disabled = true;
     try {
-      const k = await rpc('codelab_create_class', { p_name: name });
-      log('class_created', {});
-      toast(`Class created. Its code is ${(Array.isArray(k) ? k[0] : k).code}.`, 'check');
-      classPage(root);
-    } catch (e) { toast(e.message, 'x'); createBtn.disabled = false; }
-  } }, 'Create class');
-  wrap.append(h('section.stack', h('h2', 'Classes you teach'),
-    mine.length ? h('div.class-list', mine.map((k) => h('button.class-card', { type: 'button', onclick: () => classDetail(root, k) },
-      h('b', k.name), h('span.class-code', { title: 'Students join with this code' }, k.code), h('span.small.muted', 'Open the class')))) : md('No classes yet. Create one and give your students its code.', 'small.muted'),
-    h('div.row-wrap', nameInput, createBtn)));
-
-  // ---- student: join a class
-  const codeInput = h('input.input.class-code-input', { type: 'text', maxlength: '6', placeholder: 'ABC234', 'aria-label': 'Class code', autocapitalize: 'characters' });
-  const shownName = h('input.input', { type: 'text', maxlength: '40', value: (store.state && store.state.profile.name) || '', 'aria-label': 'Your name for the teacher' });
-  const agree = h('input', { type: 'checkbox', id: 'class-agree' });
-  const joinBtn = h('button.btn.btn--primary', { type: 'button', onclick: async () => {
-    const code = codeInput.value.trim().toUpperCase();
-    if (!/^[A-Z2-9]{6}$/.test(code)) { toast('A class code has 6 letters and numbers.', 'info'); return; }
-    if (!agree.checked) { toast('Tick the box to agree to share your progress with the teacher.', 'info'); return; }
-    joinBtn.disabled = true;
-    try {
-      const name = await rpc('codelab_join_class', { p_code: code, p_name: shownName.value.trim() });
-      if (!name) { toast('No class has that code. Check it with your teacher.', 'x'); joinBtn.disabled = false; return; }
-      log('class_joined', {});
-      try { await pushProgress(); } catch { /* it is saved again automatically */ }
-      toast(`You joined ${name}.`, 'check');
-      classPage(root);
-    } catch (e) { toast(e.message, 'x'); joinBtn.disabled = false; }
-  } }, 'Join');
-  wrap.append(h('section.stack', h('h2', 'Classes you are in'),
-    joined.length ? h('ul.class-joined', joined.map((m) => h('li',
-      h('span.grow', h('b', (m.classes && m.classes.name) || 'A class'), h('span.small.muted', ` as ${m.display_name}`)),
-      h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: async () => {
-        if (!(await confirmSheet({ title: 'Leave this class?', text: 'Your teacher will no longer see your progress. You can join again with the code.', yes: 'Leave' }))) return;
-        try { await api(`codelab_class_members?class_id=eq.${m.class_id}&user_id=eq.${a.userId}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); log('class_left', {}); classPage(root); } catch (e) { toast(e.message, 'x'); }
-      } }, 'Leave')))) : md('You are not in a class yet.', 'small.muted'),
-    h('div.card.stack',
-      h('h3', 'Join a class'),
-      h('div.row-wrap', h('label.stack', h('span.small', 'Class code'), codeInput), h('label.stack.grow', h('span.small', 'Your name for the teacher'), shownName)),
-      h('label.row.class-agree', agree, h('span.small', 'I agree that the teacher of this class can see my progress: lessons, scores, memory checks and the name above. I can leave the class at any time.')),
-      h('div', joinBtn))));
-  wrap.append(md('Classroom uses the progress saved in each student\'s account. Students who learn without an account do not appear. See the privacy policy for details.', 'tiny.muted'));
-}
-
-async function classDetail(root, k) {
-  const wrap = h('div.page.page--wide.stack-l.class-page');
-  root.replaceChildren(wrap);
-  wrap.append(h('button.btn.btn--quiet.btn--sm', { type: 'button', onclick: () => classPage(root), html: iconSvg('left') }, 'All classes'),
-    h('div.row-wrap', h('h1.grow', k.name), h('span.class-code.class-code--lg', { title: 'Students join with this code' }, k.code)),
-    h('p.muted', 'Loading students…'));
-  let members = [];
-  let progress = [];
-  try {
-    members = await api(`codelab_class_members?class_id=eq.${k.id}&select=user_id,display_name,joined_at&order=display_name`);
-    const ids = members.map((m) => m.user_id);
-    progress = ids.length ? await api(`codelab_progress?user_id=in.(${ids.join(',')})&select=user_id,state,updated_at`) : [];
-  } catch (e) {
-    wrap.append(h('div.callout.callout--warn', `Could not load the class: ${e.message}`));
-    return;
-  }
-  wrap.lastChild.remove();
-  log('class_viewed', { students: members.length });
-  const courses = catalog.courses();
-  const byUser = new Map(progress.map((p) => [p.user_id, p]));
-  const rows = members.map((member) => {
-    const p = byUser.get(member.user_id);
-    return { member, summary: p && p.state ? studentSummary(p.state, now(), courses) : null, savedAt: p ? p.updated_at : null };
-  });
-  const withData = rows.filter((r) => r.summary);
-  const avg = (f) => (withData.length ? withData.reduce((s, r) => s + f(r.summary), 0) / withData.length : 0);
-
-  wrap.append(
-    md(`Students join at **${location.origin}${location.pathname}#/class** with the code **${k.code}**.`, 'small'),
-    h('div.stat-row',
-      h('div.tile', h('b', String(members.length)), h('span', 'students')),
-      h('div.tile', h('b', String(withData.filter((r) => r.summary.activeDays7 > 0).length)), h('span', 'active this week')),
-      h('div.tile', h('b', withData.length ? avg((m) => m.lessons).toFixed(1) : '–'), h('span', 'lessons each (average)')),
-      h('div.tile', h('b', withData.length ? String(Math.round(avg((m) => m.keptWeek))) : '–'), h('span', 'ideas kept a week (average)'))),
-    members.length ? h('div.table-wrap', h('table.class-table',
-      h('thead', h('tr', ...['Student', 'Last active', 'Lessons', 'Kept a week', 'Right first try', 'Checks waiting', 'Unit tests', 'Ideas to revisit'].map((t) => h('th', t)))),
-      h('tbody', rows.map(({ member, summary: m }) => h('tr',
-        h('td', h('b', member.display_name), m && m.courses.length ? h('div.tiny.muted', m.courses.map((c) => `${c.title} ${c.done}/${c.total}`).join(' · ')) : null),
-        h('td', m ? dayText(m.lastActive) : h('span.muted', 'no progress yet')),
-        h('td', m ? String(m.lessons) : '–'),
-        h('td', m ? String(m.keptWeek) : '–'),
-        h('td', m ? pct(m.firstTry) : '–'),
-        h('td', m ? (m.due ? h('span.pill-warn', String(m.due)) : '0') : '–'),
-        h('td', m && m.tests ? `${pct(m.tests.pre)} → ${pct(m.tests.post)}` : '–'),
-        h('td.small', m && m.weak.length ? m.weak.map((w) => w.title).join(', ') : '–')))))) : md('No students yet. Give them the code above.', 'muted'),
-    h('div.row-wrap',
-      h('button.btn.btn--ghost', { type: 'button', html: iconSvg('download'), onclick: () => download(`${k.name.replace(/[^\w-]+/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`, classCsv(rows)) }, 'Download CSV'),
-      h('span.grow'),
-      h('button.btn.btn--quiet.btn--sm', { type: 'button', html: iconSvg('trash'), onclick: async () => {
-        if (!(await confirmSheet({ title: `Delete ${k.name}?`, text: 'The class and its member list are deleted. Students keep all their own progress.', yes: 'Delete class', danger: true }))) return;
-        try { await api(`codelab_classes?id=eq.${k.id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); toast('Class deleted.', 'check'); classPage(root); } catch (e) { toast(e.message, 'x'); }
-      } }, 'Delete class')),
-    md('**Kept a week:** ideas the student still knew in the one-week memory check. **Checks waiting:** memory checks that are due. **Unit tests:** average score in the starting check and in the test after the unit. **Ideas to revisit:** finished lessons the student is forgetting fastest.', 'tiny.muted'));
+      await setGoal(api, k.id, metric, target);
+      log('fx_class_goal_set', { metric, target, students, changed: !!current });
+      toast('Class goal saved.', 'check');
+      done();
+    } catch (e) { toast(e.message, 'x'); btn.disabled = false; }
+  } }, current ? 'Save goal' : 'Set goal');
+  return h('div.stack.fx-class-form',
+    md('Set one goal the whole class works on together this week. Everyone sees the shared progress bar. Nobody is ranked, and students see only their own part.', 'small'),
+    h('div.stack-s', h('span.small', h('b', 'What should the class do together?')),
+      segmented(METRIC_IDS.map((id) => ({ value: id, label: METRICS[id].label })), metric, (v) => {
+        metric = v;
+        if (!edited) input.value = String(suggestedTarget(metric, students));
+        paintHint();
+      }, 'Kind of goal')),
+    h('label.stack-s', { for: input.id }, h('span.small', h('b', 'How many this week, all together?'))),
+    input, hint,
+    h('div.row-wrap', btn, current ? h('button.btn.btn--quiet', { type: 'button', onclick: done }, 'Cancel') : null));
 }

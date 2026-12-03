@@ -67,3 +67,38 @@ export function classCsv(rows) {
   ].map(esc).join(','));
   return [head.join(','), ...lines].join('\n') + '\n';
 }
+
+// ---------------------------------------------------------------- cooperative class goals (js/features/class-goals.js)
+
+/** Monday 00:00 UTC of the current week as 'YYYY-MM-DD' (the same week as the leagues, js/leagues.js weekStart). */
+export function weekStartUtc(now) {
+  const d = new Date(now);
+  const day = (d.getUTCDay() + 6) % 7;
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - day)).toISOString().slice(0, 10);
+}
+
+/**
+ * What one learner did in the current goal week, from their own progress: memory checks answered (next-day and
+ * one-week checks, right or wrong), lessons finished, and days with any learning. Counted from the week's Monday
+ * (UTC, as the server counts weeks) up to `now`. Pure.
+ */
+export function weekCounts(state, now) {
+  const s = state || {};
+  const week = weekStartUtc(now);
+  const from = Date.parse(`${week}T00:00:00Z`);
+  let checks = 0;
+  for (const c of Object.values(s.concepts || {})) {
+    for (const x of (c && Array.isArray(c.checks) ? c.checks : [])) {
+      if (x && (x.role === 'memory' || x.role === 'warmup') && typeof x.t === 'number' && x.t >= from && x.t <= now) checks += 1;
+    }
+  }
+  let lessons = 0;
+  for (const l of Object.values(s.lessons || {})) {
+    if (l && typeof l.done === 'number' && l.done >= from && l.done <= now) lessons += 1;
+  }
+  const firstDay = [dayKey(from), dayKey(now)].sort()[0];
+  const today = dayKey(now);
+  let days = 0;
+  for (const [k, xp] of Object.entries(s.days || {})) if (xp > 0 && k >= firstDay && k <= today) days += 1;
+  return { week, checks, lessons, days: Math.min(days, 7) };
+}

@@ -20,6 +20,7 @@ import { supported as speechSupported, voices, pickVoice, onVoices, stop as stop
 import { listenButton } from './listen.js';
 import { NOTE_LABELS, removeNote, clearNotes } from '../engine/nova-notes.js';
 import { LEVELS } from './tutor-chat.js';
+import { downloadReminder } from '../features/due.js';
 
 const row = (title, sub, control) => h('div.set-row', h('div.grow', h('b', title), sub ? h('span', sub) : null), control);
 const group = (title, ...rows) => h('section.set-group', h('h2', title), rows);
@@ -29,21 +30,9 @@ function reminderRow(s, set) {
   const time = h('input.input', { type: 'time', value: s.reminder || '18:00', 'aria-label': 'Reminder time', style: { width: 'auto' } });
   time.addEventListener('change', () => set(() => { s.reminder = time.value || '18:00'; }));
   const add = h('button.btn.btn--ghost.btn--sm', { type: 'button', html: iconSvg('calendar'), onclick: () => {
-    const [hh, mm] = (time.value || '18:00').split(':');
-    const d = new Date();
-    const p = (n) => String(n).padStart(2, '0');
-    const start = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}T${p(hh)}${p(mm)}00`;
-    const url = `${location.origin}${location.pathname}`;
-    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${APP.name}//Reminder//EN`, 'BEGIN:VEVENT',
-      `UID:reminder-${Date.now()}@${location.hostname || 'app'}`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')}`,
-      `DTSTART:${start}`, 'DURATION:PT10M', 'RRULE:FREQ=DAILY', `SUMMARY:Learn to code: ${APP.name}`,
-      `DESCRIPTION:5 minutes a day keeps your streak alive. ${url}`, `URL:${url}`,
-      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Time for a short lesson', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
-    a.download = 'daily-coding-reminder.ics';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    // The shared builder (js/features/due.js): a daily reminder that also names the lessons on days with memory
+    // checks. In a study it is the plain daily reminder, with no lesson list.
+    downloadReminder(store.state, time.value || '18:00');
     log('reminder_added', { time: time.value });
     toast('Open the downloaded file to add the reminder to your calendar.', 'calendar');
   } }, 'Add to my calendar');

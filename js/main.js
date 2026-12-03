@@ -26,6 +26,8 @@ import { startBilling, access, onAccessChange } from './billing.js';
 import { proPage } from './ui/pro.js';
 import { confirmSheet, openSheet, toast } from './ui/common.js';
 import { syncLeague, leagueAvailable } from './leagues.js';
+import { registry, featuresOn } from './features/registry.js';
+import './features/index.js';
 
 const ROUTES = [
   { id: 'learn', label: 'Learn', icon: 'trail', page: learnPage },
@@ -44,6 +46,7 @@ let welcomeOpen = false;
 function routeId() {
   const id = location.hash.replace(/^#\/?/, '').split('/')[0];
   if (EXTRA_PAGES.includes(id)) return id;
+  if (registry.pages[id] && (featuresOn(store.state) || registry.openPages.has(id))) return id;
   return ROUTES.some((r) => r.id === id) ? id : 'learn';
 }
 
@@ -61,6 +64,7 @@ function pageFailed(el) {
 
 function extraPage(id, el) {
   const load = (p) => p.catch((e) => { console.error(e); if (el.isConnected) pageFailed(el); });
+  if (registry.pages[id]) { load(Promise.resolve().then(() => registry.pages[id](el))); return; }
   if (id === 'selftest') load(import('./ui/selftest.js').then((m) => m.selftestPage(el)));
   else if (id === 'researcher') load(import('./ui/researcher.js').then((m) => m.researcherPage(el)));
   else if (id === 'method') load(import('./ui/method.js').then((m) => m.methodPage(el)));
@@ -78,7 +82,7 @@ function render() {
   setEffects({ sound: state ? state.settings.sound : true, motion: state ? !state.settings.reduceMotion : true });
   document.title = `${APP.name}: learn to code and make it stick`;
 
-  if ((!state || !state.onboarded) && OPEN_PAGES.includes(routeId())) {
+  if ((!state || !state.onboarded) && (OPEN_PAGES.includes(routeId()) || registry.openPages.has(routeId()))) {
     // Terms, privacy, contact and help: readable before an account or a learner exists.
     app.className = 'standalone';
     mainEl = h('main.main.main--standalone', { id: 'main' });
@@ -126,6 +130,7 @@ function render() {
     ROUTES.filter((r) => !r.when || r.when(state)).map((r) => h(`a.rail-link${r.id === id ? '.is-on' : ''}`, { href: `#/${r.id}`, 'aria-current': r.id === id ? 'page' : null, html: iconSvg(r.icon) },
       h('span', r.label),
       r.id === 'review' && due ? h('span.dot', { 'aria-label': `${due} memory checks ready` }, String(due)) : null)),
+    featuresOn(state) ? registry.nav.filter((r) => registry.pages[r.id]).map((r) => h(`a.rail-link${r.id === id ? '.is-on' : ''}`, { href: `#/${r.id}`, 'aria-current': r.id === id ? 'page' : null, html: iconSvg(r.icon) }, h('span', r.label))) : null,
     access(state) === 'free' ? h(`a.rail-pro${id === 'pro' ? '.is-on' : ''}`, { href: '#/pro' }, h('span.pro-badge', 'PRO'), h('span', 'Try Pro free')) : null,
     h(`a.rail-link.rail-link--small${id === 'help' ? '.is-on' : ''}`, { href: '#/help', html: iconSvg('info') }, h('span', 'Help')),
     h('div.rail-foot', `${APP.name} ${APP.version}`));
@@ -133,7 +138,7 @@ function render() {
   app.replaceChildren(rail, mainEl);
   setScreenContext({ screen: id });
   syncTutor();
-  if (EXTRA_PAGES.includes(id)) extraPage(id, mainEl);
+  if (EXTRA_PAGES.includes(id) || registry.pages[id]) extraPage(id, mainEl);
   else ROUTES.find((r) => r.id === id).page(mainEl);
   mainEl.scrollTop = scroll;
   // Weekly league: send this week's XP in the background (at most once a minute; only when joined).

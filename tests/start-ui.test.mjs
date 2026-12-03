@@ -32,12 +32,13 @@ test('goal step recommends one course with a reason and the first lesson, and le
   next(); // hero to name
   next(); // name to goal question
   assert.match(document.querySelector('.welcome').textContent, /What would you like to do\?/);
-  assert.equal(document.querySelectorAll('.aim-choices .choice').length, 6);
+  assert.equal(document.querySelectorAll('.aim-choices .choice').length, 7);
   assert.match(document.querySelector('.welcome-foot').textContent, /Skip for now/);
-  click('.aim-choices .choice', 'Learn teamwork tools');
+  click('.aim-choices .choice', 'Build software in a team');
   await tick(80);
   const t = document.querySelector('.welcome').textContent;
   assert.match(t, /Git/);
+  assert.match(document.querySelector('.aim-order').textContent, /JavaScript, then Git, then TypeScript, then Software Engineering/);
   assert.match(t, /First lesson/);
   assert.ok(document.querySelector('.aim-why').textContent.length > 20);
   click('.aim-links .btn', 'different course');

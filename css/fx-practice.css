@@ -1,0 +1,61 @@
+/* Growth feature styles: practice (docs/GROWTH_BRIEF.md). The Practice hub page (#/practice), its Learn notice and
+   its lines on drill summaries. Uses the app's variables only, so the night and day themes both work. */
+
+.fxp { display: grid; gap: 16px; }
+.fxp-head h1 { font-size: 1.6rem; }
+.fxp-head p { margin-top: 4px; max-width: 62ch; }
+
+.fxp-ic { width: 40px; height: 40px; flex: none; border-radius: 12px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--accent, var(--sky)) 14%, var(--surface)); color: var(--accent-text, var(--sky)); }
+.fxp-ic svg { width: 22px; height: 22px; }
+
+/* course chips */
+.fxp-courses { display: flex; flex-wrap: wrap; gap: 8px; }
+.fxp-chip { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--text); font: inherit; font-size: .9rem; cursor: pointer; }
+.fxp-chip:hover { border-color: var(--line-2, var(--line)); }
+.fxp-chip.is-on { background: var(--ember); color: var(--ember-ink); border-color: var(--ember); }
+.fxp-chip:focus-visible, .fxp-lesson .btn:focus-visible { outline: 3px solid var(--accent-text, var(--sky)); outline-offset: 2px; }
+
+/* 2-minute strip */
+.fxp-quick { display: flex; align-items: center; gap: 14px; }
+.fxp-quick h2 { font-size: 1.05rem; }
+.fxp-quick p { color: var(--text-2); margin-top: 2px; }
+
+/* the three mode cards */
+.fxp-grid { display: grid; gap: 14px; align-items: start; }
+@media (min-width: 900px) { .fxp-grid { grid-template-columns: 1fr 1fr; } .fxp-grid > :first-child { grid-row: span 2; } }
+.fxp-card { display: grid; gap: 10px; }
+.fxp-card-head { display: flex; align-items: center; gap: 12px; }
+.fxp-card-head h2 { font-size: 1.1rem; }
+.fxp-why { color: var(--text-2); font-size: .95rem; }
+.fxp-count { margin: 0; }
+.fxp-privacy { font-size: .82rem; color: var(--text-3, var(--text-2)); border-top: 1px solid var(--line); padding-top: 10px; }
+
+.fxp-lessons { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.fxp-lesson { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.fxp-lesson:first-child { border-top: 0; }
+.fxp-lesson b { display: block; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.fxp-meta { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.fxp-level { flex: 0 1 120px; min-width: 60px; }
+.fxp-bar { height: 6px; }
+.fxp-bar > i { background: var(--aurora); }
+
+.fxp-empty { display: flex; gap: 14px; align-items: flex-start; }
+.fxp-foot { max-width: 70ch; }
+
+/* the Learn notice */
+.notice--fxp .notice-ic { background: color-mix(in srgb, var(--aurora) 16%, var(--surface)); color: var(--ok-text, var(--aurora)); }
+
+/* drill summary line */
+.fxp-sum .fxp-level { max-width: 220px; }
+
+@media (max-width: 520px) {
+  .fxp-quick { flex-wrap: wrap; }
+  .fxp-quick .btn { width: 100%; }
+  .fxp-card { padding: 14px; }
+  .fxp-level { flex-basis: 80px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .fxp-bar > i { transition: none; } }
+[data-motion="off"] .fxp-bar > i { transition: none; }

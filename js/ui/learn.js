@@ -25,6 +25,7 @@ import { shareButton } from './share-card.js';
 import { warmUp } from '../run/runners.js';
 import { setLessonFocus } from '../tutor-profile.js';
 import { testStatus, startUnitTest, skipPreTest, dueDelayedTests } from '../engine/unit-tests.js';
+import { collect, featuresOn } from '../features/registry.js';
 
 export function currentCourse() {
   const state = store.state;
@@ -194,6 +195,10 @@ export function lessonSheet(course, lesson) {
         } }, 'Practise this idea')));
     }
   }
+  if (!pro && status !== 'locked' && !lock) {
+    const actions = collect('lessonActions', { state, course, lesson, status, close: () => sheet.close() });
+    if (actions.length) body.append(h('div.row-wrap.feature-actions', actions));
+  }
   const sheet = openSheet({ title: lesson.title, body, foot });
 }
 
@@ -355,6 +360,7 @@ function unitBlock(course, unit, unitIndex, openId) {
         h('span.unit-count', `${doneCount} of ${n}`),
         h('span.unit-bar', { 'aria-hidden': 'true' }, h('i', { style: { width: `${Math.round((doneCount / n) * 100)}%` } })))),
     testBtn ? h('div.unit-test', testBtn) : null,
+    ...collect('unitExtras', { state, course, unit, index: unitIndex }),
     h('ol.path', rows));
 }
 
@@ -528,6 +534,7 @@ export function todayItems(course = currentCourse()) {
     .filter((x) => x.s < 0.6)
     .sort((a, b) => a.s - b.s)[0];
   if (fading) items.push({ icon: 'reset', title: fading.l.title, sub: `Fading: ${Math.round(fading.s * 100)}% remembered. A quick practice helps.`, go: () => lessonSheet(course, fading.l) });
+  items.push(...collect('todayItems', { state, course }));
   return items;
 }
 
@@ -552,6 +559,7 @@ function sideCards(course) {
     h('div.side-card',
       h('div.side-row', h('span', course.title), h('b', `${p.done}/${p.total}`)), bar(p.ratio),
       h('p', lasting ? `${plural(lasting, 'idea')} kept for a week.` : 'The three bars on a lesson fill as you keep it: learned, next day, one week.')),
+    ...collect('sideCards', { state, course }),
   ];
 }
 
@@ -568,7 +576,8 @@ export function learnPage(root) {
   const next = nextLesson(state, course);
   const page = h('div.page.page--wide', { 'data-accent': course.accent });
   const notices = [];
-  if (due) notices.push(noticeRow({ icon: svgEl(lanternSvg(true)), title: `${plural(due, 'idea')} ready for a memory check`, text: 'One question each, without help. It keeps what you learned.', action: 'Check now', onclick: launchReview }));
+  // Outside a study the due banner (js/features/due.js) names what is due; this plain row stays for studies.
+  if (due && !featuresOn(state)) notices.push(noticeRow({ icon: svgEl(lanternSvg(true)), title: `${plural(due, 'idea')} ready for a memory check`, text: 'One question each, without help. It keeps what you learned.', action: 'Check now', onclick: launchReview }));
   if (testsOn(state)) {
     for (const { course: c, unit } of dueDelayedTests(state, catalog.courses(), now())) {
       notices.push(noticeRow({ icon: svgEl(lanternSvg(true)), title: `One-week test: ${unit.title}`, text: 'A week has passed since your unit test. What stayed with you?', action: 'Start', onclick: () => launchTest(c, unit, 'delayed') }));
@@ -582,6 +591,7 @@ export function learnPage(root) {
   if (nb) notices.push(nb);
   const qf = quickFireRow(course);
   if (qf) notices.push(qf);
+  notices.push(...collect('notices', { state, course }));
   const main = h('div.learn-main',
     h('div.topbar',
       h('button.course-btn', { type: 'button', 'aria-label': `Course: ${course.title}. Change course.`, onclick: coursePicker, html: `<span class="glyph" data-logo="${course.id}" aria-hidden="true">${course.glyph}</span><span>${course.title}</span>${iconSvg('down')}` }),

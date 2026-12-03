@@ -1,0 +1,40 @@
+/* Growth feature styles: class (docs/GROWTH_BRIEF.md). Cooperative class goals: the Learn notice, the blocks on
+   the class page and the teacher's form. */
+
+/* The Learn notice wrapper adds no box of its own: its rows sit in the notice list like the others. */
+.fx-class-wrap { display: contents; }
+.fx-class-wrap[hidden], .fx-class-slot[hidden] { display: none; }
+
+.notice--class { align-items: flex-start; flex-wrap: wrap; }
+.notice--class .notice-ic { background: color-mix(in srgb, var(--aurora) 16%, var(--surface)); color: var(--ok-text); }
+.notice--class .fx-class-body { flex: 1 1 200px; min-width: 0; }
+.notice--class .btn { align-self: center; }
+
+.fx-class-body { display: grid; gap: 6px; }
+.fx-class-title { font-size: 1rem; font-weight: 620; }
+.fx-class-text { color: var(--text-2); font-size: .9rem; margin: 0; }
+
+/* The shared bar: everyone's part in one colour, the learner's own part in a lighter one after it. */
+.fx-class-bar { display: flex; height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.fx-class-bar > i { display: block; height: 100%; transition: width .4s var(--ease, ease); }
+.fx-class-bar-all { background: var(--aurora); }
+.fx-class-bar-mine { background: color-mix(in srgb, var(--aurora) 45%, var(--surface)); }
+.fx-class-bar.is-reached > i { background: var(--aurora); }
+.fx-class-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.fx-class-key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--aurora); }
+.fx-class-key.is-mine { background: color-mix(in srgb, var(--aurora) 45%, var(--surface)); }
+.fx-class-legend .fx-class-key:not(:first-child) { margin-left: 6px; }
+
+/* Class page: the goal under a joined class, the teacher's card and form. */
+.class-joined li { flex-wrap: wrap; }
+.fx-class-slot { flex: 1 1 100%; padding-top: 8px; border-top: 1px solid var(--line); }
+.fx-class-goal { display: flex; gap: 12px; }
+.fx-class-card { max-width: 720px; }
+.fx-class-form .seg { flex-wrap: wrap; }
+.fx-class-target { width: 12ch; }
+
+@media (max-width: 480px) {
+  .notice--class .btn { align-self: flex-start; margin-left: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { .fx-class-bar > i { transition: none; } }
+[data-motion="off"] .fx-class-bar > i { transition: none; }

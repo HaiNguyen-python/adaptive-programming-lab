@@ -1,0 +1,41 @@
+/* Story mode: chapter cards on the course map, the premise notice and the reading sheet. */
+.story-slot { display: contents; }
+
+.story-card { display: flex; align-items: center; gap: 12px; margin: 0 20px 12px 76px; padding: 10px 12px;
+  background: color-mix(in srgb, var(--grape, var(--accent-text)) 7%, var(--surface)); border: 1px dashed var(--line);
+  border-radius: var(--r-l); }
+.story-card .grow { display: grid; gap: 1px; min-width: 0; }
+.story-kicker { color: var(--text-3); font-size: .78rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
+.story-title { font-weight: 600; font-size: .95rem; overflow-wrap: anywhere; }
+.story-card .btn { flex: none; }
+.story-card.is-done { border-style: solid; background: color-mix(in srgb, var(--ok-bg) 60%, var(--surface)); }
+
+.story-ic { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--grape, var(--accent-text)) 16%, var(--surface)); color: var(--grape, var(--accent-text)); }
+.story-ic svg { width: 18px; height: 18px; }
+.story-card.is-done .story-ic { background: var(--ok-bg); color: var(--ok-text); }
+
+.notice--story .notice-ic { background: color-mix(in srgb, var(--grape, var(--accent-text)) 16%, var(--surface)); color: var(--grape, var(--accent-text)); }
+.notice--story .story-x { flex: none; padding: 6px; min-width: 36px; min-height: 36px; }
+.notice--story .story-x svg { width: 16px; height: 16px; }
+
+.story-sheet .story-kicker { margin: 0; }
+.story-text p { line-height: 1.6; }
+.story-text p + p { margin-top: .7em; }
+.story-note { color: var(--text-2); }
+.story-end { padding: 12px 14px; border-radius: var(--r-m); background: var(--ok-bg); }
+.story-end h3 { font-size: 1rem; margin-bottom: 6px; color: var(--ok-text); }
+.story-hide { display: flex; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.story-hide b { display: block; font-weight: 600; }
+.story-hide p { color: var(--text-3); font-size: .85rem; margin-top: 2px; }
+
+.story-me .row { align-items: center; gap: 10px; }
+.story-me p { color: var(--text-2); margin: 8px 0 12px; }
+
+@media (max-width: 560px) {
+  .story-card { margin: 0 16px 12px; }
+}
+@media (max-width: 420px) {
+  .story-card { flex-wrap: wrap; }
+  .story-card .btn { margin-left: 46px; }
+}

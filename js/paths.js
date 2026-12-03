@@ -16,8 +16,8 @@ export const PATHS = [
   },
   {
     id: 'systems', title: 'Systems and speed', icon: 'wrench',
-    blurb: 'Get close to the machine: memory, performance and safe concurrency.',
-    courses: ['c', 'go', 'rust'],
+    blurb: 'Get close to the machine: memory, performance, safe concurrency and the Linux command line.',
+    courses: ['c', 'go', 'rust', 'linux'],
   },
   {
     id: 'apps', title: 'Apps and games', icon: 'play',

@@ -13,8 +13,10 @@ owner asks for a logo to be changed or removed, replace the file in `assets/img/
 
 `web.svg` combines the HTML5 and CSS3 logos from the same set.
 
-The icons for **SQL, AI Foundations, Full-Stack Web and Data Structures and Algorithms** (`sql.svg`, `ai.svg`, `fullstack.svg`,
-`dsa.svg`) are original drawings made for this app. They are not copies of any other mark.
+The icons for **SQL, AI Foundations, Full-Stack Web, Data Structures and Algorithms and Linux Command Line** (`sql.svg`,
+`ai.svg`, `fullstack.svg`, `dsa.svg`, `linux.svg`) are original drawings made for this app. They are not copies of any other
+mark (the Linux icon is a terminal window, not the Tux penguin). Linux is a registered trademark of Linus Torvalds; the name
+only identifies what the course teaches.
 
 ## How the logos are used
 

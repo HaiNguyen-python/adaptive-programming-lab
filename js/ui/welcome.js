@@ -22,6 +22,13 @@ const HOW = [
 
 const firstTitles = new Map();
 
+/** The learner (or the system) asked for less motion: show things at once, without animation. */
+export const reducedMotion = () => document.documentElement.dataset.motion === 'off'
+  || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+/** The soft moving light behind the welcome and the splash (css/welcome.css). */
+export const welcomeSky = () => h('div.wl-sky', { 'aria-hidden': 'true' }, h('i'), h('i'), h('i'));
+
 /** Title of a course's first lesson, from the loaded course or (before it is loaded) from its content module. */
 export async function firstLessonTitle(meta) {
   const loaded = catalog.getCourse(meta.id);
@@ -46,7 +53,32 @@ export function openWelcome({ onDone, onCancel }) {
   document.body.append(root);
   const appEl = document.getElementById('app');
   if (appEl) appEl.inert = true;
-  const closeRoot = () => { root.remove(); if (appEl) appEl.inert = false; };
+  const sky = welcomeSky();
+  let inner = null;
+  let typing = null;
+  const stopTyping = () => { if (typing) { clearTimeout(typing); typing = null; } };
+  const closeRoot = () => { stopTyping(); root.remove(); if (appEl) appEl.inert = false; };
+
+  /** Type the words into `el` one letter at a time, then delete and type the next (just the first word, without motion). */
+  function typeWords(el, words) {
+    stopTyping();
+    if (!words.length) return;
+    if (reducedMotion()) { el.textContent = words[0]; return; }
+    let w = 0;
+    let n = 0;
+    let deleting = false;
+    const later = (fn, ms) => { typing = setTimeout(fn, ms); if (typing && typing.unref) typing.unref(); };
+    const tick = () => {
+      if (!el.isConnected) { typing = null; return; }
+      const word = words[w];
+      n += deleting ? -1 : 1;
+      el.textContent = word.slice(0, n);
+      if (!deleting && n >= word.length) { deleting = true; later(tick, 1600); return; }
+      if (deleting && n <= 0) { deleting = false; w = (w + 1) % words.length; later(tick, 320); return; }
+      later(tick, deleting ? 34 : 80);
+    };
+    later(tick, 700);
+  }
 
   const choice = (on, onclick, title, sub, left) => h(`button.choice${on ? '.is-on' : ''}`, { type: 'button', 'aria-pressed': on ? 'true' : 'false', onclick },
     left || null, h('span.grow', h('b', title), sub ? h('span.sub', sub) : null));
@@ -129,12 +161,29 @@ export function openWelcome({ onDone, onCancel }) {
       // With many courses, name the best-known few and count the rest.
       const shown = names.length > 6 ? [...names.slice(0, 5), `${names.length - 5} more`] : names;
       const langs = shown.length > 1 ? `${shown.slice(0, -1).join(', ')} and ${shown[shown.length - 1]}` : shown[0] || 'code';
-      return h('div.welcome-body',
-        svgEl(novaSvg('cheer', data.color)),
-        h('h1.hero-title', 'Learn to code.', h('br'), 'Make it stick.'),
-        h('p.hero-sub', `Short lessons in ${langs} that adapt to you. Nova, your guide, gives you a nudge when you are stuck, then checks later that it really stuck.`),
+      // The typed line under the title shows the courses one after another (decoration only: screen readers skip it).
+      const word = h('span.w');
+      typeWords(word, names);
+      const step = (d) => ({ style: { '--d': d } });
+      return h('div.welcome-body.wl-hero',
+        h('div.wl-brand.wl-in', step(0),
+          h('img', { src: 'assets/img/haiedutech-logo.png', alt: '', width: 34, height: 34 }),
+          h('span', h('b', APP.name), h('small', 'by HaiEduTech'))),
+        // Nova in the middle of a slowly turning ring of course logos.
+        h('div.wl-stage', { 'aria-hidden': 'true' },
+          h('div.wl-glow'), h('div.wl-ring'), h('div.wl-ring.wl-ring--in'),
+          h('div.wl-orbit', list.map((c, i) => h('span.wl-sat', { style: { '--i': i, '--n': list.length } },
+            h('span.glyph', { 'data-accent': c.accent, 'data-logo': c.id }, c.glyph)))),
+          h('div.wl-nova', svgEl(novaSvg('cheer', data.color)))),
+        h('h1.hero-title.wl-in', step(1), 'Learn to code.', h('br'), h('span.wl-shine', 'Make it stick.')),
+        h('div.wl-term.wl-in', { ...step(2), 'aria-hidden': 'true' }, h('span.p', '$'), h('span.k', 'learn'), word, h('i.wl-caret')),
+        h('p.hero-sub.wl-in', step(3), `Short lessons in ${langs} that adapt to you. Nova, your guide, gives you a nudge when you are stuck, then checks later that it really stuck.`),
+        h('ul.wl-perks.wl-in', { ...step(4), 'aria-label': 'What you get' },
+          h('li', { html: iconSvg('trail') }, h('span', `${list.length} courses to explore`)),
+          h('li', { html: iconSvg('bulb') }, h('span', 'Nudges, never answers')),
+          h('li', { html: iconSvg('memory') }, h('span', 'Checks that it stuck'))),
         // First run on this device: someone with an account can bring their progress here instead of starting over.
-        !store.state && !data.study ? h('button.btn.btn--quiet.welcome-account', { type: 'button', onclick: () => signInSheet({
+        !store.state && !data.study ? h('button.btn.btn--quiet.welcome-account.wl-in', { ...step(5), type: 'button', onclick: () => signInSheet({
           mode: 'in',
           // Signed in: bring the account's progress, or (an account with no progress yet) make a learner from the
           // account, then go straight to the main page.
@@ -229,15 +278,21 @@ export function openWelcome({ onDone, onCancel }) {
   }
 
   function render() {
+    stopTyping();
     const back = step > 0 || onCancel ? h('button.btn.btn--ghost', { type: 'button', onclick: () => go(-1) }, step === 0 ? 'Cancel' : 'Back') : null;
     const which = stepNames()[step];
     const skipping = which === 'aim' && data.aimView === 'ask' && !data.aim;
     const nextLabel = step === 0 ? 'Get started' : step === last() ? 'Start learning' : skipping ? 'Skip for now' : which === 'aim' && data.aimView === 'result' ? 'Sounds good' : 'Continue';
     const nextBtn = h(`button.btn.${skipping ? 'btn--ghost' : 'btn--primary'}.btn--lg`, { type: 'button', style: { flex: '1' }, disabled: stepNames()[step] === 'consent' && (!data.agreed || !data.study.pid), onclick: () => go(1) }, nextLabel);
-    root.replaceChildren(h('div.welcome-in',
+    root.classList.toggle('welcome--hero', which === 'hero');
+    // The sky stays (so its slow movement does not restart); only the step itself is replaced.
+    if (!sky.isConnected) root.prepend(sky);
+    const next = h('div.welcome-in',
       h('div.welcome-dots', { 'aria-hidden': 'true' }, Array.from({ length: last() + 1 }, (_, i) => h(`i${i <= step ? '.is-on' : ''}`))),
       body(),
-      h('div.row.welcome-foot', back, nextBtn)));
+      h('div.row.welcome-foot', back, nextBtn));
+    if (inner && inner.parentNode === root) inner.replaceWith(next); else root.append(next);
+    inner = next;
     const focus = root.querySelector('[data-autofocus]');
     if (focus) focus.focus(); else nextBtn.focus({ preventScroll: true });
     root.scrollTop = 0;

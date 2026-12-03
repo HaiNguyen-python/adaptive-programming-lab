@@ -215,7 +215,7 @@ function predictTypeView(item, { onChange, onSubmit }) {
   const sql = item.lang === 'sql';
   const ta = h('textarea.answer-input', {
     rows: String(rows), spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off',
-    'aria-label': sql ? 'The result of the query' : 'What the code prints',
+    'aria-label': sql ? 'The result of the query' : item.lang === 'shell' ? 'What the command prints' : 'What the code prints',
     placeholder: sql ? 'Type the result' : 'Type the output',
   });
   ta.addEventListener('input', () => { ta.classList.remove('is-wrong'); onChange(); });

@@ -74,7 +74,7 @@ const AI_ERRORS = {
 
 // ---------------------------------------------------------------- prompts
 
-const LANG_NAME = { python: 'Python', javascript: 'JavaScript', typescript: 'TypeScript', react: 'React (JavaScript)', sql: 'SQL (SQLite)', web: 'HTML and CSS', java: 'Java', c: 'C', csharp: 'C#', swift: 'Swift', go: 'Go', rust: 'Rust', kotlin: 'Kotlin' };
+const LANG_NAME = { python: 'Python', javascript: 'JavaScript', typescript: 'TypeScript', react: 'React (JavaScript)', sql: 'SQL (SQLite)', web: 'HTML and CSS', java: 'Java', c: 'C', csharp: 'C#', swift: 'Swift', go: 'Go', rust: 'Rust', kotlin: 'Kotlin', shell: 'the Linux command line (bash)' };
 
 /** What the learner is working on, as text for the model. The answer key is never sent. */
 export function taskContext({ lesson, item, attempt, feedback, previous }) {

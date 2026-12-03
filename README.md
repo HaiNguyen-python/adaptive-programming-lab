@@ -94,8 +94,8 @@ text learners wrote when explaining hints.
 
 ## Content and its accuracy
 
-503 lessons in 130 units across 17 courses, each course ending in a capstone project (see
-`docs/SYLLABUS.md`; the Full-Stack Web, Git and Data Structures and Algorithms courses are specified in `docs/FULLSTACK_BRIEF.md`, `docs/GIT_BRIEF.md` and `docs/DSA_BRIEF.md`; every Git command shown is replayed against the real `git` by `tools/gitrun.mjs`). Learning paths (Web developer, Data and AI, Systems and speed, Apps and games) suggest an order through the courses (`js/paths.js`). Every course has a cheat sheet and glossary built from the finished lessons
+534 lessons in 138 units across 18 courses, each course ending in a capstone project (see
+`docs/SYLLABUS.md`; the Full-Stack Web, Git, Linux Command Line and Data Structures and Algorithms courses are specified in `docs/FULLSTACK_BRIEF.md`, `docs/GIT_BRIEF.md`, `docs/LINUX_BRIEF.md` and `docs/DSA_BRIEF.md`; every Git command shown is replayed against the real `git` by `tools/gitrun.mjs`, and every Linux command shown is run on real Ubuntu by `tools/linuxrun.mjs`). Learning paths (Web developer, Data and AI, Systems and speed, Apps and games) suggest an order through the courses (`js/paths.js`). Every course has a cheat sheet and glossary built from the finished lessons
 (`#/sheet`), teachers can run a class (`#/class`), and streak freezes, a weekly goal and calendar
 reminders help learners keep a habit. Learners can also solve a daily challenge, redo missed questions
 in a mistake notebook, collect badges, climb opt-in weekly leagues (`#/league`, nickname only, off in
@@ -110,8 +110,14 @@ Content accuracy is enforced by machine, not by eye:
   fill-in chips and every wrong line order to make sure no item has two right answers, checks that
   every write task's solution passes and its starter fails, and checks text rules (length, quotes,
   formatting).
+- The Linux course is checked on real Ubuntu 24.04 in Docker (`tools/linux/Dockerfile`; the image is built
+  on first use). Each check runs in a fresh container as the user `ada`, twice (English language settings with
+  umask 022, then C language settings with umask 002, the two common defaults for new files' permissions), so
+  output that would look different on a learner's computer is reported. Without Docker the verifier reports an error, so the course
+  is never passed unchecked.
+  Try commands by hand with `node tools/linuxrun.mjs "mkdir box" "ls"`.
 - `#/selftest` (open http://localhost:8140/#/selftest) repeats those checks inside the browser with the
-  same runtimes learners use.
+  same runtimes learners use (the Linux course is checked only by the verifier, as browsers cannot run Linux).
 - `node --test tests/` runs the unit tests for the adaptive engine and the output formatter.
 
 How to write lessons: `docs/CONTENT_GUIDE.md`.

@@ -148,6 +148,15 @@ export const COURSES = [
     load: () => import('./git/index.js'),
   },
   {
+    id: 'linux',
+    title: 'Linux Command Line',
+    lang: 'shell',
+    glyph: '$_',
+    accent: 'linux',
+    tagline: 'Work in the terminal: files, pipes, permissions, sudo and scripts.',
+    load: () => import('./linux/index.js'),
+  },
+  {
     id: 'dsa',
     title: 'Data Structures and Algorithms',
     lang: 'python',

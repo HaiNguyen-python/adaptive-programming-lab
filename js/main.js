@@ -13,6 +13,7 @@ import { labPage } from './ui/lab.js';
 import { mePage } from './ui/me.js';
 import { settingsPage } from './ui/settings.js';
 import { openWelcome } from './ui/welcome.js';
+import { showSplash, splashSeen } from './ui/splash.js';
 import { readStudyParams, setPendingStudy } from './study.js';
 import { startSync } from './sync.js';
 import { startCloudSync, finishProviderSignIn, reconcile, ensureLearner, trySilentHaiEduTechSignIn, account, checkCloud, onCloudProgress } from './account.js';
@@ -210,6 +211,11 @@ async function boot() {
   mountTutor();
   window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => applyLook());
   render();
+  // A returning learner gets a short "welcome back" before the main page: once per visit, only on the Learn page, and
+  // never on top of a sign-in result or a study invitation. It logs nothing and changes no progress.
+  if (store.state && store.state.onboarded && !providerSignIn && !lateStudy && routeId() === 'learn' && !splashSeen()) {
+    showSplash({ state: store.state, now: now(), due: dueCount() });
+  }
   if (providerSignIn && providerSignIn.error) toast(providerSignIn.error, 'x');
   else if (providerSignIn) {
     if (signInError) toast(signInError.message, 'x');

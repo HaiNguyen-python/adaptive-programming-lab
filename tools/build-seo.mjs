@@ -78,10 +78,18 @@ ${body}
 `;
 }
 
+/** At most `n` characters, ending at the end of a sentence (never in the middle of a word). */
+function clipSentences(s, n) {
+  if (s.length <= n) return s;
+  const cut = s.slice(0, n);
+  const end = cut.lastIndexOf('. ');
+  return end > 60 ? cut.slice(0, end + 1) : `${cut.replace(/\s+\S*$/, '')}...`;
+}
+
 function coursePage(c, all) {
   const url = `${SITE}/courses/${c.id}/`;
   const title = `Learn ${c.title} online: ${c.lessons} short lessons | ${NAME}`;
-  const description = `${plain(c.about)} ${c.units.length} units, ${c.lessons} lessons that adapt to you. The first unit is free.`.slice(0, 300);
+  const description = clipSentences(`${plain(c.about)} ${c.units.length} units, ${c.lessons} lessons that adapt to you. The first unit is free.`, 300);
   const others = all.filter((o) => o.id !== c.id);
   const body = `<nav class="crumbs"><a href="/">${NAME}</a> / <a href="/courses/">Courses</a> / ${esc(c.title)}</nav>
 <h1>Learn ${esc(c.title)}</h1>

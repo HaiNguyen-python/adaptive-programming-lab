@@ -17,7 +17,7 @@ export const MAX_NOTE_CHARS = 120;
 export const OPEN = '<<note:';
 
 // Words that may be capitalised in a note without looking like a person's name.
-const TECH = new Set(['python', 'javascript', 'typescript', 'react', 'sql', 'java', 'swift', 'go', 'rust', 'kotlin', 'html', 'css', 'git', 'c', 'ai', 'web', 'data', 'science', 'machine', 'learning', 'development', 'game', 'games', 'app', 'apps', 'foundations', 'full', 'stack', 'front', 'end', 'back', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december', 'i', 'a', 'the']);
+const TECH = new Set(['python', 'javascript', 'typescript', 'react', 'sql', 'java', 'swift', 'go', 'rust', 'kotlin', 'html', 'css', 'git', 'linux', 'ubuntu', 'bash', 'shell', 'terminal', 'command', 'line', 'c', 'ai', 'web', 'data', 'science', 'machine', 'learning', 'development', 'game', 'games', 'app', 'apps', 'foundations', 'full', 'stack', 'front', 'end', 'back', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december', 'i', 'a', 'the']);
 
 /** Why a text may not become a note, or null when it looks fine. */
 export function unsafeReason(value) {

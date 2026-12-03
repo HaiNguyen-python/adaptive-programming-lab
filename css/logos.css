@@ -30,4 +30,5 @@
 .glyph[data-logo="csharp"] { --logo: url("../assets/img/langs/csharp.svg"); }
 .glyph[data-logo="fullstack"] { --logo: url("../assets/img/langs/fullstack.svg"); }
 .glyph[data-logo="git"] { --logo: url("../assets/img/langs/git.svg"); }
+.glyph[data-logo="linux"] { --logo: url("../assets/img/langs/linux.svg"); }
 .glyph[data-logo="dsa"] { --logo: url("../assets/img/langs/dsa.svg"); }

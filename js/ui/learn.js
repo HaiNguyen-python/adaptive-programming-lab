@@ -354,7 +354,10 @@ function codeShowcase(course, lesson) {
   const shows = ['python', 'javascript', 'typescript', 'java', 'c', 'go', 'rust', 'kotlin', 'csharp', 'swift'].includes(lang) || (lang === 'react' && step.output !== undefined);
   const block = codeBlock(step.code, lang === 'web' ? 'web' : lang, shows ? { output: step.error ? `${step.output ? `${step.output}\n` : ''}${step.error}` : step.output, error: !!step.error, outLabel: lang === 'react' ? 'The page shows' : undefined } : {});
   const extra = lang === 'sql' && step.result ? resultTable(step.result) : lang === 'web' && step.preview ? previewFrame(step.code, 120) : null;
-  const panel = h('figure.showcase', { 'aria-label': `Code from ${lesson.title}` },
+  // Long lines get a smaller font, so the large showcase shows them whole (about 25 characters fit at full size).
+  const longest = Math.max(...String(step.code).split('\n').map((l) => l.length));
+  const fit = longest > 25 ? Math.max(0.72, 25 / longest) : 1;
+  const panel = h('figure.showcase', { 'aria-label': `Code from ${lesson.title}`, style: { '--fit': String(fit) } },
     h('figcaption.showcase-bar', h('span.showcase-dots', { 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('span', file)),
     block, extra);
   const reduce = document.documentElement.dataset.motion === 'off' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -589,6 +592,12 @@ export function learnPage(root) {
   // and React), so the first live preview or code check in a lesson does not wait for a download.
   setTimeout(() => { if (page.isConnected) warmUp(course.lang); }, 1500);
   // First visit after the welcome: a short guided tour (once; Help can start it again).
-  if (!state.tour) setTimeout(() => { if (page.isConnected && !document.querySelector('.sheet, .player, .welcome')) startTour(); }, 900);
+  // It waits while the "welcome back" splash is showing, so the two never cover each other.
+  const tryTour = () => {
+    if (!page.isConnected) return;
+    if (document.querySelector('.splash')) { setTimeout(tryTour, 400); return; }
+    if (!document.querySelector('.sheet, .player, .welcome')) startTour();
+  };
+  if (!state.tour) setTimeout(tryTour, 900);
   return { scrollTo: null };
 }

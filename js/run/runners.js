@@ -503,6 +503,8 @@ export function run(lang, code, options = {}) {
   if (lang === 'react') return runReactCode(code, options);
   // These cannot run in the browser yet (their lessons are checked with the real compilers instead).
   if (NATIVE_LANGS.includes(lang)) return Promise.resolve({ out: '', err: null, results: [], unavailable: true, why: 'This language cannot run in the browser yet.' });
+  // The Linux course: its commands are checked on a real Linux by tools/linuxrun.mjs; the browser has no terminal.
+  if (lang === 'shell') return Promise.resolve({ out: '', err: null, results: [], unavailable: true, why: 'Terminal commands cannot run in the browser.' });
   return Promise.resolve({ out: '', err: null, results: [] });
 }
 

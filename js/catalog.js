@@ -31,7 +31,7 @@ export async function loadAll() {
 
 /**
  * Load the courses the learner needs first (for example the current course), show the app, and load the other
- * courses a moment later in the background (17 courses are a few megabytes). Without `first`, load everything.
+ * courses a moment later in the background (18 courses are a few megabytes). Without `first`, load everything.
  */
 export async function loadCatalog(first = null) {
   const wanted = (first || []).filter(Boolean);

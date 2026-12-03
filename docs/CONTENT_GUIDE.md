@@ -387,6 +387,24 @@ so their lessons have **no `write` tasks**. Every lesson still needs `predict` a
 - Print with the language's normal tool: Go `fmt.Println`, Rust `println!`, Kotlin `println`, C#
   `Console.WriteLine`, Swift `print`.
 
+### Linux command line
+
+The Linux course (`lang: 'shell'`) is written to `docs/LINUX_BRIEF.md`, which has the fixed environment, the
+item formats and the full syllabus: read it before writing. Every command shown is run on real Ubuntu 24.04 in
+Docker by `tools/linuxrun.mjs` (Docker must be running), as the user `ada` in `/home/ada`. Like the compiled
+languages there are **no `write` tasks**. Things the checker taught us:
+
+- Each item runs twice: English language settings with umask 022, then C language settings with umask 002. Output
+  that differs is an error. Use lowercase names that sort the same everywhere (a hidden file must also come first
+  alphabetically), and set permissions with `chmod` before showing `ls -l` of a file the commands made.
+- `ls` puts a tab, not spaces, before a column that starts at a multiple of 8 characters. Code may not contain
+  tabs, so choose names that avoid it (try them with `node tools/linuxrun.mjs "mkdir toys" "ls"`).
+- `mkdir` error messages use curly quotes, and many error lines are longer than 48 characters: describe those in
+  the text instead of showing them.
+- Input is closed, so `rm -i`, `less`, `man` and anything that waits for a key are described, never run.
+- `ls -la` of a folder made in the home folder shows `..` (the home folder) with 1 link, which only happens in the
+  container. Show `-a` and `-l` separately, or go one folder deeper.
+
 ## 8. Checking your work
 
 ```

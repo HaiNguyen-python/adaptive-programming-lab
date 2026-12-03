@@ -9,9 +9,12 @@
  *   node tools/verify-content.mjs --lesson py-if  one lesson
  *   node tools/verify-content.mjs --emit          also print the real trace steps / SQL results to paste in
  *   node tools/verify-content.mjs --strict        warnings fail the run too
+ *
+ * The Linux course (language `shell`) is checked on a real Linux in Docker: see tools/linuxrun.mjs.
  */
 import { spawnSync } from 'node:child_process';
 import { checkShellItem, gitAvailable } from './gitrun.mjs';
+import { checkItems as checkLinuxItems, linuxAvailable } from './linuxrun.mjs';
 import { runNativeBatch, NATIVE_LANGS } from './native-run.mjs';
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
@@ -34,7 +37,10 @@ const STRICT = flag('strict');
 const RUNNABLE = ['python', 'javascript', 'sql', 'typescript', 'react', ...NATIVE_LANGS];
 // These languages cannot run in the browser, so their lessons have no free "write" tasks: they are checked with
 // the real compilers here instead (tools/native-run.mjs).
-const NO_WRITE = NATIVE_LANGS;
+// The Linux course (language 'shell') is the same: its commands are checked on a real Linux (tools/linuxrun.mjs).
+const NO_WRITE = [...NATIVE_LANGS, 'shell'];
+// Items of the Linux course, checked together at the end (every run is a fresh Linux container, so they run in parallel).
+const linuxEntries = [];
 const LANG_NAME = { java: 'Java', c: 'C', go: 'Go', rust: 'Rust', kotlin: 'Kotlin', csharp: 'C#', swift: 'Swift' };
 
 const problems = [];
@@ -210,6 +216,7 @@ function verifyPredict(course, s, where) {
     const all = [s.answer, ...s.options].map(normOut);
     if (new Set(all).size !== all.length) error(where, 'predict options must differ from each other and from the answer');
   }
+  if (course.lang === 'shell') return; // checked on real Linux (tools/linuxrun.mjs)
   if (!RUNNABLE.includes(course.lang)) { error(where, 'predict items need a runnable language'); return; }
   exec(course, s.code, {}, (r) => {
     jsMismatch(where, r);
@@ -397,7 +404,7 @@ function verifyWorked(course, lesson) {
     if (!st.text && st.code === undefined) error(`${where} step ${i + 1}`, 'step needs "text" or "code"');
   });
   if (!checkCode(where, 'code', w.code)) return;
-  if (w.shell || w.norun) return;
+  if (w.shell || w.norun || course.lang === 'shell') return;
   exec(course, w.code, {}, (r) => {
     jsMismatch(where, r);
     if (course.lang === 'sql') { checkSqlResult(where, 'code', r, w.result); return; }
@@ -436,11 +443,17 @@ function verifyLesson(course, lesson) {
     else if (isItem(s)) verifyItem(course, s, w, false);
     else error(w, `unknown step kind "${s.kind}"`);
   });
+  if (course.lang === 'shell') {
+    // The Linux course: every teach card, item and worked example is checked on a real Linux (tools/linuxrun.mjs).
+    steps.forEach((s, i) => linuxEntries.push({ item: s, kind: s.kind, where: `${lesson.id} step ${i + 1} (${s.kind})` }));
+    lesson.pool.forEach((s, i) => linuxEntries.push({ item: s, kind: s.kind, where: `${lesson.id} pool ${i + 1} (${s.kind})` }));
+    if (lesson.worked) linuxEntries.push({ item: lesson.worked, kind: 'worked', where: `${lesson.id} worked` });
+  }
   // Shell items (Git transcripts and commands) are checked against the real git; see tools/gitrun.mjs.
   const shellItems = [...steps.map((s, i) => [s, `${lesson.id} step ${i + 1} (${s.kind})`]), ...lesson.pool.map((s, i) => [s, `${lesson.id} pool ${i + 1} (${s.kind})`])];
   if (lesson.worked && lesson.worked.shell) shellItems.push([lesson.worked, `${lesson.id} worked`]);
   for (const [item, w] of shellItems) {
-    if (!item.shell) continue;
+    if (!item.shell || course.lang === 'shell') continue;
     if (!item.norun && item !== lesson.worked) error(w, 'shell items must set "norun: true" (the practice window cannot run Git)');
     if (!gitAvailable()) { warn(w, 'git or bash is not installed: shell item not checked'); continue; }
     for (const p of checkShellItem(item)) error(w, p);
@@ -558,11 +571,24 @@ if (nativeJobs.length) {
 }
 for (const j of jobs) j.cb(j.result);
 
+let linuxRuns = 0;
+if (linuxEntries.length) {
+  const av = linuxAvailable();
+  if (!av.ok) error('setup', av.why);
+  else {
+    const tty = process.stderr.isTTY;
+    const res = await checkLinuxItems(linuxEntries, { onProgress: (done, all) => { if (tty && (done % 25 === 0 || done === all)) process.stderr.write(`\r  Linux runs: ${done}/${all}   `); } });
+    if (tty) process.stderr.write('\n');
+    linuxRuns = res.runs;
+    for (const p of res.problems) (p.level === 'error' ? error : warn)(p.where, p.msg);
+  }
+}
+
 const errors = problems.filter((p) => p.level === 'error');
 const warnings = problems.filter((p) => p.level === 'warn');
 console.log('Adaptive Programming Lab content check');
 for (const s of stats) console.log(`  ${s.course.padEnd(11)} ${String(s.units).padStart(2)} units  ${String(s.lessons).padStart(3)} lessons  ${String(s.steps).padStart(4)} steps  ${String(s.items).padStart(4)} practice items  ${String(s.pool).padStart(4)} check items`);
-console.log(`  ${jobs.length} code runs${pythonVersion ? ` (Python ${pythonVersion}, Node ${process.versions.node})` : ` (Node ${process.versions.node})`}${nativeTools ? `, real compilers (${[...new Set(nativeJobs.map((j) => LANG_NAME[j.lang]))].join(', ')}): ${nativeJobs.length} runs` : ''}`);
+console.log(`  ${jobs.length} code runs${pythonVersion ? ` (Python ${pythonVersion}, Node ${process.versions.node})` : ` (Node ${process.versions.node})`}${nativeTools ? `, real compilers (${[...new Set(nativeJobs.map((j) => LANG_NAME[j.lang]))].join(', ')}): ${nativeJobs.length} runs` : ''}${linuxRuns ? `, real Linux (Ubuntu in Docker): ${linuxRuns} runs` : ''}`);
 for (const p of problems) console.log(`\n${p.level === 'error' ? 'ERROR' : 'warn '}  ${p.where}\n      ${p.msg}`);
 if (EMIT && emitted.length) {
   console.log('\n--- real values to paste in ---');

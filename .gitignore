@@ -4,3 +4,4 @@ node_modules/
 # private documents (personal contact details)
 *.pdf
 tools/.native-cache/
+tools/.linux-cache/

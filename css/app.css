@@ -1088,7 +1088,7 @@ kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; 
 .next-text { align-self: center; }
 .showcase { display: flex; flex-direction: column; align-self: stretch; }
 .showcase .code-wrap { flex: 1; display: flex; flex-direction: column; }
-.showcase pre.code { flex: 1; font-size: 1.12rem; padding: 22px 24px; display: flex; align-items: center; }
+.showcase pre.code { flex: 1; font-size: calc(1.12rem * var(--fit, 1)); padding: 22px 24px; display: flex; align-items: center; }
 .showcase pre.out { font-size: .95rem; padding: 14px 24px; }
 @media (max-width: 860px) { .showcase pre.code { font-size: 1rem; padding: 18px 18px; min-height: 0; } }
 
@@ -1196,7 +1196,7 @@ body:has(.player) .tutor-fab, body:has(.player) .tutor-panel, body:has(.qf) .tut
 :root {
   --mint: #3ddc97; --mint-deep: #1fa66d; --mint-ink: #04140c;
   --violet: #8b7bff; --gold: #ffb547;
-  --lang-python: #4f8cff; --lang-js: #f7d046; --lang-sql: #2ee6b6; --lang-web: #ff5c8a; --lang-java: #ff8a3d; --lang-c: #9b8cff; --lang-ai: #a3e635; --lang-ts: #4a8fe0; --lang-react: #61dafb; --lang-swift: #f05138; --lang-go: #00add8; --lang-rust: #dea584; --lang-kotlin: #c757bc; --lang-csharp: #b58cf0; --lang-fullstack: #7c83ff; --lang-git: #f1613c; --lang-dsa: #e879f9;
+  --lang-python: #4f8cff; --lang-js: #f7d046; --lang-sql: #2ee6b6; --lang-web: #ff5c8a; --lang-java: #ff8a3d; --lang-c: #9b8cff; --lang-ai: #a3e635; --lang-ts: #4a8fe0; --lang-react: #61dafb; --lang-swift: #f05138; --lang-go: #00add8; --lang-rust: #dea584; --lang-kotlin: #c757bc; --lang-csharp: #b58cf0; --lang-fullstack: #7c83ff; --lang-git: #f1613c; --lang-dsa: #e879f9; --lang-linux: #5fd068;
   --r-m: 12px; --r-l: 16px; --r-xl: 22px;
 }
 
@@ -1236,6 +1236,7 @@ body:has(.player) .tutor-fab, body:has(.player) .tutor-panel, body:has(.qf) .tut
 [data-accent="swift"] { --accent: var(--lang-swift); --accent-ink: #0b0e1a; --accent-text: #b9361f; }
 [data-accent="fullstack"] { --accent: var(--lang-fullstack); --accent-ink: #0b0e1a; --accent-text: #4347c9; }
 [data-accent="git"] { --accent: var(--lang-git); --accent-ink: #0b0e1a; --accent-text: #b53a1a; }
+[data-accent="linux"] { --accent: var(--lang-linux); --accent-ink: #0b0e1a; --accent-text: #1f7a2e; }
 [data-accent="dsa"] { --accent: var(--lang-dsa); --accent-ink: #0b0e1a; --accent-text: #a21caf; }
 [data-accent="go"] { --accent: var(--lang-go); --accent-ink: #0b0e1a; --accent-text: #00718f; }
 [data-accent="rust"] { --accent: var(--lang-rust); --accent-ink: #0b0e1a; --accent-text: #8a5a2b; }
@@ -1253,6 +1254,7 @@ body:has(.player) .tutor-fab, body:has(.player) .tutor-panel, body:has(.qf) .tut
 [data-theme="night"] [data-accent="swift"] { --accent: var(--lang-swift); --accent-ink: #0b0e1a; --accent-text: #ff9b85; }
 [data-theme="night"] [data-accent="fullstack"] { --accent: var(--lang-fullstack); --accent-ink: #0b0e1a; --accent-text: #b3b8ff; }
 [data-theme="night"] [data-accent="git"] { --accent: var(--lang-git); --accent-ink: #0b0e1a; --accent-text: #ff9a80; }
+[data-theme="night"] [data-accent="linux"] { --accent: var(--lang-linux); --accent-ink: #0b0e1a; --accent-text: #8ff09a; }
 [data-theme="night"] [data-accent="dsa"] { --accent: var(--lang-dsa); --accent-ink: #0b0e1a; --accent-text: #f5b5fc; }
 [data-theme="night"] [data-accent="go"] { --accent: var(--lang-go); --accent-ink: #0b0e1a; --accent-text: #6fdcf5; }
 [data-theme="night"] [data-accent="rust"] { --accent: var(--lang-rust); --accent-ink: #0b0e1a; --accent-text: #f0c9a8; }

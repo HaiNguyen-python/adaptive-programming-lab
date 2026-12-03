@@ -74,16 +74,21 @@ const JS = [
   [/\s+/y, ''],
 ];
 
-/** Terminal commands (the Git course). A line that starts with "$ " is a command; other lines are output. */
+/**
+ * Terminal commands (the Git and Linux courses). A line that starts with "$ " is a command; other lines are output.
+ * `git` and `sudo` are keywords, Git's subcommands are coloured only right after `git`, everyday Linux commands are
+ * builtins, `$NAME` variables are interpolations, and pipes and redirections (`|`, `>`, `2>&1`, `&&`) are operators.
+ */
 const SHELL = [
   [/#.*/y, 'tc'],
   [/"(?:[^"\\\n]|\\.)*"?|'[^'\n]*'?/y, 'ts'],
+  [/\$(?:\{[^}\n]*\}?|[A-Za-z_]\w*|[0-9?#@*$!])/y, 'ti'],
   [/--?[A-Za-z][\w-]*/y, 'tn'],
-  [/\bgit\b/y, 'tk'],
-  [/\b(?:init|add|commit|status|log|diff|restore|switch|branch|merge|rebase|stash|reset|revert|clone|remote|push|pull|fetch|tag|show|blame|rm|mv|checkout|config|cherry-pick|bisect|clean|reflog|apply)\b/y, 'tf'],
-  [/\b(?:echo|printf|cat|cd|ls|mkdir|touch|cp)\b/y, 'tb'],
-  [/[A-Za-z0-9_./~:@=+,-]+/y, ''],
-  [/>>?|[|&;]+/y, 'to'],
+  [/\b(?:git|sudo)\b/y, 'tk'],
+  [/(?<=\bgit\s+)(?:init|add|commit|status|log|diff|restore|switch|branch|merge|rebase|stash|reset|revert|clone|remote|push|pull|fetch|tag|show|blame|rm|mv|checkout|config|cherry-pick|bisect|clean|reflog|apply)\b/y, 'tf'],
+  [/(?<![\w./~-])(?:echo|printf|cat|cd|ls|mkdir|rmdir|touch|cp|mv|rm|pwd|whoami|id|groups|head|tail|wc|sort|uniq|grep|find|chmod|chown|man|less|clear|history|which|type|export|env|bash|sh|source|ln|file|du|df|ps|kill|jobs|sleep|date|cut|tr|tee|xargs|sed|diff|test|exit|apt|su|passwd|useradd|nano|stat|basename|dirname|seq|true|false|alias|umask|hostname|uname|tar|read|tree)(?![\w./~-])/y, 'tb'],
+  [/\d?>>?(?:&\d)?|<|\|\||&&|[|&;]/y, 'to'],
+  [/[A-Za-z0-9_./~:@=+,%^-]+/y, ''],
   [/\s+/y, ''],
 ];
 

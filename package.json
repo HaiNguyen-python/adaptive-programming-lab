@@ -1,7 +1,7 @@
 {
   "name": "adaptive-programming-lab",
   "version": "1.0.0",
-  "description": "Adaptive Programming Lab: an adaptive programming learning app (17 courses, from Python to Rust, plus AI Foundations, Full-Stack Web, Git and Data Structures and Algorithms) built on research into durable learning.",
+  "description": "Adaptive Programming Lab: an adaptive programming learning app (18 courses, from Python to Rust, plus AI Foundations, Full-Stack Web, Git, the Linux command line and Data Structures and Algorithms) built on research into durable learning.",
   "type": "module",
   "private": true,
   "scripts": {

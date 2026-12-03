@@ -7,6 +7,20 @@ import vm from 'node:vm';
 import util from 'node:util';
 import { inspect, formatArgs } from '../js/run/jsfmt.js';
 
+// A lesson snippet may leave a promise rejected with nobody to catch it (the verifier also runs every wrong fill
+// chip, for example `Promise.reject([...])` in place of `Promise.all([...])`). In the browser's worker that only
+// logs to the developer console; the printed output is what counts. Node would end the whole verifier instead,
+// so rejections of promises made inside a snippet's context are ignored here. Promises of the checker itself are
+// instances of this realm's Promise, and their rejections still stop the run as before.
+let rejectionGuard = false;
+function guardSnippetRejections() {
+  if (rejectionGuard) return;
+  rejectionGuard = true;
+  process.on('unhandledRejection', (reason, promise) => {
+    if (promise instanceof Promise) throw reason;
+  });
+}
+
 const captureFn = (watch) =>
   `(() => { const o = {}; ${watch
     .map((n) => `try { o[${JSON.stringify(n)}] = __fmt(${n}); } catch (e) {}`)
@@ -29,6 +43,7 @@ export function instrument(code, watch) {
 }
 
 export function runJs(code, { checks = [], trace = null } = {}) {
+  guardSnippetRejections();
   const out = [];
   const mismatches = [];
   const steps = [];

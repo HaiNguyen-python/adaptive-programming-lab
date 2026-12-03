@@ -37,6 +37,7 @@ export async function selftestPage(root) {
   for (const course of catalog.courses()) {
     const lang = course.lang;
     if (NATIVE_LANGS.includes(lang)) continue; // checked with the real compilers by tools/verify-content.mjs
+    if (lang === 'shell') continue; // the Linux course: checked on a real Linux by tools/verify-content.mjs
     const opts = lang === 'sql' ? { seed: course.db } : {};
     for (const lesson of course.lessons) {
       status.textContent = `Checking ${course.title}: ${lesson.title}`;

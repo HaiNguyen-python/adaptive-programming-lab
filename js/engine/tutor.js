@@ -296,11 +296,12 @@ export function recordItem({ session, state, outcome, now, log }) {
   const item = entry.item;
   const concept = getConcept(state, entry.lessonId);
   const helps = outcome.helps || [];
-  const helped = helps.length > 0 || !!outcome.walkthrough;
+  // Help from Nova's chat on a practice exercise (outside studies) counts as help too, but it is not a policy decision.
+  const helped = helps.length > 0 || !!outcome.walkthrough || !!outcome.chat;
   const res = {
     itemId: item.id, lessonId: entry.lessonId, kind: item.kind, role: entry.role, solo: entry.solo,
     firstTry: !!outcome.firstTry, correct: !!outcome.correct, attempts: outcome.attempts || 0,
-    helps: [...helps], walkthrough: !!outcome.walkthrough, skipped: !!outcome.skipped,
+    helps: [...helps], walkthrough: !!outcome.walkthrough, chat: !!outcome.chat, skipped: !!outcome.skipped,
     conf: outcome.conf || null, ms: outcome.ms || 0, xp: 0, memory: null, unitIdx: entry.unitIdx,
   };
   const c = state.counters;
@@ -372,7 +373,7 @@ export function recordItem({ session, state, outcome, now, log }) {
     }
   } else if (res.skipped && !res.correct) res.xp = 0;
   else if (res.walkthrough) res.xp = XP.walkthrough;
-  else if (helps.length) res.xp = XP.helped;
+  else if (helps.length || res.chat) res.xp = XP.helped;
   else res.xp = res.firstTry ? XP.firstTry : res.correct ? XP.retry : XP.checkTried; // a miss still earns a little, for trying
 
   if (!entry.solo && isBuildItem(item)) {
@@ -539,7 +540,7 @@ export function summarize(session) {
   return {
     xp: session.xp,
     minutes: Math.max(1, Math.round(((session.endedAt || session.startedAt) - session.startedAt) / 60000)),
-    practice: { total: practice.length, clean: practice.filter((r) => r.firstTry && !r.helps.length && !r.walkthrough).length },
+    practice: { total: practice.length, clean: practice.filter((r) => r.firstTry && !r.helps.length && !r.walkthrough && !r.chat).length },
     checks: { total: checks.length, right: checks.filter((r) => r.firstTry).length },
     memory: checks.filter((r) => r.memory).map((r) => ({ lessonId: r.lessonId, ok: r.firstTry, ...r.memory })),
     helps,

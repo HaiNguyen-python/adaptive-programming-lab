@@ -147,3 +147,22 @@ test('AI help may not name a blank\'s answer, give an order task but one line, o
   assert.equal(leaksAnswer('Start with price = 9.', write), true);
   assert.equal(leaksAnswer('Store both numbers first, then multiply them.', write), false);
 });
+
+test('asking Nova during an exercise counts as help: less XP than solving alone', () => {
+  const lesson = course.lessons[1];
+  const runWith = (practiceAnswer) => {
+    const state = freshState();
+    const s = play(startLesson({ state, course, lesson, now: T0 }), state, T0, (e) => (e.solo ? clean : practiceAnswer));
+    return s;
+  };
+  const alone = runWith(clean);
+  const chatted = runWith({ ...clean, chat: true });
+  const practice = chatted.results.filter((r) => r.role === 'practice');
+  assert.ok(practice.length > 0);
+  const xpAlone = alone.results.find((r) => r.role === 'practice').xp;
+  for (const r of practice) {
+    assert.equal(r.chat, true);
+    assert.ok(r.xp < xpAlone, `asked Nova ${r.xp} < alone ${xpAlone}`);
+  }
+  assert.ok(xpOf(alone) > xpOf(chatted), 'solving alone pays more than solving after asking Nova');
+});

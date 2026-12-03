@@ -26,7 +26,7 @@ import { aiActive, aiModel, generateHelp, feedbackOnExplanation } from '../ai.js
 import { isTestRole, learningGain } from '../engine/unit-tests.js';
 import { openSheet, confirmSheet, toast, codeBlock, resultTable, previewFrame, flamesEl } from './common.js';
 import { reactPreview } from '../run/runners.js';
-import { askNova } from './tutor-chat.js';
+import { askNova, setNovaLesson } from './tutor-chat.js';
 import { teachView, traceView, itemView } from './items.js';
 import { listenQuestion } from './listen.js';
 import { snapshot, detectMilestones, markShown } from '../engine/milestones.js';
@@ -113,6 +113,7 @@ export function openPlayer({ session, course, onClose }) {
 
   function onKey(e) {
     if (closed || document.querySelector('#layer .backdrop')) return;
+    if (e.target && e.target.closest && e.target.closest('.tutor-panel, .tutor-fab')) return;
     if (e.key === 'Escape') { e.preventDefault(); tryClose(); return; }
     if (/^[1-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
       const tag = e.target && e.target.tagName;
@@ -173,6 +174,31 @@ export function openPlayer({ session, course, onClose }) {
     if (note) bar.append(h('div.help-note', note));
   }
 
+  // ---------------------------------------------------------------- Nova's chat in the lesson
+  // Outside a study, Nova's chat is open on the teach cards and practice exercises of a lesson. Never on checks
+  // or tests (unaided measures), and never in a study. Help from the chat on an exercise counts as help.
+  const novaAllowed = (entry) => !state.study && session.type === 'lesson' && !!entry
+    && (entry.type === 'teach' || entry.type === 'trace' || (entry.type === 'item' && !entry.solo && entry.role === 'practice'));
+  const plainText = (v) => (Array.isArray(v) ? v.join('\n') : String(v || ''));
+  function novaForStep(entry) {
+    if (!novaAllowed(entry)) { setNovaLesson(null); return; }
+    const lesson = catalog.findLesson(entry.lessonId);
+    const st = entry.step || {};
+    setNovaLesson({ kind: 'teach', lessonId: entry.lessonId, lang: course ? course.lang : '', title: lesson ? lesson.title : '',
+      task: [st.title, st.text, st.code ? plainText(st.code) : ''].filter(Boolean).join('\n\n').slice(0, 1200) });
+  }
+  function novaForItem(mine) {
+    const { entry, item, lesson } = mine;
+    if (!novaAllowed(entry)) { setNovaLesson(null); return; }
+    const itemCourse = catalog.courseOf(entry.lessonId) || course;
+    setNovaLesson({ kind: 'exercise', lessonId: entry.lessonId, lang: itemCourse ? itemCourse.lang : '', title: lesson ? lesson.title : '',
+      task: [item.prompt, item.code ? plainText(item.code) : ''].filter(Boolean).join('\n\n').slice(0, 900),
+      item,
+      attempt: () => (mine.view && mine.view.answerText ? mine.view.answerText() : ''),
+      feedback: () => mine.lastWhy || '',
+      onAsk: () => { if (!mine.done) mine.chat = (mine.chat || 0) + 1; } });
+  }
+
   // ---------------------------------------------------------------- flow
 
   function show() {
@@ -185,7 +211,8 @@ export function openPlayer({ session, course, onClose }) {
     it = null;
     if (!root.contains(document.activeElement) || document.activeElement === document.body) root.focus({ preventScroll: true });
     else if (document.activeElement && !document.activeElement.isConnected) root.focus({ preventScroll: true });
-    if (!entry || entry.type === 'summary') { count.textContent = ''; showSummary(); return; }
+    if (!entry || entry.type === 'summary') { setNovaLesson(null); count.textContent = ''; showSummary(); return; }
+    if (entry.type === 'teach' || entry.type === 'trace') novaForStep(entry);
     count.textContent = session.type === 'placement' ? '' : `${p.done + 1} / ${p.total}`;
     if (entry.type === 'teach') showTeach(entry);
     else if (entry.type === 'trace') showTrace(entry);
@@ -225,8 +252,9 @@ export function openPlayer({ session, course, onClose }) {
     it = {
       entry, item: entry.item, lesson, t0: now(), attempts: 0, fails: 0, firstTry: null, done: false, solved: false,
       helps: [], hintsUsed: 0, workedUsed: false, lastHelp: null, failsAtHelp: -1, lastFeedbackAt: now(),
-      conf: null, walkthrough: false, nudged: false, changed: true, busy: false, runtimeDown: false, view: null, feedback: null,
+      conf: null, walkthrough: false, nudged: false, changed: true, busy: false, runtimeDown: false, view: null, feedback: null, chat: 0,
     };
+    novaForItem(it);
     if (needsConfidence(entry, state.settings)) showConfidence();
     else renderItem();
   }
@@ -366,7 +394,7 @@ export function openPlayer({ session, course, onClose }) {
     it.view.finish(correct);
     const r = recordItem({
       session, state, now: now(), log,
-      outcome: { firstTry: it.firstTry === true, correct, attempts: it.attempts, helps: it.helps, walkthrough: it.walkthrough, skipped: false, conf: it.conf, ms: now() - it.t0 },
+      outcome: { firstTry: it.firstTry === true, correct, attempts: it.attempts, helps: it.helps, walkthrough: it.walkthrough, chat: it.chat > 0, skipped: false, conf: it.conf, ms: now() - it.t0 },
     });
     save();
     const extra = [];
@@ -377,12 +405,12 @@ export function openPlayer({ session, course, onClose }) {
         : 'This one faded a little. Nova will bring it back tomorrow.', 'small'));
     }
     if (!state.study) {
-      if (correct && it.firstTry === true && !it.helps.length && !it.walkthrough) { combo += 1; paintCombo(true); } else { combo = 0; paintCombo(false); }
+      if (correct && it.firstTry === true && !it.helps.length && !it.walkthrough && !it.chat) { combo += 1; paintCombo(true); } else { combo = 0; paintCombo(false); }
     }
     let fb;
     if (correct) {
       play('right');
-      const helped = it.helps.length > 0 || it.walkthrough;
+      const helped = it.helps.length > 0 || it.walkthrough || it.chat > 0;
       const title = helped ? 'Solved!' : it.attempts > 1 ? 'You got there!' : pickOf(['Correct!', 'Nice work!', 'That is right!']);
       fb = feedbackEl('ok', title, r.xp, md(item.explain), ...extra);
     } else {
@@ -819,6 +847,7 @@ export function openPlayer({ session, course, onClose }) {
     window.removeEventListener('popstate', onPop);
     if (backEntry && history.state && history.state.hclPlayer) { skipPops++; try { history.back(); } catch { skipPops--; } }
     root.remove();
+    setNovaLesson(undefined);
     if (appEl) appEl.inert = false;
     save();
     emitChange();

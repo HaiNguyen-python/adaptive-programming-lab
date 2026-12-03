@@ -41,7 +41,7 @@ const { newState } = await import('../js/engine/state.js');
 const { newConcept } = await import('../js/engine/mastery.js');
 const { now } = await import('../js/app.js');
 const { setLessonFocus, setScreenContext } = await import('../js/tutor-profile.js');
-const { mountTutor, endsWithTask, SHOW_ANSWER_TEXT } = await import('../js/ui/tutor-chat.js');
+const { mountTutor, endsWithTask, SHOW_ANSWER_TEXT, setNovaLesson, levelsHere, levelHere, lessonScreen } = await import('../js/ui/tutor-chat.js');
 await catalog.loadAll();
 
 const DAY = 86400000;
@@ -266,4 +266,44 @@ test('practice shortcut: only when a reply ends with a task and a finished lesso
   await say('thanks');
   assert.equal($('.tutor-practise'), null, 'a reply without a task has no shortcut');
   setLessonFocus(null);
+});
+
+test('in a lesson: Hint and Steps only, no Show answer, the exercise is sent, and a reply that gives the answer is held back', async () => {
+  assert.deepEqual(levelsHere(true).map((l) => l.value), ['hint', 'guided']);
+  assert.equal(levelHere('full', true), 'guided');
+  assert.equal(levelHere('full', false), 'full');
+  assert.equal(lessonScreen(null), null);
+  const s = learner();
+  s.settings.novaLevel = 'full';
+  const item = { id: 'x1', kind: 'write', prompt: 'Print the total price.', solution: 'price = 9\ntickets = 4\nprint(price * tickets)', starter: '' };
+  let asked = 0;
+  setNovaLesson({ kind: 'exercise', lessonId: 'L1', lang: 'python', title: 'Numbers', task: item.prompt, item,
+    attempt: () => 'print(price)', feedback: () => 'Not yet.', onAsk: () => { asked++; } });
+  assert.equal(document.body.dataset.nova, 'on');
+  await openChat(s);
+  setNovaLesson({ kind: 'exercise', lessonId: 'L1', lang: 'python', title: 'Numbers', task: item.prompt, item,
+    attempt: () => 'print(price)', feedback: () => 'Not yet.', onAsk: () => { asked++; } });
+  assert.deepEqual($$('.tutor-level .seg button').map((b) => b.textContent), ['Hint', 'Steps']);
+  script.chunks = ['What two numbers do you need first?'];
+  await say('help');
+  assert.equal(asked, 1, 'the exercise is told the learner asked');
+  assert.equal(lastCall().coaching.level, 'guided', 'Full answer becomes Steps in a lesson');
+  assert.equal(lastCall().profile.screen.screen, 'exercise');
+  assert.match(lastCall().profile.screen.code, /Print the total price/);
+  assert.match(lastCall().profile.screen.code, /print\(price\)/);
+  assert.equal(lastCall().profile.screen.error, 'Not yet.');
+  assert.equal($('.tutor-show'), null, 'no Show answer in a lesson');
+  assert.match($('.tutor-list').textContent, /two numbers/);
+  script.chunks = ['Write ', 'price = 9 then ', 'tickets = 4.'];
+  await say('just tell me');
+  assert.doesNotMatch($('.tutor-list').textContent, /tickets = 4/, 'the leaking reply is not shown');
+  assert.match($('.tutor-list').textContent, /gave away too much/);
+  assert.ok(script.snapshots.every((t) => !/price = 9/.test(t)), 'not even while it streams');
+  setNovaLesson(null);
+  assert.equal(document.body.dataset.nova, 'off');
+  assert.equal($('.tutor-panel').hidden, true, 'a check closes the chat');
+  setNovaLesson(undefined);
+  assert.equal(document.body.dataset.nova, undefined);
+  await openChat(s);
+  assert.deepEqual($$('.tutor-level .seg button').map((b) => b.textContent), ['Hint', 'Steps', 'Full answer'], 'outside lessons all three again');
 });

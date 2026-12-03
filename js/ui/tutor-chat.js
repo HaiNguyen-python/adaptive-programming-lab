@@ -1,7 +1,9 @@
 /**
- * Nova, the chatbot tutor: a chat window that opens from a button in the corner of every screen. It is not shown
- * during lessons, checks or tests (the in-lesson help there is the help the study controls), and it needs an
- * account, because it runs on the server function "tutor" (supabase/functions/tutor/index.ts).
+ * Nova, the chatbot tutor: a chat window that opens from a button in the corner of every screen. In lessons it is
+ * shown on teach cards and practice exercises, where it only guides (no full answers; replies are checked for the
+ * answer). It is not shown on checks or tests, which measure what the learner knows alone, nor anywhere in a study
+ * (the study controls the help). It needs an account: it runs on the server function "tutor"
+ * (supabase/functions/tutor/index.ts).
  *
  * Each message sends the learner profile (js/tutor-profile.js) so replies adapt to the learner. Messages and replies
  * are logged as events (tutor_message, tutor_reply); in a study they reach the research database with the others.
@@ -27,6 +29,7 @@ import { computeInsights } from '../insights.js';
 import { scrubNote, extractNote, addNote, notesOn, NOTE_LABELS } from '../engine/nova-notes.js';
 import { NOVA_LEVELS } from '../engine/state.js';
 import { signInSheet } from './account-ui.js';
+import { leaksAnswer } from '../ai.js';
 import { segmented, toast } from './common.js';
 
 const HISTORY_KEY = 'hcl.tutor.chat';
@@ -57,7 +60,47 @@ function insightsOf(state) {
 }
 
 /** Chips adapt to where the learner is and to their memory: practice chips come from the app's own verified practice. */
+// ---------------------------------------------------------------- Nova inside a lesson
+//
+// Outside a study, Nova's chat is also open in lessons, on teach cards and practice exercises, so a learner can ask
+// when they are stuck. Never on solo checks, memory checks or tests (those measure what the learner knows alone),
+// and never in a study (the study controls and logs all help). The lesson player says where the learner is.
+// In a lesson Nova only guides: no "Full answer" level and no "Show answer"; it gets the task and the learner's
+// current answer as context, and a reply that holds the answer is not shown (the same guard as AI help).
+let lessonCtx;   // undefined: not in a lesson; null: in a lesson where Nova is hidden; else { kind, lessonId, ... }
+let onLessonCtx = () => {};
+
+/**
+ * Called by the lesson player. ctx: undefined when the player closes, null on screens without Nova (checks,
+ * tests, studies), or { kind: 'teach' | 'exercise', lessonId, lang, title, task, item?, attempt?(), feedback?(),
+ * onAsk?() }.
+ */
+export function setNovaLesson(ctx) {
+  lessonCtx = ctx;
+  if (ctx === undefined) delete document.body.dataset.nova;
+  else document.body.dataset.nova = ctx ? 'on' : 'off';
+  onLessonCtx();
+}
+const inLesson = () => !!lessonCtx;
+
+/** The levels a learner may pick here: no full answer inside a lesson. */
+export function levelsHere(inLessonNow) { return inLessonNow ? LEVELS.filter((l) => l.value !== 'full') : LEVELS; }
+/** The level used for a message: a "full" setting becomes "guided" inside a lesson. */
+export function levelHere(level, inLessonNow) { return inLessonNow && level === 'full' ? 'guided' : level; }
+
+/** What the tutor is told about the lesson screen (sent as the profile's screen; cut to size on the server). */
+export function lessonScreen(ctx) {
+  if (!ctx) return null;
+  const attempt = ctx.attempt ? String(ctx.attempt() || '') : '';
+  const feedback = ctx.feedback ? String(ctx.feedback() || '') : '';
+  const code = [`Lesson: ${ctx.title || ''}`, ctx.task ? `${ctx.kind === 'teach' ? 'Card' : 'Exercise'}: ${ctx.task}` : '', attempt ? `The learner's answer so far:\n${attempt}` : '']
+    .filter(Boolean).join('\n\n');
+  return { screen: ctx.kind === 'teach' ? 'lesson' : 'exercise', lang: ctx.lang || '', code, error: feedback, output: '' };
+}
+
 export function suggestions(state) {
+  if (lessonCtx && lessonCtx.kind === 'exercise') return [{ label: 'What is this task asking me to do?' }, { label: 'Explain the idea another way' }, { label: 'Where should I look in my answer?' }];
+  if (lessonCtx) return [{ label: 'Explain this another way' }, { label: 'Show me another small example' }];
   const sc = screenContext();
   if (sc.screen === 'playground' && sc.error) return [{ label: 'What does this error mean?' }, { label: 'Where should I look in my code?' }, { label: 'Explain this idea another way' }];
   if (sc.screen === 'playground') return [{ label: 'Give me a small challenge to try here' }, { label: 'How can I make my code clearer?' }];
@@ -84,6 +127,11 @@ function practiceLesson(state) {
 }
 
 /** Send the conversation and stream Nova's reply. onText(chunk) gets text as it arrives. */
+function withLessonScreen(profile) {
+  const screen = lessonScreen(lessonCtx);
+  return screen ? { ...profile, screen } : profile;
+}
+
 async function ask(messages, onText, { level = 'hint' } = {}) {
   const tk = await accessToken();
   if (!tk) { const e = new Error('signin'); e.code = 'signin'; throw e; }
@@ -91,7 +139,7 @@ async function ask(messages, onText, { level = 'hint' } = {}) {
     method: 'POST',
     headers: { Authorization: `Bearer ${tk}`, apikey: RESEARCH_DB.key, 'Content-Type': 'application/json' },
     // The profile holds the notebook notes only when the learner allows it (notesForTutor); `coaching.notes` tells the server whether Nova may add a note.
-    body: JSON.stringify({ messages, profile: tutorProfile(store.state, catalog, now()), coaching: { level, notes: notesOn(store.state) } }),
+    body: JSON.stringify({ messages, profile: withLessonScreen(tutorProfile(store.state, catalog, now())), coaching: { level, notes: notesOn(store.state) } }),
   });
   if (!res.ok) {
     const j = await res.json().catch(() => ({}));
@@ -164,12 +212,23 @@ export function mountTutor() {
     fab.style.display = inStudy() ? 'none' : '';
     if (inStudy() && open) toggle(false);
   };
+  // In a lesson: close on a screen without Nova (a check or a test), and show the new task's context when it moves on.
+  onLessonCtx = () => {
+    if (!open) return;
+    if (lessonCtx === null || inStudy()) toggle(false);
+    else render();
+  };
   const toggle = (v = !open) => {
     open = v;
     panel.hidden = !open;
     fab.setAttribute('aria-expanded', String(open));
     fab.classList.toggle('is-open', open);
-    if (open) { render(); log('tutor_opened', { screen: screenContext().screen }); }
+    if (open) {
+      render();
+      log('tutor_opened', lessonCtx
+        ? { screen: lessonCtx.kind === 'teach' ? 'lesson' : 'exercise', lessonId: lessonCtx.lessonId, itemId: lessonCtx.item ? lessonCtx.item.id : undefined }
+        : { screen: screenContext().screen });
+    }
   };
   fab.addEventListener('click', () => toggle());
   document.addEventListener('keydown', (e) => { if (open && e.key === 'Escape' && !document.querySelector('.sheet')) { toggle(false); fab.focus(); } });
@@ -177,7 +236,7 @@ export function mountTutor() {
   onAccessChange(() => { if (open) render(); });
 
   function render() {
-    if (!store.state || inStudy()) { toggle(false); return; }
+    if (!store.state || inStudy() || lessonCtx === null) { toggle(false); return; }
     const state = store.state;
     const color = state.profile.color;
     fab.innerHTML = novaSvg('happy', color, 'tutor-fab-mark');
@@ -202,12 +261,17 @@ export function mountTutor() {
     }
 
     // ---- how much help Nova gives
+    // In a lesson there is no "Full answer": a learner who chose it gets "Steps" here, and the setting stays.
+    const lvl = () => levelHere(levelOf(state), inLesson());
     const about = h('p.tutor-level-about', { id: 'tutor-level-about', 'aria-live': 'polite' });
-    const paintAbout = () => { about.textContent = LEVELS.find((l) => l.value === levelOf(state)).about; };
+    const paintAbout = () => {
+      const base = LEVELS.find((l) => l.value === lvl()).about;
+      about.textContent = inLesson() ? `${base} In a lesson Nova helps you think it through, without the answer.` : base;
+    };
     paintAbout();
     const levelBar = h('div.tutor-level',
       h('span.tutor-level-label', { id: 'tutor-level-label' }, 'Help level'),
-      segmented(LEVELS.map(({ value, label }) => ({ value, label })), levelOf(state), (v) => {
+      segmented(levelsHere(inLesson()).map(({ value, label }) => ({ value, label })), lvl(), (v) => {
         state.settings.novaLevel = v;
         save();
         paintAbout();
@@ -219,7 +283,9 @@ export function mountTutor() {
     const history = loadHistory();
     const list = h('div.tutor-list', { 'aria-live': 'polite' });
     const bubble = (m) => h(`div.tutor-msg.tutor-msg--${m.role}`, m.role === 'assistant' ? md(m.content) : h('p', m.content));
-    if (!history.length) list.append(h('div.tutor-msg.tutor-msg--assistant', md('Hi! I can help you understand ideas, read error messages and choose what to practise. I will help you think it through, and you can ask for the full answer any time. What are you working on?')));
+    if (!history.length) list.append(h('div.tutor-msg.tutor-msg--assistant', md(inLesson()
+      ? 'Hi! Stuck on something in this lesson? Ask me about the idea or the task. I will help you think it through, so the answer is still yours.'
+      : 'Hi! I can help you understand ideas, read error messages and choose what to practise. I will help you think it through, and you can ask for the full answer any time. What are you working on?')));
     history.forEach((m) => list.append(bubble(m)));
     const input = h('textarea.tutor-input', { rows: '1', placeholder: 'Ask Nova…', 'aria-label': 'Your message', maxlength: '2000' });
     if (pending) { input.value = pending; pending = null; setTimeout(() => { input.focus(); input.style.height = `${Math.min(input.scrollHeight, 160)}px`; }, 60); }
@@ -235,10 +301,10 @@ export function mountTutor() {
       clearActions();
       if (!lastReply || busy) return;
       const row = h('div.tutor-actions');
-      if (levelOf(state) !== 'full') {
+      if (levelOf(state) !== 'full' && !inLesson()) {
         row.append(h('button.btn.btn--ghost.btn--sm.tutor-show', { type: 'button', onclick: () => send(SHOW_ANSWER_TEXT, { level: 'full' }) }, 'Show answer'));
       }
-      const lesson = endsWithTask(lastReply) ? practiceLesson(state) : null;
+      const lesson = endsWithTask(lastReply) && !inLesson() ? practiceLesson(state) : null;
       if (lesson) {
         row.append(h('button.btn.btn--ghost.btn--sm.tutor-practise', { type: 'button', 'aria-label': `Practise this idea: ${lesson.title}`, onclick: () => practiseLesson(lesson) }, 'Practise this idea'));
       }
@@ -306,7 +372,10 @@ export function mountTutor() {
       const text = (typeof override === 'string' ? override : input.value).trim();
       if (!text || busy) return;
       busy = true;
-      const level = opts.level || levelOf(state); // "Show answer" asks for the full answer for this turn only
+      const here = lessonCtx || null;   // the lesson screen this message is about (fixed for this turn)
+      // "Show answer" asks for the full answer for this turn only; never inside a lesson.
+      const level = levelHere(opts.level || levelOf(state), !!here);
+      if (here && here.onAsk) here.onAsk();
       if (typeof override !== 'string') input.value = '';
       chips.remove();
       clearActions();
@@ -320,11 +389,17 @@ export function mountTutor() {
       // The reply is rewritten with every chunk: announce it once, when it is complete, not word by word.
       list.setAttribute('aria-busy', 'true');
       const t0 = Date.now();
-      log('tutor_message', { screen: screenContext().screen, chars: text.length, text: text.slice(0, 1000), level });
+      const where = here
+        ? { screen: here.kind === 'teach' ? 'lesson' : 'exercise', lessonId: here.lessonId, itemId: here.item ? here.item.id : undefined }
+        : { screen: screenContext().screen };
+      log('tutor_message', { ...where, chars: text.length, text: text.slice(0, 1000), level });
+      // On an exercise the reply is checked for the answer before anything is shown, so it is not streamed.
+      const guarded = !!(here && here.item);
       let raw = '';
       try {
         const meta = await ask(msgs.slice(-MAX_TURNS), (chunk) => {
           raw += chunk;
+          if (guarded) return;
           // The notebook line is never shown, not even for a moment: scrubNote holds back anything that could start it.
           const visible = scrubNote(raw);
           if (!visible) return;
@@ -335,6 +410,10 @@ export function mountTutor() {
         const { text: shown, note: found } = extractNote(raw);
         let reply = shown;
         if (!reply) reply = 'Sorry, I could not answer that one. Try asking in another way.';
+        if (guarded && leaksAnswer(reply, here.item)) {
+          log('tutor_leak', { ...where, chars: reply.length, text: reply.slice(0, 2000) });
+          reply = 'That reply gave away too much of the answer, so I will not show it. Ask me about the idea, or where to look in your answer, and I will help you get there yourself.';
+        }
         out.classList.remove('is-typing');
         out.replaceChildren(md(reply));
         saveHistory([...msgs, { role: 'assistant', content: reply }]);

@@ -83,7 +83,7 @@ testing tool was in use (not possible in a study). `session` links events of one
 | `help_outcome` | decision, kind (`proximal`, `nextDay`, `week`), value (0/1), role, itemId, arm, sinceMs or gapDays | an outcome attached to a decision, logged when it happens |
 | `explain` | decision, chars, text, ms | what the learner wrote when explaining a hint |
 | `walkthrough` | itemId, fails, helps | last-resort solution shown (logged separately from the three help types) |
-| `item_result` | itemId, lessonId, kind, role, solo, firstTry, correct, attempts, helps, walkthrough, skipped, conf, ms, xp, memory, pL, stage | the final record of an item |
+| `item_result` | itemId, lessonId, kind, role, solo, firstTry, correct, attempts, helps, walkthrough, chat, skipped, conf, ms, xp, memory, pL, stage | the final record of an item (`chat`: the learner asked Nova during this practice item; it counts as help for XP, mastery and the combo, but is not a help-policy decision) |
 | `setting` | name, value | changes to help mode, probability floor, cost weight, confidence mode, allowed help types |
 | `lab_run` | lang, ok, chars | a run in the free playground |
 | `ai_help` | decision, itemId, arm, model, ms, inputTokens, outputTokens, hint, question, worked | the AI tutor wrote the content of a help decision (section 9) |
@@ -92,8 +92,9 @@ testing tool was in use (not possible in a study). `session` links events of one
 | `lab_ai_hint` | lang, chars, hadError, model, text | a hint about the learner's own code in the Playground |
 | `test_skipped` | test, unit, course | the learner skipped a unit's starting check (not possible in a study) |
 | `notes_opened` | lessonId, course, shown, lock | the learner opened a lesson's notes after finishing it. `shown: false` means the notes stayed closed because an unaided measure was due first: `lock: memory` (the lesson's memory check), `lock: unit-test` (its unit's one-week test) or, in a study, `lock: study` (the lesson's one-week checks are not done yet). While locked, the lesson cannot be practised or replayed either, and free practice leaves those ideas out |
-| `tutor_opened` | screen | the learner opened the chatbot tutor (not available in lessons, checks or tests) |
-| `tutor_message` | screen, chars, text | a message to the chatbot tutor (text up to 1000 characters) |
+| `tutor_opened` | screen, lessonId, itemId | the learner opened the chatbot tutor. In a lesson it is offered on teach cards (`screen` lesson) and practice exercises (`screen` exercise), never on solo checks, memory checks, tests or in a study |
+| `tutor_message` | screen, chars, text, level, lessonId, itemId | a message to the chatbot tutor (text up to 1000 characters). In a lesson the help level is at most Steps and Show answer is not offered |
+| `tutor_leak` | screen, lessonId, itemId, chars, text | a Nova reply during an exercise that gave away the answer (same rule as AI help); it was not shown, and the `tutor_reply` that follows holds the short refusal shown instead |
 | `tutor_reply` | chars, ms, model, stop, text | the tutor's reply (text up to 2000 characters) |
 | `tutor_error` | code | the tutor could not answer (`limit`, `not_configured`, `signin`, network) |
 | `account_signed_in` | result, provider | the learner signed in; `result` says which copy of the progress was kept (`cloud`, `local`, `new`, or `study`: a participant's progress never syncs with an account, so signing in cannot change the condition); `provider` is set for Google, Apple or Facebook |

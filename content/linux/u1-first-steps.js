@@ -60,7 +60,7 @@ export default {
         {
           kind: 'teach',
           title: 'One command at a time',
-          text: 'After a command finishes, the prompt comes back and you can type the next one. Each command prints its own output right below it.\n\nCapital letters matter. `echo` is a command, but `Echo` is not: the shell says it cannot find a command with that name. Linux commands are almost always written in small letters.',
+          text: 'After a command finishes, the prompt comes back and you can type the next one. Each command prints its own output right below it.\n\nOn Linux, capital letters matter. `echo` is a command, but `Echo` is not: the shell says it cannot find a command with that name. Linux commands are almost always written in small letters.',
           code: ['$ echo first', 'first', '$ echo second', 'second'],
         },
         {
@@ -90,7 +90,7 @@ export default {
         {
           kind: 'teach',
           title: 'Why people use the terminal',
-          text: 'Clicking is fine for a few files. With commands you can do the same job for a thousand files in one line, and run it again tomorrow. Many computers, like web servers and cloud computers, have no screen at all, so people control them through a terminal.\n\nThe Mac terminal works in a very similar way, and Windows can run Linux too. This course uses Ubuntu with the bash shell. A Mac uses the zsh shell and older versions of some tools, so a few things work differently there; the lessons say where.',
+          text: 'Clicking is fine for a few files. With commands you can do the same job for a thousand files in one line, and run it again tomorrow. Many computers, like web servers and cloud computers, have no screen at all, so people control them through a terminal.\n\nThe Mac terminal works in a very similar way, and Windows can run Linux too. This course uses Ubuntu with the bash shell. A Mac uses the zsh shell and different versions of some tools, so a few things work differently there; the lessons say where.',
         },
         {
           kind: 'predict',
@@ -249,7 +249,7 @@ export default {
           prompt: 'In the command `ls snacks`, what is `snacks`?',
           options: [
             { t: 'An argument: the folder that `ls` should list', ok: true },
-            { t: 'The command', why: 'The command is always the first word of the line. Here that word is `ls`.' },
+            { t: 'The command', why: 'The command is the first word of the line. Here that word is `ls`.' },
             { t: 'A new folder that `ls` makes', why: '`ls` only shows names. It never makes files or folders.' },
           ],
           explain: '`ls` is the command, and `snacks` is its argument: the name of the folder whose contents `ls` prints.',
@@ -483,7 +483,7 @@ export default {
         {
           kind: 'teach',
           title: 'Names with spaces',
-          text: 'In this example, the home folder holds a file named `my notes.txt`. If you type `ls my notes.txt`, the shell splits the name into two words, so `ls` looks for a file `my` and a file `notes.txt` and finds neither.\n\nQuotes keep the name together. A **backslash** `\\` just before a space works too: it keeps that one space inside the word. On Ubuntu, when `ls` shows a name with a space, it puts quotes around it.',
+          text: 'In this example, the home folder holds a file named `my notes.txt`. If you type `ls my notes.txt`, the shell splits the name into two words, so `ls` looks for a file `my` and a file `notes.txt` and finds neither.\n\nQuotes keep the name together. A **backslash** `\\` just before a space works too: it keeps that one space inside the word. On Ubuntu, when `ls` shows a name with a space in the terminal, it puts quotes around it.',
           setup: ['touch \'my notes.txt\''],
           code: ['$ ls "my notes.txt"', '\'my notes.txt\'', '$ ls my\\ notes.txt', '\'my notes.txt\''],
         },
@@ -672,7 +672,7 @@ export default {
         {
           kind: 'teach',
           title: 'Asking for help',
-          text: 'Most programs print a short help text when you give them the option `--help`, for example `ls --help` (on a Mac, many tools do not know `--help`; use `man` there). It lists the options, each with a short description. It is long, so you may need to scroll up.\n\nThe full **manual** opens with `man`, for example `man ls`. The manual fills the window. Use the arrow keys or the space bar to move, and press `q` to quit and get the prompt back. For builtins, try `help cd`.',
+          text: 'Most programs print a short help text when you give them the option `--help`, for example `ls --help` (on a Mac, many tools do not know `--help`; use `man` there). It lists the options, each with a short description. It is long, so you may need to scroll up.\n\nThe full **manual** opens with `man`, for example `man ls`. The manual fills the window. Use the arrow keys or the space bar to move, and press `q` to quit and get the prompt back. For builtins, bash has `help`, for example `help cd`.',
         },
         {
           kind: 'mcq',

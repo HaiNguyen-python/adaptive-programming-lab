@@ -229,7 +229,7 @@ export default {
         {
           kind: 'teach',
           title: 'Properties instead of public fields',
-          text: 'C# programmers usually show the data of an object through **properties** instead of public fields. From outside, a property looks just like a field.\n\n`{ get; set; }` says that the property can be read (**get**) and changed (**set**). As with fields, a `string` property needs a starting value.',
+          text: 'C# programmers usually show the data of an object through **properties** instead of public fields. From outside, a property looks just like a field.\n\n`{ get; set; }` says that the property can be read (**get**) and changed (**set**). As with fields, give a `string` property a starting value, or the compiler warns you.',
           code: ['Book b = new Book();', 'b.Title = "Moon Map";', 'b.Pages = 120;', 'Console.WriteLine($"{b.Title}: {b.Pages}");', '', 'class Book', '{', '    public string Title { get; set; } = "";', '    public int Pages { get; set; }', '}'],
           output: 'Moon Map: 120',
         },

@@ -368,7 +368,7 @@ export default {
           prompt: 'What does `return` do in a function?',
           options: [
             { t: 'It sends a value back to the place where the function was called', ok: true },
-            { t: 'It prints the value on the screen', why: 'Only `printf` prints. A returned value can be printed later, but `return` itself shows nothing.' },
+            { t: 'It prints the value on the screen', why: '`return` itself shows nothing. A returned value appears only if a line like `printf` prints it later.' },
             { t: 'It starts the function again from the top', why: 'Loops repeat code. `return` ends the function.' },
           ],
           explain: '`return` ends the function and hands a value to the caller, which can store it, print it or use it in math.',

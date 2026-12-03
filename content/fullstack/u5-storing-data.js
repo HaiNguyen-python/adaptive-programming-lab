@@ -59,7 +59,7 @@ export default {
         {
           kind: 'teach',
           title: 'Ids that never repeat',
-          text: 'A new row needs an id that no row has used. Keep a counter, `nextId`, use it for the new row and then move it on by one.\n\nDo not use `rows.length + 1`. After a delete the table is shorter, and the new id can be the same as an old one. Two rows with the same id break the table: `find` returns only one of them, and a delete by id removes both.',
+          text: 'A new row needs an id that no row has used. Keep a counter, `nextId`, use it for the new row and then move it on by one.\n\nDo not use `rows.length + 1`. After a delete the table is shorter, and the new id can be the same as an old one. Two rows with the same id break the table: `find` returns only one of them, and a delete by id can remove the wrong row.',
           code: ['let nextId = 3;', 'const rows = [{ id: 1 }, { id: 2 }];', 'rows.push({ id: nextId });', 'nextId += 1;', 'console.log(JSON.stringify(rows));', 'console.log(nextId);'],
           output: ['[{"id":1},{"id":2},{"id":3}]', '4'],
         },
@@ -92,7 +92,7 @@ export default {
             { t: 'JavaScript would stop with an error', why: 'JavaScript accepts rows with equal ids without any complaint. The trouble starts later, when you use them.' },
             { t: 'The ids would no longer be in order', why: 'Ids do not have to be in order. What matters is that each one names one row.' },
           ],
-          explain: 'The key exists to name exactly one row. With a repeated id, `find` returns only one of the rows, and a delete by id removes both.',
+          explain: 'The key exists to name exactly one row. With a repeated id, `find` returns only one of the rows, and a delete by id can remove the wrong row.',
         },
         {
           kind: 'write',

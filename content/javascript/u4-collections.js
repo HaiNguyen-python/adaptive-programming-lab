@@ -193,7 +193,7 @@ export default {
           prompt: 'What does this code print? Type the exact output.',
           code: ['const kit = ["cap", "sock", "boot", "glove"];', 'console.log(kit.length);', 'console.log(kit[kit.length - 1]);'],
           answer: ['4', 'glove'],
-          explain: 'There are 4 items. The last index is always one less than the length, so `kit[3]` is `glove`.',
+          explain: 'There are 4 items. The last index is one less than the length, so `kit[3]` is `glove`.',
         },
         {
           kind: 'fill',

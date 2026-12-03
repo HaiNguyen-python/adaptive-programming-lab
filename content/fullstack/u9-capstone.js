@@ -188,7 +188,7 @@ export default {
           fix: '  const n = Number(req.query.limit) || 10;',
           expect: '2',
           error: 'TypeError',
-          explain: 'A `GET` request has no body. The limit travels in the query, so the handler must read `req.query.limit`.',
+          explain: 'A `GET` request normally has no body. The limit travels in the query, so the handler must read `req.query.limit`.',
         },
         {
           kind: "predict",
@@ -514,7 +514,7 @@ export default {
           prompt: "You tested `POST /notes` with a good note and with a missing text. Which request is the most useful third test?",
           options: [
             { t: "A text that is a number, such as `5`.", ok: true },
-            { t: "The same good note with a different word.", why: "It follows the same path as the first test, so it can find no new bug." },
+            { t: "The same good note with a different word.", why: "It follows the same path as the first test, so it is unlikely to find a new bug." },
             { t: "The same missing-text request again.", why: "A repeated test gives the same result and adds no new information." },
           ],
           explain: 'Edge cases are where bugs hide: empty, missing and wrong type. A number is a new kind of bad input, so it tests a path the first two tests did not touch.',

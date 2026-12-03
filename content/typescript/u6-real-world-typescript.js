@@ -32,7 +32,7 @@ export default {
         {
           kind: 'teach',
           title: 'unknown is the safe choice',
-          text: 'The type `unknown` also accepts any value. But the checker lets you do nothing with it until you check what it is.\n\nAfter `typeof v === "string"`, TypeScript knows that `v` is a string, so `toUpperCase` is allowed. Use `unknown` for values from outside your program, like saved data, where you cannot be sure of the type.',
+          text: 'The type `unknown` also accepts any value. But the checker does not let you read its properties, call its methods or do math with it until you check what it is.\n\nAfter `typeof v === "string"`, TypeScript knows that `v` is a string, so `toUpperCase` is allowed. Use `unknown` for values from outside your program, like saved data, where you cannot be sure of the type.',
           code: ['function show(v: unknown) {', '  if (typeof v === "string") {', '    console.log(v.toUpperCase());', '  } else {', '    console.log("not text");', '  }', '}', 'show("hi");', 'show(7);'],
           output: ['HI', 'not text'],
         },
@@ -140,7 +140,7 @@ export default {
             { t: '`unknown` accepts fewer values than `any`.', why: 'Both accept every value. The difference is what you may do with the value afterwards.' },
             { t: '`unknown` checks the value when the code runs.', why: 'Types are removed before the code runs. Your own checks, like `typeof`, do the work at run time.' },
           ],
-          explain: '`any` allows every use without a check. `unknown` allows none until you narrow it.',
+          explain: '`any` allows every use without a check. `unknown` allows no property reads, method calls or math until you narrow it.',
         },
         {
           kind: 'predict',
@@ -199,7 +199,7 @@ export default {
           mono: true,
           options: [
             { t: 'if (typeof data === "string") { console.log(data.length); }', ok: true },
-            { t: 'console.log(data.length);', why: 'The checker allows nothing on an `unknown` value until it is narrowed.' },
+            { t: 'console.log(data.length);', why: 'The checker allows no property reads on an `unknown` value until it is narrowed.' },
             { t: 'const n: number = data;', why: 'An `unknown` value does not fit into a `number` without a check.' },
           ],
           explain: 'After the `typeof` check, `data` is a string inside the block, so `.length` is allowed.',
@@ -247,7 +247,7 @@ export default {
         {
           kind: 'teach',
           title: 'Pick and Omit',
-          text: '`Pick<Player, "name" | "team">` keeps only the listed properties. `Omit<Player, "id">` keeps every property except the listed ones.\n\nBoth build a new type from an old one. If `Player` gets a new property later, the new types follow it, so you never have to fix two places.',
+          text: '`Pick<Player, "name" | "team">` keeps only the listed properties. `Omit<Player, "id">` keeps every property except the listed ones.\n\nBoth build a new type from an old one. If `Player` changes later, the new types follow it (`Omit` even gains any new property), so you never have to fix two places.',
           code: ['interface Player {', '  id: number;', '  name: string;', '  team: string;', '}', 'type Badge = Pick<Player, "name" | "team">;', 'type Draft = Omit<Player, "id">;', 'const b: Badge = { name: "Ana", team: "Owls" };', 'const d: Draft = { name: "Kai", team: "Elk" };', 'console.log(b.team, d.name);'],
           output: 'Owls Kai',
         },

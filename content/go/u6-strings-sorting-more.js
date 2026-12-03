@@ -227,7 +227,7 @@ export default {
         {
           kind: 'teach',
           title: 'Sorting in place',
-          text: '`sort.Ints` sorts a slice of `int` from small to big, and `sort.Strings` sorts words in alphabetical order. You met `sort.Strings` when you sorted map keys.\n\nBoth sort the slice **in place**: they change the slice itself and return nothing. So you write `sort.Ints(nums)` on its own line.',
+          text: '`sort.Ints` sorts a slice of `int` from small to big, and `sort.Strings` sorts words letter by letter, which is alphabetical order for lowercase words. You met `sort.Strings` when you sorted map keys.\n\nBoth sort the slice **in place**: they change the slice itself and return nothing. So you write `sort.Ints(nums)` on its own line.',
           code: ['nums := []int{5, 2, 9, 1}', 'sort.Ints(nums)', 'fmt.Println(nums)', 'pets := []string{"rex", "ada", "max"}', 'sort.Strings(pets)', 'fmt.Println(pets)'],
           output: ['[1 2 5 9]', '[ada max rex]'],
         },

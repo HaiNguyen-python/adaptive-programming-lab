@@ -612,7 +612,7 @@ export default {
         {
           kind: 'teach',
           title: 'A step before the handler',
-          text: '**Middleware** is a function that runs before the handler. It gets the request and a function `next`. It can do some work, such as logging, and then call `next(req)` to pass the request on and return its response.\n\nIn real tools, `next()` has no return value; here we return the response, which keeps the code short.',
+          text: '**Middleware** is a function that runs before the handler. It gets the request and a function `next`. It can do some work, such as logging, and then call `next(req)` to pass the request on and return its response.\n\nIn Express, `next()` has no return value; here we return the response, which keeps the code short.',
           code: ['const json = (s, b) => ({ status: s, body: b });', 'const logger = (req, next) => {', '  console.log(`${req.method} ${req.path}`);', '  return next(req);', '};', 'const handler = () => json(200, "ok");', 'const req = { method: "GET", path: "/a" };', 'const res = logger(req, handler);', 'console.log(JSON.stringify(res));'],
           output: ['GET /a', '{"status":200,"body":"ok"}'],
         },

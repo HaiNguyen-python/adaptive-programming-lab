@@ -13,7 +13,7 @@ export default {
         {
           kind: 'teach',
           title: 'Many values, one name',
-          text: 'A **list** keeps many values in order under one name. Write the values inside square brackets, with commas between them. Each value in a list is called an **item**.\n\nWhen you print a whole list, Python shows the brackets and the commas too. Strings inside a list are shown with single quotes, even when you typed double quotes.',
+          text: 'A **list** keeps many values in order under one name. Write the values inside square brackets, with commas between them. Each value in a list is called an **item**.\n\nWhen you print a whole list, Python shows the brackets and the commas too. Strings inside a list are usually shown with single quotes, even when you typed double quotes.',
           code: ['snacks = ["apple", "nuts", "plum"]', 'print(snacks)'],
           output: "['apple', 'nuts', 'plum']",
         },

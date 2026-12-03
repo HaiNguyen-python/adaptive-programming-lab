@@ -167,7 +167,7 @@ export default {
           prompt: 'What does `return 0;` at the end of `main` do?',
           options: [
             { t: 'It ends the program and says that everything went well', ok: true },
-            { t: 'It prints the number 0', why: 'Only `printf` shows things on the screen. `return` does not print anything.' },
+            { t: 'It prints the number 0', why: '`return` does not print anything. Text appears only when a line like `printf` shows it.' },
             { t: 'It starts the program again from the top', why: 'Nothing starts again. `return` ends `main`, and that ends the program.' },
           ],
           explain: '`return 0;` ends `main`. The `0` tells the computer that the program finished without problems.',

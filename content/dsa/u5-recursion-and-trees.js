@@ -803,7 +803,7 @@ export default {
               why: 'Either side can be taller. That is why the function must compare them.',
             },
           ],
-          explain: 'The height is the length of the longest path from the root to a leaf. At every node the taller side gives that path.',
+          explain: 'The height is the number of nodes on the longest path from the root to a leaf. At every node the taller side gives that path.',
         },
         {
           kind: 'predict',
@@ -931,7 +931,7 @@ export default {
         {
           kind: 'teach',
           title: 'Insert by comparing',
-          text: 'Insert works like search: go left for a smaller value and right for a bigger one, until you reach an empty place and put a new node there. In this code an equal value goes right, so duplicates are kept. The function gives back the node it was given (or the new node for an empty place), so you can write `root = insert(root, value)`.',
+          text: 'Insert works like search: go left for a smaller value and right for a bigger one, until you reach an empty place and put a new node there. In this code an equal value goes right, so duplicates are kept, and a right side may also hold values equal to its node. The function gives back the node it was given (or the new node for an empty place), so you can write `root = insert(root, value)`.',
           code: [
             'class Node:',
             '    def __init__(self, v, lft=None, rgt=None):',
@@ -1235,7 +1235,7 @@ export default {
             { t: 'The values from smallest to biggest', ok: true },
             {
               t: 'The values in the order they were inserted',
-              why: 'The shape of a BST depends on the values, not on the order of insertion. The walk follows the shape.',
+              why: 'The walk follows the tree, where smaller values always sit on the left, whatever order they were inserted in.',
             },
             {
               t: 'The root first, then the leaves',
@@ -1759,7 +1759,7 @@ export default {
             },
             {
               t: 'About 100, because each node asks two others',
-              why: 'Each node is asked about only once, by its parent. The work grows with n, not with n times n.',
+              why: 'Each node is asked about only once, by its parent (the root by the first call). The work grows with n, not with n times n.',
             },
           ],
           explain: 'Each node is visited exactly one time, so the steps grow in line with the number of nodes, about n.',

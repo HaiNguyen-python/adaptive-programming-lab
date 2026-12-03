@@ -583,7 +583,7 @@ export default {
           options: [
             { t: '(a, b) => b - a', ok: true },
             { t: '(a, b) => a - b', why: 'This returns a negative number when `a` is smaller, so smaller numbers go first.' },
-            { t: 'No function, only sort()', why: 'Without a compare function, numbers are compared as text, which is neither small to large nor large to small.' },
+            { t: 'No function, only sort()', why: 'Without a compare function, numbers are compared as text. That order is often not the order of the numbers at all.' },
           ],
           explain: '`b - a` is negative when `a` is larger, and then `a` goes first. So larger numbers come first.',
         },

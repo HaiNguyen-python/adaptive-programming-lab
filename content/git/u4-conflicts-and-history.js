@@ -603,7 +603,7 @@ export default {
             { t: 'Rebase made a new commit with a new parent, and a commit id depends on its parent', ok: true },
             { t: 'Git only renamed the commit, and the content is the same one', why: 'Git does not rename commits. The old commit is left as it was, and a new one is made.' },
             { t: 'The file changes were lost, and Git typed them again', why: 'No changes were lost. The new commit holds the same change as the old one.' },
-            { t: 'The commit was joined with `Add map`', why: 'Rebase never joins commits. The log still shows two separate commits.' },
+            { t: 'The commit was joined with `Add map`', why: 'This rebase did not join any commits. The log still shows two separate commits.' },
           ],
           explain: 'A commit id depends on the commit before it. A commit with a new parent is a new commit, even when the change and the message are the same.',
         },
@@ -1295,7 +1295,7 @@ export default {
           options: [
             { t: 'It is removed from the list of stashes', ok: true },
             { t: 'It stays in the list for ever', why: 'A pop takes the entry off the stack. The list gets shorter.' },
-            { t: 'It is turned into a commit on your branch', why: 'A stash never becomes a commit by itself. You still decide what to commit.' },
+            { t: 'It is turned into a commit on your branch', why: 'A pop puts the edits back in your files. It adds no commit to your branch, and you still decide what to commit.' },
             { t: 'It is moved into a new branch', why: 'No branch is made by a pop. The edits return to your files.' },
           ],
           explain: 'The name pop says it: the newest entry comes off the stack, so it is no longer in the list.',
@@ -1372,7 +1372,7 @@ export default {
           prompt: 'Your teammates already have your commit `Add map`. Why is `git revert` a safe way to undo it?',
           options: [
             { t: 'It adds a new commit and does not change any old commit', ok: true },
-            { t: 'It erases the commit from every computer', why: 'Git cannot reach other computers. Your teammates keep their copies, and a revert does not touch them.' },
+            { t: 'It erases the commit from every computer', why: 'Nothing is erased. Your teammates keep their copies, and a revert only adds a commit to your branch.' },
             { t: 'It moves the branch back, so the commit disappears', why: 'That is what a reset does. A revert keeps the history and adds one more commit.' },
             { t: 'It works only for commits that nobody else has', why: 'It works for any commit. That is exactly why it is the safe choice for shared work.' },
           ],

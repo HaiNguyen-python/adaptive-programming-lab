@@ -813,7 +813,7 @@ export default {
             { t: 'So the result is rounded', why: 'Rounding is done by `ROUND`. The `.0` only makes the calculation use decimals.' },
             { t: 'Because `SUM` only works with decimal numbers', why: '`SUM` works with whole numbers too. The problem is the division of two whole numbers.' },
           ],
-          explain: 'Whole number divided by whole number drops the decimals. Starting with `100.0` makes the whole calculation use decimals.',
+          explain: 'In SQLite, whole number divided by whole number drops the decimals. Starting with `100.0` makes the whole calculation use decimals.',
         },
         {
           kind: 'spot',

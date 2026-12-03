@@ -288,7 +288,7 @@ export default {
             { t: 'filter()', ok: true },
             { t: 'map()', why: '`map()` gives one result for every item, so the new array is as long as the old one. It cannot leave items out.' },
             { t: 'includes()', why: '`includes()` answers one question with `true` or `false`. It does not make a new array.' },
-            { t: 'pop()', why: '`pop()` only removes the last item of the array.' },
+            { t: 'pop()', why: '`pop()` removes the last item of the array and gives it back. It does not make a new array.' },
           ],
           explain: '`filter()` keeps the items that pass a test, such as `s % 2 === 0`, and leaves out the others.',
         },

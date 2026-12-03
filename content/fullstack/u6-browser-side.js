@@ -201,7 +201,7 @@ export default {
           blanks: ['book.title'],
           bank: ['book.title', 'book', 'title', '"title"'],
           output: '<h3>Moon Maps</h3>',
-          explain: 'You need the value of the `title` column of the object `book`. The name `title` alone does not exist, and `book` alone is the whole object.',
+          explain: 'You need the value of the `title` field of the object `book`. The name `title` alone does not exist, and `book` alone is the whole object.',
         },
         {
           kind: 'predict',
@@ -662,7 +662,7 @@ export default {
         {
           kind: 'teach',
           title: 'Check ok first',
-          text: 'A response from `fetch` has `ok`, `status` and `json()`. `ok` is true for the status codes 200 to 299. The promise from `fetch` fails only when the network fails. A 404 or a 500 still arrives as a normal response with `ok` set to false, and its body is not the data you wanted. So check `ok` before you use the data.',
+          text: 'A response from `fetch` has `ok`, `status` and `json()`. `ok` is true for the status codes 200 to 299. The promise from `fetch` fails only when no response arrives, for example when the network is down. A 404 or a 500 still arrives as a normal response with `ok` set to false, and its body is not the data you wanted. So check `ok` before you use the data.',
           code: ['const fake = (ok, status, data) =>', '  ({ ok, status, json: async () => data });', 'async function show(res) {', '  if (!res.ok) return console.log(res.status);', '  console.log((await res.json()).name);', '}', 'async function main() {', '  await show(fake(true, 200, { name: "Bo" }));', '  await show(fake(false, 404, {}));', '}', 'main();'],
           output: ['Bo', '404'],
         },
@@ -735,7 +735,7 @@ export default {
           prompt: 'A server answers a `fetch` request with the status 503. What does the promise from `fetch` do?',
           options: [
             { t: 'It gives a response with `ok` set to false', ok: true },
-            { t: 'It fails, so `catch` runs', why: 'The promise fails only when the network fails. A 503 is a response that arrived, so there is a response object.' },
+            { t: 'It fails, so `catch` runs', why: 'The promise fails only when no response arrives. A 503 is a response that arrived, so there is a response object.' },
             { t: 'It gives the data as if all were well', why: 'The response is a failure answer, and its body is not the data you asked for. That is why `ok` must be checked.' },
           ],
           explain: 'A status of 503 still arrives as a response. `ok` is false for it, so the code must check `ok` and make an error state.',

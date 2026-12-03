@@ -888,7 +888,7 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: 'Why does almost every table get a column `id INTEGER PRIMARY KEY`?',
+          prompt: 'Why do so many tables get a column `id INTEGER PRIMARY KEY`?',
           options: [
             { t: 'So that every row has its own number that no other row can have', ok: true },
             { t: 'So that the rows are always sorted', why: 'A primary key keeps the ids unique. Sorting is still the job of `ORDER BY`.' },

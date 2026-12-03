@@ -97,7 +97,7 @@ export default {
         {
           kind: 'teach',
           title: 'Why a lookup is about one step',
-          text: 'A lookup needs one hash and a look at one bucket. If the table has enough buckets, a bucket holds about one key, so the lookup takes about **1 step**, even when the table has many keys.\n\nWith too few buckets, many keys share a bucket and the lookup becomes slow. Below, 6 hash totals go into tables of 1, 3 and 7 buckets. We print the biggest bucket.',
+          text: 'A lookup needs one hash and a look at one bucket. If the table has enough buckets and the hash spreads the keys well, a bucket holds about one key on average, so the lookup takes about **1 step** on average, even when the table has many keys.\n\nWith too few buckets, many keys share a bucket and the lookup becomes slow. Below, 6 hash totals go into tables of 1, 3 and 7 buckets. We print the biggest bucket.',
           code: ['totals = [24, 26, 50, 45, 27, 23]', 'for n in [1, 3, 7]:', '    sizes = [0] * n', '    for t in totals:', '        sizes[t % n] += 1', '    print(n, max(sizes))'],
           output: ['1 6', '3 3', '7 2'],
         },
@@ -713,7 +713,7 @@ export default {
         {
           kind: 'teach',
           title: 'The fast way: remember what you saw',
-          text: 'For each number, the partner we need is `target - number`. Instead of looking for the partner in a second loop, we ask a dictionary. We keep a dictionary `seen` from each value to its position, for the numbers that came earlier.\n\nThe test `need in seen` takes about 1 step, so the whole job is one loop.',
+          text: 'For each number, the partner we need is `target - number`. Instead of looking for the partner in a second loop, we ask a dictionary. We keep a dictionary `seen` from each value to its position, for the numbers that came earlier.\n\nThe test `need in seen` takes about 1 step on average, so the whole job is one loop.',
           code: ['nums = [3, 8, 5, 1, 9]', 'target = 14', 'seen = {}', 'for i in range(len(nums)):', '    need = target - nums[i]', '    if need in seen:', '        print(seen[need], i)', '    seen[nums[i]] = i'],
           output: '2 4',
         },
@@ -871,7 +871,7 @@ export default {
             { t: 'The dictionary keeps the numbers sorted, so it can halve the search', why: 'A dictionary is not sorted. It uses hashing to find a bucket directly.' },
             { t: 'It checks only the last number that was stored', why: 'The check works for any stored key, not only the newest. The hash finds its bucket.' },
           ],
-          explain: 'A dictionary hashes the key and looks in one bucket. The check does not grow with the number of stored values.',
+          explain: 'A dictionary hashes the key and looks in one bucket. On average, the check does not grow with the number of stored values.',
         },
         {
           kind: 'spot',

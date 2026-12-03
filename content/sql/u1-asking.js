@@ -270,7 +270,7 @@ export default {
         {
           kind: 'teach',
           title: 'Six ways to compare',
-          text: 'A condition compares a column with a value. There are six comparison signs.\n\n`=` means equal to, and `<>` means not equal to. `<` means less than, and `>` means greater than. `<=` means less than or equal to, and `>=` means greater than or equal to.\n\nThis query keeps the products with 8 or fewer in stock.',
+          text: 'A condition compares a column with a value. There are six main comparison signs.\n\n`=` means equal to, and `<>` means not equal to. `<` means less than, and `>` means greater than. `<=` means less than or equal to, and `>=` means greater than or equal to.\n\nThis query keeps the products with 8 or fewer in stock.',
           code: ['SELECT name, stock', 'FROM products', 'WHERE stock <= 8;'],
           result: { columns: ['name', 'stock'], rows: [['Tent', 5], ['Camp stove', 8], ['Trail mix', 0]] },
         },

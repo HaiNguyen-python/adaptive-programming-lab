@@ -353,7 +353,7 @@ export default {
           options: [
             { t: 'Sold out', ok: true },
             { t: 'Buy now', why: '0 is not greater than 0, so the condition is false and the part after `:` is used.' },
-            { t: 'Nothing', why: 'A ternary always gives one of its two values. It never shows nothing unless one value is `null`.' },
+            { t: 'Nothing', why: 'A ternary always gives one of its two values. Here both values are text, so one of them is always shown.' },
           ],
           explain: '`0 > 0` is false, so the ternary gives the second value, `Sold out`.',
         },

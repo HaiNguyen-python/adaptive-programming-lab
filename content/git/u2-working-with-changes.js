@@ -139,7 +139,7 @@ export default {
         {
           kind: 'teach',
           title: 'A diff in JavaScript',
-          text: 'A **diff** is the difference between two versions. We can model it with two lists of lines. A line only in the old list was removed (`-`). A line only in the new list was added (`+`). Real Git compares more cleverly: it also notices moved lines and repeated lines, which this model ignores. The idea is the same.',
+          text: 'A **diff** is the difference between two versions. We can model it with two lists of lines. A line only in the old list was removed (`-`). A line only in the new list was added (`+`). Real Git compares more cleverly: it also looks at the order of the lines and at repeated lines, which this model ignores. The idea is the same.',
           code: [
             'const before = ["tent", "lamp"];',
             'const after = ["tent", "stove"];',
@@ -863,7 +863,7 @@ export default {
             'You want to replace the last commit, not add a new one. One option does that.',
             'The second option tells Git not to ask for a new message. It starts with `--no`.',
           ],
-          explain: '`--amend` replaces the newest commit, and `--no-edit` keeps its message. The other options do not exist.',
+          explain: '`--amend` replaces the newest commit, and `--no-edit` keeps its message. The other words are not options that do this job.',
         },
         {
           kind: 'order',

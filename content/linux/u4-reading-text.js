@@ -845,7 +845,7 @@ export default {
           prompt: 'You are in a folder that holds `day.txt`. What can go wrong with `find trips -name *.txt`, without quotes?',
           options: [
             { t: 'The shell turns `*.txt` into `day.txt` first, so find only looks for that name', ok: true },
-            { t: 'Nothing: find always gets the `*` as it is', why: 'The shell expands wildcards before any command runs. find only sees the pattern if it is in quotes.' },
+            { t: 'Nothing: find always gets the `*` as it is', why: 'The shell expands wildcards before any command runs. Here `*.txt` matches `day.txt`, so find never sees the `*`.' },
             { t: 'find deletes the files that match', why: 'find only lists what it finds. It does not change or delete files here.' },
           ],
           explain: 'The shell expands `*.txt` using the names in the current folder. Quotes keep the pattern for find.',
@@ -873,7 +873,7 @@ export default {
           blanks: ['-name'],
           bank: ['-name', '-type', '-n'],
           output: 'kit/tools/guide.txt',
-          explain: '`-name` keeps the results with exactly that name. `-type` expects `f` or `d`, not a name.',
+          explain: '`-name` keeps the results with exactly that name. `-type` expects a type letter like `f` or `d`, not a name.',
         },
         {
           kind: 'mcq',

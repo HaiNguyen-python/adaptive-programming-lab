@@ -661,7 +661,7 @@ export default {
             { t: 'Model 2', why: 'Model 2 is better for group A, but much worse for group B. That big gap is a bias.' },
             { t: 'Both are equally fair', why: 'Model 2 has a gap of 0.35 between the groups. Model 1 works about equally well for both.' },
           ],
-          explain: 'Fair means the model works about equally well for every group. Model 1 has almost no gap between A and B.',
+          explain: 'Here, fair means the model works about equally well for every group. Model 1 has almost no gap between A and B.',
         },
       ],
     },

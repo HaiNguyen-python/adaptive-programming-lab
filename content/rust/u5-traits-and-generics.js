@@ -616,7 +616,7 @@ export default {
           code: ['fn low<T: PartialOrd>(a: T, b: T) -> T {', '    if a < b { a } else { b }', '}', 'fn main() {', '    println!("{}", low("kiwi", "fig"));', '}'],
           answer: 'fig',
           options: ['kiwi', '3'],
-          explain: 'Text is compared in alphabet order. `fig` comes before `kiwi`, so it is the smaller one.',
+          explain: 'Text is compared letter by letter, so lowercase words come in alphabet order. `fig` comes before `kiwi`, so it is the smaller one.',
         },
         {
           kind: 'fill',

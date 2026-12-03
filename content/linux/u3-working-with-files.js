@@ -696,7 +696,7 @@ export default {
         {
           kind: 'teach',
           title: 'The shell does the matching',
-          text: 'The command never sees the `*`. Before it runs, the **shell** replaces the pattern with all the names that match, sorted by name. So `ls *.txt` really runs `ls cat.txt dog.txt`.\n\n`echo` shows you what a pattern becomes, because it just prints the names it gets. Before you use a pattern with `rm`, try it with `echo` first.',
+          text: 'When names match, the command never sees the `*`. Before it runs, the **shell** replaces the pattern with all the names that match, sorted by name. So `ls *.txt` really runs `ls cat.txt dog.txt`.\n\n`echo` shows you what a pattern becomes, because it just prints the names it gets. Before you use a pattern with `rm`, try it with `echo` first.',
           code: ['$ touch cat.txt dog.txt fish.png', '$ echo *.txt', 'cat.txt dog.txt', '$ echo *', 'cat.txt dog.txt fish.png'],
         },
         {
@@ -790,7 +790,7 @@ export default {
           blanks: ['*.png'],
           bank: ['*.png', '.png', '*.txt', 'png'],
           output: 'leaf.png  tree.png',
-          explain: '`*.png` matches every name that ends in `.png`. Without the `*`, the shell looks for a file called exactly `.png` or `png`.',
+          explain: '`*.png` matches every name that ends in `.png`. Without the `*`, `ls` looks for a file called exactly `.png` or `png`.',
         },
         {
           kind: 'predict',

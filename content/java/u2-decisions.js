@@ -308,7 +308,7 @@ export default {
           bugLine: 2,
           fix: 'if (cups < 5) {',
           expect: 'Done',
-          explain: 'The semicolon after the parentheses ends the `if` right there, with nothing to do. The block below is then a normal block that always runs. An `if` line never ends with `;`.',
+          explain: 'The semicolon after the parentheses ends the `if` right there, with nothing to do. The block below is then a normal block that always runs. Never put `;` right after the condition of an `if`.',
         },
         {
           kind: 'order',

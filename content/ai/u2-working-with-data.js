@@ -516,7 +516,7 @@ export default {
         {
           kind: 'teach',
           title: 'Impossible values',
-          text: 'Some values are there but cannot be true: a weight of `-5` kg, an age of `400`, or the label `"Cat"` where every other row says `"cat"`.\n\nYou can skip such values with a rule, or fix them when you know the right value. Here, every `"Cat"` is fixed to `"cat"`.',
+          text: 'Some values are there but cannot be true: a weight of `-5` kg or an age of `400`. Others are written in the wrong form, such as the label `"Cat"` where every other row says `"cat"`.\n\nYou can skip such values with a rule, or fix them when you know the right value. Here, every `"Cat"` is fixed to `"cat"`.',
           code: ['labels = ["cat", "Cat", "dog", "cat"]', 'fixed = []', 'for lab in labels:', '    if lab == "Cat":', '        lab = "cat"', '    fixed.append(lab)', 'print(fixed)'],
           output: "['cat', 'cat', 'dog', 'cat']",
         },

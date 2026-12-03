@@ -390,7 +390,7 @@ export default {
         {
           kind: 'teach',
           title: 'A sticker on one commit',
-          text: 'A **tag** is a name for one commit, like a sticker that says "version 1.0.0". Teams use tags to mark **releases**: the points in history that they gave to users.\n\nA branch moves when you commit. A tag does not: it stays on its commit forever. In the model, `tags` is a second list of names, next to `branches`.',
+          text: 'A **tag** is a name for one commit, like a sticker that says "version 1.0.0". Teams use tags to mark **releases**: the points in history that they gave to users.\n\nA branch moves when you commit. A tag does not: it stays on its commit unless you move or delete it on purpose. In the model, `tags` is a second list of names, next to `branches`.',
           code: [
             'const c1 = { parents: [], msg: "Start" };',
             'const c2 = { parents: ["c1"], msg: "Menu" };',

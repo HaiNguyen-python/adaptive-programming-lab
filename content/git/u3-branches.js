@@ -705,7 +705,7 @@ export default {
           prompt: 'You are on `main` and run `git branch encore`. What is true now?',
           options: [
             { t: 'The branch `encore` exists, and you are still on `main`', ok: true },
-            { t: 'You are now on `encore`', why: 'Only `git switch` moves HEAD. A plain `git branch NAME` just makes the name.' },
+            { t: 'You are now on `encore`', why: 'A plain `git branch NAME` just makes the name. HEAD stays where it is until you switch.' },
             { t: 'Nothing happens until you make a commit', why: 'The name is made at once. You can see it in the list of branches right away.' },
             { t: 'Git copied all the files into `encore`', why: 'A new branch holds no files of its own. It is only a name on a commit.' },
           ],
@@ -1543,7 +1543,7 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: 'How many parents does a merge commit have?',
+          prompt: 'A merge commit joins two branches. How many parents does it have?',
           options: [
             { t: 'Two: the tip of each merged branch', ok: true },
             { t: 'One, like every other commit', why: 'Joining two lines of work needs a link to each line. One parent could only link to one of them.' },

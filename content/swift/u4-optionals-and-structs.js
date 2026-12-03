@@ -259,7 +259,7 @@ export default {
         {
           kind: 'teach',
           title: 'A default with ??',
-          text: '`a ?? b` gives the value inside `a`. If `a` is `nil`, it gives `b` instead. The result is never an optional.\n\nThis is a short way to say "use this value, or else this default".',
+          text: '`a ?? b` gives the value inside `a`. If `a` is `nil`, it gives `b` instead. When `b` is a plain value, the result is not an optional.\n\nThis is a short way to say "use this value, or else this default".',
           code: ['let bonus: Int? = nil', 'print(bonus ?? 0)', 'let saved: Int? = 40', 'print(saved ?? 0)'],
           output: ['0', '40'],
         },
@@ -281,7 +281,7 @@ export default {
           prompt: 'What does `Int("abc") ?? -1` give?',
           options: [
             { t: '`-1`', ok: true },
-            { t: '`nil`', why: '`??` replaces `nil` with the value after it, so the result is never `nil`.' },
+            { t: '`nil`', why: '`??` replaces `nil` with the value after it, and `-1` is not `nil`.' },
             { t: 'The program crashes', why: '`??` is a safe way to unwrap. Only `!` crashes on `nil`.' },
           ],
           explain: '`"abc"` is not a number, so `Int("abc")` is `nil`. `??` then gives the default, `-1`.',

@@ -546,7 +546,7 @@ export default {
             'git -C mate remote set-url origin ../origin.git',
             'cd mate && echo lamp >> list.txt && git commit -qam "Add lamp" && git push -q',
           ],
-          text: '`git pull` does two jobs: it runs `git fetch`, and then it merges `origin/main` into your current branch. Here your branch is only behind, so the merge is a fast-forward and your files change.\n\nPull is fine when you have no unfinished work. If you want to look first, fetch first. If your branch also has new commits, pull needs more care: the next lesson shows how.',
+          text: '`git pull` does two jobs: it runs `git fetch`, and then, by default, it merges `origin/main` into your current branch (Git can be set to rebase instead). Here your branch is only behind, so the merge is a fast-forward and your files change.\n\nPull is fine when you have no unfinished work. If you want to look first, fetch first. If your branch also has new commits, pull needs more care: the next lesson shows how.',
           code: [
             '$ git -C work pull',
             'From ../origin',
@@ -680,7 +680,7 @@ export default {
             { t: 'Her files and her own `main` are the same as before', ok: true },
             { t: 'Her files now match the remote', why: 'That needs `git pull` or a merge. Fetch never changes the working folder.' },
             { t: 'Her new commits are now on the remote', why: 'Fetch brings commits to Tia. To send commits she needs `git push`.' },
-            { t: 'Her own `main` branch has moved to the remote commit', why: 'Her own branch is changed only by a commit or a merge, and fetch does neither.' },
+            { t: 'Her own `main` branch has moved to the remote commit', why: 'Fetch never moves her own branch. That takes a command such as a commit or a merge, and fetch does neither.' },
           ],
           explain: 'Fetch moves only `origin/main`. Merging that into `main` is a separate step, and `git pull` does both steps.',
         },
@@ -808,7 +808,7 @@ export default {
           prompt: 'You want to see what your team pushed, but you are in the middle of editing files. Which command is the careful first step?',
           options: [
             { t: '`git fetch`', ok: true },
-            { t: '`git pull`', why: 'Pull merges at once and can change files you are editing. Fetch lets you look first.' },
+            { t: '`git pull`', why: 'Pull merges at once and changes your branch and your files. Fetch lets you look first.' },
             { t: '`git push`', why: 'Push sends your commits. It does not show you what the team did.' },
             { t: '`git clone`', why: 'Clone makes a new copy in a new folder. You already have a repository.' },
           ],

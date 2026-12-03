@@ -177,7 +177,7 @@ export default {
           options: [
             { t: 'The two stored hashes are different.', ok: true },
             { t: 'Nothing. A salt only makes the hash longer.', why: 'The salt is part of the text that is hashed, so a different salt gives a different hash.' },
-            { t: 'The weak password becomes strong.', why: 'A salt does not make a weak password hard to guess. It only stops equal passwords from showing as equal hashes.' },
+            { t: 'The weak password becomes strong.', why: 'A salt does not make a weak password hard to guess. It stops equal passwords from showing as equal hashes, and each hash must be attacked on its own.' },
             { t: 'The users can no longer log in.', why: 'Each user logs in with their own salt, which is stored next to the hash. Login still works.' },
           ],
           explain: 'A different salt gives a different hash, so a reader of the table cannot see who shares a password.',
@@ -432,7 +432,7 @@ export default {
           prompt: 'Where should the user name be kept: inside the cookie, or in the server session store?',
           options: [
             { t: 'In the session store. The cookie holds only the session id.', ok: true },
-            { t: 'Inside the cookie, so the server need not remember anything.', why: 'Anyone can edit a cookie in their own browser. The server must not believe what the cookie says about who the user is.' },
+            { t: 'Inside the cookie as plain text, so the server need not remember anything.', why: 'Anyone can edit a plain cookie in their own browser. The server must not believe a user name written in it.' },
             { t: 'In both, and the server trusts the cookie when they differ.', why: 'The cookie is not trustworthy, so it can never win over the server record.' },
           ],
           explain: 'The server keeps the facts. The cookie is only a key that points to them.',
@@ -705,7 +705,7 @@ export default {
         {
           kind: 'teach',
           title: 'CORS: the server gives permission',
-          text: '**CORS** (cross-origin resource sharing) lets a server say which other origins may read its answers. The browser sends an `origin` header. The server answers with `access-control-allow-origin` naming an allowed origin. Keep an **allow-list** and name only origins on it. Never answer \`*\`, and never copy any origin back, for private data.\n\nThe browser enforces this. The request still reaches your server, and other programs ignore CORS, so it is not a lock.',
+          text: '**CORS** (cross-origin resource sharing) lets a server say which other origins may read its answers. The browser sends an `origin` header. The server answers with `access-control-allow-origin` naming an allowed origin. Keep an **allow-list** and name only origins on it. Never answer \`*\`, and never copy any origin back, for private data.\n\nThe browser enforces this. A request can still reach your server, and other programs ignore CORS, so it is not a lock.',
           code: ['const allowed = ["https://app.example"];', 'function cors(origin) {', '  const h = {};', '  if (allowed.includes(origin)) {', '    h["access-control-allow-origin"] = origin;', '  }', '  return h;', '}', 'const r = cors("https://app.example");', 'console.log(JSON.stringify(r));', 'const q = cors("https://x.example");', 'console.log(JSON.stringify(q));'],
           output: ['{"access-control-allow-origin":"https://app.example"}', '{}'],
         },

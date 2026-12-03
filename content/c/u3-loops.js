@@ -466,11 +466,11 @@ export default {
         {
           kind: 'spot',
           prompt: 'This program should multiply the numbers from 1 to 4 and print `24`. It prints `0` instead. Tap the line with the bug.',
-          code: ['int product = 0;', 'for (int i = 1; i <= 4; i++) {', '    product *= i;', '}', 'printf("%d\\n", product);'],
+          code: ['int product = 0;', 'for (int i = 1; i <= 4; i++) {', '    product = product * i;', '}', 'printf("%d\\n", product);'],
           bugLine: 1,
           fix: 'int product = 1;',
           expect: '24',
-          explain: '`*=` multiplies, and 0 times any number is 0. When you multiply, the accumulator must start at 1.',
+          explain: '`product` starts at 0, and 0 times any number is 0. When you multiply, the accumulator must start at 1.',
         },
         {
           id: 'x2',

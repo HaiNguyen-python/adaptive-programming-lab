@@ -657,7 +657,7 @@ export default {
           options: [
             { t: 'The copy that the client already has is still current, so it can use it.', ok: true },
             { t: 'The page was not found.', why: 'That is 404. A 304 answer is about a copy that is still good.' },
-            { t: 'The server failed and the client should try again.', why: 'Failures are 5xx codes. A 304 is a normal, successful answer that saves time and data.' },
+            { t: 'The server failed and the client should try again.', why: 'Failures are 5xx codes. A 304 is a normal answer that saves time and data.' },
           ],
           explain: '304 means not modified. The client keeps its copy, and the server sends no body.',
         },

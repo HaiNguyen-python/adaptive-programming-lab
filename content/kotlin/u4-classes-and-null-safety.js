@@ -291,7 +291,7 @@ export default {
           bugLine: 1,
           fix: 'data class Point(val x: Int, val y: Int)',
           expect: 'Point(x=3, y=4)',
-          explain: 'Only a data class knows how to show its properties when printed. Without `data`, Kotlin prints a code for the object.',
+          explain: 'A data class shows its properties when printed. Without `data`, Kotlin prints a code for the object.',
         },
         {
           kind: 'order',

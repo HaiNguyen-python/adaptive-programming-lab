@@ -37,7 +37,7 @@ export default {
         {
           kind: 'trace',
           title: 'Watch low, high and mid move',
-          text: 'Press Next to run one line at a time. The sign `//` divides and drops the decimal part, because an index must be a whole number. Each time the middle item is too small, `low` jumps past `mid`. The part that is left gets about half as long.',
+          text: 'Press Next to run one line at a time. The sign `//` divides and rounds down to a whole number, because an index must be a whole number. Each time the middle item is too small, `low` jumps past `mid`. The part that is left gets about half as long.',
           code: [
             'def search(items, target):',
             '    low, high = 0, len(items) - 1',
@@ -893,7 +893,7 @@ export default {
             },
             {
               t: 'Cut the list in two and sort each half',
-              why: 'That is another algorithm, which you will meet in the next lesson. Selection sort works on the whole list.',
+              why: 'That is another algorithm, the one taught in the next lesson. Selection sort works on the whole list.',
             },
           ],
           explain: 'Selection sort scans the unsorted part to select its smallest item, then makes a single swap.',
@@ -1447,7 +1447,7 @@ export default {
               why: 'Nothing sorts by itself here. The function calls itself, and the merging does the sorting.',
             },
           ],
-          explain: 'This is recursion: a half is the same problem on a shorter list. The calls stop at lists of one item.',
+          explain: 'This is recursion: a half is the same problem on a shorter list. The calls stop at lists of 0 or 1 items.',
         },
         {
           kind: 'spot',
@@ -1482,7 +1482,7 @@ export default {
         {
           kind: 'teach',
           title: 'sorted and sort',
-          text: 'In real programs you rarely write your own sort. Python has two tools, and both take about n log n steps. `sorted(items)` gives back a **new** sorted list and leaves the old one alone. `items.sort()` sorts the list **itself** and gives back `None`.',
+          text: 'In real programs you rarely write your own sort. Python has two tools, and both take at most about n log n steps. `sorted(items)` gives back a **new** sorted list and leaves the old one alone. `items.sort()` sorts the list **itself** and gives back `None`.',
           code: [
             'nums = [5, 2, 9, 1]',
             'print(sorted(nums))',
@@ -1549,7 +1549,7 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: 'About how many steps does `sorted` take for a list of n items?',
+          prompt: 'About how many steps does `sorted` take for a list of n items in the worst case?',
           options: [
             { t: 'About n times log n', ok: true },
             {
@@ -1782,7 +1782,7 @@ export default {
         },
         {
           kind: 'mcq',
-          prompt: 'You sort 1000 items. Which statement is true?',
+          prompt: 'You sort 1000 items in random order. Which statement is true?',
           options: [
             { t: '`sorted` needs about 10,000 steps (n times log n), far fewer than n times n', ok: true },
             {

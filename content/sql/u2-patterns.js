@@ -535,7 +535,7 @@ export default {
           bugLine: 1,
           fix: 'SELECT name, price / 2.0 AS half',
           expect: 'Camp stove | 22.5',
-          explain: '`price` and `2` are both whole numbers, so the decimal part is dropped. Dividing by `2.0` keeps it.',
+          explain: 'In SQLite, `price` and `2` are both whole numbers, so the decimal part is dropped. Dividing by `2.0` keeps it.',
         },
         {
           kind: 'order',
@@ -645,7 +645,7 @@ export default {
             { t: '3.5', why: 'Both numbers are whole numbers, so SQLite gives a whole number. Write `7 / 2.0` to keep the decimals.' },
             { t: '4', why: 'The result is not rounded up. The part after the point is simply cut off.' },
           ],
-          explain: 'When both numbers are whole numbers, the division gives a whole number and drops the rest.',
+          explain: 'In SQLite, when both numbers are whole numbers, the division gives a whole number and drops the rest.',
         },
         {
           kind: 'spot',

@@ -470,7 +470,7 @@ export default {
         {
           kind: 'teach',
           title: 'The ? operator',
-          text: 'Often one function calls another that may fail. Write **?** after the call. If the result is `Ok`, `?` takes the value out. If it is `Err`, `?` returns that `Err` from your function right away.\n\n`?` only works inside a function that itself returns a `Result`. Here `quarter` halves twice; `6` fails at the second half.',
+          text: 'Often one function calls another that may fail. Write **?** after the call. If the result is `Ok`, `?` takes the value out. If it is `Err`, `?` returns that `Err` from your function right away.\n\n`?` on a `Result` only works inside a function that itself returns a `Result`. Here `quarter` halves twice; `6` fails at the second half.',
           code: ['fn half(n: i32) -> Result<i32, String> {', '    if n % 2 != 0 {', '        return Err(String::from("odd"));', '    }', '    Ok(n / 2)', '}', 'fn quarter(n: i32) -> Result<i32, String> {', '    let h = half(n)?;', '    half(h)', '}', 'fn main() {', '    println!("{:?}", quarter(12));', '    println!("{:?}", quarter(6));', '}'],
           output: ['Ok(3)', 'Err("odd")'],
         },

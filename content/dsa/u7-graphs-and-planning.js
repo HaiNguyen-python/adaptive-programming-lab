@@ -263,7 +263,7 @@ export default {
         },
         {
           kind: 'predict',
-          prompt: 'This map has no loops, so it needs no visited set. In what order does BFS print the nodes?',
+          prompt: 'In this map each node can be reached by only one route, so it needs no visited set. In what order does BFS print the nodes?',
           code: ['from collections import deque', 'g = {"A": ["B", "C"], "B": ["D"],', '     "C": ["E"], "D": [], "E": []}', 'line = deque(["A"])', 'while line:', '    node = line.popleft()', '    print(node)', '    for n in g[node]:', '        line.append(n)'],
           answer: ['A', 'B', 'C', 'D', 'E'],
           options: ['A\nB\nD\nC\nE', 'A\nC\nB\nE\nD'],
@@ -419,7 +419,7 @@ export default {
             { t: 'Yes. Any walk that reaches the goal uses the fewest edges', why: 'Different routes can have different lengths, so reaching the goal does not mean the route is the shortest.' },
             { t: 'Yes, but only when the graph is directed', why: 'Direction does not change this. Depth-first order can still take a long way round.' },
           ],
-          explain: 'DFS follows one path to its end. Only BFS explores in rings, so only BFS guarantees the fewest edges in an unweighted graph.',
+          explain: 'DFS follows one path to its end. Of the two walks, only BFS explores in rings, so only BFS guarantees the fewest edges in an unweighted graph.',
         },
         {
           kind: 'spot',
@@ -536,7 +536,7 @@ export default {
           prompt: 'What does memoization trade to save time?',
           options: [
             { t: 'It uses more memory for the cache to do fewer steps', ok: true },
-            { t: 'It gives less exact answers, in return for speed', why: 'The cached answers are exactly the answers the function computed. Memoization never changes a result.' },
+            { t: 'It gives less exact answers, in return for speed', why: 'The cached answers are exactly the answers the function computed. For a function like `fib`, memoization never changes a result.' },
             { t: 'It uses less memory but more steps', why: 'The cache is extra memory. The saving is in the number of steps, not in the memory.' },
           ],
           explain: 'This is the trade of space for time again: the dictionary holds the saved answers, and the function does much less work.',
@@ -563,14 +563,14 @@ export default {
       ],
       worked: {
         title: 'Worked example: steps of a robot',
-        problem: 'A robot moves `1`, `2` or `3` steps at a time. `ways(n)` is the number of different move sequences for `n` steps, and it is `1` when `n` is less than `3`. Compute `ways(10)` with a cache and print the value and the number of calls.',
+        problem: 'A robot moves `1`, `2` or `3` steps at a time. `ways(n)` is the number of different move sequences for `n` steps: `1` for 0 or 1 steps, and `2` for 2 steps. Compute `ways(10)` with a cache and print the value and the number of calls.',
         steps: [
-          { label: 'Set up the memory', text: 'One list counts the calls. The dictionary saves the answers, and it starts with the three small cases, which are all `1`.', code: ['calls = [0]', 'cache = {0: 1, 1: 1, 2: 1}'] },
+          { label: 'Set up the memory', text: 'One list counts the calls. The dictionary saves the answers, and it starts with the three small cases: `1`, `1` and `2`.', code: ['calls = [0]', 'cache = {0: 1, 1: 1, 2: 2}'] },
           { label: 'Look before you work', text: 'Count the call. If the answer is saved, return it at once.', code: ['def ways(n):', '    calls[0] += 1', '    if n in cache:', '        return cache[n]'] },
           { label: 'Compute once and save', text: 'Add the three smaller answers, save the sum under `n`, and give it back.', code: ['    total = ways(n - 1) + ways(n - 2)', '    cache[n] = total + ways(n - 3)', '    return cache[n]'] },
         ],
-        code: ['calls = [0]', 'cache = {0: 1, 1: 1, 2: 1}', 'def ways(n):', '    calls[0] += 1', '    if n in cache:', '        return cache[n]', '    total = ways(n - 1) + ways(n - 2)', '    cache[n] = total + ways(n - 3)', '    return cache[n]', 'print(ways(10))', 'print(calls[0])'],
-        output: ['193', '25'],
+        code: ['calls = [0]', 'cache = {0: 1, 1: 1, 2: 2}', 'def ways(n):', '    calls[0] += 1', '    if n in cache:', '        return cache[n]', '    total = ways(n - 1) + ways(n - 2)', '    cache[n] = total + ways(n - 3)', '    return cache[n]', 'print(ways(10))', 'print(calls[0])'],
+        output: ['274', '25'],
       },
       pool: [
         {

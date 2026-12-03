@@ -844,7 +844,7 @@ export default {
           fix: '    return hero["items"][-1]',
           expect: 'rope',
           error: 'IndexError',
-          explain: 'The list has only two items, at positions 0 and 1, so position 2 does not exist. `[-1]` always gives the last item.',
+          explain: 'The list has only two items, at positions 0 and 1, so position 2 does not exist. `[-1]` gives the last item, however long the list is.',
         },
         {
           kind: 'mcq',

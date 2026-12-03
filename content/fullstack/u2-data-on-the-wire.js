@@ -18,7 +18,7 @@ export default {
         {
           kind: 'teach',
           title: 'Data as text',
-          text: 'Web messages are sent as text. **JSON** is a text format for data. `JSON.stringify(value)` turns a value into JSON text, and `JSON.parse(text)` turns JSON text back into a value.\n\nJSON text is always a string. In JSON, keys and strings use double quotes. In JavaScript code, JSON text often sits in a single-quoted string, so the double quotes inside need no escape.',
+          text: 'Web messages often carry their data as text. **JSON** is a text format for data. `JSON.stringify(value)` turns a value into JSON text, and `JSON.parse(text)` turns JSON text back into a value.\n\nJSON text is always a string. In JSON, keys and strings use double quotes. In JavaScript code, JSON text often sits in a single-quoted string, so the double quotes inside need no escape.',
           code: [
             'const pet = { name: "Milo", age: 3 };',
             'const text = JSON.stringify(pet);',
@@ -44,7 +44,7 @@ export default {
             { t: 'An object', why: 'An object is what you put in. The result is text that describes the object.' },
             { t: 'An array', why: 'The result is one piece of text, not a list of values.' },
           ],
-          explain: 'JSON is text, so `JSON.stringify` always gives a string, and that string is what a network can carry.',
+          explain: 'JSON is text, so `JSON.stringify` of an object gives a string, and that string is what a network can carry.',
         },
         {
           kind: 'teach',
@@ -698,7 +698,7 @@ export default {
         {
           kind: 'teach',
           title: 'Forms and text values',
-          text: 'When a browser sends a form, the body has the same format as a query: `name=Mia&age=9`. The request says so with the header `content-type: application/x-www-form-urlencoded`.\n\nEvery value is **text**, even `9`. Convert it with `Number()` when you need a number. `Object.fromEntries(form)` turns all pairs into an object.',
+          text: 'When a browser sends a form with the POST method, the body usually has the same format as a query: `name=Mia&age=9`. The request says so with the header `content-type: application/x-www-form-urlencoded`.\n\nEvery value is **text**, even `9`. Convert it with `Number()` when you need a number. `Object.fromEntries(form)` turns all pairs into an object.',
           code: [
             'const body = "name=Mia&age=9";',
             'const form = new URLSearchParams(body);',

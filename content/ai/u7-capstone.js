@@ -509,7 +509,7 @@ export default {
             { t: 'Test the model on fewer messages.', why: 'Fewer tests would only make the problem harder to see. The score of `the` would stay the same.' },
             { t: 'Remove every test message that contains `the`.', why: 'This hides the problem instead of fixing it. The model would still get those messages wrong in real use.' },
           ],
-          explain: 'With 6 training messages, a common word can look like a clue just by chance. With many messages, `the` appears in good and bad news about equally, and its score moves close to 0.',
+          explain: 'With 6 training messages, a common word can look like a clue just by chance. With many messages, `the` appears in good and bad news about equally often, so its score becomes small compared with the scores of real clues like `won`.',
         },
         {
           kind: 'teach',

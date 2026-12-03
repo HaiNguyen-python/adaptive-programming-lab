@@ -424,7 +424,7 @@ export default {
         {
           kind: 'teach',
           title: 'A constructor sets up the object',
-          text: 'A **constructor** runs when `new` makes an object. It has the same name as the class and no return type. Its parameters receive the arguments of `new Pet("Milo")`. Like any method, a constructor can also have several parameters.\n\nHere the parameter has the same name as the field. `this.name` means the field of this object, and `name` alone means the parameter. So `this.name = name;` copies the parameter into the field.',
+          text: 'A **constructor** runs when `new` makes an object. It has the same name as the class and no return type. Its parameters receive the arguments of `new Pet("Milo")`. Like a method, a constructor can also have several parameters.\n\nHere the parameter has the same name as the field. `this.name` means the field of this object, and `name` alone means the parameter. So `this.name = name;` copies the parameter into the field.',
           code: ['public class Main {', '    public static void main(String[] args) {', '        Pet p = new Pet("Milo");', '        System.out.println(p.name);', '    }', '}', 'class Pet {', '    String name;', '    Pet(String name) {', '        this.name = name;', '    }', '}'],
           output: 'Milo',
         },

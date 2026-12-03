@@ -68,7 +68,7 @@ export default {
           bank: ['POST', 'PUT', 'PATCH', 'GET'],
           output: 'POST GET DELETE',
           hints: [
-            'Think about which method is not safe and not idempotent: each call may add one more item to the collection.',
+            'Think about the method that is not idempotent because each call may add one more item to the collection.',
             'The other three methods in the list are used to read, to replace or change an item, and to remove it. One name is left for creating.',
           ],
           explain: 'This course creates with `POST` to the collection. `PUT` and `PATCH` change an item that already exists.',
@@ -268,7 +268,7 @@ export default {
           options: [
             { t: '201, with the new pet in the body', ok: true },
             { t: '200, with the new pet in the body', why: '200 is the status for a plain success. This course uses the more exact 201 when something was created.' },
-            { t: '204, with no body', why: 'With 204 the client would not learn the id that the server chose. A create must send the new item back.' },
+            { t: '204, with no body', why: 'With 204 the client would not learn the id that the server chose. This course sends the new item back.' },
           ],
           explain: '201 means created. The body holds the new item, including the id that the server gave it.',
         },

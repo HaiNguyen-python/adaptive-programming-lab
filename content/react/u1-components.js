@@ -48,7 +48,7 @@ export default {
           options: [
             { t: 'A lowercase tag like `<hello />` is treated as an HTML tag, not as your component.', ok: true },
             { t: 'A component can only be used inside a `<p>`, not inside a `<div>`.', why: 'Components can go inside any tag. The problem is how the tag is written.' },
-            { t: 'The component must be written below `App`, not above it.', why: 'The order of the two functions does not matter here. React looks up the component by its name.' },
+            { t: 'The component must be written below `App`, not above it.', why: 'The order of the two functions does not matter here. Both functions exist before React runs `App`.' },
           ],
           explain: 'React reads a lowercase tag as a plain HTML tag. There is no HTML tag called `hello`, so nothing is shown. The tag must match the name exactly: `<Hello />`.',
         },

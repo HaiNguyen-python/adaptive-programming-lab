@@ -293,7 +293,7 @@ export default {
           prompt: 'Why does this code not compile?',
           code: ['IGreeter g = new IGreeter();', '', 'interface IGreeter { string Greet(); }'],
           options: [
-            { t: 'You cannot create an object from an interface: it has no bodies to run', ok: true },
+            { t: 'You cannot create an object from an interface: it is only a promise, not a class', ok: true },
             { t: 'An interface name may not start with `I`', why: 'Starting with `I` is the normal custom for interface names. The problem is with `new`.' },
             { t: 'A variable can never have an interface type', why: 'Variables and parameters of an interface type are fine. They hold objects of classes that implement it.' },
           ],
@@ -388,7 +388,7 @@ export default {
           options: [
             { t: 'A class can implement many interfaces, but inherit from only one class', ok: true },
             { t: 'A class can inherit from many classes, but implement only one interface', why: 'It is the other way round. C# allows only one base class, and any number of interfaces.' },
-            { t: 'A class can implement an interface without writing its methods', why: 'An interface is a promise. The class must write every method it lists, or the code does not compile.' },
+            { t: 'A class can implement an interface without writing its methods', why: 'An interface is a promise. The class must write the methods it lists, or the code does not compile.' },
           ],
           explain: 'After the colon you may list one base class and then as many interfaces as you like, separated by commas.',
         },
@@ -424,7 +424,7 @@ export default {
           mono: true,
           options: [
             { t: 'IPlayer p = new Gamer();', ok: true },
-            { t: 'IPlayer p = new IPlayer();', why: 'You cannot create an object from an interface. It is only a promise, with no bodies to run.' },
+            { t: 'IPlayer p = new IPlayer();', why: 'You cannot create an object from an interface. It is only a promise, not a class.' },
             { t: 'Gamer p = new IPlayer();', why: '`new` cannot make an interface, and an `IPlayer` is not always a `Gamer`.' },
           ],
           explain: 'A variable of an interface type can hold an object of any class that implements it.',
@@ -503,7 +503,7 @@ export default {
         {
           kind: 'teach',
           title: 'Abstract classes',
-          text: 'A plain "shape" has no area: only a square or a circle has one. Mark such a base class **abstract**. You cannot create objects from it; it is only a base for other classes.\n\nAn **abstract** method has no body, only a `;`. Every derived class must override it. So C# makes sure that every shape can tell its area.',
+          text: 'A plain "shape" has no area: only a square or a circle has one. Mark such a base class **abstract**. You cannot create objects from it; it is only a base for other classes.\n\nAn **abstract** method has no body, only a `;`. Every derived class that is not abstract itself must override it. So C# makes sure that every shape can tell its area.',
           code: ['Shape s = new Square { Side = 3 };', 'Console.WriteLine(s.Area());', '', 'abstract class Shape', '{', '    public abstract int Area();', '}', 'class Square : Shape', '{', '    public int Side { get; set; }', '    public override int Area() => Side * Side;', '}'],
           output: '9',
         },

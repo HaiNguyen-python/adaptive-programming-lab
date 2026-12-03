@@ -80,7 +80,7 @@ export default {
         {
           kind: 'teach',
           title: 'Balanced brackets',
-          text: 'A text is **balanced** when every `(` has a matching `)` that closes it. A stack checks this. Push each `(`. For each `)`, pop one: if the stack is empty, there is a `)` with no partner. At the end the stack must be empty, or some `(` was never closed.\n\nWith several kinds of brackets, push the opening one, so you can check that the popped one matches.',
+          text: 'A text is **balanced** when every `(` has a matching `)` after it, and every `)` closes an earlier `(`. A stack checks this. Push each `(`. For each `)`, pop one: if the stack is empty, there is a `)` with no partner. At the end the stack must be empty, or some `(` was never closed.\n\nWith several kinds of brackets, push the opening one, so you can check that the popped one matches.',
           code: ['def balanced(s):', '    stack = []', '    for ch in s:', '        if ch == "(":', '            stack.append(ch)', '        elif ch == ")":', '            if not stack:', '                return False', '            stack.pop()', '    return len(stack) == 0', 'print(balanced("(())"), balanced("(()"))'],
           output: 'True False',
         },
@@ -105,7 +105,7 @@ export default {
         },
         {
           kind: 'write',
-          prompt: 'Write `balanced(s)` for round brackets. It returns `True` when every `(` has a matching `)` and `False` otherwise. Other characters are ignored. Use a list as a stack: push with `append` and pop with `pop`.',
+          prompt: 'Write `balanced(s)` for round brackets. It returns `True` when every `(` has a matching `)` after it and every `)` closes an earlier `(`, and `False` otherwise. Other characters are ignored. Use a list as a stack: push with `append` and pop with `pop`.',
           starter: ['def balanced(s):', '    pass', ''],
           solution: ['def balanced(s):', '    stack = []', '    for ch in s:', '        if ch == "(":', '            stack.append(ch)', '        elif ch == ")":', '            if not stack:', '                return False', '            stack.pop()', '    return len(stack) == 0'],
           checks: [
@@ -130,7 +130,7 @@ export default {
       ],
       worked: {
         title: 'Worked example: matching square brackets',
-        problem: 'Write `ok(text)` that returns `True` when every `[` has a matching `]`. Print `ok("[a[b]]")` and `ok("[]]")`.',
+        problem: 'Write `ok(text)` that returns `True` when every `[` has a matching `]` after it and every `]` closes an earlier `[`. Print `ok("[a[b]]")` and `ok("[]]")`.',
         steps: [
           { label: 'Plan with a stack', text: 'Push each `[`. When a `]` comes, pop one. A `]` with an empty stack is a mistake. At the end the stack must be empty.' },
           { label: 'Go through the text', text: 'Make an empty stack and look at each character.', code: ['stack = []', 'for ch in text:'] },
@@ -551,7 +551,7 @@ export default {
         {
           kind: 'teach',
           title: 'Chain or list?',
-          text: 'A chain cannot jump. To reach item number 3, you follow 3 links, so reading by position takes about n steps, where a Python list reads by index in 1 step. A chain wins at inserting at the head: 1 step. Searching takes about n steps in both. A chain also stores a link in every node.\n\nIn Python a list is usually the better choice. Chains teach pointer thinking.',
+          text: 'A chain cannot jump. To reach the item at index 3, you follow 3 links, so reading by position takes about n steps, where a Python list reads by index in 1 step. A chain wins at inserting at the head: 1 step. Searching takes about n steps in both. A chain also stores a link in every node.\n\nIn Python a list is usually the better choice. Chains teach pointer thinking.',
           code: ['class Node:', '    def __init__(self, value, nxt=None):', '        self.value = value', '        self.next = nxt', 'head = Node(1, Node(2, Node(3, Node(4))))', 'cur = head', 'hops = 0', 'while hops < 3:', '    cur = cur.next', '    hops += 1', 'print(cur.value, hops)'],
           output: '4 3',
         },
@@ -711,7 +711,7 @@ export default {
         {
           kind: 'teach',
           title: 'Print a chain as a list',
-          text: 'Printing a node shows only its place in memory, so we convert a chain to a Python list. The helper `to_list` walks from the head and collects each value. We use it to check our results. The tools in this lesson use only the `Node` class and the walk you know.',
+          text: 'Printing a node shows a memory address, not its values, so we convert a chain to a Python list. The helper `to_list` walks from the head and collects each value. We use it to check our results. The tools in this lesson use only the `Node` class and the walk you know.',
           code: ['class Node:', '    def __init__(self, value, nxt=None):', '        self.value = value', '        self.next = nxt', 'def to_list(head):', '    out = []', '    while head is not None:', '        out.append(head.value)', '        head = head.next', '    return out', 'head = Node(1, Node(2, Node(3)))', 'print(to_list(head))'],
           output: '[1, 2, 3]',
         },

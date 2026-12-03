@@ -297,7 +297,7 @@ export default {
         {
           kind: 'teach',
           title: 'Reverse a string (optional)',
-          text: 'A slice can have a third number, the step, like `range()`. A step of `-1` walks backwards, so `[::-1]` reverses a string or a list.\n\nA slice never changes the original value. It always makes a new one.',
+          text: 'A slice can have a third number, the step, like `range()`. A step of `-1` walks backwards, so `[::-1]` reverses a string or a list.\n\nTaking a slice never changes the original value. It makes a new one.',
           code: ['word = "stop"', 'print(word[::-1])', 'print(word)'],
           output: ['pots', 'stop'],
         },
@@ -494,7 +494,7 @@ export default {
         {
           kind: 'teach',
           title: 'Only the type you name',
-          text: 'An `except` block catches only the error type written after it. Other types still stop the program.\n\nA function can use `try` and `except` to return a safe value when something goes wrong.',
+          text: 'An `except` block catches only the error type written after it, or a more specific kind of that type. Other types still stop the program.\n\nA function can use `try` and `except` to return a safe value when something goes wrong.',
           code: ['def share(cookies, kids):', '    try:', '        return cookies / kids', '    except ZeroDivisionError:', '        return 0', '', 'print(share(6, 3))', 'print(share(5, 0))'],
           output: ['2.0', '0'],
         },

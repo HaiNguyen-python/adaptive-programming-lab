@@ -781,7 +781,7 @@ export default {
           options: [
             { t: '[any ShopPet]', ok: true },
             { t: '[Rabbit]', why: 'This array holds only rabbits. A mouse has a different type.' },
-            { t: '[ShopPet?]', why: 'A `?` makes the items optional. To hold different conforming types, you need `any`.' },
+            { t: '[Rabbit, Mouse]', why: 'An array type names only one type for its items. Swift has no array type that lists two types.' },
           ],
           explain: '`[any ShopPet]` holds a value of any type that conforms, so rabbits and mice fit in the same array.',
         },

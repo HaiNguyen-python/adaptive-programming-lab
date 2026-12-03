@@ -18,7 +18,7 @@ export default {
         {
           kind: 'teach',
           title: 'Grouping values',
-          text: 'A **struct** groups several values that belong together. Each value is a **field** with a name and a type. `type Pet struct { ... }` makes a new type called `Pet`.\n\nCreate a value with `Pet{Name: "Rex", Age: 3}`, and read a field with a dot: `p.Name`. Types are written outside `main`, so these programs are shown complete.',
+          text: 'A **struct** groups several values that belong together. Each value is a **field** with a name and a type. `type Pet struct { ... }` makes a new type called `Pet`.\n\nCreate a value with `Pet{Name: "Rex", Age: 3}`, and read a field with a dot: `p.Name`. Types are usually written outside `main`, so these programs are shown complete.',
           code: ['package main', '', 'import "fmt"', '', 'type Pet struct {', '    Name string', '    Age  int', '}', '', 'func main() {', '    p := Pet{Name: "Rex", Age: 3}', '    fmt.Println(p.Name, "is", p.Age)', '}'],
           output: 'Rex is 3',
         },

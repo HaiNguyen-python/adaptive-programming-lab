@@ -77,13 +77,13 @@ export default {
             'git ___ -m "Add soup recipe"',
             'git log --oneline',
           ],
-          blanks: ['add', 'commit'],
+          blanks: [['add', 'stage'], 'commit'],
           bank: ['add', 'commit', 'save', 'stage'],
           hints: [
             'A file travels in two steps: first into the staging area, then into the history.',
             'The second command takes the message with `-m`. You used both commands in the first card of this lesson.',
           ],
-          explain: '`git add` stages the file and `git commit -m` saves the staged files with a message. Git has no commands called `save` or `stage`.',
+          explain: '`git add` stages the file and `git commit -m` saves the staged files with a message. `git stage` is another name for `git add`, but Git has no command called `save`.',
         },
         {
           kind: 'teach',

@@ -218,7 +218,7 @@ export default {
           mono: true,
           options: [
             { t: 'setNote("");', ok: true },
-            { t: 'note = "";', why: 'This only changes a variable in the current render. React does not re-render, and the next render reads the state again.' },
+            { t: 'note = "";', why: 'State variables are made with `const`, so this assignment fails. Only the setter changes state and makes React re-render.' },
             { t: 'e.preventDefault("");', why: '`preventDefault` stops the page from loading again. It does not change any state.' },
           ],
           explain: 'A controlled input always shows its state, so you empty it by calling the setter with an empty string.',

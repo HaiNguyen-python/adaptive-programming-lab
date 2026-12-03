@@ -733,7 +733,7 @@ export default {
           code: ['nums = [1, 2, 3]', 'print(nums[3])'],
           options: [
             { t: 'IndexError', ok: true },
-            { t: 'NameError', why: 'A `NameError` is about a name that does not exist. Both names in this code are made before they are used.' },
+            { t: 'NameError', why: 'A `NameError` is about a name that does not exist. Every name in this code, `nums` and `print`, is known to Python.' },
             { t: 'ZeroDivisionError', why: 'This code has no division at all.' },
           ],
           explain: 'The list has the positions 0, 1 and 2. Position 3 is too big, so Python raises an `IndexError`.',

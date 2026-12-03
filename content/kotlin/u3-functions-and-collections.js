@@ -302,7 +302,7 @@ export default {
         {
           kind: 'teach',
           title: 'Handy list tools',
-          text: '`sum()` adds up all the numbers, and `max()` gives the biggest. `sorted()` gives a **new** list in order, from small to big. The old list stays as it was. `x in list` asks if a value is in the list.\n\nAsking for an index that does not exist stops the program with an index error, such as an `IndexOutOfBoundsException`.',
+          text: '`sum()` adds up all the numbers, `max()` gives the biggest and `min()` the smallest. `sorted()` gives a **new** list in order, from small to big. The old list stays as it was. `x in list` asks if a value is in the list. Text has a tool too: `"hop".length` is 3, the number of characters.\n\nAsking for an index that does not exist stops the program with an index error, such as an `IndexOutOfBoundsException`.',
           code: ['val nums = listOf(5, 2, 8)', 'println(nums.sum())', 'println(nums.max())', 'println(nums.sorted())', 'println(2 in nums)'],
           output: ['15', '8', '[2, 5, 8]', 'true'],
         },

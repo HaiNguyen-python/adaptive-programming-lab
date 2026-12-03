@@ -765,7 +765,7 @@ export default {
           code: ['<style>', '  :root { --brand: teal; }', '  h2 { color: var(--brand); }', '  .card {', '    border: 2px solid var(--barnd);', '  }', '</style>'],
           bugLine: 5,
           fix: '    border: 2px solid var(--brand);',
-          explain: 'The name `--barnd` is spelled differently from the stored `--brand`. No variable has that name, so the border does not get the color.',
+          explain: 'The name `--barnd` is spelled differently from the stored `--brand`. No variable has that name, so the browser drops the whole border line and the card shows no border.',
         },
         {
           kind: 'teach',

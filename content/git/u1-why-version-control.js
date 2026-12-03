@@ -333,7 +333,7 @@ export default {
       goals: [
         'Make a repository with git init and know what the hidden .git folder is',
         'Read git status -s and tell what ?? means',
-        'Know that new repositories use main, and older ones may use master',
+        'Know that many repositories use main, and others use master',
       ],
       steps: [
         {
@@ -359,7 +359,7 @@ export default {
         {
           kind: 'teach',
           title: 'Files that Git does not know yet',
-          text: 'Here we make a file with `echo`. That is a terminal command, not a Git command. Then `git status -s` shows the **status** in a short form: one line for each file that is new or changed.\n\n`??` means **untracked**: the file is in your folder, but Git does not save it in the history yet. Git also names the first line of history. New repositories use `main`. Older ones may use `master`. It works the same.',
+          text: 'Here we make a file with `echo`. That is a terminal command, not a Git command. Then `git status -s` shows the **status** in a short form: one line for each file that is new or changed.\n\n`??` means **untracked**: the file is in your folder, but Git does not save it in the history yet. Git also names the first line of history. Many repositories use `main`. Others use `master`: your Git settings decide which name `git init` picks. It works the same.',
           shell: true,
           norun: true,
           lang: 'shell',
@@ -562,12 +562,12 @@ export default {
           kind: 'mcq',
           prompt: 'Zoe reads an old guide that says the first line of history is called `master`. Her new repository shows `main`. What is true?',
           options: [
-            { t: 'Both are only names, and new repositories usually start with main', ok: true },
+            { t: 'Both are only names, and many new repositories start with main', ok: true },
             { t: 'Main is a faster version of master', why: 'A name does not change speed. Only the label is different.' },
-            { t: 'Her Git is broken', why: 'Nothing is broken. The default name changed over the years, and it can be chosen on each computer.' },
+            { t: 'Her Git is broken', why: 'Nothing is broken. Many projects moved to the new name, and the default name can be chosen on each computer.' },
             { t: 'Git can only work with one of the two names', why: 'Git accepts many names. The name is just a label for a line of history.' },
           ],
-          explain: 'The name of the first line of history is only a label. Older repositories often use `master`, and new ones usually use `main`.',
+          explain: 'The name of the first line of history is only a label. Older repositories often use `master`, and many new ones use `main`. Your Git settings decide which one `git init` picks.',
         },
         {
           kind: 'fill',
@@ -1271,7 +1271,7 @@ export default {
           bugLine: 2,
           fix: 'git log --oneline',
           error: 'git',
-          explain: 'A word option needs two dashes. With one dash, Git reads each letter as a separate short option and does not know them.',
+          explain: 'A word option needs two dashes. Git does not know `-oneline` with one dash, so it stops with an error.',
         },
         {
           kind: 'mcq',

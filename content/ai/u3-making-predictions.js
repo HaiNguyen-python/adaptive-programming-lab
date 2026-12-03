@@ -500,7 +500,7 @@ export default {
           code: ['import math', 'points = [[0, 0], [4, 4], [9, 1]]', 'labels = ["A", "B", "C"]', 'new = [7, 2]', 'best_d = 1000', 'best = ""', 'for i in range(len(points)):', '    d = math.dist(new, points[i])', '    if d < best_d:', '        best_d = d', '        best = labels[i]', 'print(best)'],
           answer: 'C',
           options: ['B', 'A'],
-          explain: '`[9, 1]` is only 2 across and 1 up from `[7, 2]`, closer than `[4, 4]` (3 across, 2 up) and `[0, 0]`. So the label of C is copied.',
+          explain: '`[9, 1]` is only 2 across and 1 down from `[7, 2]`, closer than `[4, 4]` (3 across, 2 up) and `[0, 0]`. So the label of C is copied.',
         },
         {
           kind: 'mcq',
@@ -599,7 +599,7 @@ export default {
           code: ['import math', 'points = [[0, 5], [5, 0]]', 'labels = ["up", "right"]', 'new = [4, 1]', 'd0 = math.dist(new, points[0])', 'd1 = math.dist(new, points[1])', 'if d0 < d1:', '    print(labels[0])', 'else:', '    print(labels[1])'],
           answer: 'right',
           options: ['up', '[5, 0]'],
-          explain: '`[4, 1]` is only 1 across and 1 up from `[5, 0]`, but 4 across and 4 up from `[0, 5]`. So the nearest label is `right`.',
+          explain: '`[4, 1]` is only 1 across and 1 down from `[5, 0]`, but 4 across and 4 up from `[0, 5]`. So the nearest label is `right`.',
         },
         {
           kind: 'predict',

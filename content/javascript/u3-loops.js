@@ -80,7 +80,7 @@ export default {
         {
           kind: 'teach',
           title: 'A loop that never ends',
-          text: 'A `while` loop only stops when its condition becomes `false`. So something in the block must change the value that the condition checks.\n\nIn the code below, `count` never changes. `count <= 3` stays `true` forever and the program never reaches its end. This is called an **infinite loop**.\n\nWhen you write a `while` loop, always ask: which line brings the loop closer to stopping?',
+          text: 'A `while` loop stops when its condition becomes `false`. So something in the block must change the value that the condition checks.\n\nIn the code below, `count` never changes. `count <= 3` stays `true` forever and the program never reaches its end. This is called an **infinite loop**.\n\nWhen you write a `while` loop, always ask: which line brings the loop closer to stopping?',
           code: ['let count = 1;', 'while (count <= 3) {', '  console.log(count);', '}'],
           norun: true,
         },

@@ -579,12 +579,12 @@ export default {
         },
         {
           kind: 'fill',
-          prompt: 'Complete the code so the team with the most points comes first and the program prints `Foxes`.',
-          code: ['var rows = new List<Row>();', 'rows.Add(new Row("Lions", 2));', 'rows.Add(new Row("Foxes", 10));', 'var table = rows.___(x => x.Points);', 'foreach (Row r in table)', '{', '    Console.WriteLine(r.Name);', '    break;', '}', 'record Row(string Name, int Points);'],
+          prompt: 'Complete the code so the team with the most points comes first and the program prints `Foxes` and then `Lions`.',
+          code: ['var rows = new List<Row>();', 'rows.Add(new Row("Lions", 2));', 'rows.Add(new Row("Foxes", 10));', 'var table = rows.___(x => x.Points);', 'foreach (Row r in table)', '    Console.WriteLine(r.Name);', 'record Row(string Name, int Points);'],
           blanks: ['OrderByDescending'],
           bank: ['OrderByDescending', 'OrderBy', 'Where'],
-          output: 'Foxes',
-          explain: '`OrderByDescending` puts the biggest number of points first. The loop prints only the first row and then stops with `break`.',
+          output: ['Foxes', 'Lions'],
+          explain: '`OrderByDescending` puts the biggest number of points first, so the Foxes with 10 come before the Lions with 2.',
         },
         {
           kind: 'spot',

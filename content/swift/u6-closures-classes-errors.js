@@ -227,7 +227,7 @@ export default {
         {
           kind: 'teach',
           title: 'A class needs an init',
-          text: 'A **class** groups properties and methods, like a struct. A value made from a class is called an **object**.\n\nSwift does not write the setup code of a class for you. You write an **init**: it gives every property its first value. Inside it, `self.name` is the property and `name` is the parameter.',
+          text: 'A **class** groups properties and methods, like a struct. A value made from a class is called an **object**.\n\nA struct gets a way to make a value with a label for each property, but a class does not. So you write an **init**: it gives every property its first value. Inside it, `self.name` is the property and `name` is the parameter.',
           code: ['class Robot {', '    var name: String', '    var battery: Int', '    init(name: String, battery: Int) {', '        self.name = name', '        self.battery = battery', '    }', '}', 'let r = Robot(name: "Bolt", battery: 80)', 'print(r.name, r.battery)'],
           output: 'Bolt 80',
         },
@@ -395,7 +395,7 @@ export default {
           prompt: 'What does `override` do?',
           options: [
             { t: 'It marks a subclass method that replaces a method of the superclass', ok: true },
-            { t: 'It lets a struct method change properties', why: 'That is the job of `mutating`, and only for structs.' },
+            { t: 'It lets a struct method change properties', why: 'That is the job of `mutating`, which a class never needs.' },
             { t: 'It makes a copy of an object', why: 'Objects are shared. `override` is about methods in subclasses.' },
           ],
           explain: 'With `override`, the subclass gives its own code for a method it inherited.',

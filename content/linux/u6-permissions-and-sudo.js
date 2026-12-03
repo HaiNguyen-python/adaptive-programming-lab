@@ -18,7 +18,7 @@ export default {
         {
           kind: 'teach',
           title: 'One computer, many users',
-          text: 'Linux was built so that many people can share one computer. Each person has a **user** account with a name. Every user has a **home folder** for their own files, and on Linux the home folders are inside `/home` (on a Mac they are in `/Users`).\n\n`whoami` prints your user name. `ls /home` shows one home folder for each person. Here there is only `ada`. On your own computer you will see your own name.',
+          text: 'Linux was built so that many people can share one computer. Each person has a **user** account with a name. Every user has a **home folder** for their own files, and on Linux these home folders are usually inside `/home` (on a Mac they are in `/Users`).\n\n`whoami` prints your user name. `ls /home` shows one home folder for each person. Here there is only `ada`. On your own computer you will see your own name.',
           code: ['$ whoami', 'ada', '$ ls /home', 'ada'],
         },
         {
@@ -128,7 +128,7 @@ export default {
           options: [
             { t: 'root', ok: true },
             { t: 'kai', why: 'Id 1000 usually belongs to the person who set up the computer, but it is still an ordinary user.' },
-            { t: 'noor', why: 'A bigger user id does not mean more power. It only means the account was made later.' },
+            { t: 'noor', why: 'A bigger user id does not mean more power. It usually just means the account was made later.' },
           ],
           explain: 'The administrator is the user with id `0`, and that is `root`.',
         },
@@ -441,7 +441,7 @@ export default {
         {
           kind: 'teach',
           title: 'chmod: change mode',
-          text: '**chmod** (change mode) changes the permissions of a file or folder that you own. First say **who**: `u` (user, the owner), `g` (group), `o` (others) or `a` (all three). Then `+` to add a right or `-` to take it away. Then the right: `r`, `w` or `x`.\n\nIn the folder `club` there is a file `rules.txt`. `chmod o-r` takes the right to read away from others. Like most commands that work, `chmod` prints nothing.',
+          text: '**chmod** (change mode) changes the permissions of a file or folder that you own. First say **who**: `u` (user, the owner), `g` (group), `o` (others) or `a` (all three). Then `+` to add a right or `-` to take it away. Then the right: `r`, `w` or `x`.\n\nIn the folder `club` there is a file `rules.txt`. `chmod o-r` takes the right to read away from others. Like `mkdir`, `chmod` prints nothing when it works.',
           setup: ['mkdir club', "printf 'Be kind\\n' > club/rules.txt", 'chmod 644 club/rules.txt'],
           code: ['$ cd club', '$ ls -l rules.txt', '-rw-r--r-- 1 ada ada 8 Mar  3 10:15 rules.txt', '$ chmod o-r rules.txt', '$ ls -l rules.txt', '-rw-r----- 1 ada ada 8 Mar  3 10:15 rules.txt'],
         },
@@ -705,7 +705,7 @@ export default {
             { t: 'The password of root', why: 'On Ubuntu, sudo checks that it is really you at the keyboard, so it asks for your own password.' },
             { t: 'Nothing: sudo never asks', why: 'In these lessons it does not ask because of how the practice computer is set up. A real computer asks.' },
           ],
-          explain: 'sudo asks for your own password. The typed letters stay invisible, and Ubuntu remembers the password for a few minutes.',
+          explain: 'sudo asks for your own password. The typed letters usually stay invisible, and Ubuntu remembers the password for a few minutes.',
         },
         {
           kind: 'teach',
@@ -794,9 +794,9 @@ export default {
           options: [
             { t: 'Kai\'s own password', ok: true },
             { t: 'The password of root', why: 'The message names `kai`: sudo checks that it is really Kai, so it wants Kai\'s own password.' },
-            { t: 'No password: the letters do not show, so it is broken', why: 'The letters stay invisible on purpose, so nobody can read the password over your shoulder. Typing still works.' },
+            { t: 'No password: the letters do not show, so it is broken', why: 'The letters often stay invisible on purpose, so nobody can read the password over your shoulder. Typing still works.' },
           ],
-          explain: 'sudo asks for the password of the user who runs it. The typed letters do not show, and that is normal.',
+          explain: 'sudo asks for the password of the user who runs it. The typed letters may not show, and that is normal.',
         },
         {
           kind: 'fill',

@@ -182,7 +182,7 @@ export default {
           blanks: ['-name', 'sort'],
           bank: ['-name', 'sort', '-type', 'wc'],
           output: ['kit/arm/left.cfg', 'kit/leg/right.cfg'],
-          explain: '`-name "*.cfg"` keeps only names that end in `.cfg`, and `sort` puts them in a fixed order. `-type` expects `f` or `d`, not a pattern.',
+          explain: '`-name "*.cfg"` keeps only names that end in `.cfg`, and `sort` puts them in a fixed order. `-type` expects a type letter like `f` or `d`, not a pattern.',
         },
         {
           kind: 'mcq',
@@ -627,7 +627,7 @@ export default {
           kind: 'mcq',
           prompt: 'You made `camp.sh` executable. Why do you type `./camp.sh` to run it, and not just `camp.sh`?',
           options: [
-            { t: 'The shell looks for commands only in the folders of `PATH`, and the current folder is not one of them', ok: true },
+            { t: 'The shell looks for programs only in the folders of `PATH`, and the current folder is not one of them', ok: true },
             { t: 'The `./` makes the script run faster', why: '`./` does not change how the script runs. It only tells the shell where to find the file.' },
             { t: 'The `./` gives the script permission to run', why: 'Permission comes from `chmod +x`. Without it, `./camp.sh` fails too.' },
           ],

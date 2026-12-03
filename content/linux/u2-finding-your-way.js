@@ -313,7 +313,7 @@ export default {
             { t: './photos', why: '`.` is the working folder, so this is only right when you are already in `/home/ada`.' },
             { t: 'photos', why: 'A relative path starts from the working folder, so it depends on where you are.' },
           ],
-          explain: '`~` always means your home folder, `/home/ada` for `ada`, so `~/photos` works from anywhere.',
+          explain: '`~` means your home folder, `/home/ada` for `ada`, so `~/photos` works from anywhere.',
         },
         {
           kind: 'spot',

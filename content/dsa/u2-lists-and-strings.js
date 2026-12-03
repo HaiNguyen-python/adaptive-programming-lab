@@ -287,7 +287,7 @@ export default {
         {
           kind: 'teach',
           title: 'Is it a palindrome?',
-          text: 'A **palindrome** reads the same from both ends. To check it, compare the letter at `left` with the letter at `right`. If they differ, it is not a palindrome. If every pair matches, it is.\n\nThe pointers visit each letter once, so this takes about n steps.',
+          text: 'A **palindrome** reads the same from both ends. To check it, compare the letter at `left` with the letter at `right`. If they differ, it is not a palindrome. If every pair matches, it is.\n\nThe pointers visit each letter at most once, so this takes at most about n steps.',
           code: ['def is_palindrome(text):', '    left = 0', '    right = len(text) - 1', '    while left < right:', '        if text[left] != text[right]:', '            return False', '        left += 1', '        right -= 1', '    return True', 'print(is_palindrome("level"))', 'print(is_palindrome("lamp"))'],
           output: ['True', 'False'],
         },

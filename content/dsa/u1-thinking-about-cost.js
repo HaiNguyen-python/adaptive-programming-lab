@@ -629,7 +629,7 @@ export default {
           prompt: 'Why do we count comparisons instead of timing the program with a clock?',
           options: [
             { t: 'The count is the same on every computer and every run', ok: true },
-            { t: 'Counting always makes the program run faster', why: 'The counter does not change how fast the code runs. It only records how much work was done.' },
+            { t: 'Counting always makes the program run faster', why: 'The counter does not make the code faster. It only records how much work was done.' },
             { t: 'Python cannot read a clock', why: 'A clock can be read, but the time depends on the machine and on what else it is doing.' },
           ],
           explain: 'A count of steps does not change from one computer to another, so it is a fair way to compare two algorithms.',
@@ -748,7 +748,7 @@ export default {
         {
           kind: 'teach',
           title: 'Watching the gap grow',
-          text: 'Compare the steps for 100 pairs and more and more questions. The slow way takes about q times n steps. The fast way takes about n steps to build, plus about 1 step for each question.\n\nWith few questions the two ways are close. With many questions, the fast way wins by a lot.',
+          text: 'Compare the steps for 100 pairs and more and more questions. The slow way takes about q times n steps. The fast way takes about n steps to build, plus about 1 step for each question.\n\nWith very few questions, such as 1, the two ways are close. With many questions, the fast way wins by a lot.',
           code: ['n = 100', 'for q in [10, 100, 1000]:', '    slow = q * n', '    fast = n + q', '    print(q, slow, fast)'],
           output: ['10 1000 110', '100 10000 200', '1000 100000 1100'],
         },

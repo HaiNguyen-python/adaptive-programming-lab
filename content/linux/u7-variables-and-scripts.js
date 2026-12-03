@@ -268,7 +268,7 @@ export default {
         {
           kind: 'teach',
           title: 'Run it by its name: ./',
-          text: 'You can also run a script by its name, like a command. First give it the execute permission: `chmod +x wave.sh` (with no letter before `+x`, chmod adds `x` for everyone, like `a+x`). Then type `./wave.sh`. The `./` means "in this folder".\n\nYou need `./` because the shell looks for commands only in the folders listed in `PATH`, and the current folder is not one of them. Without `x`, the shell says `Permission denied`.',
+          text: 'You can also run a script by its name, like a command. First give it the execute permission: `chmod +x wave.sh` (with no letter before `+x`, chmod usually adds `x` for everyone, like `a+x`). Then type `./wave.sh`. The `./` means "in this folder".\n\nYou need `./` because the shell looks for programs only in the folders listed in `PATH`, and the current folder is not one of them. Without `x`, the shell says `Permission denied`.',
           setup: ["printf '#!/bin/bash\\necho Hello there\\n' > wave.sh"],
           code: ['$ cat wave.sh', '#!/bin/bash', 'echo Hello there', '$ ./wave.sh', 'bash: ./wave.sh: Permission denied', '$ chmod +x wave.sh', '$ ./wave.sh', 'Hello there'],
         },
@@ -276,7 +276,7 @@ export default {
           kind: 'mcq',
           prompt: 'The script `go.sh` is in your current folder and has the `x` permission. Typing `go.sh` gives an error, but `./go.sh` works. Why?',
           options: [
-            { t: 'The shell looks for commands only in the folders in PATH, and the current folder is not one of them', ok: true },
+            { t: 'The shell looks for programs only in the folders in PATH, and the current folder is not one of them', ok: true },
             { t: 'Script names must start with a dot', why: 'The name is `go.sh`. In `./`, the `.` means the current folder and `/` separates it from the name.' },
             { t: 'The x permission is lost after each run', why: 'Permissions stay on the file until someone changes them with `chmod`.' },
             { t: 'Names that end in .sh are not allowed as commands', why: 'The name is fine. The problem is where the shell looks for it.' },

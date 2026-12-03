@@ -14,7 +14,7 @@ export default {
         {
           kind: 'teach',
           title: 'Types for parameters',
-          text: 'A parameter gets its value later, from each call. So TypeScript cannot work out its type from a value. You write it, just like for a variable: `name: string`.\n\nIn strict mode, as in this course, a parameter with no type and no default value is an error. Parameters are the main place where you write types.',
+          text: 'A parameter gets its value later, from each call. So TypeScript cannot work out its type from a value. You write it, just like for a variable: `name: string`.\n\nIn strict mode, as in this course, leaving out the type of `name` here is an error, unless the parameter has a default value. Parameters are the main place where you write types.',
           code: ['function greet(name: string) {', '  console.log(`Hello, ${name}!`);', '}', 'greet("Ana");'],
           output: 'Hello, Ana!',
         },

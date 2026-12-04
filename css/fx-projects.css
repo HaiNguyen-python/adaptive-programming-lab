@@ -39,7 +39,8 @@
 .fx-proj-premise { color: var(--text-2); max-width: 62ch; }
 .fx-proj-progress { display: grid; grid-template-columns: minmax(0, 320px) auto; gap: 12px; align-items: center; margin-top: 6px; }
 .fx-proj-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
-@media (max-width: 999px) { .fx-proj-grid { grid-template-columns: minmax(0, 1fr); } .fx-proj-aside { order: -1; } }
+/* Narrow screens: the current step first (that is the work), the list of steps after it. */
+@media (max-width: 999px) { .fx-proj-grid { grid-template-columns: minmax(0, 1fr); } }
 .fx-proj-main h2 { margin: 2px 0 0; }
 .fx-proj-goal { color: var(--text-2); }
 .fx-proj-prompt { border-top: 1px solid var(--line); padding-top: 12px; }

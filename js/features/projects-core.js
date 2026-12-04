@@ -29,7 +29,8 @@ export const joinCode = (v) => (Array.isArray(v) ? v.join('\n') : String(v ?? ''
 function guidedStep(s, index, lang) {
   const program = joinCode(s.program);
   const lesson = { id: s.id };
-  const items = (Array.isArray(s.items) ? s.items : []).map((it, k) => normalizeStep(it, `${s.id}.i${k}`, lesson, { lang }, false));
+  // Shell items (`shell: true`, the Git course's command items) are shown as shell, as in the Git lessons.
+  const items = (Array.isArray(s.items) ? s.items : []).map((it, k) => normalizeStep(it && it.shell && !it.lang ? { ...it, lang: 'shell' } : it, `${s.id}.i${k}`, lesson, { lang }, false));
   return { ...s, index, guided: true, program, reference: program, items };
 }
 

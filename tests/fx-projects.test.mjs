@@ -73,6 +73,7 @@ test('JavaScript project references pass their own step and the previous referen
     const meta = COURSES.find((c) => c.id === id);
     if (meta.lang !== 'javascript') continue;
     const project = core.normalizeProject(await load(f));
+    if (project.guided) continue; // the Git course is JavaScript, but its guided project is a list of commands
     const asRun = (r) => ({ ...r, err: r.err ? { name: r.err, message: r.msg } : null });
     for (const step of project.steps) {
       const calls = (step.checks || []).map((c) => c.call);
@@ -228,7 +229,7 @@ test('course map cards: ready after the unit, locked before, nothing in a study 
   s.study = { id: 'S1' };
   assert.deepEqual(collect('unitExtras', { state: s, course, unit: course.units[0], index: 0 }), []);
   delete s.study;
-  const fake = { id: 'java', units: [{ id: 'j-u1', lessons: [] }] };
+  const fake = { id: 'no-such-course', units: [{ id: 'j-u1', lessons: [] }] };
   assert.deepEqual(mine(collect('unitExtras', { state: s, course: fake, unit: fake.units[0], index: 0 })), []);
   document.body.replaceChildren();
 });

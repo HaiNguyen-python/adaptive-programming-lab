@@ -68,7 +68,7 @@ test('every guided project file follows the format', async () => {
       assert.ok(core.newLines(core.previousReference(project, s.index), s.program).length > 0, `${s.id}: adds new lines`);
       s.items.forEach((it, k) => {
         assert.equal(it.id, `${s.id}.i${k}`);
-        assert.equal(it.lang, core.GUIDED_COURSES[id]);
+        assert.equal(it.lang, it.shell ? 'shell' : core.GUIDED_COURSES[id], `${it.id}: language`);
         assert.ok(['fill', 'predict', 'spot', 'order', 'mcq'].includes(it.kind), `${it.id}: kind`);
         for (const t of [it.prompt, it.explain, ...(it.hints || [])]) {
           assert.ok(!/—/.test(t), `${it.id}: no em dash`);

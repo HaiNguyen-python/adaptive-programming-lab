@@ -38,6 +38,11 @@ test('every project file follows the format and matches its course', async () =>
     const raw = await load(f);
     assert.equal(raw.course, id, `${f}: course matches the file name`);
     assert.ok(PROJECTS[id], `${f}: listed in content/projects/index.js`);
+    if (raw.guided) {
+      // Guided projects have their own format test (tests/fx-projects-guided.test.mjs).
+      assert.ok(core.GUIDED_COURSES[id], `${f}: guided projects are for courses without a browser runner`);
+      continue;
+    }
     assert.ok(core.BROWSER_COURSES.includes(id), `${f}: the course runs in the browser`);
     assert.ok(typeof raw.title === 'string' && raw.title.length > 0 && raw.title.length <= 40, `${f}: title`);
     assert.ok(typeof raw.premise === 'string' && raw.premise.length > 0, `${f}: premise`);

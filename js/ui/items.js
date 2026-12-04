@@ -444,6 +444,8 @@ function failureList(failures) {
       box.append(h('div.diff',
         h('div', h('b', 'Your program printed'), h('pre', pretty(f.got))),
         h('div', h('b', 'It should print'), h('pre', pretty(f.expected)))));
+    } else if (f.type === 'check' && f.msg) {
+      box.append(h('div.test.is-bad', { html: iconSvg('x') }, md(f.msg, 'grow')));
     } else if (f.type === 'check') {
       box.append(h('div.test.is-bad', { html: iconSvg('x') }, h('span', h('code.inline-code', f.call), ` should give ${f.expected}, but gave ${f.got === undefined ? 'nothing' : f.got}.`)));
     } else box.append(h('div.test.is-bad', { html: iconSvg('x') }, mdInline(f.msg)));

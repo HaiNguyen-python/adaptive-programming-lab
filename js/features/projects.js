@@ -72,7 +72,7 @@ function unitCard(state, course, unit, project) {
       h('p.fx-proj-kicker', `Your project, step ${n} of ${project.steps.length}`, h('span.sr', `. ${STATUS_TEXT[status]}.`)),
       h('h3.fx-proj-title', step.title),
       h('p.fx-proj-text', text)),
-    open ? h('a.btn.btn--sm', { href: projectHref(course.id, step.id), class: status === 'ready' ? 'btn--primary' : 'btn--ghost', 'aria-label': `${status === 'ready' ? 'Build' : 'See'} project step ${n}: ${step.title}` }, status === 'ready' ? 'Build it' : 'See it') : null);
+    open ? h('a.btn.btn--sm', { href: projectHref(course.id, step.id), class: status === 'ready' ? 'btn--primary' : 'btn--ghost', 'aria-label': `${status === 'ready' ? (project.guided ? 'Start' : 'Build') : 'See'} project step ${n}: ${step.title}` }, status === 'ready' ? (project.guided ? 'Start' : 'Build it') : 'See it') : null);
 }
 
 register('unitExtras', ({ state, course, unit }) => {

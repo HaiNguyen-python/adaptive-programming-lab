@@ -77,7 +77,7 @@ export function gradeWriteRun(item, source, run) {
   }
   (item.checks || []).forEach((c, i) => {
     const got = run.results ? run.results[i] : undefined;
-    if (got !== c.equals) failures.push({ type: 'check', call: c.call, expected: c.equals, got });
+    if (got !== c.equals) failures.push({ type: 'check', call: c.call, expected: c.equals, got, ...(c.msg ? { msg: c.msg } : {}) });
   });
   for (const msg of sourceProblems(item, source)) failures.push({ type: 'rule', msg });
   return { passed: failures.length === 0, failures };

@@ -16,4 +16,6 @@ export const PROJECTS = {
   dataeng: () => import('./dataeng.js'),
   security: () => import('./security.js'),
   swe: () => import('./swe.js'),
+  // Guided projects (courses without a runner in the browser): docs/PROJECTS_BRIEF.md, "Guided projects".
+  c: () => import('./c.js'),
 };

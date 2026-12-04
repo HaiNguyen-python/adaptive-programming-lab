@@ -16,7 +16,8 @@
  *   meCards      ({ state })                      cards in a "Your work" section on Me
  *   pages        { id: (el) => void }             extra pages at #/<id> (lazy-import heavy code inside); registerPage
  *   nav          [{ id, label, icon }]            entries in the main navigation (the page must be in `pages`)
- *   drillSummary { kind: ({ session, state }) => element }  extra lines on the summary of a drill session
+ *   drillSummary { kind: ({ session, state, finish }) => element }  extra lines on the summary of a drill session
+ *                (finish() leaves the summary exactly like its main button, then the player's onClose runs)
  *
  * Events (listen with on(name, fn); never in a study):
  *   itemChecked  { state, session, entry, item, correct, attempt, answer }  after every graded attempt in the player

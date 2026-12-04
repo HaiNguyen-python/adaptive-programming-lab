@@ -1,4 +1,9 @@
 // Project for the Data Structures and Algorithms course: one step per unit. Format: docs/PROJECTS_BRIEF.md. Checked by tools/verify-projects.mjs.
+
+// How much work a function does: a list that counts every element it hands out (by index, slice or loop). The method
+// checks below run a function on 1000 elements and allow a few thousand reads: a one-pass solution needs about 1500,
+// adding up every window again or comparing every pair needs hundreds of thousands. Results are still checked as well.
+const COUNTED = "type('Counted', (list,), {'n': 0, '__getitem__': lambda s, i: (setattr(s, 'n', s.n + (len(range(*i.indices(len(s)))) if isinstance(i, slice) else 1)), list.__getitem__(s, i))[1], '__iter__': lambda s: (setattr(s, 'n', s.n + len(s)), list.__iter__(s))[1]})";
 export default {
   course: 'dsa',
   title: 'Your fast library catalogue',
@@ -169,6 +174,8 @@ export default {
         { call: 'is_mirror("ABBA")', equals: 'True' },
         { call: 'is_mirror("ABCA")', equals: 'False' },
         { call: 'is_mirror("A")', equals: 'True' },
+        { call: `(lambda L: (best_window(L, 500), L.n)[1] <= 5000)(${COUNTED}(range(1000)))`, equals: 'True',
+          msg: '`best_window` does too much work on a long list: it seems to add up every window again. Add up the first window once, then slide it: add the new day and take away the oldest.' },
       ],
       shows: [
         'Busiest 3 days: 18 loans',
@@ -296,6 +303,8 @@ export default {
           call: 'pair_for([{"title": "A", "pages": 5}, {"title": "B", "pages": 5}], 10)',
           equals: '[\'A\', \'B\']',
         },
+        { call: `(lambda L: (pair_for(L, -1), L.n)[1] <= 5000)(${COUNTED}({"title": str(i), "pages": i} for i in range(1000)))`, equals: 'True',
+          msg: '`pair_for` does too much work on a long list: it seems to compare every pair of books. Use one loop, and keep the pages you have seen so far in a dictionary.' },
       ],
       shows: [
         'Books by Kofi Mensah: River Song, Desert Drum',

@@ -67,12 +67,12 @@ register('notices', ({ state, course }) => {
 // ---------------------------------------------------------------- drill summaries
 
 /** "Again": finish the summary and start 5 more (the mode's onClose starts them). */
-function againButton(session, label) {
-  return h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: (e) => {
+function againButton(session, label, finish) {
+  if (typeof finish !== 'function') return null;
+  return h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => {
     session.fxAgain = true;
     log('fx_practice_again', { mode: session.drill.kind.replace('practice-', '') });
-    const main = e.target.closest('.player') && e.target.closest('.player').querySelector('.player-bar .btn--lg');
-    if (main) main.click();
+    finish();
   } }, label);
 }
 
@@ -83,7 +83,7 @@ function logFinished(session, extra) {
   log('fx_practice_finished', { mode: session.drill.kind.replace('practice-', ''), items: qs.length, right: qs.filter((r) => r.firstTry).length, ...extra });
 }
 
-registerDrillSummary('practice-gym', ({ session, state }) => {
+registerDrillSummary('practice-gym', ({ session, state, finish }) => {
   const meta = session.drill.meta || {};
   const lesson = catalog.findLesson(meta.lessonId);
   const r = ratingOf(state, meta.lessonId);
@@ -96,7 +96,7 @@ registerDrillSummary('practice-gym', ({ session, state }) => {
     md(lv.level > was ? `Up from level ${was}${lesson ? ` for **${lesson.title}**` : ''}. The next questions will be a little harder.`
       : lv.level < was ? 'The next questions will be a little easier, so you can build up again.'
         : `This level is only for you${lesson ? `, for **${lesson.title}**` : ''}. It follows how you answer on your first try.`, 'small'),
-    h('div.row', againButton(session, '5 more questions'))));
+    h('div.row', againButton(session, '5 more questions', finish))));
 });
 
 registerDrillSummary('practice-quick', ({ session }) => {
@@ -105,23 +105,23 @@ registerDrillSummary('practice-quick', ({ session }) => {
     h('h4', 'Short and useful'), md('A few questions from memory now and then help ideas last. The Practice page has more when you have time.', 'small')));
 });
 
-registerDrillSummary('practice-mix', ({ session }) => {
+registerDrillSummary('practice-mix', ({ session, finish }) => {
   const ideas = session.results.filter((r) => String(r.itemId).endsWith('~idea'));
   const right = ideas.filter((r) => r.firstTry).length;
   logFinished(session, { lessons: (session.drill.meta || {}).lessons, ideas: ideas.length, ideasRight: right });
   return h('div.note-card', { html: iconSvg('paths', 'ic') }, h('div.stack',
     h('h4', `You named the idea ${right} of ${ideas.length} times`),
     md('Telling look-alike ideas apart is hard work, and that is why it helps: later you will know which one a task needs.', 'small'),
-    h('div.row', againButton(session, 'Mix again'))));
+    h('div.row', againButton(session, 'Mix again', finish))));
 });
 
-registerDrillSummary('practice-bugs', ({ session, state }) => {
+registerDrillSummary('practice-bugs', ({ session, state, finish }) => {
   const fixed = session.results.filter((r) => String(r.itemId).endsWith('~fix') && r.correct).length;
   const left = peekPractice(state).bugs.filter((b) => !b.fixed).length;
   logFinished(session, { fixed });
   return h('div.note-card', { html: iconSvg('wrench', 'ic') }, h('div.stack',
     h('h4', fixed ? `You fixed ${fixed === 1 ? 'one bug' : `${fixed} bugs`} in your own code` : 'Bugs can take a few tries'),
     md(left ? `${left === 1 ? 'One more is' : `${left} more are`} waiting in your bug collection.` : 'Your bug collection is empty for now.', 'small'),
-    left ? h('div.row', againButton(session, 'Fix more')) : null));
+    left ? h('div.row', againButton(session, 'Fix more', finish)) : null));
 });
 

@@ -534,103 +534,112 @@ function runPythonBatch(list) {
 
 // ---------------------------------------------------------------- main
 
-const stats = [];
-const lessonIds = new Map();
-/**
- * Load a course one unit file at a time, so that a unit someone else is still editing
- * cannot stop the check of another unit.
- */
-async function loadCourse(meta) {
-  const dir = path.join(ROOT, 'content', meta.id);
-  const indexSrc = readFileSync(path.join(dir, 'index.js'), 'utf8');
-  const files = [...indexSrc.matchAll(/import\s+u\d+\s+from\s+["']\.\/([^"']+)["']/g)].map((m) => m[1]);
-  const raw = { units: [] };
-  for (const file of files) {
-    try {
-      raw.units.push((await import(pathToFileURL(path.join(dir, file)).href)).default);
-    } catch (e) {
-      const wanted = !only.unit && !only.lesson;
-      (wanted ? error : warn)(`${meta.id}/${file}`, `could not load this unit file: ${e.message}`);
+// Item checks for other tools (tools/verify-projects.mjs checks guided project items with them). Importing this
+// file runs nothing: the check below runs only when the file is started as a program.
+export { verifyItem, problems, jobs, LANG_NAME, RUNNABLE };
+const IS_MAIN = !!process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+
+async function main() {
+  const stats = [];
+  const lessonIds = new Map();
+  /**
+   * Load a course one unit file at a time, so that a unit someone else is still editing
+   * cannot stop the check of another unit.
+   */
+  async function loadCourse(meta) {
+    const dir = path.join(ROOT, 'content', meta.id);
+    const indexSrc = readFileSync(path.join(dir, 'index.js'), 'utf8');
+    const files = [...indexSrc.matchAll(/import\s+u\d+\s+from\s+["']\.\/([^"']+)["']/g)].map((m) => m[1]);
+    const raw = { units: [] };
+    for (const file of files) {
+      try {
+        raw.units.push((await import(pathToFileURL(path.join(dir, file)).href)).default);
+      } catch (e) {
+        const wanted = !only.unit && !only.lesson;
+        (wanted ? error : warn)(`${meta.id}/${file}`, `could not load this unit file: ${e.message}`);
+      }
+    }
+    if (meta.lang === 'sql') raw.db = (await import(pathToFileURL(path.join(dir, 'db.js')).href)).DB_SQL;
+    return raw;
+  }
+
+  for (const meta of COURSES) {
+    if (only.course && meta.id !== only.course) continue;
+    let raw;
+    try { raw = await loadCourse(meta); } catch (e) { error(meta.id, `could not load course: ${e.message}`); continue; }
+    const course = normalizeCourse(meta, raw);
+    MAX_LINES = course.lang === 'react' ? 18 : 14;
+    const stat = { course: meta.id, units: 0, lessons: 0, steps: 0, items: 0, pool: 0 };
+    if (course.lang === 'sql' && typeof course.db !== 'string') error(meta.id, 'SQL course needs "db": the SQL that creates the database');
+    for (const unit of course.units) {
+      if (only.unit && unit.id !== only.unit) continue;
+      if (!unit.id || !unit.title || !unit.blurb) error(unit.id || meta.id, 'unit needs id, title and blurb');
+      if (!unit.lessons.length && !only.lesson) warn(unit.id, 'unit has no lessons yet');
+      stat.units++;
+      for (const lesson of unit.lessons) {
+        if (lessonIds.has(lesson.id)) error(lesson.id, `duplicate lesson id (also in ${lessonIds.get(lesson.id)})`);
+        lessonIds.set(lesson.id, unit.id);
+        if (only.lesson && lesson.id !== only.lesson) continue;
+        stat.lessons++;
+        stat.steps += lesson.steps.length;
+        stat.items += lesson.steps.filter(isItem).length;
+        stat.pool += lesson.pool.length;
+        verifyLesson(course, lesson);
+      }
+    }
+    stats.push(stat);
+  }
+
+  const pyJobs = jobs.filter((j) => j.lang === 'python');
+  const pyResults = runPythonBatch(pyJobs);
+  pyJobs.forEach((j, i) => { j.result = pyResults[i]; });
+  for (const j of jobs) {
+    if (j.lang === 'javascript') j.result = runJs(j.code, { checks: j.opts.checks || [], trace: j.opts.trace || null });
+    else if (j.lang === 'typescript') j.result = runTs(j.code, { checks: j.opts.checks || [] });
+    else if (j.lang === 'react') j.result = await runReact(j.code, { actions: j.opts.actions, show: j.opts.show });
+    else if (j.lang === 'sql') j.result = runSql(j.seed || '', j.code, { verify: j.opts.verify });
+  }
+  const nativeJobs = jobs.filter((j) => NATIVE_LANGS.includes(j.lang));
+  let nativeTools = null;
+  if (nativeJobs.length) {
+    nativeTools = await runNativeBatch(nativeJobs);
+    for (const j of nativeJobs) {
+      if (j.result && j.result.err === 'ToolMissing') { error('setup', j.result.msg); break; }
+      // Compiler warnings matter for the code learners are shown as correct, not for deliberately wrong attempts.
+      if (j.result && j.result.warning && !j.opts.wrong) warn(`${j.lang} snippet "${j.code.split(String.fromCharCode(10))[0].slice(0, 60)}"`, `${LANG_NAME[j.lang]} compiler warning: ${j.result.warning}`);
     }
   }
-  if (meta.lang === 'sql') raw.db = (await import(pathToFileURL(path.join(dir, 'db.js')).href)).DB_SQL;
-  return raw;
-}
+  for (const j of jobs) j.cb(j.result);
 
-for (const meta of COURSES) {
-  if (only.course && meta.id !== only.course) continue;
-  let raw;
-  try { raw = await loadCourse(meta); } catch (e) { error(meta.id, `could not load course: ${e.message}`); continue; }
-  const course = normalizeCourse(meta, raw);
-  MAX_LINES = course.lang === 'react' ? 18 : 14;
-  const stat = { course: meta.id, units: 0, lessons: 0, steps: 0, items: 0, pool: 0 };
-  if (course.lang === 'sql' && typeof course.db !== 'string') error(meta.id, 'SQL course needs "db": the SQL that creates the database');
-  for (const unit of course.units) {
-    if (only.unit && unit.id !== only.unit) continue;
-    if (!unit.id || !unit.title || !unit.blurb) error(unit.id || meta.id, 'unit needs id, title and blurb');
-    if (!unit.lessons.length && !only.lesson) warn(unit.id, 'unit has no lessons yet');
-    stat.units++;
-    for (const lesson of unit.lessons) {
-      if (lessonIds.has(lesson.id)) error(lesson.id, `duplicate lesson id (also in ${lessonIds.get(lesson.id)})`);
-      lessonIds.set(lesson.id, unit.id);
-      if (only.lesson && lesson.id !== only.lesson) continue;
-      stat.lessons++;
-      stat.steps += lesson.steps.length;
-      stat.items += lesson.steps.filter(isItem).length;
-      stat.pool += lesson.pool.length;
-      verifyLesson(course, lesson);
+  let linuxRuns = 0;
+  if (linuxEntries.length) {
+    const av = linuxAvailable();
+    if (!av.ok) error('setup', av.why);
+    else {
+      const tty = process.stderr.isTTY;
+      const res = await checkLinuxItems(linuxEntries, { onProgress: (done, all) => { if (tty && (done % 25 === 0 || done === all)) process.stderr.write(`\r  Linux runs: ${done}/${all}   `); } });
+      if (tty) process.stderr.write('\n');
+      linuxRuns = res.runs;
+      for (const p of res.problems) (p.level === 'error' ? error : warn)(p.where, p.msg);
     }
   }
-  stats.push(stat);
+
+  const errors = problems.filter((p) => p.level === 'error');
+  const warnings = problems.filter((p) => p.level === 'warn');
+  console.log('Adaptive Programming Lab content check');
+  for (const s of stats) console.log(`  ${s.course.padEnd(11)} ${String(s.units).padStart(2)} units  ${String(s.lessons).padStart(3)} lessons  ${String(s.steps).padStart(4)} steps  ${String(s.items).padStart(4)} practice items  ${String(s.pool).padStart(4)} check items`);
+  console.log(`  ${jobs.length} code runs${pythonVersion ? ` (Python ${pythonVersion}, Node ${process.versions.node})` : ` (Node ${process.versions.node})`}${nativeTools ? `, real compilers (${[...new Set(nativeJobs.map((j) => LANG_NAME[j.lang]))].join(', ')}): ${nativeJobs.length} runs` : ''}${linuxRuns ? `, real Linux (Ubuntu in Docker): ${linuxRuns} runs` : ''}`);
+  for (const p of problems) console.log(`\n${p.level === 'error' ? 'ERROR' : 'warn '}  ${p.where}\n      ${p.msg}`);
+  if (EMIT && emitted.length) {
+    console.log('\n--- real values to paste in ---');
+    for (const e of emitted) {
+      console.log(`\n${e.where}`);
+      if (e.steps) console.log(`steps: [\n${e.steps.map((st) => `  ${JSON.stringify(st)},`).join('\n')}\n],`);
+      if (e.result) console.log(`result: ${JSON.stringify(e.result)},`);
+    }
+  }
+  console.log(`\n${errors.length} error(s), ${warnings.length} warning(s)`);
+  process.exit(errors.length || (STRICT && warnings.length) ? 1 : 0);
 }
 
-const pyJobs = jobs.filter((j) => j.lang === 'python');
-const pyResults = runPythonBatch(pyJobs);
-pyJobs.forEach((j, i) => { j.result = pyResults[i]; });
-for (const j of jobs) {
-  if (j.lang === 'javascript') j.result = runJs(j.code, { checks: j.opts.checks || [], trace: j.opts.trace || null });
-  else if (j.lang === 'typescript') j.result = runTs(j.code, { checks: j.opts.checks || [] });
-  else if (j.lang === 'react') j.result = await runReact(j.code, { actions: j.opts.actions, show: j.opts.show });
-  else if (j.lang === 'sql') j.result = runSql(j.seed || '', j.code, { verify: j.opts.verify });
-}
-const nativeJobs = jobs.filter((j) => NATIVE_LANGS.includes(j.lang));
-let nativeTools = null;
-if (nativeJobs.length) {
-  nativeTools = await runNativeBatch(nativeJobs);
-  for (const j of nativeJobs) {
-    if (j.result && j.result.err === 'ToolMissing') { error('setup', j.result.msg); break; }
-    // Compiler warnings matter for the code learners are shown as correct, not for deliberately wrong attempts.
-    if (j.result && j.result.warning && !j.opts.wrong) warn(`${j.lang} snippet "${j.code.split(String.fromCharCode(10))[0].slice(0, 60)}"`, `${LANG_NAME[j.lang]} compiler warning: ${j.result.warning}`);
-  }
-}
-for (const j of jobs) j.cb(j.result);
-
-let linuxRuns = 0;
-if (linuxEntries.length) {
-  const av = linuxAvailable();
-  if (!av.ok) error('setup', av.why);
-  else {
-    const tty = process.stderr.isTTY;
-    const res = await checkLinuxItems(linuxEntries, { onProgress: (done, all) => { if (tty && (done % 25 === 0 || done === all)) process.stderr.write(`\r  Linux runs: ${done}/${all}   `); } });
-    if (tty) process.stderr.write('\n');
-    linuxRuns = res.runs;
-    for (const p of res.problems) (p.level === 'error' ? error : warn)(p.where, p.msg);
-  }
-}
-
-const errors = problems.filter((p) => p.level === 'error');
-const warnings = problems.filter((p) => p.level === 'warn');
-console.log('Adaptive Programming Lab content check');
-for (const s of stats) console.log(`  ${s.course.padEnd(11)} ${String(s.units).padStart(2)} units  ${String(s.lessons).padStart(3)} lessons  ${String(s.steps).padStart(4)} steps  ${String(s.items).padStart(4)} practice items  ${String(s.pool).padStart(4)} check items`);
-console.log(`  ${jobs.length} code runs${pythonVersion ? ` (Python ${pythonVersion}, Node ${process.versions.node})` : ` (Node ${process.versions.node})`}${nativeTools ? `, real compilers (${[...new Set(nativeJobs.map((j) => LANG_NAME[j.lang]))].join(', ')}): ${nativeJobs.length} runs` : ''}${linuxRuns ? `, real Linux (Ubuntu in Docker): ${linuxRuns} runs` : ''}`);
-for (const p of problems) console.log(`\n${p.level === 'error' ? 'ERROR' : 'warn '}  ${p.where}\n      ${p.msg}`);
-if (EMIT && emitted.length) {
-  console.log('\n--- real values to paste in ---');
-  for (const e of emitted) {
-    console.log(`\n${e.where}`);
-    if (e.steps) console.log(`steps: [\n${e.steps.map((st) => `  ${JSON.stringify(st)},`).join('\n')}\n],`);
-    if (e.result) console.log(`result: ${JSON.stringify(e.result)},`);
-  }
-}
-console.log(`\n${errors.length} error(s), ${warnings.length} warning(s)`);
-process.exit(errors.length || (STRICT && warnings.length) ? 1 : 0);
+if (IS_MAIN) await main();

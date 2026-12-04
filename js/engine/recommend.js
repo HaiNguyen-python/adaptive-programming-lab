@@ -68,9 +68,21 @@ export function pathOfGoal(goal) {
   return opt ? opt.path : null;
 }
 
-/** The paths with the learner's goal path first, so suggestions follow the goal. Order is otherwise kept. */
+/**
+ * The paths with the learner's goal first, so suggestions follow the goal. Order is otherwise kept.
+ * The goal's own suggested order (`steps`, for example JavaScript then Game Development) comes first of all, as a
+ * path of its own named after the goal: a goal's steps can cross paths (JavaScript is on the web path, Game
+ * Development on the apps path), and without this a learner who wants to make games would be sent on along the web
+ * path after JavaScript. Its items are taken from the progress of the paths given, so courses not loaded are left out.
+ */
 export function goalFirst(paths, goal) {
   const id = pathOfGoal(goal);
   if (!id) return paths;
-  return [...paths.filter((p) => p.id === id), ...paths.filter((p) => p.id !== id)];
+  const ordered = [...paths.filter((p) => p.id === id), ...paths.filter((p) => p.id !== id)];
+  const opt = goalOption(goal);
+  const byId = new Map();
+  for (const p of paths) for (const i of p.items || []) if (!byId.has(i.id)) byId.set(i.id, i);
+  const items = (opt.steps || []).map((c) => byId.get(c)).filter(Boolean);
+  if (items.length < 2) return ordered;
+  return [{ id: `goal-${opt.id}`, title: opt.label, items }, ...ordered];
 }

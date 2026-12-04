@@ -56,7 +56,7 @@ let skipPops = 0;
 if (typeof window !== 'undefined') window.addEventListener('popstate', (e) => { if (skipPops > 0) { skipPops--; e.stopImmediatePropagation(); } });
 const pickOf = (list) => list[Math.floor(Math.random() * list.length)];
 
-function defaultWhy(item, res) {
+export function defaultWhy(item, res) {
   const sql = item.lang === 'sql';
   switch (item.kind) {
     case 'mcq': return 'Have another look, then pick again.';
@@ -790,7 +790,7 @@ export function openPlayer({ session, course, onClose }) {
         h('p.muted', n ? `${right} of ${n} right on the first try.` : 'Nothing to practise this time.'),
         h('div.tiles', tile(`+${s.xp}`, 'XP earned', 'tile--xp'), tile(`${right}/${n}`, 'first try'), tile(String(s.minutes), s.minutes === 1 ? 'minute' : 'minutes')));
       const extra = session.drill && registry.drillSummary[session.drill.kind];
-      if (extra) { try { const el = extra({ session, state }); if (el) box.append(el); } catch (e) { console.error(e); } }
+      if (extra) { try { const el = extra({ session, state, finish: () => done() }); if (el) box.append(el); } catch (e) { console.error(e); } }
     } else {
       const all = s.checks.total;
       const right = s.checks.right;

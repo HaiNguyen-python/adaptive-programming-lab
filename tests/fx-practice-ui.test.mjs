@@ -143,3 +143,17 @@ test('"Which idea fits?" opens a mixed drill in the normal player', async () => 
   if (leave) leave.click();
   await tick(30);
 });
+
+test('"Again" on a practice summary uses finish() from the player, not a button lookup', () => {
+  const state = learner(4);
+  const session = { drill: { kind: 'practice-mix', meta: { lessons: [] } }, results: [{ itemId: 'a~idea', firstTry: true }] };
+  let finished = 0;
+  const el = registry.drillSummary['practice-mix']({ session, state, finish: () => { finished++; } });
+  const again = [...el.querySelectorAll('button')].find((b) => b.textContent === 'Mix again');
+  assert.ok(again, 'the Again button is shown');
+  again.click();
+  assert.equal(finished, 1);
+  assert.equal(session.fxAgain, true, 'the mode starts more questions when the player closes');
+  const old = registry.drillSummary['practice-mix']({ session: { ...session, fxLogged: true }, state });
+  assert.equal(old.querySelector('button'), null, 'without finish() there is no Again button');
+});

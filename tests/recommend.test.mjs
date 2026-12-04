@@ -70,3 +70,23 @@ test('career goals start where the career course needs them to', () => {
     assert.ok(g.steps.slice(1).some((id) => path.courses.includes(id)) || path.courses.includes(g.course), `${g.id}: the path fits the goal`);
   }
 });
+
+test('after a course, suggestions follow the goal steps even across paths', async () => {
+  const { suggestAfter } = await import('../js/paths.js');
+  const item = (id, finished) => ({ id, title: id, finished });
+  const paths = [
+    { id: 'web', title: 'Web developer', items: [item('web', false), item('javascript', true), item('git', false)] },
+    { id: 'apps', title: 'Apps and games', items: [item('java', false), item('gamedev', false)] },
+    { id: 'data-ai', title: 'Data and AI', items: [item('python', true), item('dsa', false), item('dataeng', false)] },
+    { id: 'systems', title: 'Systems and speed', items: [item('c', false), item('security', false)] },
+  ];
+  const games = suggestAfter('javascript', goalFirst(paths, 'games'));
+  assert.equal(games.course.id, 'gamedev');
+  assert.equal(games.path.title, 'Make games');
+  assert.equal(suggestAfter('python', goalFirst(paths, 'security')).course.id, 'security');
+  assert.equal(suggestAfter('python', goalFirst(paths, 'data-ai')).course.id, 'dataeng');
+  // Without a goal the paths decide as before.
+  assert.equal(suggestAfter('javascript', goalFirst(paths, null)).course.id, 'git');
+  // "Just try coding" has one step only: no goal path, the path order decides.
+  assert.equal(goalFirst(paths, 'try')[0].id, 'data-ai');
+});

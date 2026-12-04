@@ -3,22 +3,62 @@
  * tests. No DOM, no storage access beyond the state object that is passed in. Format: docs/PROJECTS_BRIEF.md.
  */
 import { gradeWriteRun, normOut } from '../engine/grade.js';
+import { normalizeStep } from '../engine/content.js';
 
 /** Courses whose language runs in the browser, so a project can be run and checked there. */
 export const BROWSER_COURSES = ['python', 'javascript', 'typescript', 'sql', 'web', 'react', 'ai', 'dsa', 'fullstack', 'dataeng', 'security', 'swe', 'gamedev'];
 /** Languages graded from a program run ({ out, err, results }); `shows` works for these. */
 export const RUN_LANGS = ['python', 'javascript', 'typescript', 'react'];
+/**
+ * Courses without a runner in the browser get a GUIDED project (`guided: true` in the project file): every step shows
+ * the program as it is after the step and asks 2 to 4 normal items about its new code. Value: the course language
+ * (the language of the items, as in the course's lessons).
+ */
+export const GUIDED_COURSES = { c: 'c', csharp: 'csharp', go: 'go', java: 'java', kotlin: 'kotlin', rust: 'rust', swift: 'swift', linux: 'shell', git: 'javascript' };
+/** The language a guided program is shown in: Linux scripts and Git command lists are shell, the rest their language. */
+export const programLang = (courseId) => (courseId === 'linux' || courseId === 'git' ? 'shell' : GUIDED_COURSES[courseId] || courseId);
+export const isGuided = (project) => !!(project && project.guided);
 
 /** Code fields may be written as an array of lines. */
 export const joinCode = (v) => (Array.isArray(v) ? v.join('\n') : String(v ?? ''));
 
+/**
+ * A guided step: `program` joined (and also kept as `reference`, so "the program of the step before" works the same
+ * way for both kinds of project), and its items normalized exactly like lesson steps (ids `<stepId>.i<n>`).
+ */
+function guidedStep(s, index, lang) {
+  const program = joinCode(s.program);
+  const lesson = { id: s.id };
+  const items = (Array.isArray(s.items) ? s.items : []).map((it, k) => normalizeStep(it, `${s.id}.i${k}`, lesson, { lang }, false));
+  return { ...s, index, guided: true, program, reference: program, items };
+}
+
 /** A project file as the app uses it: code fields joined, each step knows its index. */
 export function normalizeProject(raw) {
-  const p = { ...raw, starter: joinCode(raw.starter || ''), steps: [] };
+  const p = { ...raw, guided: !!raw.guided, starter: joinCode(raw.starter || ''), steps: [] };
+  const lang = GUIDED_COURSES[raw.course] || 'c';
   (raw.steps || []).forEach((s, i) => {
+    if (p.guided) { p.steps.push(guidedStep(s, i, lang)); return; }
     p.steps.push({ ...s, index: i, reference: joinCode(s.reference), expectOutput: s.expectOutput === undefined ? undefined : joinCode(s.expectOutput) });
   });
   return p;
+}
+
+/**
+ * Line numbers (from 0) of `program` that are new compared with `before`: a line is old while `before` still has an
+ * unused line with the same text (spaces at the ends ignored). Empty lines are never new.
+ */
+export function newLines(before, program) {
+  const left = new Map();
+  for (const l of String(before || '').split('\n')) { const k = l.trim(); if (k) left.set(k, (left.get(k) || 0) + 1); }
+  const fresh = [];
+  String(program || '').split('\n').forEach((l, i) => {
+    const k = l.trim();
+    if (!k) return;
+    if (left.get(k)) left.set(k, left.get(k) - 1);
+    else fresh.push(i);
+  });
+  return fresh;
 }
 
 /** The program a step starts from in the example track: the previous step's reference (or the project starter). */
@@ -82,6 +122,7 @@ export function projectData(state, courseId, create = false) {
   const d = all[courseId];
   d.done = d.done && typeof d.done === 'object' ? d.done : {};
   d.history = Array.isArray(d.history) ? d.history : [];
+  if (d.guided !== undefined && (!d.guided || typeof d.guided !== 'object')) d.guided = {};
   return d;
 }
 
@@ -153,6 +194,59 @@ export function noteTry(state, project, step, kind) {
   if (kind === 'try') d.work.tries++;
   if (kind === 'hint') d.work.hints++;
   return d.work;
+}
+
+// ---------------------------------------------------------------- guided steps (state.fx.projects[c].guided)
+
+/**
+ * The learner's work on a guided step: { solved: [itemId], tries, hints }. Only ids of the step's current items count,
+ * so an item that was removed from the file later does not stay "solved", and an old saved state without `guided`
+ * simply has nothing solved.
+ */
+export function guidedWork(state, project, step) {
+  const d = projectData(state, project.course);
+  const g = d && d.guided && typeof d.guided === 'object' ? d.guided[step.id] : null;
+  const ids = new Set((step.items || []).map((it) => it.id));
+  const solved = g && Array.isArray(g.solved) ? g.solved.filter((id) => ids.has(id)) : [];
+  return { solved, tries: (g && Number(g.tries)) || 0, hints: (g && Number(g.hints)) || 0 };
+}
+
+function guidedEntry(state, project, step) {
+  const d = projectData(state, project.course, true);
+  if (!d.guided || typeof d.guided !== 'object') d.guided = {};
+  let g = d.guided[step.id];
+  if (!g || typeof g !== 'object') g = d.guided[step.id] = { solved: [], tries: 0, hints: 0 };
+  if (!Array.isArray(g.solved)) g.solved = [];
+  g.tries = Number(g.tries) || 0;
+  g.hints = Number(g.hints) || 0;
+  return { d, g };
+}
+
+/**
+ * One checked answer on a guided step. Every check counts as a try; a right answer marks the item solved. When every
+ * item of the step is solved the step is done (recorded once, like a passed write step, with the program's size in the
+ * history). Returns { finished, fresh, work } (fresh: the step became done with this answer).
+ */
+export function recordGuidedAnswer(state, project, step, itemId, correct, { at } = {}) {
+  const { d, g } = guidedEntry(state, project, step);
+  g.tries++;
+  if (correct && !g.solved.includes(itemId) && (step.items || []).some((it) => it.id === itemId)) g.solved.push(itemId);
+  const finished = (step.items || []).length > 0 && step.items.every((it) => g.solved.includes(it.id));
+  let fresh = false;
+  if (finished && !d.done[step.id]) {
+    fresh = true;
+    d.done[step.id] = { at, tries: g.tries, hints: g.hints };
+    d.history.push({ step: step.id, at, tries: g.tries, hints: g.hints, lines: String(step.program || '').split('\n').filter((l) => l.trim()).length });
+    if (d.history.length > MAX_HISTORY) d.history = d.history.slice(-MAX_HISTORY);
+  }
+  return { finished, fresh, work: guidedWork(state, project, step) };
+}
+
+/** A hint opened on a guided step (counted for the step, like hints on a write step). */
+export function noteGuidedHint(state, project, step) {
+  const { g } = guidedEntry(state, project, step);
+  g.hints++;
+  return g;
 }
 
 /** Finished steps of every course in the saved state: { courseId: count }. Works without any content loaded. */

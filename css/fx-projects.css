@@ -54,6 +54,21 @@
 .fx-proj-task summary { cursor: pointer; font-weight: 600; color: var(--text-2); }
 .fx-proj-task[open] summary { margin-bottom: 8px; }
 
+/* guided steps: the program with its new lines marked, and the questions about them */
+.fx-proj-program-wrap { min-width: 0; }
+.fx-proj-program { max-height: min(62vh, 520px); overflow: auto; margin: 0; }
+.fx-proj-program code { display: block; min-width: max-content; }
+.fx-proj-line { display: block; padding: 0 8px 0 10px; margin: 0 -8px 0 -10px; border-left: 3px solid transparent; white-space: pre; }
+.fx-proj-line.is-new { background: color-mix(in srgb, var(--accent, var(--sky)) 16%, transparent); border-left-color: var(--accent, var(--sky)); }
+.fx-proj-legend { display: flex; align-items: center; gap: 8px; }
+.fx-proj-legend-mark { width: 14px; height: 14px; border-radius: 3px; flex: none; background: color-mix(in srgb, var(--accent, var(--sky)) 30%, transparent); border-left: 3px solid var(--accent, var(--sky)); }
+.fx-proj-qhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.fx-proj-qhead h3 { margin: 0; }
+.fx-proj-q.is-solved { border-color: transparent; background: color-mix(in srgb, var(--ok-bg) 70%, var(--surface)); }
+.fx-proj-q-done { display: inline-flex; align-items: center; gap: 4px; margin-left: 10px; color: var(--ok-text); text-transform: none; letter-spacing: 0; }
+.fx-proj-q-done svg { width: 14px; height: 14px; }
+.fx-proj-fb { max-width: none; margin: 0; }
+
 .fx-proj-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .fx-proj-step button {
   width: 100%; display: flex; gap: 10px; align-items: flex-start; text-align: left;

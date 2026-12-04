@@ -11,7 +11,8 @@ and the course brief if there is one (for example `docs/GAMEDEV_BRIEF.md`). The 
 `content/projects/python.js` (a snack stand) and `content/projects/gamedev.js` (a meadow arcade game).
 
 Courses with a browser runtime: python, javascript, typescript, sql, web, react, ai, dsa, fullstack, dataeng,
-security, swe, gamedev. Other courses get no project (no card appears).
+security, swe, gamedev. The other nine courses (c, csharp, go, java, kotlin, rust, swift, linux, git) get a
+**guided project** instead: see section 7. A course without a project file shows no project card.
 
 ## 1. Files
 
@@ -126,4 +127,156 @@ program that prints the expected lines without doing the work must fail.
 - Me: "Your portfolio" lists finished steps and completed courses, and can make a read-only share link
   (`#/portfolio/<code>`) that holds only a chosen name and counts, never code.
 - Off in a study, like every growth feature. Saved in `state.fx.projects[courseId]`:
-  `{ done: { stepId: { at, tries, hints } }, code, codeStep, draft: { step, code }, work, history }`.
+  `{ done: { stepId: { at, tries, hints } }, code, codeStep, draft: { step, code }, work, history }`, plus
+  `guided: { stepId: { solved: [itemId], tries, hints } }` for guided projects (section 7).
+
+## 7. Guided projects (courses without a runner)
+
+C, C#, Go, Java, Kotlin, Rust and Swift are compiled, Linux needs a real Linux and Git needs a real `git`, so none of
+them can run the learner's code in the browser. Their lessons use `fill`, `predict`, `spot`, `order`, `mcq` and
+`teach` only, and so does their project. A **guided project** is the same idea as a normal project: **one program
+that grows** (for Linux one shell workspace, for Git one repository), one step per unit, in unit order, and a step
+opens when its unit is finished and the step before is done (the same unlock rule). The difference: the learner does
+not write the step. The page shows the **whole program after the step**, with the lines this step adds marked, and
+asks **2 to 4 normal items about the new code**. The step is done when every item has been answered right. Retries are
+always allowed, wrong answers get the same kind feedback as in lessons, and fill and order items show their two hints
+after the first wrong try. No help-policy data is involved (projects are off in a study).
+
+The pilot is `content/projects/c.js` (an aquarium, Bubble Bay, 7 steps, 143 lines at the end). Read it before you
+write one; copy its structure.
+
+### 7.1 Format
+
+```js
+export default {
+  course: 'c',
+  guided: true,                  // the whole project is guided (required for these 9 courses, refused for the others)
+  title: 'Your own aquarium',    // 40 characters or fewer
+  premise: '...',                // 240 or fewer: what the program becomes over the course
+  starter: [],                   // optional: the program before step 1 (usually leave it out)
+  steps: [                       // exactly one per unit, in unit order
+    {
+      id: 'c-p1',                // <course prefix>-p<n>, never changed once published (saved progress uses it)
+      unitId: 'c-u1',
+      title: 'Open Bubble Bay',  // 52 or fewer
+      goal: 'One sentence: what the program can do after this step.',          // 120 or fewer
+      prompt: 'The story of this step: what it adds and why (400 or fewer).',  // not a task: nobody types code
+      program: [ /* the WHOLE program after this step, array of lines */ ],
+      output: [ /* what the program prints (native languages and linux; not git) */ ],
+      items: [ /* 2 to 4 items in the lesson format of CONTENT_GUIDE section 5 */ ],
+    },
+  ],
+};
+```
+
+- Field names are exactly these: `guided` on the project; `program`, `output`, `items` on a step. A guided step has
+  **no** `reference`, `hints`, `shows`, `checks`, `expectOutput`, `mustUse` or `mustNotUse` (the verifier refuses
+  them). Hints belong to the fill and order items, two each, as in lesson steps.
+- `program` builds on the program of the step before exactly as `reference` does in a normal project (keep most of its
+  lines; the verifier warns when fewer than 40% stay, and fails when nothing is new). The page marks a line as new when
+  the previous program has no unused line with the same text (spaces at the ends ignored), so **do not re-indent or
+  reword old lines without a reason**: every changed line shows up as new. Step 1 marks nothing (all of it is new).
+- `items`: 2 to 4 items of kind `fill`, `predict`, `spot`, `order`, at most one `mcq`. Same fields, rules and limits
+  as lesson items (`explain` on every item, `why` on wrong mcq options, `hints` on fill and order, snippets of at most
+  12 to 14 lines and 48 characters wide). Item ids are positional (`c-p1.i0`, `c-p1.i1`, ...): **never reorder or
+  delete items of a published step**; add new ones at the end.
+- Items are shown and graded by the app's normal item views and grader (`js/ui/items.js`, `js/engine/grade.js`), the
+  same as in a lesson, so anything a lesson item of the course can do, a project item can do.
+
+### 7.2 Per language
+
+| Course | What `program` is | How the verifier checks it | How the items are checked |
+|---|---|---|---|
+| c, csharp, go, java, kotlin, rust, swift | A complete program (with its `#include` / `package main` / `fn main`, as in CONTENT_GUIDE section 7). | Compiled and run with the real compiler (`tools/native-run.mjs`, cached): it must compile and run without an error, a compiler warning is reported, and `output` (required) must equal what it prints. | Exactly as `tools/verify-content.mjs` checks lesson items of that language: predict answers from the real run, every wrong fill combination and order permutation run, spot buggy and fixed versions, compiler warnings reported. |
+| linux | Commands, **one complete command per line**, run one after another in one bash as user `ada` in `/home/ada` (`cd` and variables carry over). Lines starting with `#` are comments. Use `;` to keep a loop on one line. | Run on real Ubuntu in Docker (`tools/linuxrun.mjs`): every command must exit with status 0, and `output` (required) must equal what the commands print together. | Exactly as the Linux course: `tools/linuxrun.mjs` `checkItems` (transcripts, both language settings, ambiguity runs). Follow `docs/LINUX_BRIEF.md`. |
+| git | Commands, one per line, that build one repository in a fresh folder (`git init` first). No `output` (hashes and dates). | Run with the real git (`tools/gitrun.mjs`, fixed author and date): every command must exit with 0. | Shell items (`shell: true, norun: true`, as in the Git lessons) with `tools/gitrun.mjs` `checkShellItem`; the JavaScript "model" items of the Git course run in Node as in lessons. `predict` items must be JavaScript models (git transcripts cannot be predicted by the checker). |
+
+If a tool is missing the verifier fails with a `setup` error that names it (for example "the Kotlin compiler is not
+installed"), and if Docker is not running it says so; it never reports success for checks it could not make.
+
+### 7.3 Worked example (C, step 2 of the pilot, shortened)
+
+```js
+{
+  id: 'c-p2', unitId: 'c-u2', title: 'Check the water',
+  goal: 'The program checks the water temperature and tells you if there is room for more fish.',
+  prompt: 'Fish like water between `22` and `28` degrees. Now the program reads the temperature and chooses ...',
+  program: [
+    '#include <stdio.h>',
+    '#include <stdbool.h>',                 // new
+    '',
+    'int main(void) {',
+    '    ...every line of step 1 stays...',
+    '    double temp = 24.5;',              // new from here
+    '    if (temp < 22.0) {',
+    '        printf("Too cold! Turn on the heater.\\n");',
+    '    } else if (temp > 28.0) {',
+    '    ...',
+    '    bool crowded = fish > 10 || litres / fish < 10;',
+    '    ...',
+  ],
+  output: ['Welcome to Bubble Bay!', '...', 'The water is just right.', 'There is room for more fish.'],
+  items: [
+    { kind: 'predict', prompt: 'The water is exactly `28` degrees. What does this code print?',
+      code: ['double temp = 28.0;', 'if (temp < 22.0) {', '    printf("Too cold\\n");', '} else if (temp > 28.0) {',
+             '    printf("Too warm\\n");', '} else {', '    printf("Just right\\n");', '}'],
+      answer: 'Just right', options: ['Too warm', ['Too warm', 'Just right']],
+      explain: '`28.0 > 28.0` is false, because a value is not greater than itself. ...' },
+    { kind: 'fill', prompt: 'A big tank has `12` fish and `200` litres. ... Complete the code so it prints `Crowded`.',
+      code: ['int fish = 12;', 'int litres = 200;', 'bool crowded = fish > 10 ___ litres < 100;', 'if (___crowded) {',
+             '    printf("Room for more\\n");', '} else {', '    printf("Crowded\\n");', '}'],
+      blanks: ['||', '!'], bank: ['||', '!', '&&', 'not'], output: 'Crowded',
+      hints: ['One of the two reasons is enough ...', 'The first block prints `Room for more`, so ...'],
+      explain: '...' },
+    { kind: 'spot', prompt: '... With `temp` at `30.0` it prints `All good`. Tap the line with the bug.',
+      code: ['double temp = 30.0;', 'if (temp < 22.0 && temp > 28.0) {', '    printf("Check the water\\n");',
+             '} else {', '    printf("All good\\n");', '}'],
+      bugLine: 2, fix: 'if (temp < 22.0 || temp > 28.0) {', expect: 'Check the water', explain: '...' },
+  ],
+}
+```
+
+Each item is about a new part of the step (the `else if` chain, the `||` and `!` in `crowded`), uses the step's
+names and story, but changes a value (`28.0`, `30.0`, `12` fish and `< 100` litres) so the answer cannot be copied
+from the program on the screen.
+
+### 7.4 Quality bar
+
+- **Every item is about the new code of its step.** Fill the blanks of a new line, predict what the new part prints,
+  spot a bug in a changed line, order the new lines. The verifier warns when no item of a step uses any name the
+  step adds to the program.
+- **The answer is never a copy of the program.** The program is on the screen next to the items. Change a value, a
+  name or a condition in the item so the learner has to think (the verifier warns when every completed line of a fill
+  item, or every line of an order item, is a line of the program).
+- **Wrong options are plausible.** Distractor chips, wrong predict outputs and wrong mcq options come from real
+  misconceptions (`int` division, `%d` for a `char`, a missing `;`, counting the `'\0'`, a copy instead of a pointer).
+  Every wrong mcq option has a `why`.
+- **Predict answers and outputs come from the real run.** Never write them from your head: run the verifier and copy
+  the real output it prints in the error message.
+- **Only what has been taught.** A step's program and items use only the units up to and including its unit. The
+  capstone step adds nothing new. Never rely on undefined behaviour (C), machine-dependent output, randomness or time.
+- Text rules of section 4 (no contractions, no em dashes, plain words, invented friendly names, no brands). Program
+  lines of 56 characters or fewer, at most 240 lines at the end.
+
+### 7.5 Check your work
+
+```
+node tools/verify-projects.mjs --course c      # one guided project (real gcc; cached in tools/.native-cache)
+node tools/verify-projects.mjs --course linux  # needs Docker running
+node tools/verify-projects.mjs                 # every project
+node --test tests/fx-projects-guided.test.mjs  # format, grading of every right answer, saved progress
+```
+
+A guided project is ready at **0 errors and 0 warnings**. Then open it in the app: register it in
+`content/projects/index.js`, finish the first unit of the course (or seed the saved state, see
+`tools/browser-check.mjs`), and open `#/project/<courseId>`. Answer every item of one step once, on a phone width too.
+
+### 7.6 How it is built (for reference)
+
+- `js/features/projects-core.js`: `GUIDED_COURSES` (course id to language), `normalizeProject` (items normalized with
+  `normalizeStep` like lesson steps; `reference` mirrors `program`), `newLines`, `guidedWork`, `recordGuidedAnswer`,
+  `noteGuidedHint`. A step is done (`done[stepId]`, counted in the portfolio) when every current item id is solved.
+- `js/features/projects-page.js`: `guidedPanel` (the program with marked new lines, then one card per item with
+  Check and Hint), `guidedDonePanel` (the program, what it prints, the answered items).
+- `tools/verify-projects.mjs`: `verifyGuidedStep`; item checks are imported from `tools/verify-content.mjs`
+  (`verifyItem`), which runs its own check only when it is started as a program.

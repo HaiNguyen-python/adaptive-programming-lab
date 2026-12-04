@@ -38,6 +38,14 @@ const ROUTES = [
   { id: 'settings', label: 'Settings', icon: 'settings', page: settingsPage },
 ];
 
+/** The main navigation in order: the core routes, with feature entries (outside studies) after Memory. */
+function railRoutes(state) {
+  const core = ROUTES.filter((r) => !r.when || r.when(state));
+  const extra = featuresOn(state) ? registry.nav.filter((r) => registry.pages[r.id]) : [];
+  const at = core.findIndex((r) => r.id === 'review') + 1;
+  return [...core.slice(0, at), ...extra, ...core.slice(at)];
+}
+
 const app = document.getElementById('app');
 let mainEl = null;
 let shown = null;
@@ -127,10 +135,11 @@ function render() {
   const rail = h('nav.rail', { 'aria-label': 'Main' },
     h('a.brand', { href: '#/learn', 'aria-label': `${APP.name} home` },
       h('img', { src: 'assets/img/haiedutech-logo.png', alt: '', width: 38, height: 38 }), h('b', APP.short, h('span', APP.rest))),
-    ROUTES.filter((r) => !r.when || r.when(state)).map((r) => h(`a.rail-link${r.id === id ? '.is-on' : ''}`, { href: `#/${r.id}`, 'aria-current': r.id === id ? 'page' : null, html: iconSvg(r.icon) },
+    // Feature nav entries (Practice) sit right after Memory: both are about keeping ideas. On a phone the Settings tab
+    // is hidden (css/app.css) so the tab bar keeps room; Me has a Settings button there instead.
+    railRoutes(state).map((r) => h(`a.rail-link${r.id === id ? '.is-on' : ''}`, { href: `#/${r.id}`, 'aria-current': r.id === id ? 'page' : null, html: iconSvg(r.icon) },
       h('span', r.label),
       r.id === 'review' && due ? h('span.dot', { 'aria-label': `${due} memory checks ready` }, String(due)) : null)),
-    featuresOn(state) ? registry.nav.filter((r) => registry.pages[r.id]).map((r) => h(`a.rail-link${r.id === id ? '.is-on' : ''}`, { href: `#/${r.id}`, 'aria-current': r.id === id ? 'page' : null, html: iconSvg(r.icon) }, h('span', r.label))) : null,
     access(state) === 'free' ? h(`a.rail-pro${id === 'pro' ? '.is-on' : ''}`, { href: '#/pro' }, h('span.pro-badge', 'PRO'), h('span', 'Try Pro free')) : null,
     h(`a.rail-link.rail-link--small${id === 'help' ? '.is-on' : ''}`, { href: '#/help', html: iconSvg('info') }, h('span', 'Help')),
     h('div.rail-foot', `${APP.name} ${APP.version}`));

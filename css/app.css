@@ -1493,6 +1493,10 @@ body { background: var(--bg); }
 .rail-link--small { font-size: .85rem; opacity: .85; }
 .rail-pro ~ .rail-foot, .rail-link--small ~ .rail-foot { margin-top: 6px; }
 @media (max-width: 899px) { .rail-pro, .rail-link--small { display: none; } }
+/* Settings: a tab on wide screens; on a phone a button on Me, so the tab bar keeps six tabs. */
+.me-settings { display: none; align-self: flex-start; gap: 6px; }
+.me-settings svg { width: 18px; height: 18px; }
+@media (max-width: 899px) { .rail-link[href="#/settings"] { display: none; } .me-settings { display: inline-flex; } }
 .main--standalone { min-height: 100vh; }
 #app.standalone { display: block; }
 .legal { max-width: 760px; }

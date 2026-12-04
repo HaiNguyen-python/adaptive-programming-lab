@@ -1,21 +1,25 @@
 /**
  * The project page: #/project/<courseId>/<stepId>. The learner's own program, one step per unit (see
  * docs/PROJECTS_BRIEF.md). Lazy-loaded by js/features/projects.js. Grading is the `write` item grader
- * (js/engine/grade.js) plus the step's `shows` lines (js/features/projects-core.js).
+ * (js/engine/grade.js) plus the step's `shows` lines (js/features/projects-core.js). Guided projects (courses without
+ * a runner in the browser) show the program after the step and ask its items with the normal item views instead.
  */
 import { h, md, mdInline, plural, formatDate } from '../lib/dom.js';
 import { iconSvg } from '../lib/icons.js';
 import { createEditor } from '../lib/editor.js';
+import { highlightLines } from '../lib/highlight.js';
 import { store, save } from '../store.js';
-import { now, log } from '../app.js';
+import { now, log, rng } from '../app.js';
 import * as catalog from '../catalog.js';
 import { run, runtimeStatus, warmUp } from '../run/runners.js';
 import { itemView } from '../ui/items.js';
+import { defaultWhy } from '../ui/player.js';
 import { bar, codeBlock, outputPanel, errorHelp, confirmSheet, toast } from '../ui/common.js';
 import { featuresOn } from './registry.js';
 import { loadProject, hasProject, projectHref } from './projects.js';
 import {
   RUN_LANGS, projectSummary, startCode, saveDraft, recordPass, noteTry, previousReference, projectData, gradeStep, stepItem,
+  programLang, newLines, guidedWork, recordGuidedAnswer, noteGuidedHint,
 } from './projects-core.js';
 
 const FILE = { python: 'project.py', javascript: 'project.js', typescript: 'project.ts', react: 'App.jsx', sql: 'project.sql', web: 'page.html' };
@@ -31,6 +35,8 @@ function failureList(failures) {
     if (f.type === 'output') {
       box.append(h('div.diff', h('div', h('b', 'Your program printed'), h('pre', f.got === '' ? '(nothing)' : f.got)),
         h('div', h('b', 'It should print'), h('pre', f.expected))));
+    } else if (f.type === 'check' && f.msg) {
+      box.append(h('div.test.is-bad', { html: iconSvg('x') }, md(f.msg, 'grow')));
     } else if (f.type === 'check') {
       box.append(h('div.test.is-bad', { html: iconSvg('x') }, h('span', h('code.inline-code', f.call), ` should give ${f.expected}, but gave ${f.got === undefined ? 'nothing' : f.got}.`)));
     } else if (f.type !== 'error') box.append(h('div.test.is-bad', { html: iconSvg('x') }, mdInline(f.msg)));
@@ -47,7 +53,7 @@ export async function projectPage(root) {
   const { courseId: wanted, stepId } = parseHash();
   const courseId = wanted || state.course;
   if (!hasProject(courseId)) {
-    emptyPage(root, 'No project for this course yet', 'Projects are for courses whose code runs in your browser. Pick one of those courses to build your own program, step by step.');
+    emptyPage(root, 'No project for this course yet', 'This course does not have a project yet. Pick another course to build your own program, step by step.');
     return;
   }
   root.replaceChildren(h('div.page', h('p.muted', 'Loading your project…')));
@@ -57,7 +63,7 @@ export async function projectPage(root) {
   if (!project) { emptyPage(root, 'This project could not be loaded', 'Check your internet connection and try again.'); return; }
   if (!root.isConnected) return;
   const lang = course ? course.lang : 'python';
-  warmUp(lang);
+  if (!project.guided) warmUp(lang);
   const sum = projectSummary(state, course, project);
   const entry = sum.list.find((x) => x.step.id === stepId) || sum.next || sum.list[sum.list.length - 1];
   log('fx_projects_opened', { course: courseId, step: entry.step.id, status: entry.status, done: sum.done });
@@ -115,8 +121,179 @@ function stepPanel(ctx) {
       h('div.callout', h('b', 'One step at a time. '), 'Each step builds on your program from the step before. Finish that step first.'),
       h('div', h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => ctx.go(project.steps[step.index - 1].id) }, 'Go to the step before')))];
   }
+  if (project.guided) return status === 'done' ? guidedDonePanel(ctx, head) : guidedPanel(ctx, head);
   if (status === 'done') return donePanel(ctx, head);
   return workPanel(ctx, head);
+}
+
+// ---------------------------------------------------------------- guided steps (courses without a runner)
+
+/** The whole program after a step, read-only, with the lines this step adds marked (and scrolled into view). */
+function programView(project, step) {
+  const lang = programLang(project.course);
+  // The first version of a program is all new: nothing to mark then.
+  const before = previousReference(project, step.index);
+  const fresh = new Set(String(before).trim() ? newLines(before, step.program) : []);
+  const html = highlightLines(step.program, lang);
+  const rows = html.map((line, i) => h(`span.fx-proj-line${fresh.has(i) ? '.is-new' : ''}`,
+    fresh.has(i) ? h('span.sr', 'New: ') : null, h('span', { html: line || ' ' })));
+  const pre = h('pre.code.fx-proj-program', { tabindex: '0', 'aria-label': `Your program after step ${step.index + 1}${fresh.size ? `, ${plural(fresh.size, 'new line')} marked` : ''}` }, h('code', rows));
+  const first = [...fresh][0];
+  if (first !== undefined && first > 4) {
+    // Show the first new line near the top of the box once the page is drawn.
+    setTimeout(() => { const el = rows[first]; if (el && pre.isConnected) pre.scrollTop = Math.max(0, el.offsetTop - pre.offsetTop - 48); }, 0);
+  }
+  return h('div.fx-proj-program-wrap', pre);
+}
+
+function programCard(project, step, title, note) {
+  const marked = !!String(previousReference(project, step.index)).trim();
+  return h('div.card.stack',
+    h('div.fx-proj-file', h('span', h('b', title)), h('span.small.muted', note)),
+    programView(project, step),
+    marked ? h('p.tiny.muted.fx-proj-legend', h('span.fx-proj-legend-mark', { 'aria-hidden': 'true' }), 'New in this step') : null);
+}
+
+const FEEDBACK_ICON = { ok: 'check', bad: 'x', info: 'info' };
+const feedbackBox = (kind, title, ...body) => h(`div.feedback.fx-proj-fb.is-${kind}`, { role: 'status' },
+  h('div.feedback-title', { html: iconSvg(FEEDBACK_ICON[kind]) }, h('span', title)), h('div.stack', body));
+
+/** One item of a guided step, graded by the normal item view (js/ui/items.js). Retries are always allowed. */
+function guidedQuestion(ctx, item, k, total, onSolved) {
+  const { state, project, entry } = ctx;
+  const { step } = entry;
+  let view = null;
+  let busy = false;
+  let solved = false;
+  let fails = 0;
+  let hintsShown = 0;
+  const hints = item.hints || [];
+  const fb = h('div', { 'aria-live': 'polite' });
+  const hintBox = h('div.stack');
+  const checkBtn = h('button.btn.btn--primary.btn--sm', { type: 'button', html: iconSvg('check'), disabled: true }, 'Check');
+  const hintBtn = hints.length ? h('button.btn.btn--quiet.btn--sm', { type: 'button', html: iconSvg('bulb'), disabled: true, title: 'Hints open after your first try' }, 'Hint') : null;
+  const card = h('section.card.stack.fx-proj-q', { 'aria-label': `Question ${k + 1} of ${total}` });
+
+  async function doCheck() {
+    if (busy || solved || !view || !view.ready()) return;
+    busy = true;
+    checkBtn.disabled = true;
+    let res;
+    try { res = await view.check(); } catch { res = { correct: false, unavailable: true }; }
+    busy = false;
+    if (res.unavailable) {
+      fb.replaceChildren(feedbackBox('info', 'This could not be checked', md(res.why || 'Please try again.')));
+      checkBtn.disabled = !view.ready();
+      return;
+    }
+    const r = recordGuidedAnswer(state, project, step, item.id, !!res.correct, { at: now() });
+    save();
+    log('fx_projects_item', { course: project.course, step: step.id, item: item.id, kind: item.kind, correct: !!res.correct, attempt: fails + 1 });
+    if (res.correct) {
+      solved = true;
+      view.finish(true);
+      card.classList.add('is-solved');
+      checkBtn.remove();
+      if (hintBtn) hintBtn.remove();
+      fb.replaceChildren(feedbackBox('ok', fails ? 'You got there!' : 'Correct!', md(item.explain)));
+      onSolved(r);
+      return;
+    }
+    fails++;
+    view.retry(res);
+    fb.replaceChildren(feedbackBox('bad', 'Not yet', md(res.why || defaultWhy(item, res)), res.detail || null, md('Take another look at the new lines of your program, then try again.', 'small')));
+    if (hintBtn && hintsShown < hints.length) { hintBtn.disabled = false; hintBtn.title = ''; }
+    checkBtn.disabled = !view.ready();
+  }
+
+  view = itemView(item, { rng, course: ctx.course || {}, onChange: () => { if (view && !solved) checkBtn.disabled = busy || !view.ready(); }, onSubmit: () => doCheck() });
+  checkBtn.addEventListener('click', doCheck);
+  if (hintBtn) {
+    hintBtn.addEventListener('click', () => {
+      if (hintsShown >= hints.length) return;
+      hintsShown++;
+      hintBox.append(h('div.fx-proj-hint', { html: iconSvg('bulb') }, h('div', h('b', `Hint ${hintsShown}`), md(hints[hintsShown - 1]))));
+      noteGuidedHint(state, project, step);
+      save();
+      log('fx_projects_hint', { course: project.course, step: step.id, item: item.id, n: hintsShown });
+      if (hintsShown >= hints.length) { hintBtn.disabled = true; hintBtn.textContent = 'No more hints'; }
+    });
+  }
+  card.append(
+    h('p.fx-proj-kicker', `Question ${k + 1} of ${total}`),
+    md(item.prompt, 'prompt'),
+    view.el,
+    h('div.run-row', checkBtn, hintBtn),
+    hintBox,
+    fb);
+  return card;
+}
+
+/** A question answered before: shown answered, with the answer and the explanation. */
+function solvedQuestion(item, k, total) {
+  const view = itemView(item, { rng, course: {}, onChange: () => {}, onSubmit: () => {} });
+  const sol = view.solution ? view.solution() : null;
+  return h('section.card.stack.fx-proj-q.is-solved', { 'aria-label': `Question ${k + 1} of ${total}, answered` },
+    h('p.fx-proj-kicker', `Question ${k + 1} of ${total}`, h('span.fx-proj-q-done', { html: iconSvg('check') }, 'Answered')),
+    md(item.prompt, 'prompt'),
+    sol ? h('div.stack', h('div.small.muted', item.kind === 'spot' ? 'The fixed line:' : 'The answer:'), sol) : null,
+    md(item.explain, 'small'));
+}
+
+function guidedPanel(ctx, head) {
+  const { state, project, entry, rerender } = ctx;
+  const { step } = entry;
+  const items = step.items || [];
+  const work = guidedWork(state, project, step);
+  const done = new Set(work.solved);
+  const count = h('span.small.muted', { 'aria-live': 'polite' });
+  let solvedNow = done.size;
+  const paintCount = () => { count.textContent = `${solvedNow} of ${plural(items.length, 'question')} answered`; };
+  paintCount();
+  const end = h('div', { 'aria-live': 'polite' });
+  const onSolved = (r) => {
+    solvedNow = r.work.solved.length;
+    paintCount();
+    if (!r.fresh) return;
+    const d = projectData(state, project.course, true);
+    log('fx_projects_step_done', { course: project.course, step: step.id, tries: d.done[step.id].tries, hints: d.done[step.id].hints, guided: true });
+    const finished = project.steps.every((s) => d.done[s.id]);
+    if (finished) log('fx_projects_finished', { course: project.course, steps: project.steps.length });
+    toast(finished ? 'Your project is finished. Well done!' : 'Step done. Your project grew.', 'check');
+    end.replaceChildren(h('div.fx-proj-success', { role: 'status' },
+      h('span', { 'aria-hidden': 'true', html: iconSvg('trophy') }),
+      h('div.grow', h('b', finished ? 'You finished your project.' : 'You understand every new line.'),
+        h('p', finished ? 'Every step is done. It is in your portfolio on the Me page.' : 'This step is done. The next one opens when you finish its unit.')),
+      h('button.btn.btn--primary.btn--sm', { type: 'button', onclick: rerender }, 'Continue')));
+  };
+  const questions = items.map((item, k) => (done.has(item.id) ? solvedQuestion(item, k, items.length) : guidedQuestion(ctx, item, k, items.length, onSolved)));
+  return [
+    h('div.card.stack', ...head, md(step.prompt, 'fx-proj-prompt')),
+    programCard(project, step, 'Your program', step.index ? 'After this step' : 'Your first version'),
+    h('div.fx-proj-qhead', h('h3', 'Questions about the new code'), count),
+    md('Answer every question to finish this step. You can try again as often as you like.', 'small.muted'),
+    ...questions,
+    end,
+  ];
+}
+
+function guidedDonePanel({ state, project, entry, go }, head) {
+  const { step } = entry;
+  const d = projectData(state, project.course);
+  const info = d.done[step.id] || {};
+  const out = step.output === undefined ? null : (Array.isArray(step.output) ? step.output.join('\n') : String(step.output));
+  const parts = [
+    h('div.card.stack', ...head,
+      h('div.fx-proj-done', { html: iconSvg('check') }, h('span', `You finished this step${info.at ? ` on ${formatDate(info.at)}` : ''}.`)),
+      h('details.fx-proj-task', h('summary', 'The story of this step'), md(step.prompt))),
+    programCard(project, step, 'Your program', `After step ${step.index + 1}`),
+  ];
+  if (out !== null) parts.push(h('div.card.stack', h('h3', 'What it prints'), outputPanel(out)));
+  parts.push(h('details.card.fx-proj-task', h('summary', `The ${plural((step.items || []).length, 'question')} of this step`),
+    h('div.stack', (step.items || []).map((item, k) => solvedQuestion(item, k, step.items.length)))));
+  const next = project.steps[step.index + 1];
+  if (next) parts.push(h('div', h('button.btn.btn--ghost', { type: 'button', onclick: () => go(next.id) }, `Next: ${next.title}`)));
+  return parts;
 }
 
 function donePanel({ state, project, entry, lang, go }, head) {

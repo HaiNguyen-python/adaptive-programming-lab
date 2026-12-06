@@ -783,12 +783,46 @@ svg { display: block; }
 .goal-list { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
 
 /* certificate */
-.cert { background: #fffdf6; color: #17333a; border-radius: 16px; padding: 28px 24px; text-align: center; border: 6px double #d9a441; display: grid; gap: 10px; justify-items: center; }
-.cert h2 { font-size: 1.5rem; color: #17333a; }
-.cert .name { font-size: 1.7rem; font-weight: 800; color: #b04a09; }
-.cert .nova { width: 84px; height: 84px; }
-.cert p { color: #3d5a5f; }
 /* The share panel sits on the cream certificate: use light-theme colours there in every theme. */
+/* Certificates in the HaiEduTech design (js/ui/cert-art.js): the same layout and colours as haiedutech.com certificates.
+   Always on white paper, in the light and the dark theme. */
+.hcert-wrap { container-type: inline-size; }
+.hcert { --c-paper: #fff; --c-ink: #0f1729; --c-blue: #1d6ff2; --c-emerald: #0c8a5f; --c-line: #c8d3e1;
+  position: relative; background: var(--c-paper); color: var(--c-ink); border: 4px solid var(--c-emerald); padding: 36px 48px 28px; font-family: Inter, Arial, sans-serif; text-align: center; isolation: isolate; border-radius: 4px; }
+.hcert::before { content: ""; position: absolute; inset: 10px; border: 1px solid var(--c-emerald); pointer-events: none; z-index: -1; }
+.hcert-brand { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 22px; }
+.hcert-logo { width: 84px; height: 84px; object-fit: contain; }
+.hcert-brand-text { display: flex; flex-direction: column; gap: 3px; }
+.hcert-brand-name { font-size: 22px; font-weight: 700; color: var(--c-blue); }
+.hcert-brand-sub { font-size: 11.5px; font-weight: 500; color: rgba(15, 23, 41, .75); text-transform: uppercase; letter-spacing: .02em; }
+.hcert-preview { font-size: 11px; color: var(--c-emerald); border: 1px solid var(--c-line); padding: 4px 8px; }
+.hcert-title { font-size: 32px; line-height: 1.25; font-weight: 750; margin-bottom: 12px; }
+.hcert-intro { font-size: 16px; margin-bottom: 16px; color: var(--c-ink); }
+.hcert-name { color: var(--c-emerald); font-size: 40px; line-height: 1.25; font-weight: 700; border-bottom: 1px solid var(--c-emerald); padding-bottom: 14px; margin: 0 auto 16px; width: 85%; overflow-wrap: anywhere; }
+.hcert-body { font-size: 16px; line-height: 1.75; max-width: 850px; margin: 0 auto; overflow-wrap: anywhere; }
+.hcert-detail { margin-top: 8px; color: var(--c-blue); font-size: 14px; line-height: 1.6; }
+.hcert-signatures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: end; margin: 28px auto 0; max-width: 880px; }
+.hcert-handwriting { display: block; width: 150px; height: 68px; margin: 0 auto 4px; fill: none; stroke: var(--c-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hcert-signature, .hcert-date { font-size: 18px; font-weight: 600; }
+.hcert-caption { border-top: 1px solid var(--c-line); padding-top: 7px; margin-top: 7px; font-size: 11px; line-height: 1.5; }
+.hcert-qr { display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 10px; }
+.hcert-qr-code { width: 78px; height: 78px; }
+.hcert-qr-empty { width: 78px; height: 78px; display: grid; place-items: center; border: 1px dashed var(--c-line); font-size: 9.5px; line-height: 1.3; padding: 6px; color: rgba(15, 23, 41, .65); }
+.hcert-footer { border-top: 1px solid var(--c-line); margin-top: 22px; padding-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; line-height: 1.6; overflow-wrap: anywhere; }
+.hcert-footer-line { color: rgba(15, 23, 41, .8); }
+.hcert-footer-site { font-weight: 700; color: var(--c-blue); }
+.hcert-footer-slogan { font-style: italic; color: var(--c-emerald); }
+@container (max-width: 620px) {
+  .hcert { padding: 26px 18px 22px; }
+  .hcert-logo { width: 60px; height: 60px; }
+  .hcert-brand-name { font-size: 18px; }
+  .hcert-brand-sub { font-size: 9.5px; }
+  .hcert-title { font-size: 24px; }
+  .hcert-name { font-size: 28px; width: 95%; }
+  .hcert-body { font-size: 14.5px; }
+  .hcert-signatures { grid-template-columns: 1fr; gap: 18px; }
+}
+.verify-page .hcert-wrap { max-width: 980px; width: 100%; margin: 0 auto; }
 .cert-share { --surface: #ffffff; --surface-2: #f4efe1; --text: #17333a; --text-2: #3d5a5f; --text-3: #5d7478; --line: #e5dcc4; --line-2: #d9cfb3; color: #17333a; }
 .cert-share .input { background: #fff; color: #17333a; border-color: #d9cfb3; }
 .cert-share .btn--ghost, .cert-share .btn--quiet { color: #17333a; border-color: #d9cfb3; background: #fff; }
@@ -803,9 +837,13 @@ svg { display: block; }
 
 @media print {
   body { overflow: visible; background: #fff; }
-  .shell, .player, #layer .sheet-head .icon-btn, .sheet-foot, .cert-share { display: none !important; }
+  .shell, .player, #layer .sheet-head, .sheet-foot, .cert-share { display: none !important; }
   .backdrop { position: static; background: none; }
-  .sheet { box-shadow: none; border: 0; max-height: none; }
+  .sheet { box-shadow: none; border: 0; max-height: none; max-width: none; width: auto; }
+  /* A certificate prints alone on one landscape A4 page, as on HaiEduTech. */
+  .hcert-wrap { container-type: normal; }
+  .hcert { break-inside: avoid; width: 100%; min-height: 180mm; display: flex; flex-direction: column; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hcert-signatures { margin-top: auto; padding-top: 18px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* ------------------------------------------------------------------ motion preferences */
@@ -1620,7 +1658,6 @@ details.sheet-entry[open] > summary { margin-bottom: 8px; }
 /* shareable certificates */
 .cert-share { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); text-align: left; }
 .cert-share .row { flex-wrap: wrap; gap: 8px; }
-.verify-page .cert--verified { text-align: center; max-width: 560px; }
 .verify-page .verified { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: var(--ok-bg); color: var(--ok-text); font-weight: 600; font-size: .85rem; margin: 0 auto 6px; }
 .verify-page .verified svg { width: 16px; height: 16px; }
 

@@ -1,7 +1,7 @@
 /** The Learn screen: the next lesson with its code, memory checks that are due, Quick fire and the course map. */
-import { h, md, plural, relDay, formatDate, esc } from '../lib/dom.js';
+import { h, md, plural, relDay, esc } from '../lib/dom.js';
 import { iconSvg } from '../lib/icons.js';
-import { nova, novaSvg, lanternSvg, svgEl } from '../lib/art.js';
+import { nova, lanternSvg, svgEl } from '../lib/art.js';
 import { store, save } from '../store.js';
 import { now, log, emitChange, rng } from '../app.js';
 import * as catalog from '../catalog.js';
@@ -17,7 +17,9 @@ import { openSheet, flamesEl, bar, codeBlock, resultTable, previewFrame } from '
 import { openQuickFire, quickFirePool } from './quickfire.js';
 import { openPlayer } from './player.js';
 import { teachView } from './items.js';
-import { sharePanel } from './certificate.js';
+import { sharePanel, verifyUrl } from './certificate.js';
+import { certificateArt, savedCertificate, printCertificate } from './cert-art.js';
+import { account } from '../account.js';
 import { coachNotice, goalsCard } from './coach-ui.js';
 import { pathsView, fieldsView } from './paths-ui.js';
 import { heroModel } from '../engine/hero.js';
@@ -290,21 +292,31 @@ export function coursePicker() {
 export function certificate(course) {
   const state = store.state;
   const last = Math.max(...course.lessons.map((l) => (state.lessons[l.id] ? state.lessons[l.id].done : 0)));
+  const title = `${course.title} foundations`;
+  const art = h('div.hcert-wrap');
+  // The certificate in the HaiEduTech design. Once it is issued online (signed in), it shows the certificate ID
+  // and a QR code that opens the public check page.
+  const paint = () => {
+    const me = account();
+    const saved = me ? savedCertificate(course.id, me.userId) : null;
+    art.replaceChildren(certificateArt({
+      name: saved ? saved.name : state.profile.name,
+      course: title,
+      lessons: course.lessons.length,
+      units: course.units.length,
+      issued: saved ? saved.issued : last,
+      code: saved ? saved.code : null,
+      verifyUrl: saved ? verifyUrl(saved.code) : '',
+    }));
+  };
+  paint();
   const sheet = openSheet({
     title: 'Your certificate',
-    body: h('div.cert',
-      svgEl(novaSvg('cheer', state.profile.color)),
-      h('div.small', APP.name),
-      h('h2', 'Certificate of completion'),
-      h('p', 'This certifies that'),
-      h('div.name', state.profile.name),
-      h('p', `has completed all ${course.lessons.length} lessons of`),
-      h('h2', `${course.title} foundations`),
-      h('p.small', formatDate(last)),
-      sharePanel(state, course)),
+    wide: true,
+    body: h('div.stack', art, sharePanel(state, course, { onIssued: paint })),
     foot: [
       h('button.btn.btn--ghost', { type: 'button', onclick: () => sheet.close() }, 'Close'),
-      h('button.btn.btn--primary', { type: 'button', onclick: () => window.print(), html: iconSvg('printer') }, 'Print'),
+      h('button.btn.btn--primary', { type: 'button', onclick: () => { log('certificate_printed', { course: course.id }); printCertificate(); }, html: iconSvg('printer') }, 'Print or save as PDF'),
     ],
   });
 }

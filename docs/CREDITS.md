@@ -23,3 +23,9 @@ only identifies what the course teaches.
 `css/logos.css` shows a logo on every course badge that carries `data-logo="<course id>"` (course picker, learning
 paths, Learn page, Me page, welcome screen, playground tabs). The images sit on a light tile so they stay visible in the dark
 theme. To add a course, add `assets/img/langs/<id>.svg` and one line in `css/logos.css`.
+
+## QR codes on certificates (`js/lib/qrcode.js`)
+
+The QR code on a certificate is drawn with **qrcode-generator** 1.4.4 by Kazuhiko Arase (https://github.com/kazuhikoarase/qrcode-generator),
+released under the MIT licence (copyright (c) 2009 Kazuhiko Arase). The file is self-hosted and unchanged except for its
+module wrapper. "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.

@@ -82,6 +82,6 @@ test('certificate page: the home link is a real link, not literal markdown', asy
   assert.ok(root.querySelector('a[href="./"]'), 'link exists');
   assert.ok(!/\]\(\.\/\)/.test(root.textContent), 'no raw markdown');
   assert.ok(!/Invalid Date/.test(root.textContent));
-  assert.equal(root.querySelector('.name').textContent, 'Ada <b>x</b>');
-  assert.equal(root.querySelector('.name b'), null, 'the name is text, never markup');
+  assert.equal(root.querySelector('.hcert-name').textContent, 'Ada <b>x</b>');
+  assert.equal(root.querySelector('.hcert-name b'), null, 'the name is text, never markup');
 });

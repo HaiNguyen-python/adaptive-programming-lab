@@ -9,6 +9,14 @@
  *   node tools/verify-content.mjs --lesson py-if  one lesson
  *   node tools/verify-content.mjs --emit          also print the real trace steps / SQL results to paste in
  *   node tools/verify-content.mjs --strict        warnings fail the run too
+ *   node tools/verify-content.mjs --pyodide       run all Python in Pyodide 0.26.4 (the learners' runtime), not CPython
+ *   node tools/verify-content.mjs --file draft.mjs   check a course module outside content/ (default export
+ *                                                 { id, lang, title, units: [...] }; for drafts and tool tests)
+ *
+ * Python that imports numpy, pandas, sklearn, scipy or sqlite3 (and all Python of a course with `pyodide: true`) is
+ * run in Pyodide, exactly as in the app: see tools/pyodiderun.mjs. DevOps items (course language `shell` with
+ * `env: 'docker' | 'k8s' | 'terraform' | 'ci' | 'sec'`) are checked with the real tools in Docker: tools/devopsrun.mjs
+ * and docs/VERIFY_TOOLS.md.
  *
  * The Linux course (language `shell`) is checked on a real Linux in Docker: see tools/linuxrun.mjs.
  */
@@ -16,6 +24,8 @@ import { spawnSync } from 'node:child_process';
 import { checkShellItem, gitAvailable } from './gitrun.mjs';
 import { checkItems as checkLinuxItems, linuxAvailable } from './linuxrun.mjs';
 import { runNativeBatch, NATIVE_LANGS } from './native-run.mjs';
+import { checkItems as checkDevopsItems, devopsAvailable, ENVS as DEVOPS_ENVS } from './devopsrun.mjs';
+import { runPyodideBatch, pyodideAvailable, packagesCached, usesDataLibs, pyodideVersion } from './pyodiderun.mjs';
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -37,6 +47,8 @@ const flag = (name) => argv.includes(`--${name}`);
 const only = { course: opt('course'), unit: opt('unit'), lesson: opt('lesson') };
 const EMIT = flag('emit');
 const STRICT = flag('strict');
+// --pyodide: check every Python job in Pyodide (the learners' runtime), as a course with `pyodide: true` does.
+const PYODIDE_ALL = flag('pyodide');
 const RUNNABLE = ['python', 'javascript', 'sql', 'typescript', 'react', ...NATIVE_LANGS];
 // These languages cannot run in the browser, so their lessons have no free "write" tasks: they are checked with
 // the real compilers here instead (tools/native-run.mjs).
@@ -44,6 +56,14 @@ const RUNNABLE = ['python', 'javascript', 'sql', 'typescript', 'react', ...NATIV
 const NO_WRITE = [...NATIVE_LANGS, 'shell'];
 // Items of the Linux course, checked together at the end (every run is a fresh Linux container, so they run in parallel).
 const linuxEntries = [];
+// Items of DevOps environments (docker, k8s, terraform, ci, sec), checked with the real tools in Docker at the end.
+const devopsEntries = [];
+
+/** Files given to a DevOps item: names and code rules (they are shown to the learner as small code blocks). */
+function checkFiles(where, s) {
+  if (!s.files || typeof s.files !== 'object' || Array.isArray(s.files)) return;
+  for (const [name, text] of Object.entries(s.files)) checkCode(where, `files["${name}"]`, Array.isArray(text) ? text.join('\n') : text);
+}
 const LANG_NAME = { java: 'Java', c: 'C', go: 'Go', rust: 'Rust', kotlin: 'Kotlin', csharp: 'C#', swift: 'Swift' };
 
 const problems = [];
@@ -59,7 +79,7 @@ function exec(course, code, opts, cb) {
   if (!RUNNABLE.includes(course.lang)) return;
   const o = { ...(opts || {}) };
   if (course.lang === 'react' && currentItem) { o.actions = currentItem.actions || []; o.show = currentItem.show || null; }
-  jobs.push({ lang: course.lang, code, opts: o, cb, seed: course.db });
+  jobs.push({ lang: course.lang, code, opts: o, cb, seed: course.db, pyodide: !!(course.pyodide || PYODIDE_ALL) });
 }
 
 const LIMITS = { title: 52, concept: 64, goal: 90, teach: 520, prompt: 300, explain: 340, hint: 230, why: 220, label: 64, problem: 300 };
@@ -447,10 +467,25 @@ function verifyLesson(course, lesson) {
     else error(w, `unknown step kind "${s.kind}"`);
   });
   if (course.lang === 'shell') {
-    // The Linux course: every teach card, item and worked example is checked on a real Linux (tools/linuxrun.mjs).
-    steps.forEach((s, i) => linuxEntries.push({ item: s, kind: s.kind, where: `${lesson.id} step ${i + 1} (${s.kind})` }));
-    lesson.pool.forEach((s, i) => linuxEntries.push({ item: s, kind: s.kind, where: `${lesson.id} pool ${i + 1} (${s.kind})` }));
-    if (lesson.worked) linuxEntries.push({ item: lesson.worked, kind: 'worked', where: `${lesson.id} worked` });
+    // Shell courses: every teach card, item and worked example is checked with the real tools. env 'linux' (the
+    // default, the Linux course) on a real Linux (tools/linuxrun.mjs); docker, k8s, terraform, ci and sec with the
+    // real tools in Docker (tools/devopsrun.mjs, docs/VERIFY_TOOLS.md). env is set on the item, the lesson or the course.
+    const add = (s, kind, w) => {
+      const env = s.env || lesson.env || course.env || 'linux';
+      checkFiles(w, s);
+      if (env === 'linux') {
+        if (s.files || s.file || s.run || s.dir) error(w, '"files", "file", "run" and "dir" are for DevOps environments (env docker, k8s, terraform, ci, sec); the Linux course uses "setup"');
+        linuxEntries.push({ item: s, kind, where: w });
+      } else if (DEVOPS_ENVS.includes(env)) devopsEntries.push({ item: s, kind, where: w, env });
+      else error(w, `unknown env "${env}" (use linux, ${DEVOPS_ENVS.join(', ')})`);
+    };
+    steps.forEach((s, i) => add(s, s.kind, `${lesson.id} step ${i + 1} (${s.kind})`));
+    lesson.pool.forEach((s, i) => add(s, s.kind, `${lesson.id} pool ${i + 1} (${s.kind})`));
+    if (lesson.worked) add(lesson.worked, 'worked', `${lesson.id} worked`);
+  } else {
+    for (const s of [...steps, ...lesson.pool, lesson.worked].filter(Boolean)) {
+      if (s.env !== undefined || s.files !== undefined || s.file !== undefined || s.run !== undefined) error(lesson.id, '"env", "files", "file" and "run" are only for courses with the language shell');
+    }
   }
   // Shell items (Git transcripts and commands) are checked against the real git; see tools/gitrun.mjs.
   const shellItems = [...steps.map((s, i) => [s, `${lesson.id} step ${i + 1} (${s.kind})`]), ...lesson.pool.map((s, i) => [s, `${lesson.id} pool ${i + 1} (${s.kind})`])];
@@ -509,6 +544,45 @@ function verifyHelpHidesAnswers(lesson) {
 
 // ---------------------------------------------------------------- run jobs
 
+/**
+ * Run every queued Python job. Code that imports a module the app loads on demand (numpy, pandas, sklearn, scipy,
+ * sqlite3: DATA_MODULES in js/run/runners.js), every job of a course with `pyodide: true` and, with --pyodide, every
+ * job runs in Pyodide 0.26.4 (the app's runtime and package builds, tools/pyodiderun.mjs); all other Python runs on
+ * the local CPython (tools/pyrun.py).
+ * Sets job.result on each job. Used by tools/verify-projects.mjs too.
+ */
+export const pythonRuntimes = { python: '', pyodide: '', pyodideRuns: 0 };
+export async function runPythonJobs(list) {
+  const py = list.filter((j) => j.lang === 'python');
+  const inPyodide = (j) => j.pyodide || usesDataLibs(j.code);
+  const data = py.filter(inPyodide);
+  const plain = py.filter((j) => !inPyodide(j));
+  const res = runPythonBatch(plain);
+  plain.forEach((j, i) => { j.result = res[i]; });
+  pythonRuntimes.python = pythonVersion;
+  if (!data.length) return;
+  const fail = (msg) => data.forEach((j) => { j.result = { out: '', err: 'RunnerMissing', msg, results: [], steps: null }; });
+  const av = pyodideAvailable();
+  if (!av.ok) { error('setup', `some Python is checked in Pyodide (data libraries, sqlite3, or a pyodide course), but ${av.why}`); fail(av.why); return; }
+  const tty = process.stderr.isTTY;
+  if (!packagesCached()) process.stderr.write('Downloading the Pyodide data packages (numpy, pandas, scikit-learn, scipy) into tools/.pyodide-cache (first time only, needs the internet)...\n');
+  try {
+    const out = await runPyodideBatch(data.map((j) => ({ code: j.code, checks: j.opts.checks || [], trace: j.opts.trace || null })),
+      { onProgress: (done, all) => { if (tty && (done % 25 === 0 || done === all)) process.stderr.write(`\r  Pyodide runs: ${done}/${all}   `); } });
+    if (tty) process.stderr.write('\n');
+    data.forEach((j, i) => {
+      j.result = out[i];
+      // Library warnings (FutureWarning, ConvergenceWarning...) are printed into the output in the app, as here.
+      if (!j.opts.wrong && /^\S*Warning: /m.test(out[i].out || '')) warn(`python snippet "${j.code.split('\n')[0].slice(0, 60)}"`, `the code prints a library warning in the app: ${JSON.stringify((out[i].out.match(/^.*Warning: .*$/m) || [''])[0].slice(0, 160))}. Change the code so no warning is printed.`);
+    });
+    pythonRuntimes.pyodide = pyodideVersion();
+    pythonRuntimes.pyodideRuns = data.length;
+  } catch (e) {
+    error('setup', `Pyodide could not run the data-library code: ${e.message}`);
+    fail(e.message);
+  }
+}
+
 let pythonVersion = '';
 function runPythonBatch(list) {
   if (!list.length) return [];
@@ -563,12 +637,15 @@ async function main() {
     return raw;
   }
 
-  for (const meta of COURSES) {
+  const draft = opt('file') ? (await import(pathToFileURL(path.resolve(opt('file'))).href)).default : null;
+  const metas = draft ? [{ id: draft.id, title: draft.title || draft.id, lang: draft.lang, draft }] : COURSES;
+  for (const meta of metas) {
     if (only.course && meta.id !== only.course) continue;
     let raw;
-    try { raw = await loadCourse(meta); } catch (e) { error(meta.id, `could not load course: ${e.message}`); continue; }
+    try { raw = meta.draft ? { ...meta.draft } : await loadCourse(meta); } catch (e) { error(meta.id, `could not load course: ${e.message}`); continue; }
     const course = normalizeCourse(meta, raw);
-    MAX_LINES = course.lang === 'react' ? 18 : 14;
+    // React components and DevOps files (Kubernetes manifests, workflows) need a few more lines than a script.
+    MAX_LINES = course.lang === 'react' ? 18 : course.lang === 'shell' && course.env && course.env !== 'linux' ? 24 : 14;
     const stat = { course: meta.id, units: 0, lessons: 0, steps: 0, items: 0, pool: 0 };
     if (course.lang === 'sql' && typeof course.db !== 'string') error(meta.id, 'SQL course needs "db": the SQL that creates the database');
     for (const unit of course.units) {
@@ -590,9 +667,7 @@ async function main() {
     stats.push(stat);
   }
 
-  const pyJobs = jobs.filter((j) => j.lang === 'python');
-  const pyResults = runPythonBatch(pyJobs);
-  pyJobs.forEach((j, i) => { j.result = pyResults[i]; });
+  await runPythonJobs(jobs);
   for (const j of jobs) {
     if (j.lang === 'javascript') j.result = runJs(j.code, { checks: j.opts.checks || [], trace: j.opts.trace || null });
     else if (j.lang === 'typescript') j.result = runTs(j.code, { checks: j.opts.checks || [] });
@@ -624,11 +699,24 @@ async function main() {
     }
   }
 
+  let devopsRuns = 0;
+  if (devopsEntries.length) {
+    const av = devopsAvailable();
+    if (!av.ok) error('setup', av.why);
+    else {
+      const tty = process.stderr.isTTY;
+      const res = await checkDevopsItems(devopsEntries, { onProgress: (done, all) => { if (tty && (done % 10 === 0 || done === all)) process.stderr.write(`\r  DevOps runs: ${done}/${all}   `); } });
+      if (tty) process.stderr.write('\n');
+      devopsRuns = res.runs;
+      for (const p of res.problems) (p.level === 'error' ? error : warn)(p.where, p.msg);
+    }
+  }
+
   const errors = problems.filter((p) => p.level === 'error');
   const warnings = problems.filter((p) => p.level === 'warn');
   console.log('Adaptive Programming Lab content check');
   for (const s of stats) console.log(`  ${s.course.padEnd(11)} ${String(s.units).padStart(2)} units  ${String(s.lessons).padStart(3)} lessons  ${String(s.steps).padStart(4)} steps  ${String(s.items).padStart(4)} practice items  ${String(s.pool).padStart(4)} check items`);
-  console.log(`  ${jobs.length} code runs${pythonVersion ? ` (Python ${pythonVersion}, Node ${process.versions.node})` : ` (Node ${process.versions.node})`}${nativeTools ? `, real compilers (${[...new Set(nativeJobs.map((j) => LANG_NAME[j.lang]))].join(', ')}): ${nativeJobs.length} runs` : ''}${linuxRuns ? `, real Linux (Ubuntu in Docker): ${linuxRuns} runs` : ''}`);
+  console.log(`  ${jobs.length} code runs${pythonVersion ? ` (Python ${pythonVersion}, Node ${process.versions.node})` : ` (Node ${process.versions.node})`}${pythonRuntimes.pyodideRuns ? `, Pyodide ${pythonRuntimes.pyodide} (data libraries): ${pythonRuntimes.pyodideRuns} runs` : ''}${nativeTools ? `, real compilers (${[...new Set(nativeJobs.map((j) => LANG_NAME[j.lang]))].join(', ')}): ${nativeJobs.length} runs` : ''}${linuxRuns ? `, real Linux (Ubuntu in Docker): ${linuxRuns} runs` : ''}${devopsRuns ? `, real DevOps tools in Docker (${[...new Set(devopsEntries.map((e) => e.env))].join(', ')}): ${devopsRuns} runs` : ''}`);
   for (const p of problems) console.log(`\n${p.level === 'error' ? 'ERROR' : 'warn '}  ${p.where}\n      ${p.msg}`);
   if (EMIT && emitted.length) {
     console.log('\n--- real values to paste in ---');

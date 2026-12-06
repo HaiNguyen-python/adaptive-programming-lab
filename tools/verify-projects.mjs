@@ -2,7 +2,7 @@
 /**
  * Project verifier (docs/PROJECTS_BRIEF.md). For every content/projects/<courseId>.js it checks the format and the
  * text rules, then runs every step's reference program with the same runners the content verifier uses (CPython
- * through tools/pyrun.py, Node through tools/jsrun.mjs, the TypeScript compiler and React through tools/tsrun.mjs,
+ * through tools/pyrun.py, or Pyodide through tools/pyodiderun.mjs for code that imports numpy / pandas / sklearn / scipy, Node through tools/jsrun.mjs, the TypeScript compiler and React through tools/tsrun.mjs,
  * SQLite through tools/sqlrun.mjs) and grades it with the app's own grader (js/features/projects-core.js, which wraps
  * gradeWriteRun from js/engine/grade.js):
  *   - the reference of a step passes its own checks,
@@ -18,9 +18,7 @@
  * (tools/gitrun.mjs), and every item of a step is checked exactly as tools/verify-content.mjs checks that item kind in
  * a lesson of the course (its item checks are imported from there).
  */
-import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync, rmSync, readdirSync } from 'node:fs';
-import os from 'node:os';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { COURSES } from '../content/index.js';
@@ -35,7 +33,7 @@ import { runSql } from './sqlrun.mjs';
 import { runNativeBatch, NATIVE_LANGS } from './native-run.mjs';
 import { checkItems as checkLinuxItems, linuxAvailable, runJobs as runLinuxJobs, toCommands as linuxCommands, combined as linuxCombined, norm as linuxNorm } from './linuxrun.mjs';
 import { checkShellItem, gitAvailable, runCommands as runGitCommands, toCommands as gitCommands, norm as gitNorm } from './gitrun.mjs';
-import { verifyItem, problems as itemProblems, jobs as itemJobs, LANG_NAME } from './verify-content.mjs';
+import { verifyItem, problems as itemProblems, jobs as itemJobs, LANG_NAME, runPythonJobs, pythonRuntimes } from './verify-content.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const argv = process.argv.slice(2);
@@ -93,28 +91,6 @@ const jobs = [];
 const exec = (lang, code, opts, cb) => jobs.push({ lang, code, opts: opts || {}, cb });
 
 let pythonVersion = '';
-function runPythonBatch(list) {
-  if (!list.length) return [];
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'lab-projects-'));
-  const jobsFile = path.join(dir, 'jobs.json');
-  const resFile = path.join(dir, 'results.json');
-  writeFileSync(jobsFile, JSON.stringify(list.map((j, i) => ({ id: i, code: j.code, trace: null, checks: j.opts.checks || [] }))));
-  let done = null;
-  for (const cmd of ['py', 'python3', 'python']) {
-    const r = spawnSync(cmd, ['-X', 'utf8', path.join(ROOT, 'tools', 'pyrun.py'), jobsFile, resFile], { encoding: 'utf8' });
-    done = r;
-    if (!r.error && r.status === 0) break;
-  }
-  if (!done || done.error || done.status !== 0) {
-    console.error('Could not run Python for verification:', (done && (done.error ? done.error.message : done.stderr)) || 'unknown error');
-    process.exit(2);
-  }
-  const data = JSON.parse(readFileSync(resFile, 'utf8'));
-  rmSync(dir, { recursive: true, force: true });
-  pythonVersion = data.python;
-  return data.results;
-}
-
 /** The runners report errors as { err: 'TypeName', msg }; the grader expects the browser's { err: { name, message } }. */
 const asRun = (r) => ({ ...r, err: r.err ? { name: r.err, message: r.msg, text: `${r.err}: ${r.msg}` } : null });
 
@@ -371,9 +347,9 @@ for (const id of Object.keys(PROJECTS)) if (!files.includes(`${id}.js`)) error('
 
 // Item checks of guided steps (tools/verify-content.mjs) queue their runs in its own list; run them here too.
 for (const j of itemJobs) jobs.push({ ...j, opts: { ...(j.opts || {}), seed: j.seed }, item: true });
-const pyJobs = jobs.filter((j) => j.lang === 'python');
-const pyResults = runPythonBatch(pyJobs);
-pyJobs.forEach((j, i) => { j.result = pyResults[i]; });
+// Python: the local CPython, or Pyodide (the app's runtime) for code that imports numpy, pandas, sklearn or scipy.
+await runPythonJobs(jobs);
+pythonVersion = pythonRuntimes.python;
 for (const j of jobs) {
   if (j.lang === 'javascript') j.result = runJs(j.code, { checks: j.opts.checks || [] });
   else if (j.lang === 'typescript') j.result = runTs(j.code, { checks: j.opts.checks || [] });
@@ -438,7 +414,7 @@ const errors = problems.filter((p) => p.level === 'error');
 const warnings = problems.filter((p) => p.level === 'warn');
 console.log('Adaptive Programming Lab project check');
 for (const s of stats) console.log(`  ${s.id.padEnd(11)} ${String(s.steps).padStart(2)} steps, final program ${s.lines} lines`);
-const extraRuns = [nativeJobs.length ? `real compilers (${[...new Set(nativeJobs.map((j) => LANG_NAME[j.lang]))].join(', ')}): ${nativeJobs.length} runs` : '', linuxRuns ? `real Linux: ${linuxRuns} runs` : '', gitRuns ? `real git: ${gitRuns} checks` : ''].filter(Boolean);
+const extraRuns = [pythonRuntimes.pyodideRuns ? `Pyodide ${pythonRuntimes.pyodide} (data libraries): ${pythonRuntimes.pyodideRuns} runs` : '', nativeJobs.length ? `real compilers (${[...new Set(nativeJobs.map((j) => LANG_NAME[j.lang]))].join(', ')}): ${nativeJobs.length} runs` : '', linuxRuns ? `real Linux: ${linuxRuns} runs` : '', gitRuns ? `real git: ${gitRuns} checks` : ''].filter(Boolean);
 console.log(`  ${jobs.length} code runs${pythonVersion ? ` (Python ${pythonVersion}, Node ${process.versions.node})` : ` (Node ${process.versions.node})`}${extraRuns.length ? `, ${extraRuns.join(', ')}` : ''}`);
 if (webNotRun.length) console.log(`  note: ${webNotRun.length} web step(s) were checked for format only; run them in the app or headless Chrome`);
 for (const p of problems) console.log(`\n${p.level === 'error' ? 'ERROR' : 'warn '}  ${p.where}\n      ${p.msg}`);

@@ -43,7 +43,7 @@ export function clampOutput(res) {
 
 // ---------------------------------------------------------------- Python
 
-const py = { worker: null, ready: null, seq: 0, waiting: new Map(), status: 'idle', version: '' };
+const py = { worker: null, ready: null, seq: 0, waiting: new Map(), status: 'idle', version: '', loaded: new Set() };
 
 function pyKill() {
   if (py.worker) py.worker.terminate();
@@ -51,6 +51,7 @@ function pyKill() {
   py.waiting.clear();
   py.worker = null;
   py.ready = null;
+  py.loaded = new Set(); // a new worker has no packages yet
   py.status = 'idle';
 }
 
@@ -63,6 +64,14 @@ function pyCall(msg, timeoutMs) {
     py.waiting.set(id, (data) => { clearTimeout(timer); resolve(data); });
     py.worker.postMessage({ ...msg, id });
   });
+}
+
+/** The data libraries a program imports (only these are loaded on demand; everything else is the standard library). */
+const DATA_MODULES = { numpy: 'numpy', pandas: 'pandas', sklearn: 'sklearn', scipy: 'scipy', sqlite3: 'sqlite3' };
+export function dataModules(code) {
+  const found = new Set();
+  for (const m of String(code).matchAll(/^\s*(?:import|from)\s+([A-Za-z_]\w*)/gm)) if (DATA_MODULES[m[1]]) found.add(DATA_MODULES[m[1]]);
+  return [...found];
 }
 
 /** Start loading Python in the background. Safe to call often. */
@@ -94,6 +103,16 @@ export const pythonStatus = () => py.status;
 
 async function runPython(code, { stdin = '', checks = [], timeoutMs = RUNTIME.runTimeoutMs } = {}) {
   try { await warmUpPython(); } catch { return unavailable('Python'); }
+  const want = dataModules(code).filter((m) => !py.loaded.has(m));
+  if (want.length) {
+    const r = await pyCall({ type: 'packages', code, modules: want }, RUNTIME.loadTimeoutMs * 2);
+    if (r.timeout || !r.ok) {
+      if (r.timeout) pyKill();
+      const text = 'The data libraries (numpy, pandas, scikit-learn) could not be loaded. They need the internet the first time. Check your connection and try again.';
+      return { out: '', results: [], err: { name: 'RunnerError', message: text, text } };
+    }
+    for (const m of want) py.loaded.add(m);
+  }
   const r = await pyCall({ type: 'run', code, stdin, checks }, timeoutMs);
   if (r.timeout) {
     pyKill();

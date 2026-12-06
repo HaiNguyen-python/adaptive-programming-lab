@@ -3,7 +3,7 @@ export const APP = {
   name: 'Adaptive Programming Lab',
   short: 'Adaptive',
   rest: 'Programming Lab',
-  version: '3.6.0',
+  version: '3.7.0',
   tagline: 'Learn to code. Make it stick.',
   mascot: 'Nova',
   /** The public address of the app (one place to change it). The old GitHub Pages address keeps working through a redirect. */

@@ -63,6 +63,12 @@ self.onmessage = async (e) => {
       pyodide = await loadPyodide({ indexURL: m.url });
       pyodide.runPython(HARNESS);
       self.postMessage({ id: m.id, ok: true, version: pyodide.version });
+    } else if (m.type === 'packages') {
+      // Data libraries (numpy, pandas, scikit-learn) come with Pyodide but are fetched the first time code imports
+      // them; they are then imported once here, so the first real run is not slowed down by the import.
+      await pyodide.loadPackagesFromImports(m.code);
+      for (const mod of m.modules || []) pyodide.runPython(`import ${mod}`);
+      self.postMessage({ id: m.id, ok: true });
     } else if (m.type === 'run') {
       const run = pyodide.globals.get('__hcl_run');
       const json = run(m.code, m.stdin || '', JSON.stringify(m.checks || []));

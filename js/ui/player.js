@@ -102,8 +102,11 @@ export function openPlayer({ session, course, onClose }) {
   }
   const stage = h('div.player-stage');
   const bar = h('div.player-bar');
+  // Look back: open the steps already passed in this session (see "looking back" below).
+  const backBtn = h('button.icon-btn.player-back', { type: 'button', 'aria-label': 'Look back at earlier steps', title: 'Look back at earlier steps', html: iconSvg('left'), onclick: () => openLookBack() });
+  backBtn.hidden = true;
   const root = h('div.player', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Learning session', tabindex: '-1' },
-    h('div.player-top', h('button.icon-btn', { type: 'button', 'aria-label': 'Close', onclick: () => tryClose(), html: iconSvg('x') }), progBox, comboEl, count),
+    h('div.player-top', h('button.icon-btn', { type: 'button', 'aria-label': 'Close', onclick: () => tryClose(), html: iconSvg('x') }), backBtn, progBox, comboEl, count),
     stage, bar);
   let it = null;          // what the learner has done on the item on screen
   let notesSeen = 0;
@@ -169,11 +172,89 @@ export function openPlayer({ session, course, onClose }) {
   const quiet = (label, onclick) => h('button.btn.btn--quiet', { type: 'button', onclick }, label);
 
   function setBar({ feedback = null, left = [], main = null, note = '' }) {
+    const nodes = [];
+    if (feedback) nodes.push(feedback);
+    nodes.push(h('div.player-bar-in', left, main));
+    if (note) nodes.push(h('div.help-note', note));
+    // While the learner looks back, a late update of the step's bar (for example a finished run) is kept for later.
+    if (review) { review.saved.bar = nodes; review.saved.main = main; mainBtn = review.main; return; }
     if (!main) mainBtn = null;
-    bar.replaceChildren();
-    if (feedback) bar.append(feedback);
-    bar.append(h('div.player-bar-in', left, main));
-    if (note) bar.append(h('div.help-note', note));
+    bar.replaceChildren(...nodes);
+  }
+
+  // ---------------------------------------------------------------- looking back
+  // The learner can look back at the steps already passed in this session: teach cards, code traces and finished
+  // exercises with their answers, for example to re-read an idea they forgot. Looking back is read-only: it changes
+  // no score, help count or progress, and the step on screen comes back exactly as it was (typed code included).
+  // Not offered in a study (extra practice some participants would use and others not), in a placement check, on
+  // a "one try, no help" check or a test question (looking back there would be help), and test questions are
+  // never shown again.
+  let review = null; // { list, idx, saved: { stage, bar, main, scroll }, main } while looking back
+  const lookRng = () => Math.random(); // never the app's seeded rng, so looking back does not change what comes next
+  const reviewable = (e) => !!e && (e.type === 'teach' || e.type === 'trace' || (e.type === 'item' && !!e.item && !isTestRole(e.role)));
+  function pastSteps() {
+    if (state.study || session.type === 'placement') return [];
+    const cur = session.queue[session.pos];
+    if (cur && cur.type === 'item' && (cur.solo || isTestRole(cur.role))) return [];
+    return session.queue.slice(0, session.pos).filter(reviewable);
+  }
+  function paintBackBtn() { backBtn.hidden = closed || review !== null || !pastSteps().length; }
+
+  function openLookBack() {
+    const list = pastSteps();
+    if (review || !list.length) return;
+    review = { list, idx: list.length - 1, saved: { stage: [...stage.childNodes], bar: [...bar.childNodes], main: mainBtn, scroll: stage.scrollTop }, main: null };
+    setNovaLesson(null);
+    log('look_back', { session: session.id, steps: list.length });
+    paintBackBtn();
+    paintLookBack();
+  }
+
+  function lookBackItem(e) {
+    const item = e.item;
+    const view = itemView(item, { rng: lookRng, course: catalog.courseOf(e.lessonId) || course, onChange: () => {}, onSubmit: () => {} });
+    if (view.finish) view.finish(true);
+    const sol = view.solution ? view.solution() : null;
+    return h('div.stage',
+      md(item.prompt, 'prompt'),
+      view.el,
+      h('div.lookback-answer', h('h4', 'The answer'), sol, item.explain ? md(item.explain) : null));
+  }
+
+  function paintLookBack() {
+    const { list, idx } = review;
+    const e = list[idx];
+    let body;
+    if (e.type === 'teach') body = teachView(e.step, course).el;
+    else if (e.type === 'trace') {
+      const v = traceView(e.step, null);
+      body = h('div.stack', v.el, h('div', h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => v.next() }, 'Next line')));
+    } else body = lookBackItem(e);
+    stage.replaceChildren(h('div.lookback',
+      h('div.lookback-head', h('span.tag.tag--solo', { html: iconSvg('left') }, 'Looking back'), h('span.small.muted', `Earlier step ${idx + 1} of ${list.length}`)),
+      body));
+    stage.scrollTop = 0;
+    const earlier = h('button.btn.btn--ghost', { type: 'button', disabled: idx === 0, onclick: () => { review.idx -= 1; paintLookBack(); } }, 'Earlier');
+    const later = h('button.btn.btn--ghost', { type: 'button', disabled: idx === list.length - 1, onclick: () => { review.idx += 1; paintLookBack(); } }, 'Later');
+    review.main = primary('Back to my step', closeLookBack);
+    bar.replaceChildren(h('div.player-bar-in', [earlier, later], review.main));
+    review.main.focus({ preventScroll: true });
+  }
+
+  function closeLookBack() {
+    if (!review) return;
+    const { saved } = review;
+    review = null;
+    stage.replaceChildren(...saved.stage);
+    bar.replaceChildren(...saved.bar);
+    mainBtn = saved.main;
+    stage.scrollTop = saved.scroll;
+    const entry = session.queue[session.pos];
+    if (it && it.entry === entry) novaForItem(it);
+    else if (entry && (entry.type === 'teach' || entry.type === 'trace')) novaForStep(entry);
+    paintBackBtn();
+    if (mainBtn && mainBtn.isConnected && !mainBtn.disabled) mainBtn.focus({ preventScroll: true });
+    else root.focus({ preventScroll: true });
   }
 
   // ---------------------------------------------------------------- Nova's chat in the lesson
@@ -213,6 +294,7 @@ export function openPlayer({ session, course, onClose }) {
     it = null;
     if (!root.contains(document.activeElement) || document.activeElement === document.body) root.focus({ preventScroll: true });
     else if (document.activeElement && !document.activeElement.isConnected) root.focus({ preventScroll: true });
+    paintBackBtn();
     if (!entry || entry.type === 'summary') { setNovaLesson(null); count.textContent = ''; showSummary(); return; }
     if (entry.type === 'teach' || entry.type === 'trace') novaForStep(entry);
     count.textContent = session.type === 'placement' ? '' : `${p.done + 1} / ${p.total}`;

@@ -19,7 +19,7 @@ import { openPlayer } from './player.js';
 import { teachView } from './items.js';
 import { sharePanel } from './certificate.js';
 import { coachNotice, goalsCard } from './coach-ui.js';
-import { pathsView } from './paths-ui.js';
+import { pathsView, fieldsView } from './paths-ui.js';
 import { heroModel } from '../engine/hero.js';
 import { shareButton } from './share-card.js';
 import { warmUp } from '../run/runners.js';
@@ -272,17 +272,18 @@ export function coursePicker() {
       const p = courseProgress(state, c);
       return h(`button.course-row${c.id === state.course ? '.is-on' : ''}`, { type: 'button', 'data-accent': c.accent, onclick: () => choose(c) }, h('span.glyph.glyph--lg', { 'data-logo': c.id, 'aria-hidden': 'true' }, c.glyph), h('div.grow', h('b', c.title), h('span', c.tagline), h('div', { style: { marginTop: '8px' } }, bar(p.ratio, 'bar--thin'))), h('span.small.muted', `${p.done}/${p.total}`));
     }));
-  const paths = pathsView({ onPick: (id) => { const c = catalog.getCourse(id); if (c) choose(c); } });
-  paths.hidden = true;
-  const tab = (label, on) => h('button.picker-tab', { type: 'button', role: 'tab', 'aria-selected': String(on), onclick: (e) => {
-    const showPaths = label === 'Learning paths';
-    list.hidden = showPaths;
-    paths.hidden = !showPaths;
+  const pick = (id) => { const c = catalog.getCourse(id); if (c) choose(c); };
+  // Three views of the same courses: by field (Beginner, Foundations, Professional), all courses, learning paths.
+  const views = { 'By field': fieldsView({ onPick: pick }), 'All courses': list, 'Learning paths': pathsView({ onPick: pick }) };
+  const first = 'By field';
+  for (const [name, el] of Object.entries(views)) el.hidden = name !== first;
+  const tab = (label) => h('button.picker-tab', { type: 'button', role: 'tab', 'aria-selected': String(label === first), onclick: (e) => {
+    for (const [name, el] of Object.entries(views)) el.hidden = name !== label;
     for (const b of e.currentTarget.parentNode.children) b.setAttribute('aria-selected', String(b === e.currentTarget));
   } }, label);
   sheet = openSheet({
     title: 'Choose a course',
-    body: h('div.stack', h('div.picker-tabs', { role: 'tablist', 'aria-label': 'Courses or learning paths' }, tab('All courses', true), tab('Learning paths', false)), list, paths),
+    body: h('div.stack', h('div.picker-tabs', { role: 'tablist', 'aria-label': 'Courses by field, all courses or learning paths' }, Object.keys(views).map(tab)), ...Object.values(views)),
   });
 }
 

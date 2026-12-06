@@ -5,3 +5,4 @@ node_modules/
 *.pdf
 tools/.native-cache/
 tools/.linux-cache/
+tools/.pyodide-cache/

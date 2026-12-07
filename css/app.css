@@ -41,6 +41,11 @@
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
 
+/* Code must show exactly what learners type: JetBrains Mono's ligatures drew <= >= != == -> as single symbols
+   (≤ ≥ ≠), which students then could not copy or type. Ligatures are off everywhere (inherited by every element). */
+html { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+
+
 [data-theme="day"] {
   color-scheme: light;
   --bg: #f3f4f7;

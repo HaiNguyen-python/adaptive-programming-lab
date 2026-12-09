@@ -270,17 +270,19 @@ function setSignedInMarker(on) {
 }
 const hasSignedInMarker = () => typeof document !== 'undefined' && document.cookie.split(';').some((c) => c.trim() === `${MARKER}=1`);
 
-function goToHub(silent) {
+function goToHub(silent, provider = '') {
   const state = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
   // The app's screen lives in the #hash, which the hub replaces with the code: remember it to come back to it.
   sessionStorage.setItem(SSO_KEY, JSON.stringify({ state, search: location.search, hash: location.hash, silent, t: Date.now() }));
   const q = new URLSearchParams({ return: location.origin + location.pathname, state });
   if (silent) q.set('silent', '1');
+  // "Continue with Google": the hub starts Google sign-in straight away (Gmail or any Google account).
+  if (provider === 'google') q.set('provider', 'google');
   location.assign(`${HUB_URL}?${q.toString()}`);
 }
 
-/** Leave the app to sign in with the HaiEduTech account. The app comes back to the same screen, signed in. */
-export function signInWithHaiEduTech() { goToHub(false); }
+/** Leave the app to sign in with the HaiEduTech account (provider 'google': with Google). The app comes back to the same screen, signed in. */
+export function signInWithHaiEduTech(provider = '') { goToHub(false, provider); }
 
 /**
  * At start-up, when signed out here: if the learner is signed in on another HaiEduTech site, sign in here too

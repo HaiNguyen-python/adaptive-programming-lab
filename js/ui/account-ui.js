@@ -159,11 +159,15 @@ export function signInSheet({ mode = 'in', onDone, reason } = {}) {
       h('div.row', kind === 'forgot' ? h('button.btn.btn--ghost', { type: 'button', onclick: () => { kind = 'in'; say(''); render(); } }, 'Back to sign in') : swap, main));
     // One account for every HaiEduTech site: sign in on haiedutech.com (email, password or Google) and come back.
     const haiedutech = kind === 'forgot' ? null : h('div.stack.social-signin',
+      h('button.btn.btn-social.btn-social--google', {
+        type: 'button',
+        onclick: (e) => { e.currentTarget.disabled = true; say('Opening Google sign-in…'); signInWithHaiEduTech('google'); },
+      }, 'Continue with Google'),
       h('button.btn.btn--primary', {
         type: 'button',
         onclick: (e) => { e.currentTarget.disabled = true; say('Opening haiedutech.com…'); signInWithHaiEduTech(); },
       }, 'Continue with your HaiEduTech account'),
-      md('Use the same account as on haiedutech.com. If you signed up there with Google, use this button.', 'tiny.muted'),
+      md('One account for every HaiEduTech site: use Google (any Gmail account) or the same account as on haiedutech.com. Your progress is saved to it.', 'tiny.muted'),
       h('div.or-line', h('span', 'or use your email')));
     const social = h('div.stack.social-signin');
     if (kind !== 'forgot') {

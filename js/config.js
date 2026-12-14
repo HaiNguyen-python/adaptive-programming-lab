@@ -3,7 +3,7 @@ export const APP = {
   name: 'Adaptive Programming Lab',
   short: 'Adaptive',
   rest: 'Programming Lab',
-  version: '3.8.1',
+  version: '3.8.2',
   tagline: 'Learn to code. Make it stick.',
   mascot: 'Nova',
   /** The public address of the app (one place to change it). The old GitHub Pages address keeps working through a redirect. */
@@ -94,9 +94,11 @@ export const PLANS = {
  * FILL IN BEFORE LAUNCH: tools/launch-check.mjs refuses to pass while any of these is empty.
  */
 export const SELLER = {
-  name: '',        // legal name of the person or company, for example 'Hai Nguyen' or 'Example Oy'
-  businessId: '',  // Finnish Y-tunnus, for example '1234567-8'
-  address: '',     // postal address
-  email: '',       // support and privacy contact address
+  // The same details as on haiedutech.com (src/lib/businessInfo.ts there). Source: YTJ, business ID 3203572-6
+  // (a private trader, toiminimi; "HaiEduTech" is the brand name).
+  name: 'Nguyen Tran Thanh Hai (HaiEduTech)',   // legal name of the private trader, with the brand
+  businessId: '3203572-6',                      // Finnish Y-tunnus
+  address: 'Konalantie 14B, 00370 Helsinki, Finland',
+  email: 'contact@haiedutech.com',              // support and privacy contact address
   country: 'Finland',
 };

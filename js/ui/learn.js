@@ -81,9 +81,16 @@ export function unitGroupOf() {
   return (lessonId) => map.get(lessonId) || lessonId;
 }
 
-export function launchReview() {
-  const session = startReview({ state: store.state, lessonIds: catalog.allLessonIds(), now: now(), log, groupOf: unitGroupOf() });
-  openPlayer({ session, course: null });
+/**
+ * Memory checks. With a course (from a lesson or a course page), only that course's ideas are checked, the opened
+ * lesson first, so a Python lesson never opens checks from another course. Without one (the Memory page, the
+ * due list), all courses are mixed. Buttons pass their click event here, which counts as "no course".
+ */
+export function launchReview(scope = null) {
+  const course = scope && scope.course ? scope.course : null;
+  const lessonIds = course ? course.lessons.map((l) => l.id) : catalog.allLessonIds();
+  const session = startReview({ state: store.state, lessonIds, now: now(), log, groupOf: unitGroupOf(), first: scope && scope.lesson ? scope.lesson.id : null });
+  openPlayer({ session, course });
 }
 
 /** Today's daily challenge for a course (lessons with an unaided check due are left out). */
@@ -112,8 +119,9 @@ export function launchPlacement(course) {
   openPlayer({ session, course });
 }
 
-export function dueCount() {
-  return dueConcepts(store.state, now(), catalog.allLessonIds()).length;
+/** Ideas with a memory check due: in one course, or in all courses. */
+export function dueCount(course = null) {
+  return dueConcepts(store.state, now(), course ? course.lessons.map((l) => l.id) : catalog.allLessonIds()).length;
 }
 
 // ---------------------------------------------------------------- sheets
@@ -176,7 +184,7 @@ export function lessonSheet(course, lesson) {
   } else if (status === 'locked') foot = [h('button.btn.btn--primary', { type: 'button', onclick: () => sheet.close() }, 'OK')];
   else if (lock === 'memory') {
     body.append(h('div.callout', md('Take the **memory check** for this lesson first, from memory. Practice and notes open again right after.')));
-    foot = [h('button.btn.btn--primary', { type: 'button', onclick: () => { sheet.close(); launchReview(); } }, 'Take the memory check')];
+    foot = [h('button.btn.btn--primary', { type: 'button', onclick: () => { sheet.close(); launchReview({ course, lesson }); } }, 'Take the memory check')];
   } else if (lock === 'study') {
     body.append(h('div.callout', md('In this study, a lesson opens again for practice and notes after its **one-week checks**. You will see them on the trail when they are ready.')));
     foot = [h('button.btn.btn--primary', { type: 'button', onclick: () => sheet.close() }, 'OK')];
@@ -229,7 +237,7 @@ export function notesSheet(course, lesson) {
         : 'The **one-week test** for this unit is ready. Take it first, from memory. The notes open again right after.')),
       foot: [h('button.btn.btn--ghost', { type: 'button', onclick: () => sheet.close() }, 'Later'),
         lock === 'memory'
-          ? h('button.btn.btn--primary', { type: 'button', onclick: () => { sheet.close(); launchReview(); } }, 'Take the memory check')
+          ? h('button.btn.btn--primary', { type: 'button', onclick: () => { sheet.close(); launchReview({ course, lesson }); } }, 'Take the memory check')
           : h('button.btn.btn--primary', { type: 'button', onclick: () => { sheet.close(); launchTest(course, unitOf, 'delayed'); } }, 'Take the one-week test')],
     });
     return;
@@ -537,8 +545,11 @@ export function todayItems(course = currentCourse()) {
   const state = store.state;
   const t = now();
   const items = [];
-  const due = dueCount();
-  if (due) items.push({ icon: 'memory', title: `${plural(due, 'memory check')} ready`, sub: 'From memory, about a minute each', go: () => launchReview() });
+  // This course's checks come first on its own page; checks from other courses are offered after them.
+  const dueHere = dueCount(course);
+  const dueAll = dueCount();
+  if (dueHere) items.push({ icon: 'memory', title: `${plural(dueHere, 'memory check')} ready in ${course.title}`, sub: 'From memory, about a minute each', go: () => launchReview({ course }) });
+  else if (dueAll) items.push({ icon: 'memory', title: `${plural(dueAll, 'memory check')} ready in other courses`, sub: 'From memory, about a minute each', go: () => launchReview() });
   const next = nextLesson(state, course);
   if (next) items.push({ icon: needsPro(course, next, state) ? 'lock' : 'play', title: next.title, sub: needsPro(course, next, state) ? 'Next lesson: part of Pro' : 'Next lesson', go: () => launchLesson(course, next) });
   const fading = course.lessons
@@ -590,7 +601,8 @@ export function learnPage(root) {
   const page = h('div.page.page--wide', { 'data-accent': course.accent });
   const notices = [];
   // Outside a study the due banner (js/features/due.js) names what is due; this plain row stays for studies.
-  if (due && !featuresOn(state)) notices.push(noticeRow({ icon: svgEl(lanternSvg(true)), title: `${plural(due, 'idea')} ready for a memory check`, text: 'One question each, without help. It keeps what you learned.', action: 'Check now', onclick: launchReview }));
+  const dueHere = dueCount(course);
+  if (due && !featuresOn(state)) notices.push(noticeRow({ icon: svgEl(lanternSvg(true)), title: dueHere ? `${plural(dueHere, 'idea')} in ${course.title} ready for a memory check` : `${plural(due, 'idea')} in other courses ready for a memory check`, text: 'One question each, without help. It keeps what you learned.', action: 'Check now', onclick: () => launchReview(dueHere ? { course } : null) }));
   if (testsOn(state)) {
     for (const { course: c, unit } of dueDelayedTests(state, catalog.courses(), now())) {
       notices.push(noticeRow({ icon: svgEl(lanternSvg(true)), title: `One-week test: ${unit.title}`, text: 'A week has passed since your unit test. What stayed with you?', action: 'Start', onclick: () => launchTest(c, unit, 'delayed') }));

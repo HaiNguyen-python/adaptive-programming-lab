@@ -69,11 +69,14 @@ export function startLesson({ state, course, lesson, now, log }) {
 }
 
 /** Memory checks for every concept that is due, across the loaded courses. */
-export function startReview({ state, lessonIds, now, max = 8, log, groupOf = null }) {
+export function startReview({ state, lessonIds, now, max = 8, log, groupOf = null, first = null }) {
   const s = baseSession('review', now, {});
   // The most overdue ideas are chosen first, then mixed so that neighbours come from different units.
-  const picked = dueConcepts(state, now, lessonIds).slice(0, max);
-  for (const id of groupOf ? interleave(picked, groupOf) : picked) s.queue.push(checkEntry(id, 'memory'));
+  // `first`: the lesson the learner opened; its check comes first.
+  const due = dueConcepts(state, now, lessonIds);
+  const lead = first && due.includes(first) ? [first] : [];
+  const picked = due.filter((id) => !lead.includes(id)).slice(0, max - lead.length);
+  for (const id of [...lead, ...(groupOf ? interleave(picked, groupOf) : picked)]) s.queue.push(checkEntry(id, 'memory'));
   s.queue.push({ type: 'summary' });
   if (log) log('session_start', { session: s.id, kind: 'review', due: s.queue.length - 1 });
   return s;

@@ -78,7 +78,7 @@ function tileSheet(course, tile, rerender) {
   const foot = [];
   if (tile.status === 'due' || lock === 'memory') {
     body.append(md('Take the memory check first, from memory and without help. Practice opens again right after.', 'small.muted'));
-    foot.push(h('button.btn.btn--primary', { type: 'button', onclick: () => { close(); log('fx_memory_check', { course: course.id, lesson: lesson.id }); launchReview(); } }, 'Take the memory check'));
+    foot.push(h('button.btn.btn--primary', { type: 'button', onclick: () => { close(); log('fx_memory_check', { course: course.id, lesson: lesson.id }); launchReview({ course, lesson }); } }, 'Take the memory check'));
   } else if (lock === 'unit-test' && unit) {
     body.append(md('The **one-week test** for this unit is ready. Take it first, from memory.', 'small.muted'));
     foot.push(h('button.btn.btn--primary', { type: 'button', onclick: () => { close(); launchTest(course, unit, 'delayed'); } }, 'Take the one-week test'));
@@ -172,7 +172,7 @@ export function memoryMapPage(root) {
       h('p.small.muted', HONEST),
       m.counts.due ? h('div.row-wrap',
         h('span.grow', `${plural(m.counts.due, 'idea')} in ${course.title} ${m.counts.due === 1 ? 'is' : 'are'} ready for a memory check.`),
-        h('button.btn.btn--primary.btn--sm', { type: 'button', onclick: () => { log('fx_memory_check', { course: course.id, from: 'summary' }); launchReview(); } }, 'Check now')) : null,
+        h('button.btn.btn--primary.btn--sm', { type: 'button', onclick: () => { log('fx_memory_check', { course: course.id, from: 'summary' }); launchReview({ course }); } }, 'Check now')) : null,
       legend()));
     const ahead = m.units.filter((u) => !u.tiles.length).length;
     m.units.filter((u) => u.tiles.length).forEach((u) => {

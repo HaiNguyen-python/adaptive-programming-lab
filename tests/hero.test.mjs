@@ -19,6 +19,12 @@ test('greeting follows the time of day, welcome, and a break', () => {
   assert.equal(greetingWord({ hour: 8, started: false }), 'Welcome');
   assert.equal(friendlyName('Learner'), '');
   assert.equal(friendlyName('  Mia Lee '), 'Mia');
+  // Vietnamese names put the family name first: greet people by their given name.
+  assert.equal(friendlyName('Nguyen Tran Thanh Hai'), 'Hai');
+  assert.equal(friendlyName('Nguyễn Thị Mai'), 'Mai');
+  assert.equal(friendlyName('Tran Thanh Hai Nguyen'), 'Hai');
+  assert.equal(friendlyName('Hai Nguyen'), 'Hai');
+  assert.equal(friendlyName('Nguyen'), 'Nguyen');
 });
 
 test('rings are clamped and goal reached is flagged', () => {

@@ -605,7 +605,9 @@ export function learnPage(root) {
   if (due && !featuresOn(state)) notices.push(noticeRow({ icon: svgEl(lanternSvg(true)), title: dueHere ? `${plural(dueHere, 'idea')} in ${course.title} ready for a memory check` : `${plural(due, 'idea')} in other courses ready for a memory check`, text: 'One question each, without help. It keeps what you learned.', action: 'Check now', onclick: () => launchReview(dueHere ? { course } : null) }));
   if (testsOn(state)) {
     for (const { course: c, unit } of dueDelayedTests(state, catalog.courses(), now())) {
-      notices.push(noticeRow({ icon: svgEl(lanternSvg(true)), title: `One-week test: ${unit.title}`, text: 'A week has passed since your unit test. What stayed with you?', action: 'Start', onclick: () => launchTest(c, unit, 'delayed') }));
+      const row = noticeRow({ icon: svgEl(lanternSvg(true)), title: `One-week test: ${unit.title}`, text: 'A week has passed since your unit test. What stayed with you?', action: 'Start', onclick: () => launchTest(c, unit, 'delayed') });
+      row.classList.add('notice--week-test');
+      notices.push(row);
     }
   }
   const coach = coachNotice();
@@ -617,6 +619,15 @@ export function learnPage(root) {
   const qf = quickFireRow(course);
   if (qf) notices.push(qf);
   notices.push(...collect('notices', { state, course }));
+  // One message per job: when the "Due today" banner is there, it already lists the memory checks and the
+  // one-week tests, so the rows that say the same thing again ("ideas will fade", "2-minute practice",
+  // the separate one-week test rows) are left out. Fewer rows, and the next step is clear.
+  if (notices.some((n) => n && n.classList && n.classList.contains('notice--due'))) {
+    const same = (n) => n && n.classList && (n.classList.contains('notice--week-test')
+      || (n.classList.contains('notice--coach') && n.dataset.card === 'rescue')
+      || n.classList.contains('notice--fxp'));
+    for (let i = notices.length - 1; i >= 0; i--) if (same(notices[i])) notices.splice(i, 1);
+  }
   const main = h('div.learn-main',
     h('div.topbar',
       h('button.course-btn', { type: 'button', 'aria-label': `Course: ${course.title}. Change course.`, onclick: coursePicker, html: `<span class="glyph" data-logo="${course.id}" aria-hidden="true">${course.glyph}</span><span>${course.title}</span>${iconSvg('down')}` }),

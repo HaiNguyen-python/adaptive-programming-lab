@@ -23,9 +23,22 @@ export function greetingWord({ hour, away = 0, started = true }) {
   return 'Good evening';
 }
 
-/** A first name worth saying: the default name "Learner" is left out. */
+// Common Vietnamese family names. Vietnamese names put the family name first ("Nguyen Tran Thanh Hai"),
+// so the name people are called by is the last given name ("Hai"), not the first word.
+// Family names that are also common given names (Mai, Ha, Lam...) are left out on purpose.
+const VI_FAMILY = new Set(['nguyen', 'tran', 'le', 'pham', 'hoang', 'huynh', 'phan', 'vu', 'vo', 'dang', 'bui', 'do',
+  'ho', 'ngo', 'duong', 'ly', 'truong', 'dinh', 'trinh', 'luong', 'quach']);
+const plain = (w) => w.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+
+/** A first name worth saying: the default name "Learner" is left out; Vietnamese order gives the last given name. */
 export const friendlyName = (name) => {
-  const n = String(name || '').trim().split(/\s+/)[0] || '';
+  const words = String(name || '').trim().split(/\s+/).filter(Boolean);
+  let n = words[0] || '';
+  if (words.length >= 2 && VI_FAMILY.has(plain(words[0]))) {
+    // "Nguyen Tran Thanh Hai" -> Hai; written the Western way round, "Tran Thanh Hai Nguyen" -> Hai.
+    const given = words.slice(1).filter((w) => !VI_FAMILY.has(plain(w)));
+    if (given.length) n = given[given.length - 1];
+  }
   return n && n.toLowerCase() !== 'learner' ? n : '';
 };
 

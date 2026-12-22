@@ -18,6 +18,17 @@ import { courseProgress } from '../engine/tutor.js';
 import { openSheet } from '../ui/common.js';
 import { courseIntro } from '../ui/learn.js';
 import { loadStory } from './story.js';
+import { LEVELS, levelsOf } from '../fields.js';
+
+/** The course's first level on any field ladder (Beginner, Foundations or Professional), for the level tag. */
+function levelLabel(id) {
+  const lv = levelsOf(id)[0];
+  const found = LEVELS.find((l) => l.id === lv);
+  return found ? found.label : '';
+}
+
+/** The language logo on a round medallion, worn on the front of the planet. */
+const emblem = (m, cls = 'u-emblem') => h(`span.${cls}`, { 'aria-hidden': 'true' }, h('span.glyph', { 'data-logo': m.id }, m.glyph));
 
 /** How far a planet is from the chosen one, wrapping round the ring of planets (-n/2 .. n/2). */
 function offset(i, at, n) {
@@ -68,7 +79,7 @@ export function universePage(root) {
       'aria-label': `${planetOf(m.id).name}: ${m.title}`,
       onclick: () => { if (i === at) land(); else go(i); },
     });
-    btn.append(svgEl(planetSvg(m.id, { size: 320, spin: !reduce, label: `${planetOf(m.id).name}, the ${m.title} planet` })));
+    btn.append(h('span.u-orbit', { 'aria-hidden': 'true' }), svgEl(planetSvg(m.id, { size: 320, spin: !reduce, label: `${planetOf(m.id).name}, the ${m.title} planet` })), emblem(m));
     return btn;
   });
   const track = h('div.u-track', planets);
@@ -76,20 +87,21 @@ export function universePage(root) {
 
   const nameEl = h('h2.u-name');
   const courseEl = h('p.u-course');
+  const levelEl = h('span.u-level');
   const barFill = h('i');
   const progEl = h('div.u-prog', h('span.u-bar', { 'aria-hidden': 'true' }, barFill), h('span.u-prog-text'));
   const sayEl = h('p.u-say');
   const landBtn = h('button.btn.btn--primary.btn--lg.u-land', { type: 'button', onclick: () => land() });
   const storyBtn = h('button.btn.btn--ghost.u-read', { type: 'button', html: iconSvg('book') }, 'Read the story');
   const info = h('section.u-info', { 'aria-live': 'polite' },
-    h('div.u-ribbon', nameEl, courseEl),
+    h('div.u-ribbon', nameEl, courseEl, levelEl),
     progEl,
     h('div.u-nova', h('span.u-nova-face', { 'aria-hidden': 'true' }, nova('happy', state.profile && state.profile.color)), sayEl),
     h('div.u-actions', landBtn, storyBtn));
 
   const dots = metas.map((m, i) => {
     const b = h('button.u-dot', { type: 'button', 'aria-label': `${planetOf(m.id).name}: ${m.title}`, title: `${planetOf(m.id).name} · ${m.title}`, onclick: () => go(i) });
-    b.append(svgEl(planetSvg(m.id, { size: 44 })));
+    b.append(svgEl(planetSvg(m.id, { size: 44 })), emblem(m, 'u-dot-logo'));
     return b;
   });
   const strip = h('nav.u-strip', { 'aria-label': 'All planets' }, dots);
@@ -124,6 +136,9 @@ export function universePage(root) {
     page.dataset.accent = meta.accent;
     nameEl.textContent = planet.name;
     courseEl.textContent = meta.title;
+    const lvl = levelLabel(meta.id);
+    levelEl.textContent = lvl;
+    levelEl.hidden = !lvl;
     sayEl.textContent = kind === 'shining'
       ? `${planet.name} is shining again, thanks to you. Fly back any time to keep your ideas fresh.`
       : kind === 'visited' ? `Welcome back to ${planet.name}! ${planet.arrive}` : `Next stop: ${planet.name}. ${planet.arrive || meta.tagline}`;

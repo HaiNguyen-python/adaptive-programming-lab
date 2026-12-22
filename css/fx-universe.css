@@ -31,9 +31,9 @@
 .u-story-btn { flex: none; }
 
 /* The carousel. Each planet sits in the middle and is moved sideways by its distance --d from the chosen one. */
-.u-stage { --gap: clamp(150px, 26vw, 300px); position: relative; height: clamp(260px, 42vw, 380px); margin-top: 8px; touch-action: pan-y; }
+.u-stage { --gap: clamp(160px, 27vw, 320px); position: relative; height: clamp(300px, 46vw, 440px); margin-top: 8px; touch-action: pan-y; }
 .u-track { position: absolute; inset: 0; }
-.u-planet { position: absolute; left: 50%; top: 50%; width: clamp(220px, 34vw, 340px); aspect-ratio: 1; padding: 0; border: 0;
+.u-planet { position: absolute; left: 50%; top: 50%; width: clamp(250px, 36vw, 380px); aspect-ratio: 1; padding: 0; border: 0;
   background: none; cursor: pointer; border-radius: 50%; color: inherit;
   --m: 1; --s: 1;
   transform: translate(-50%, -50%) translateX(calc(var(--d) * var(--gap) * var(--m))) scale(var(--s));
@@ -156,3 +156,40 @@
   background:
     radial-gradient(90% 40% at 50% 0%, color-mix(in srgb, var(--accent, #7b5cff) 16%, transparent), transparent 70%),
     linear-gradient(180deg, color-mix(in srgb, var(--accent, #7b5cff) 6%, transparent), transparent 60%); }
+
+/* ---- v2 look: language medallion, orbit platform, level tag, sparkles ---- */
+.u-planet > svg { position: relative; z-index: 1; }
+/* The language logo on a white medallion with a gold rim, on the front of the planet. */
+.u-emblem { position: absolute; z-index: 2; left: 50%; top: 61%; width: 31%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  border-radius: 50%; padding: 5%; background: radial-gradient(circle at 35% 30%, #fff, #e9ecf7);
+  border: 4px solid #ffd166; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #7b5cff) 70%, #000 30%), 0 10px 24px rgba(0, 0, 0, .45), 0 0 26px rgba(255, 209, 102, .45); }
+.u-emblem .glyph { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: none; background-size: 74%; background-color: transparent; }
+.u-planet[data-near="0"] .u-emblem { animation: u-float 6s ease-in-out infinite; }
+.u-planet[data-near="0"]:hover .u-emblem { box-shadow: 0 0 0 3px var(--accent, #7b5cff), 0 10px 24px rgba(0, 0, 0, .45), 0 0 40px rgba(255, 209, 102, .8); }
+/* A glowing orbit platform under the chosen planet. */
+.u-orbit { position: absolute; z-index: 0; left: 50%; bottom: 2%; width: 92%; height: 18%; transform: translateX(-50%); border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent, #7b5cff) 55%, transparent), transparent);
+  border: 2px solid color-mix(in srgb, var(--accent, #7b5cff) 60%, #fff 10%); transition: opacity .4s ease; }
+.u-planet[data-near="0"] .u-orbit { opacity: .8; }
+/* Level tag under the ribbon, like a badge pinned to it. */
+.u-ribbon { padding-bottom: 22px; }
+.u-level { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); padding: 4px 14px; border-radius: 9px;
+  background: linear-gradient(180deg, #ffd166, #f5a524); color: #3a2200; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  box-shadow: 0 3px 0 #b97d00, 0 6px 14px rgba(0, 0, 0, .35); white-space: nowrap; }
+.u-prog { margin-top: 10px; }
+/* Mini planets in the strip wear a small logo badge. */
+.u-dot { position: relative; }
+.u-dot-logo { position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; padding: 2px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 0 2px #1d1150; }
+.u-dot-logo .glyph { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: none; background-size: 80%; }
+/* A shooting star now and then. */
+.u-sky::after { content: ''; position: absolute; top: 12%; left: -10%; width: 140px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #fff); opacity: 0; transform: rotate(-18deg); animation: u-shoot 9s ease-in 3s infinite; }
+@keyframes u-shoot { 0% { opacity: 0; transform: translate(0, 0) rotate(-18deg); } 3% { opacity: 1; } 10% { opacity: 0; transform: translate(70vw, 24vh) rotate(-18deg); } 100% { opacity: 0; transform: translate(70vw, 24vh) rotate(-18deg); } }
+[data-motion="off"] .u-sky::after { display: none; }
+@media (prefers-reduced-motion: reduce) { .u-sky::after { display: none; } }
+@media (max-width: 640px) { .u-emblem { border-width: 3px; } }
+/* The badge glyphs fill their round frame (the app's .glyph is a 40px tile by default). */
+.u-emblem .glyph, .u-dot-logo .glyph { min-width: 0 !important; height: 100% !important; width: 100% !important; padding: 0 !important; border-radius: 50% !important; }
+.u-emblem { top: 58%; width: 29%; }
+.u-orbit { bottom: -3%; height: 16%; border-width: 0; box-shadow: 0 0 30px 6px color-mix(in srgb, var(--accent, #7b5cff) 45%, transparent); }

@@ -110,10 +110,15 @@ export function universePage(root) {
 
   const prev = h('button.u-arrow.u-arrow--prev', { type: 'button', 'aria-label': 'Previous planet', html: iconSvg('left'), onclick: () => go(at - 1) });
   const next = h('button.u-arrow.u-arrow--next', { type: 'button', 'aria-label': 'Next planet', html: iconSvg('right'), onclick: () => go(at + 1) });
-  const stage = h('div.u-stage', { role: 'region', 'aria-roledescription': 'carousel', 'aria-label': 'Planets of the Coding Universe' }, prev, track, ship, next);
+  // Decoration around the chosen planet: a dotted orbit ring, twinkling sparkles and a burst of light on arrival.
+  const fx = h('div.u-fx', { 'aria-hidden': 'true' },
+    h('i.u-ring'), h('i.u-burst'),
+    Array.from({ length: 12 }, (_, k) => h('i.u-spark', { style: { '--a': `${k * 30 + (k % 3) * 9}deg`, '--r': `${44 + (k % 4) * 5}%`, '--t': `${(k * 0.37) % 2.4}s`, '--z': String(0.6 + (k % 3) * 0.3) } })));
+  const stage = h('div.u-stage', { role: 'region', 'aria-roledescription': 'carousel', 'aria-label': 'Planets of the Coding Universe' }, fx, prev, track, ship, next);
 
   const page = h('div.page.page--wide.universe',
-    h('div.u-sky', { 'aria-hidden': 'true' }, h('i.u-stars'), h('i.u-stars.u-stars--far'), h('i.u-nebula')),
+    h('div.u-sky', { 'aria-hidden': 'true' }, h('i.u-nebula'), h('i.u-stars.u-stars--far'), h('i.u-stars'), h('i.u-warp'),
+      h('i.u-shoot'), h('i.u-shoot.u-shoot--2'), h('i.u-shoot.u-shoot--3')),
     h('header.u-head',
       h('div', h('p.u-kicker', 'Nova\'s voyage'), h('h1', 'The Coding Universe'), countEl),
       h('button.btn.btn--ghost.btn--sm.u-story-btn', { type: 'button', onclick: storySheet, html: iconSvg('book') }, 'The story')),
@@ -172,7 +177,13 @@ export function universePage(root) {
     at = ((i % n) + n) % n;
     paint();
     centerDot();
-    if (!reduce) { ship.classList.remove('is-flying'); void ship.offsetWidth; ship.classList.add('is-flying'); }
+    if (!reduce) {
+      ship.classList.remove('is-flying'); void ship.offsetWidth; ship.classList.add('is-flying');
+      // The new planet pops in with a burst of light.
+      const el = planets[at];
+      el.classList.remove('is-arriving'); fx.classList.remove('is-burst'); void el.offsetWidth;
+      el.classList.add('is-arriving'); fx.classList.add('is-burst');
+    }
   }
 
   function land() {
@@ -184,9 +195,16 @@ export function universePage(root) {
     state.course = course.id;
     save();
     log('fx_universe_land', { course: course.id });
-    location.hash = '#/learn';
-    emitChange();
-    if (first) setTimeout(() => courseIntro(course), 300);
+    const go = () => {
+      location.hash = '#/learn';
+      emitChange();
+      if (first) setTimeout(() => courseIntro(course), 300);
+    };
+    // A short jump to warp speed before landing (skipped when motion is off).
+    if (reduce) { go(); return; }
+    page.classList.add('is-warping');
+    landBtn.disabled = true;
+    setTimeout(go, 650);
   }
 
   function openStory(id) {
@@ -208,6 +226,25 @@ export function universePage(root) {
     if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1); }
   };
   document.addEventListener('keydown', onKey);
+
+  // Depth: the star layers and the chosen planet follow the mouse a little (one style update per frame at most).
+  if (!reduce && window.matchMedia('(pointer: fine)').matches) {
+    let raf = 0;
+    let px = 0;
+    let py = 0;
+    page.addEventListener('pointermove', (e) => {
+      const r = page.getBoundingClientRect();
+      px = ((e.clientX - r.left) / r.width) * 2 - 1;
+      py = ((e.clientY - r.top) / r.height) * 2 - 1;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        page.style.setProperty('--px', px.toFixed(3));
+        page.style.setProperty('--py', py.toFixed(3));
+      });
+    });
+    page.addEventListener('pointerleave', () => { page.style.setProperty('--px', '0'); page.style.setProperty('--py', '0'); });
+  }
 
   // Swipe on touch screens.
   let x0 = null;

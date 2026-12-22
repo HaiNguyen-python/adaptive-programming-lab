@@ -28,6 +28,7 @@ import { warmUp } from '../run/runners.js';
 import { setLessonFocus } from '../tutor-profile.js';
 import { testStatus, startUnitTest, skipPreTest, dueDelayedTests } from '../engine/unit-tests.js';
 import { collect, featuresOn } from '../features/registry.js';
+import { planetSvg, planetOf } from '../lib/planets.js';
 
 export function currentCourse() {
   const state = store.state;
@@ -448,7 +449,13 @@ function nextPanel(course) {
       h('div', h('b', course.title), h('span', `${m.course.done} of ${m.course.total}`))),
     h(`div.hero-stat${m.goal.reached ? '.is-reached' : ''}`, ringEl(m.goal.ratio, { size: 76, stroke: 9, center: m.goal.reached ? h('span', { html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' }) : `${m.goal.pct}%`, label: `Today's goal: ${m.goal.today} of ${m.goal.goal} XP`, cls: 'pring--goal' }),
       h('div', h('b', 'Today'), h('span', `${Math.min(m.goal.today, m.goal.goal)}/${m.goal.goal} XP`))));
-  const top = h('div.hero-top', h('p.hero-greet', m.greeting), h('p.hero-line', m.line));
+  // Outside a study, the course is a planet of the Coding Universe: say where Nova has landed.
+  const planetLine = featuresOn(state)
+    ? h('a.hero-planet', { href: '#/universe', title: 'Open the Coding Universe' },
+      h('span.hero-planet-art', { 'aria-hidden': 'true', html: planetSvg(course.id, { size: 40 }) }),
+      h('span', 'Planet ', h('b', planetOf(course.id).name)))
+    : null;
+  const top = h('div.hero-top', planetLine, h('p.hero-greet', m.greeting), h('p.hero-line', m.line));
   if (!next) {
     return h(`section.next.next--done.hero.hero--${m.mode}`, { 'aria-label': 'Your course' },
       h('div.next-text',
@@ -630,7 +637,10 @@ export function learnPage(root) {
   }
   const main = h('div.learn-main',
     h('div.topbar',
-      h('button.course-btn', { type: 'button', 'aria-label': `Course: ${course.title}. Change course.`, onclick: coursePicker, html: `<span class="glyph" data-logo="${course.id}" aria-hidden="true">${course.glyph}</span><span>${course.title}</span>${iconSvg('down')}` }),
+      // Outside a study the course button opens the Coding Universe (each course is a planet); in a study, the plain picker.
+      featuresOn(state)
+        ? h('button.course-btn', { type: 'button', 'aria-label': `Course: ${course.title}, on planet ${planetOf(course.id).name}. Fly to another planet.`, onclick: () => { location.hash = '#/universe'; }, html: `<span class="course-planet" aria-hidden="true">${planetSvg(course.id, { size: 30 })}</span><span>${course.title}</span>${iconSvg('down')}` })
+        : h('button.course-btn', { type: 'button', 'aria-label': `Course: ${course.title}. Change course.`, onclick: coursePicker, html: `<span class="glyph" data-logo="${course.id}" aria-hidden="true">${course.glyph}</span><span>${course.title}</span>${iconSvg('down')}` }),
       h('span.grow'),
       access(state) === 'free' ? h('a.pill.pill--pro', { href: '#/pro', title: 'Try Pro free for 7 days' }, 'PRO') : null,
       h(`span.pill.pill--streak${st.doneToday ? '' : '.is-dim'}`, { title: st.doneToday ? 'Streak: days in a row' : 'Learn today to keep your streak', html: iconSvg('flame') }, h('span', String(st.count)), h('span.sr', ' day streak')),
@@ -638,9 +648,12 @@ export function learnPage(root) {
       h('span.pill.pill--xp', { title: `Level ${levelInfo(state.xp).level}`, html: iconSvg('bolt') }, h('span', String(state.xp)), h('span.sr', ' XP'))),
     nextPanel(course),
     notices.length ? h('div.notices', notices) : null,
-    h('div.map-head', h('h2', 'Course map'), h('span', `${plural(course.units.length, 'unit')}, ${plural(course.lessons.length, 'lesson')}`),
+    h('div.map-head',
+      featuresOn(state)
+        ? h('a.map-planet', { href: '#/universe', title: 'Open the Coding Universe' }, h('span', { html: planetSvg(course.id, { size: 48, label: planetOf(course.id).name }) }), h('span', h('small', `Planet ${planetOf(course.id).name}`), h('h2', 'Course map')))
+        : h('h2', 'Course map'), h('span', `${plural(course.units.length, 'unit')}, ${plural(course.lessons.length, 'lesson')}`),
       h('a.btn.btn--ghost.btn--sm.map-sheet', { href: '#/sheet', html: iconSvg('book') }, 'Cheat sheet')),
-    h('div.map', course.units.map((u, i) => unitBlock(course, u, i, next ? next.id : null))));
+    h(`div.map${featuresOn(state) ? '.map--space' : ''}`, course.units.map((u, i) => unitBlock(course, u, i, next ? next.id : null))));
   page.append(h('div.learn-grid', main, h('aside.side.only-wide', { 'aria-label': 'Your progress' }, sideCards(course),
     h('div.side-card.side-how', h('h3', 'How Nova teaches'),
       h('ol',

@@ -1,0 +1,158 @@
+/* The Coding Universe: the planet carousel (#/universe) and the planet strip on Learn. Always a night sky, in both
+   themes. Motion only moves transforms and opacity, and stops with reduced motion or the app's motion setting. */
+
+.universe { position: relative; isolation: isolate; color: #eef1ff; padding-bottom: 28px; }
+.universe .btn--ghost { color: #eef1ff; border-color: rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .06); }
+.universe .btn--ghost:hover { background: rgba(255, 255, 255, .14); }
+
+/* The sky: a deep violet gradient, two star layers and a soft nebula. Fixed to the page box, behind everything. */
+.u-sky { position: absolute; inset: -24px -24px -24px -24px; z-index: -1; overflow: hidden; border-radius: 28px;
+  background: radial-gradient(120% 90% at 50% 0%, #3b237d 0%, #1d1150 45%, #0c0828 100%); }
+.u-stars { position: absolute; inset: 0;
+  background-image:
+    radial-gradient(1.4px 1.4px at 20px 30px, #fff 60%, transparent 61%),
+    radial-gradient(1px 1px at 120px 80px, #dfe6ff 60%, transparent 61%),
+    radial-gradient(1.8px 1.8px at 170px 160px, #fff 60%, transparent 61%),
+    radial-gradient(1px 1px at 60px 140px, #cdd6ff 60%, transparent 61%),
+    radial-gradient(1.2px 1.2px at 90px 190px, #fff 60%, transparent 61%);
+  background-size: 200px 200px; opacity: .8; animation: u-twinkle 6s ease-in-out infinite alternate; }
+.u-stars--far { background-size: 330px 330px; opacity: .45; animation-duration: 9s; animation-delay: -3s; }
+.u-nebula { position: absolute; inset: 0;
+  background:
+    radial-gradient(40% 30% at 12% 70%, rgba(255, 95, 174, .22), transparent 70%),
+    radial-gradient(35% 28% at 88% 30%, rgba(25, 220, 255, .16), transparent 70%),
+    radial-gradient(30% 25% at 70% 90%, rgba(255, 190, 46, .12), transparent 70%); }
+@keyframes u-twinkle { from { opacity: .35; } to { opacity: .85; } }
+
+.u-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 8px 4px 0; }
+.u-kicker { margin: 0; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #ffd166; }
+.u-head h1 { margin: 2px 0 4px; font-size: clamp(1.6rem, 3.4vw, 2.4rem); line-height: 1.1; color: #fff; }
+.u-count { margin: 0; color: #c6cbf0; font-size: .92rem; }
+.u-story-btn { flex: none; }
+
+/* The carousel. Each planet sits in the middle and is moved sideways by its distance --d from the chosen one. */
+.u-stage { --gap: clamp(150px, 26vw, 300px); position: relative; height: clamp(260px, 42vw, 380px); margin-top: 8px; touch-action: pan-y; }
+.u-track { position: absolute; inset: 0; }
+.u-planet { position: absolute; left: 50%; top: 50%; width: clamp(220px, 34vw, 340px); aspect-ratio: 1; padding: 0; border: 0;
+  background: none; cursor: pointer; border-radius: 50%; color: inherit;
+  --m: 1; --s: 1;
+  transform: translate(-50%, -50%) translateX(calc(var(--d) * var(--gap) * var(--m))) scale(var(--s));
+  transition: transform .55s cubic-bezier(.2, .8, .2, 1), opacity .45s ease; }
+.u-planet svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.u-planet[data-near="0"] { z-index: 3; }
+.u-planet[data-near="1"] { --s: .46; opacity: .62; z-index: 2; }
+.u-planet[data-near="2"] { --s: .3; --m: .86; opacity: .28; z-index: 1; }
+.u-planet[data-near="3"] { --s: .2; --m: .7; opacity: 0; pointer-events: none; visibility: hidden; }
+.u-planet[data-near="1"]:hover { opacity: .9; }
+.u-planet:focus-visible { outline: 3px solid #ffd166; outline-offset: 6px; }
+/* The chosen planet floats gently and its land drifts round. */
+.u-planet[data-near="0"] svg { animation: u-float 6s ease-in-out infinite; }
+.u-planet[data-near="0"] .planet.is-spin .planet-land { transform-box: view-box; transform-origin: 100px 100px; animation: u-spin 90s linear infinite; }
+.u-planet[data-state="shining"] svg { filter: drop-shadow(0 0 18px rgba(255, 214, 102, .55)); }
+@keyframes u-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes u-spin { to { transform: rotate(360deg); } }
+
+.u-arrow { position: absolute; top: 50%; z-index: 5; width: 52px; height: 64px; transform: translateY(-50%); border-radius: 18px;
+  border: 2px solid rgba(255, 255, 255, .25); background: linear-gradient(180deg, #7b5cff, #4a2fc9); color: #fff; cursor: pointer;
+  display: grid; place-items: center; box-shadow: 0 6px 0 #2c1a85, 0 10px 24px rgba(0, 0, 0, .35); }
+.u-arrow svg { width: 26px; height: 26px; }
+.u-arrow:active { transform: translateY(calc(-50% + 4px)); box-shadow: 0 2px 0 #2c1a85; }
+.u-arrow:focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; }
+.u-arrow--prev { left: 4px; }
+.u-arrow--next { right: 4px; }
+
+/* Nova's ship, parked beside the chosen planet; it swoops in when you change planet. */
+.u-ship { position: absolute; z-index: 4; left: calc(50% + clamp(70px, 12vw, 130px)); top: 8%; width: clamp(70px, 9vw, 104px);
+  animation: u-hover 3.2s ease-in-out infinite; pointer-events: none; }
+.u-ship .ship { width: 100%; height: auto; display: block; transform: rotate(-12deg); filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .4)); }
+.u-ship .ship-flame { animation: u-flame .18s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: right center; }
+.u-ship.is-flying { animation: u-swoop .7s cubic-bezier(.2, .8, .2, 1), u-hover 3.2s ease-in-out .7s infinite; }
+@keyframes u-hover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes u-flame { from { transform: scaleX(.75); } to { transform: scaleX(1.15); } }
+@keyframes u-swoop { from { transform: translate(-160px, 60px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* The chosen planet's card: a ribbon with its name, the course, progress, Nova's line and the buttons. */
+.u-info { display: grid; justify-items: center; gap: 12px; text-align: center; margin-top: clamp(-48px, -4vw, -16px); position: relative; z-index: 4; }
+.u-ribbon { position: relative; padding: 10px 44px 12px; border-radius: 14px; min-width: min(420px, 92%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #7b5cff) 92%, #fff 8%), color-mix(in srgb, var(--accent, #7b5cff) 70%, #000 30%));
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--accent, #7b5cff) 45%, #000 55%), 0 14px 30px rgba(0, 0, 0, .35); }
+.u-ribbon::before, .u-ribbon::after { content: ''; position: absolute; top: 12px; width: 22px; height: 100%;
+  background: color-mix(in srgb, var(--accent, #7b5cff) 55%, #000 45%); z-index: -1; }
+.u-ribbon::before { left: -14px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 40% 50%); }
+.u-ribbon::after { right: -14px; clip-path: polygon(0 0, 100% 0, 60% 50%, 100% 100%, 0 100%); }
+.u-name { margin: 0; color: #fff; font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.1; letter-spacing: .02em; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+.u-course { margin: 2px 0 0; color: rgba(255, 255, 255, .92); font-weight: 600; }
+
+.u-prog { display: flex; align-items: center; gap: 10px; width: min(380px, 90%); color: #c6cbf0; font-size: .9rem; }
+.u-bar { flex: 1; height: 10px; border-radius: 99px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+.u-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ffd166, #ff8fb1); transition: width .5s ease; }
+.u-prog-text { flex: none; }
+
+.u-nova { display: flex; align-items: center; gap: 12px; max-width: 640px; text-align: left; }
+.u-nova-face { flex: none; width: 56px; height: 56px; }
+.u-nova-face svg { width: 100%; height: 100%; }
+.u-say { position: relative; margin: 0; padding: 12px 16px; border-radius: 16px; background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .16); color: #f1f3ff; line-height: 1.5; }
+.u-say::before { content: ''; position: absolute; left: -8px; top: 50%; width: 14px; height: 14px; transform: translateY(-50%) rotate(45deg);
+  background: inherit; border-left: inherit; border-bottom: inherit; }
+.u-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.u-land { min-width: 220px; box-shadow: 0 5px 0 rgba(0, 0, 0, .3); }
+
+/* All planets in one scrollable strip. */
+.u-strip { position: relative; display: flex; gap: 6px; margin-top: 22px; padding: 8px 6px; overflow-x: auto; scrollbar-width: thin;
+  border-radius: 18px; background: rgba(10, 6, 34, .55); border: 1px solid rgba(255, 255, 255, .1); }
+.u-dot { flex: none; width: 52px; height: 52px; padding: 2px; border-radius: 50%; border: 2px solid transparent; background: none; cursor: pointer; opacity: .7; }
+.u-dot svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.u-dot:hover, .u-dot.is-on { opacity: 1; }
+.u-dot.is-on { border-color: #ffd166; background: rgba(255, 209, 102, .12); }
+.u-dot[data-state="shining"] { box-shadow: 0 0 10px rgba(255, 214, 102, .6); }
+.u-dot:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+
+/* The universe story sheet. */
+.u-story-art { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.u-story-art .nova { width: 72px; height: 72px; }
+.u-story-art .ship { width: 110px; height: auto; }
+
+/* Learn page: the current planet beside the course map heading. */
+.map-planet { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+.map-planet svg { width: 48px; height: 48px; flex: none; overflow: visible; }
+.map-planet small { display: block; color: var(--text-3); font-size: .78rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.course-btn .course-planet { display: inline-flex; width: 30px; height: 30px; }
+.course-btn .course-planet svg { width: 100%; height: 100%; overflow: visible; }
+
+@media (max-width: 640px) {
+  .u-stage { --gap: 38vw; }
+  .u-planet[data-near="2"] { opacity: 0; visibility: hidden; }
+  .u-arrow { width: 42px; height: 52px; }
+  .u-ship { left: calc(50% + 70px); }
+  .u-head { flex-direction: column; }
+}
+
+/* No motion when asked. */
+[data-motion="off"] .universe *, [data-motion="off"] .universe *::before { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .universe *, .universe *::before { animation: none !important; transition: none !important; }
+}
+
+/* Learn hero: the planet the learner is on. */
+.hero-planet { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 4px 12px 4px 4px; border-radius: 99px;
+  text-decoration: none; color: var(--text-2); font-size: .85rem; font-weight: 600;
+  background: color-mix(in srgb, var(--accent, #7b5cff) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent, #7b5cff) 35%, transparent); }
+.hero-planet b { color: var(--text-1, inherit); }
+.hero-planet-art { display: inline-flex; width: 32px; height: 32px; }
+.hero-planet-art svg { width: 100%; height: 100%; overflow: visible; }
+.hero-planet:hover { background: color-mix(in srgb, var(--accent, #7b5cff) 24%, transparent); }
+.hero-planet { align-self: flex-start; width: fit-content; max-width: 100%; }
+
+/* Course map on a planet: a soft sky in the planet's colour behind the path, with a few stars. */
+.map--space { position: relative; isolation: isolate; padding: 6px 0 18px; border-radius: 24px; }
+.map--space::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background:
+    radial-gradient(1.3px 1.3px at 30px 40px, rgba(255, 255, 255, .7) 60%, transparent 61%) 0 0 / 180px 180px,
+    radial-gradient(1px 1px at 120px 110px, rgba(255, 255, 255, .5) 60%, transparent 61%) 0 0 / 180px 180px,
+    radial-gradient(90% 40% at 50% 0%, color-mix(in srgb, var(--accent, #7b5cff) 22%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--accent, #7b5cff) 7%, transparent), transparent 60%); }
+[data-theme="day"] .map--space::before {
+  background:
+    radial-gradient(90% 40% at 50% 0%, color-mix(in srgb, var(--accent, #7b5cff) 16%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--accent, #7b5cff) 6%, transparent), transparent 60%); }

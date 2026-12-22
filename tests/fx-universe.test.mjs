@@ -37,3 +37,15 @@ test('an unknown course still gets a planet, and the universe has a story frame'
   assert.match(planetSvg('cobol'), /^<svg/);
   assert.ok(UNIVERSE.title.includes('Nova') && UNIVERSE.premise.length > 100);
 });
+
+test('every course has an illustrated planet picture, big and small, kept light', async () => {
+  const { existsSync, statSync } = await import('node:fs');
+  const { planetImageUrl } = await import('../js/lib/planets.js');
+  for (const c of COURSES) {
+    for (const small of [false, true]) {
+      const file = new URL(`../${planetImageUrl(c.id, small)}`, import.meta.url);
+      assert.ok(existsSync(file), `${c.id}: ${planetImageUrl(c.id, small)}`);
+      assert.ok(statSync(file).size < (small ? 15000 : 120000), `${c.id}: picture is small enough`);
+    }
+  }
+});

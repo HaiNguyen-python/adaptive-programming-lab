@@ -262,3 +262,30 @@ export function shipSvg(cls = 'ship') {
     + '<circle cx="78" cy="30" r="8" fill="#0b1424" stroke="#19dcff" stroke-width="2.5"/><circle cx="76" cy="28" r="2" fill="#19dcff"/><circle cx="81" cy="28" r="2" fill="#19dcff"/>'
     + '<path d="M54 24V36" stroke="#b3c0d8" stroke-width="2"/></svg>';
 }
+
+/** Where a planet's illustrated picture lives (made in Google Flow, background removed): 512 px WebP, 96 px in small/. */
+export const planetImageUrl = (courseId, small = false) => `assets/img/planets/${small ? 'small/' : ''}${String(courseId).replace(/[^a-z0-9-]/g, '')}.webp`;
+
+/**
+ * A planet as an element: the illustrated picture, or the drawn SVG if the picture cannot load (offline before the
+ * picture was cached, or a course added later without a picture). `size` is the drawn width in px.
+ */
+export function planetEl(courseId, { size = 200, label = '', eager = false, cls = 'planet-art' } = {}) {
+  const p = planetOf(courseId);
+  const img = document.createElement('img');
+  img.className = cls;
+  // Small slots (course button, chips, the planet strip) load the 96 px copy; big ones the 512 px picture.
+  img.src = planetImageUrl(courseId, size <= 64);
+  img.alt = label || p.name;
+  img.width = size;
+  img.height = size;
+  img.decoding = 'async';
+  img.loading = eager ? 'eager' : 'lazy';
+  img.draggable = false;
+  img.addEventListener('error', () => {
+    const t = document.createElement('template');
+    t.innerHTML = planetSvg(courseId, { size, label: label || p.name });
+    if (img.isConnected || img.parentNode) img.replaceWith(t.content.firstChild);
+  }, { once: true });
+  return img;
+}

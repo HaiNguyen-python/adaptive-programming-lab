@@ -10,7 +10,7 @@
 import { h, plural } from '../lib/dom.js';
 import { iconSvg } from '../lib/icons.js';
 import { svgEl, nova } from '../lib/art.js';
-import { planetSvg, planetOf, shipSvg, UNIVERSE } from '../lib/planets.js';
+import { planetOf, planetEl, shipSvg, UNIVERSE } from '../lib/planets.js';
 import { store, save } from '../store.js';
 import { emitChange, log } from '../app.js';
 import * as catalog from '../catalog.js';
@@ -79,7 +79,7 @@ export function universePage(root) {
       'aria-label': `${planetOf(m.id).name}: ${m.title}`,
       onclick: () => { if (i === at) land(); else go(i); },
     });
-    btn.append(h('span.u-orbit', { 'aria-hidden': 'true' }), svgEl(planetSvg(m.id, { size: 320, spin: !reduce, label: `${planetOf(m.id).name}, the ${m.title} planet` })), emblem(m));
+    btn.append(h('span.u-orbit', { 'aria-hidden': 'true' }), planetEl(m.id, { size: 380, eager: Math.abs(offset(i, at, n)) <= 2, label: `${planetOf(m.id).name}, the ${m.title} planet` }), emblem(m));
     return btn;
   });
   const track = h('div.u-track', planets);
@@ -101,7 +101,7 @@ export function universePage(root) {
 
   const dots = metas.map((m, i) => {
     const b = h('button.u-dot', { type: 'button', 'aria-label': `${planetOf(m.id).name}: ${m.title}`, title: `${planetOf(m.id).name} · ${m.title}`, onclick: () => go(i) });
-    b.append(svgEl(planetSvg(m.id, { size: 44 })), emblem(m, 'u-dot-logo'));
+    b.append(planetEl(m.id, { size: 48, label: '' }), emblem(m, 'u-dot-logo'));
     return b;
   });
   const strip = h('nav.u-strip', { 'aria-label': 'All planets' }, dots);

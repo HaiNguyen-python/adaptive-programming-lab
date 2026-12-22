@@ -28,7 +28,7 @@ import { warmUp } from '../run/runners.js';
 import { setLessonFocus } from '../tutor-profile.js';
 import { testStatus, startUnitTest, skipPreTest, dueDelayedTests } from '../engine/unit-tests.js';
 import { collect, featuresOn } from '../features/registry.js';
-import { planetSvg, planetOf } from '../lib/planets.js';
+import { planetOf, planetEl } from '../lib/planets.js';
 
 export function currentCourse() {
   const state = store.state;
@@ -452,7 +452,7 @@ function nextPanel(course) {
   // Outside a study, the course is a planet of the Coding Universe: say where Nova has landed.
   const planetLine = featuresOn(state)
     ? h('a.hero-planet', { href: '#/universe', title: 'Open the Coding Universe' },
-      h('span.hero-planet-art', { 'aria-hidden': 'true', html: planetSvg(course.id, { size: 40 }) }),
+      h('span.hero-planet-art', { 'aria-hidden': 'true' }, planetEl(course.id, { size: 40, eager: true })),
       h('span', 'Planet ', h('b', planetOf(course.id).name)))
     : null;
   const top = h('div.hero-top', planetLine, h('p.hero-greet', m.greeting), h('p.hero-line', m.line));
@@ -639,7 +639,7 @@ export function learnPage(root) {
     h('div.topbar',
       // Outside a study the course button opens the Coding Universe (each course is a planet); in a study, the plain picker.
       featuresOn(state)
-        ? h('button.course-btn', { type: 'button', 'aria-label': `Course: ${course.title}, on planet ${planetOf(course.id).name}. Fly to another planet.`, onclick: () => { location.hash = '#/universe'; }, html: `<span class="course-planet" aria-hidden="true">${planetSvg(course.id, { size: 30 })}</span><span>${course.title}</span>${iconSvg('down')}` })
+        ? h('button.course-btn', { type: 'button', 'aria-label': `Course: ${course.title}, on planet ${planetOf(course.id).name}. Fly to another planet.`, onclick: () => { location.hash = '#/universe'; } }, h('span.course-planet', { 'aria-hidden': 'true' }, planetEl(course.id, { size: 32, eager: true, label: '' })), h('span', course.title), h('span', { html: iconSvg('down') }))
         : h('button.course-btn', { type: 'button', 'aria-label': `Course: ${course.title}. Change course.`, onclick: coursePicker, html: `<span class="glyph" data-logo="${course.id}" aria-hidden="true">${course.glyph}</span><span>${course.title}</span>${iconSvg('down')}` }),
       h('span.grow'),
       access(state) === 'free' ? h('a.pill.pill--pro', { href: '#/pro', title: 'Try Pro free for 7 days' }, 'PRO') : null,
@@ -650,7 +650,7 @@ export function learnPage(root) {
     notices.length ? h('div.notices', notices) : null,
     h('div.map-head',
       featuresOn(state)
-        ? h('a.map-planet', { href: '#/universe', title: 'Open the Coding Universe' }, h('span', { html: planetSvg(course.id, { size: 48, label: planetOf(course.id).name }) }), h('span', h('small', `Planet ${planetOf(course.id).name}`), h('h2', 'Course map')))
+        ? h('a.map-planet', { href: '#/universe', title: 'Open the Coding Universe' }, h('span', planetEl(course.id, { size: 56, label: planetOf(course.id).name })), h('span', h('small', `Planet ${planetOf(course.id).name}`), h('h2', 'Course map')))
         : h('h2', 'Course map'), h('span', `${plural(course.units.length, 'unit')}, ${plural(course.lessons.length, 'lesson')}`),
       h('a.btn.btn--ghost.btn--sm.map-sheet', { href: '#/sheet', html: iconSvg('book') }, 'Cheat sheet')),
     h(`div.map${featuresOn(state) ? '.map--space' : ''}`, course.units.map((u, i) => unitBlock(course, u, i, next ? next.id : null))));

@@ -205,3 +205,31 @@
 .u-dot > img { width: 100%; height: 100%; display: block; object-fit: contain; }
 .course-btn .course-planet img, .hero-planet-art img, .map-planet img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .map-planet > span:first-child { display: inline-flex; width: 56px; height: 56px; flex: none; }
+
+/* ---- v4: full screen, like a game world map ---- */
+.page.universe { max-width: none; width: 100%; min-height: 100%; margin: 0; padding: 20px clamp(16px, 3vw, 40px) 20px;
+  display: flex; flex-direction: column; }
+.universe .u-sky { inset: 0; border-radius: 0; position: absolute; }
+.universe .u-head { padding: 0; }
+/* The stage takes the free height; planets size from both the width and the height of the screen. */
+.u-stage { --gap: clamp(170px, 24vw, 460px); flex: 1 1 auto; height: auto; min-height: clamp(280px, 50vh, 620px); margin-top: 0; }
+.u-planet { width: min(34vw, 50vh, 560px); min-width: 230px; }
+.u-planet[data-near="1"] { --s: .56; opacity: .85; }
+.u-planet[data-near="2"] { --s: .38; --m: .84; opacity: .5; visibility: visible; }
+.u-planet[data-near="3"] { --s: .26; --m: .74; opacity: .25; visibility: visible; pointer-events: auto; }
+.u-planet[data-near="1"]:hover, .u-planet[data-near="2"]:hover { opacity: 1; }
+.u-arrow { width: 60px; height: 72px; }
+.u-arrow--prev { left: clamp(4px, 1.5vw, 24px); }
+.u-arrow--next { right: clamp(4px, 1.5vw, 24px); }
+.u-ship { left: calc(50% + min(17vw, 25vh, 280px) - 40px); top: 6%; width: clamp(80px, 8vw, 130px); }
+.u-info { margin-top: clamp(-60px, -5vh, -20px); }
+.u-ribbon { min-width: min(520px, 92%); }
+.u-strip { margin-top: 16px; justify-content: safe center; }
+@media (max-width: 640px) {
+  .u-stage { --gap: 40vw; min-height: 300px; }
+  .u-planet { width: 72vw; min-width: 0; }
+  .u-planet[data-near="2"], .u-planet[data-near="3"] { opacity: 0; visibility: hidden; }
+}
+@media (min-width: 1700px) { .u-planet[data-near="3"] { opacity: .4; } }
+.u-emblem { width: 22%; }
+.u-stage { min-height: clamp(280px, 46vh, 600px); }

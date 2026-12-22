@@ -49,3 +49,15 @@ test('every course has an illustrated planet picture, big and small, kept light'
     }
   }
 });
+
+test('every picture button used on the Universe page exists and is small', async () => {
+  const { readFileSync, existsSync, statSync } = await import('node:fs');
+  const src = readFileSync(new URL('../js/features/universe-page.js', import.meta.url), 'utf8');
+  const names = new Set([...src.matchAll(/(?:pic\(|icon: )'([a-z]+)'/g)].map((m) => m[1]));
+  assert.ok(names.size >= 20, `found ${names.size} picture names`);
+  for (const n of names) {
+    const file = new URL(`../assets/img/ui/${n}.webp`, import.meta.url);
+    assert.ok(existsSync(file), `assets/img/ui/${n}.webp`);
+    assert.ok(statSync(file).size < 20000, `${n}.webp is small`);
+  }
+});

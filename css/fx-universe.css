@@ -1,68 +1,149 @@
-/* The Coding Universe: the planet carousel (#/universe) and the planet strip on Learn. Always a night sky, in both
-   themes. Motion only moves transforms and opacity, and stops with reduced motion or the app's motion setting. */
+/* The Coding Universe (#/universe): a full-screen game world map, and the planet touches on the Learn page.
+   Only transforms and opacity move, so the browser does the work on the GPU; all motion stops with reduced motion
+   or the app's own motion setting. */
 
-.universe { position: relative; isolation: isolate; color: #eef1ff; padding-bottom: 28px; }
-.universe .btn--ghost { color: #eef1ff; border-color: rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .06); }
-.universe .btn--ghost:hover { background: rgba(255, 255, 255, .14); }
+/* ================================================================ full-screen shell */
+.shell.shell--full { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.shell.shell--full > .rail { display: none; }
+.shell.shell--full > .main { background: #120a3a; }
 
-/* The sky: a deep violet gradient, two star layers and a soft nebula. Fixed to the page box, behind everything. */
-.u-sky { position: absolute; inset: -24px -24px -24px -24px; z-index: -1; overflow: hidden; border-radius: 28px;
-  background: radial-gradient(120% 90% at 50% 0%, #3b237d 0%, #1d1150 45%, #0c0828 100%); }
-.u-stars { position: absolute; inset: 0;
+.universe { --px: 0; --py: 0; position: relative; isolation: isolate; color: #eef1ff;
+  max-width: none; width: 100%; min-height: 100%; margin: 0; padding: 10px clamp(10px, 2vw, 28px) 12px;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; overflow: hidden; }
+
+/* ================================================================ sky */
+.u-sky { position: absolute; inset: 0; z-index: -1; overflow: hidden;
+  background: radial-gradient(130% 100% at 50% 0%, #3d2a8f 0%, #2a1670 38%, #1a0d4f 70%, #120a3a 100%); }
+.u-sky::before { content: ''; position: absolute; inset: 0;
+  background: radial-gradient(60% 45% at 50% 105%, rgba(232, 92, 200, .35), transparent 70%), radial-gradient(30% 30% at 95% 20%, rgba(255, 95, 174, .18), transparent 70%); }
+.u-stars { position: absolute; inset: -20px;
   background-image:
-    radial-gradient(1.4px 1.4px at 20px 30px, #fff 60%, transparent 61%),
-    radial-gradient(1px 1px at 120px 80px, #dfe6ff 60%, transparent 61%),
-    radial-gradient(1.8px 1.8px at 170px 160px, #fff 60%, transparent 61%),
+    radial-gradient(1.6px 1.6px at 20px 30px, #fff 60%, transparent 61%),
+    radial-gradient(1.1px 1.1px at 120px 80px, #dfe6ff 60%, transparent 61%),
+    radial-gradient(2px 2px at 170px 160px, #fff 60%, transparent 61%),
     radial-gradient(1px 1px at 60px 140px, #cdd6ff 60%, transparent 61%),
-    radial-gradient(1.2px 1.2px at 90px 190px, #fff 60%, transparent 61%);
-  background-size: 200px 200px; opacity: .8; animation: u-twinkle 6s ease-in-out infinite alternate; }
-.u-stars--far { background-size: 330px 330px; opacity: .45; animation-duration: 9s; animation-delay: -3s; }
-.u-nebula { position: absolute; inset: 0;
+    radial-gradient(1.3px 1.3px at 90px 190px, #fff 60%, transparent 61%);
+  background-size: 200px 200px; opacity: .8; animation: u-twinkle 6s ease-in-out infinite alternate;
+  transform: translate3d(calc(var(--px) * -14px), calc(var(--py) * -10px), 0); transition: transform .6s ease-out; }
+.u-stars--far { background-size: 330px 330px; opacity: .45; animation-duration: 9s; animation-delay: -3s;
+  transform: translate3d(calc(var(--px) * -6px), calc(var(--py) * -4px), 0); }
+.u-nebula { position: absolute; inset: -40px;
   background:
-    radial-gradient(40% 30% at 12% 70%, rgba(255, 95, 174, .22), transparent 70%),
-    radial-gradient(35% 28% at 88% 30%, rgba(25, 220, 255, .16), transparent 70%),
-    radial-gradient(30% 25% at 70% 90%, rgba(255, 190, 46, .12), transparent 70%); }
+    radial-gradient(40% 35% at 10% 75%, rgba(255, 95, 174, .22), transparent 70%),
+    radial-gradient(35% 30% at 90% 30%, rgba(25, 220, 255, .14), transparent 70%),
+    radial-gradient(30% 25% at 70% 95%, rgba(255, 190, 46, .12), transparent 70%);
+  transform: translate3d(calc(var(--px) * 10px), calc(var(--py) * 8px), 0); transition: transform .8s ease-out; }
 @keyframes u-twinkle { from { opacity: .35; } to { opacity: .85; } }
+.u-shoot { position: absolute; top: 10%; left: -10%; width: 160px; height: 2px; border-radius: 2px; opacity: 0;
+  background: linear-gradient(90deg, transparent, #fff); transform: rotate(-16deg); animation: u-shoot 11s ease-in 2s infinite; }
+.u-shoot--2 { top: 38%; width: 110px; animation-duration: 15s; animation-delay: 7s; }
+@keyframes u-shoot { 0% { opacity: 0; transform: translate(0, 0) rotate(-16deg); } 3% { opacity: 1; } 10% { opacity: 0; transform: translate(70vw, 22vh) rotate(-16deg); } 100% { opacity: 0; transform: translate(70vw, 22vh) rotate(-16deg); } }
 
-.u-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 8px 4px 0; }
-.u-kicker { margin: 0; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #ffd166; }
-.u-head h1 { margin: 2px 0 4px; font-size: clamp(1.6rem, 3.4vw, 2.4rem); line-height: 1.1; color: #fff; }
-.u-count { margin: 0; color: #c6cbf0; font-size: .92rem; }
-.u-story-btn { flex: none; }
+.u-pic { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 
-/* The carousel. Each planet sits in the middle and is moved sideways by its distance --d from the chosen one. */
-.u-stage { --gap: clamp(160px, 27vw, 320px); position: relative; height: clamp(300px, 46vw, 440px); margin-top: 8px; touch-action: pan-y; }
+/* ================================================================ top bar */
+.u-hud { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 12px; position: relative; z-index: 6; }
+.u-hud-group { display: flex; gap: clamp(4px, .6vw, 10px); }
+.u-hud-group:last-child { justify-content: flex-end; }
+.u-hud-btn { position: relative; display: grid; justify-items: center; gap: 2px; width: clamp(56px, 5.2vw, 84px); padding: 6px 4px 5px;
+  border-radius: 14px; border: 2px solid rgba(255, 255, 255, .14); text-decoration: none; color: #fff; cursor: pointer; font: inherit;
+  background: linear-gradient(180deg, #2c3f8f, #1c2766); box-shadow: 0 4px 0 #0f1640, 0 8px 18px rgba(0, 0, 0, .35); transition: transform .15s ease; }
+.u-hud-btn:hover { transform: translateY(-3px); }
+.u-hud-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #0f1640; }
+.u-hud-btn:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+.u-hud-ic { position: relative; width: clamp(34px, 3.2vw, 52px); aspect-ratio: 1; }
+.u-hud-label { font-size: clamp(.55rem, .62vw, .7rem); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.u-badge { position: absolute; top: -4px; right: -8px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
+  background: #ff4d6d; color: #fff; font-size: .72rem; font-weight: 800; display: grid; place-items: center; border: 2px solid #1c2766; }
+
+.u-me { display: grid; grid-template-columns: auto auto auto; grid-template-rows: auto auto; align-items: center; column-gap: clamp(10px, 2vw, 34px); justify-items: center; }
+.u-stat { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 14px; min-width: 120px;
+  background: linear-gradient(180deg, #6a4cf0, #4b2fc4); border: 2px solid rgba(255, 255, 255, .2); box-shadow: 0 4px 0 #2c1a85; }
+.u-stat .u-pic { width: 34px; height: 34px; }
+.u-stat small { display: block; font-size: .62rem; font-weight: 800; letter-spacing: .06em; opacity: .85; }
+.u-stat b { display: block; font-size: 1.05rem; line-height: 1.05; }
+.u-stat--streak { background: linear-gradient(180deg, #f08a3c, #c8541a); box-shadow: 0 4px 0 #7a2c06; }
+.u-avatar { grid-row: span 1; position: relative; display: block; text-decoration: none; }
+.u-avatar-ring { display: block; width: clamp(64px, 5.6vw, 84px); aspect-ratio: 1; border-radius: 50%; padding: 6px;
+  background: conic-gradient(from 200deg, #19dcff, #7b5cff, #ff5fae, #ffd166, #19dcff); box-shadow: 0 0 0 4px #1d1150, 0 0 26px rgba(25, 220, 255, .45); }
+.u-avatar-ring .nova { width: 100%; height: 100%; display: block; border-radius: 50%; }
+.u-avatar-lv { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); padding: 1px 8px; border-radius: 8px;
+  background: #ffd166; color: #3a2200; font-size: .68rem; font-weight: 800; white-space: nowrap; box-shadow: 0 2px 0 #b97d00; }
+.u-me-name { grid-column: 1 / -1; margin-top: 10px; text-align: center; line-height: 1.15; }
+.u-me-name b { display: block; font-size: .9rem; letter-spacing: .06em; text-transform: uppercase; }
+.u-me-count { font-size: .75rem; color: #c6cbf0; }
+
+/* ================================================================ planets */
+.u-stage { --gap: clamp(150px, 23vw, 460px); --size: min(30vw, 46vh, 540px); position: relative; min-height: 260px; touch-action: pan-y; }
 .u-track { position: absolute; inset: 0; }
-.u-planet { position: absolute; left: 50%; top: 50%; width: clamp(250px, 36vw, 380px); aspect-ratio: 1; padding: 0; border: 0;
-  background: none; cursor: pointer; border-radius: 50%; color: inherit;
-  --m: 1; --s: 1;
+.u-planet { position: absolute; left: 50%; top: 50%; width: var(--size); min-width: 200px; aspect-ratio: 1; padding: 0; border: 0;
+  background: none; cursor: pointer; border-radius: 50%; color: inherit; --m: 1; --s: 1;
   transform: translate(-50%, -50%) translateX(calc(var(--d) * var(--gap) * var(--m))) scale(var(--s));
   transition: transform .55s cubic-bezier(.2, .8, .2, 1), opacity .45s ease; }
-.u-planet svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.u-planet > img, .u-planet > svg { position: relative; z-index: 1; width: 100%; height: 100%; display: block; object-fit: contain;
+  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, .45)); }
 .u-planet[data-near="0"] { z-index: 3; }
-.u-planet[data-near="1"] { --s: .46; opacity: .62; z-index: 2; }
-.u-planet[data-near="2"] { --s: .3; --m: .86; opacity: .28; z-index: 1; }
-.u-planet[data-near="3"] { --s: .2; --m: .7; opacity: 0; pointer-events: none; visibility: hidden; }
-.u-planet[data-near="1"]:hover { opacity: .9; }
+.u-planet[data-near="1"] { --s: .62; opacity: .55; z-index: 2; }
+.u-planet[data-near="2"] { --s: .42; --m: .84; opacity: .25; z-index: 1; }
+.u-planet[data-near="3"] { --s: .3; --m: .72; opacity: 0; visibility: hidden; pointer-events: none; }
+.u-planet[data-near="1"]:hover, .u-planet[data-near="2"]:hover { opacity: .9; }
 .u-planet:focus-visible { outline: 3px solid #ffd166; outline-offset: 6px; }
-/* The chosen planet floats gently and its land drifts round. */
-.u-planet[data-near="0"] svg { animation: u-float 6s ease-in-out infinite; }
-.u-planet[data-near="0"] .planet.is-spin .planet-land { transform-box: view-box; transform-origin: 100px 100px; animation: u-spin 90s linear infinite; }
-.u-planet[data-state="shining"] svg { filter: drop-shadow(0 0 18px rgba(255, 214, 102, .55)); }
-@keyframes u-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-@keyframes u-spin { to { transform: rotate(360deg); } }
+/* Light motion: the chosen planet floats; a new planet pops in. (translate/scale properties, so nothing clashes.) */
+@keyframes u-float2 { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@keyframes u-pop2 { 0% { scale: .82; } 100% { scale: 1; } }
+.u-planet[data-near="0"] > img { animation: u-float2 6s ease-in-out infinite;
+  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, .45)) drop-shadow(0 0 28px color-mix(in srgb, var(--accent, #7b5cff) 50%, transparent)); }
+.u-planet.is-arriving > img { animation: u-pop2 .6s cubic-bezier(.3, 1.6, .5, 1), u-float2 6s ease-in-out .6s infinite; }
+.u-planet[data-state="shining"] > img { filter: drop-shadow(0 0 22px rgba(255, 214, 102, .75)); }
+.u-orbit { position: absolute; z-index: 0; left: 50%; bottom: -2%; width: 86%; height: 14%; transform: translateX(-50%); border-radius: 50%;
+  opacity: 0; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent, #7b5cff) 55%, transparent), transparent); transition: opacity .4s; }
+.u-planet[data-near="0"] .u-orbit { opacity: .8; }
 
-.u-arrow { position: absolute; top: 50%; z-index: 5; width: 52px; height: 64px; transform: translateY(-50%); border-radius: 18px;
-  border: 2px solid rgba(255, 255, 255, .25); background: linear-gradient(180deg, #7b5cff, #4a2fc9); color: #fff; cursor: pointer;
-  display: grid; place-items: center; box-shadow: 0 6px 0 #2c1a85, 0 10px 24px rgba(0, 0, 0, .35); }
-.u-arrow svg { width: 26px; height: 26px; }
-.u-arrow:active { transform: translateY(calc(-50% + 4px)); box-shadow: 0 2px 0 #2c1a85; }
+/* Language badge at the lower right. */
+.u-emblem { position: absolute; z-index: 3; right: 6%; bottom: 22%; width: 20%; aspect-ratio: 1; border-radius: 50%; padding: 4%;
+  background: radial-gradient(circle at 35% 30%, #fff, #e9ecf7); border: 3px solid #ffd166;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #7b5cff) 70%, #000 30%), 0 8px 18px rgba(0, 0, 0, .45); }
+.u-emblem .glyph, .u-pick .glyph { min-width: 0 !important; width: 100% !important; height: 100% !important; padding: 0 !important; border-radius: 50% !important;
+  box-shadow: none; background-size: 74%; background-color: transparent; display: block; }
+
+/* Name ribbon and level tag over the lower part of each planet (as on a game map). */
+.u-tag { position: absolute; z-index: 4; left: 50%; bottom: 2%; transform: translateX(-50%); width: 92%; display: grid; justify-items: center; pointer-events: none; }
+.u-rib { position: relative; display: grid; justify-items: center; width: 100%; padding: .45em .8em .55em; border-radius: 10px;
+  font-size: clamp(.8rem, calc(var(--size) / 22), 1.35rem);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #7b5cff) 88%, #fff 12%), color-mix(in srgb, var(--accent, #7b5cff) 62%, #000 38%));
+  border: 2px solid rgba(255, 255, 255, .35); box-shadow: 0 4px 0 color-mix(in srgb, var(--accent, #7b5cff) 40%, #000 60%), 0 10px 22px rgba(0, 0, 0, .4); }
+.u-rib::before, .u-rib::after { content: ''; position: absolute; top: 22%; width: 12%; height: 100%; z-index: -1;
+  background: color-mix(in srgb, var(--accent, #7b5cff) 50%, #000 50%); }
+.u-rib::before { left: -8%; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 40% 50%); }
+.u-rib::after { right: -8%; clip-path: polygon(0 0, 100% 0, 60% 50%, 100% 100%, 0 100%); }
+.u-rib b { color: #fff; font-size: 1.25em; line-height: 1.05; letter-spacing: .03em; text-transform: uppercase; text-shadow: 0 2px 0 rgba(0, 0, 0, .3); }
+.u-rib small { color: rgba(255, 255, 255, .92); font-size: .72em; font-weight: 700; }
+.u-lv { margin-top: -4px; padding: .2em .7em; border-radius: 6px; font-size: clamp(.6rem, calc(var(--size) / 38), .85rem); font-weight: 800;
+  letter-spacing: .06em; text-transform: uppercase; color: #3a2200; background: linear-gradient(180deg, #ffd166, #f5a524); box-shadow: 0 3px 0 #b97d00; }
+
+/* Effects around the chosen planet. */
+.u-fx { position: absolute; left: 50%; top: 50%; width: var(--size); min-width: 200px; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; z-index: 2; }
+.u-spark { position: absolute; width: 10px; height: 10px; margin: -5px; left: calc(50% + cos(var(--a)) * var(--r)); top: calc(50% + sin(var(--a)) * var(--r));
+  transform: scale(var(--z)); background: radial-gradient(circle, #fff 0 20%, rgba(255, 230, 150, .9) 30%, transparent 70%);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0; animation: u-sparkle 2.4s ease-in-out var(--t) infinite; }
+@keyframes u-sparkle { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+.u-burst { position: absolute; inset: 15%; border-radius: 50%; border: 3px solid rgba(255, 230, 160, .9); opacity: 0; }
+.u-fx.is-burst .u-burst { animation: u-burst .8s ease-out; }
+@keyframes u-burst { 0% { opacity: .9; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.5); } }
+
+/* Big rounded arrows at the sides. */
+.u-arrow { position: absolute; top: 50%; z-index: 5; width: clamp(48px, 4vw, 64px); aspect-ratio: .8; transform: translateY(-50%); border-radius: 18px;
+  border: 3px solid rgba(255, 255, 255, .5); background: linear-gradient(180deg, #ff9de0, #b06bff 55%, #6a4cf0); color: #fff; cursor: pointer;
+  display: grid; place-items: center; box-shadow: 0 5px 0 #3b1f9e, 0 10px 24px rgba(0, 0, 0, .35); transition: transform .15s ease; }
+.u-arrow svg { width: 60%; height: 60%; stroke-width: 3; }
+.u-arrow:hover { transform: translateY(-50%) scale(1.06); }
+.u-arrow:active { transform: translateY(calc(-50% + 3px)); box-shadow: 0 2px 0 #3b1f9e; }
 .u-arrow:focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; }
-.u-arrow--prev { left: 4px; }
-.u-arrow--next { right: 4px; }
+.u-arrow--prev { left: clamp(2px, 2vw, 40px); }
+.u-arrow--next { right: clamp(2px, 2vw, 40px); }
 
-/* Nova's ship, parked beside the chosen planet; it swoops in when you change planet. */
-.u-ship { position: absolute; z-index: 4; left: calc(50% + clamp(70px, 12vw, 130px)); top: 8%; width: clamp(70px, 9vw, 104px);
+/* Nova's ship beside the chosen planet. */
+.u-ship { position: absolute; z-index: 4; left: calc(50% + var(--size) * .36); top: calc(50% - var(--size) * .52); width: clamp(70px, 7vw, 120px);
   animation: u-hover 3.2s ease-in-out infinite; pointer-events: none; }
 .u-ship .ship { width: 100%; height: auto; display: block; transform: rotate(-12deg); filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .4)); }
 .u-ship .ship-flame { animation: u-flame .18s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: right center; }
@@ -71,80 +152,109 @@
 @keyframes u-flame { from { transform: scaleX(.75); } to { transform: scaleX(1.15); } }
 @keyframes u-swoop { from { transform: translate(-160px, 60px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* The chosen planet's card: a ribbon with its name, the course, progress, Nova's line and the buttons. */
-.u-info { display: grid; justify-items: center; gap: 12px; text-align: center; margin-top: clamp(-48px, -4vw, -16px); position: relative; z-index: 4; }
-.u-ribbon { position: relative; padding: 10px 44px 12px; border-radius: 14px; min-width: min(420px, 92%);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #7b5cff) 92%, #fff 8%), color-mix(in srgb, var(--accent, #7b5cff) 70%, #000 30%));
-  box-shadow: 0 5px 0 color-mix(in srgb, var(--accent, #7b5cff) 45%, #000 55%), 0 14px 30px rgba(0, 0, 0, .35); }
-.u-ribbon::before, .u-ribbon::after { content: ''; position: absolute; top: 12px; width: 22px; height: 100%;
-  background: color-mix(in srgb, var(--accent, #7b5cff) 55%, #000 45%); z-index: -1; }
-.u-ribbon::before { left: -14px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 40% 50%); }
-.u-ribbon::after { right: -14px; clip-path: polygon(0 0, 100% 0, 60% 50%, 100% 100%, 0 100%); }
-.u-name { margin: 0; color: #fff; font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.1; letter-spacing: .02em; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
-.u-course { margin: 2px 0 0; color: rgba(255, 255, 255, .92); font-weight: 600; }
+/* Progress and the main button under the chosen planet. */
+.u-cta { display: flex; align-items: center; justify-content: center; gap: 14px; z-index: 5; margin-top: -4px; }
+.u-prog { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 99px; background: rgba(10, 6, 34, .55);
+  border: 1px solid rgba(255, 255, 255, .14); color: #dfe3ff; font-size: .82rem; font-weight: 700; }
+.u-bar { width: clamp(80px, 10vw, 160px); height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .15); overflow: hidden; }
+.u-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ffd166, #ff8fb1); transition: width .5s; }
+.u-land { position: relative; overflow: hidden; padding: 10px 30px; border-radius: 16px; border: 3px solid rgba(255, 255, 255, .5); cursor: pointer;
+  font: inherit; font-size: 1.05rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #053b26;
+  background: linear-gradient(180deg, #7dffc4, #22d38f); box-shadow: 0 5px 0 #0b8f5c, 0 10px 22px rgba(0, 0, 0, .35); }
+.u-land:hover { filter: brightness(1.06); }
+.u-land:active { transform: translateY(3px); box-shadow: 0 2px 0 #0b8f5c; }
+.u-land:disabled { opacity: .6; cursor: default; }
+.u-land::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .7), transparent); animation: u-shine 3.5s ease-in-out 1s infinite; }
+@keyframes u-shine { 0% { left: -60%; } 40%, 100% { left: 130%; } }
 
-.u-prog { display: flex; align-items: center; gap: 10px; width: min(380px, 90%); color: #c6cbf0; font-size: .9rem; }
-.u-bar { flex: 1; height: 10px; border-radius: 99px; background: rgba(255, 255, 255, .14); overflow: hidden; }
-.u-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ffd166, #ff8fb1); transition: width .5s ease; }
-.u-prog-text { flex: none; }
+/* ================================================================ corner cards */
+.u-card { position: absolute; z-index: 6; bottom: 12px; width: clamp(130px, 11vw, 190px); padding: 10px 10px 12px; border-radius: 18px; cursor: pointer;
+  border: 3px solid rgba(255, 255, 255, .55); color: #fff; font: inherit; text-align: center; display: grid; justify-items: center; gap: 4px;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, .3), 0 14px 26px rgba(0, 0, 0, .35); transition: transform .15s ease; }
+.u-card:hover { transform: translateY(-4px) rotate(-1deg); }
+.u-card--story { left: clamp(8px, 1.5vw, 28px); background: linear-gradient(160deg, #39d0c1, #1f7fd1); }
+.u-card--daily { right: clamp(8px, 1.5vw, 28px); background: linear-gradient(160deg, #ffb36b, #ff5f8f); }
+.u-card-art { position: relative; display: flex; justify-content: center; width: 100%; height: clamp(56px, 5vw, 84px); }
+.u-card-art .u-pic { width: auto; height: 100%; }
+.u-card-nova { position: absolute; right: 2%; bottom: -6%; width: 42%; aspect-ratio: 1; }
+.u-card-nova .nova { width: 100%; height: 100%; }
+.u-card-title { font-size: clamp(.78rem, .9vw, 1rem); font-weight: 900; letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+.u-card-say { margin: 0; font-size: .7rem; line-height: 1.3; opacity: .95; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
-.u-nova { display: flex; align-items: center; gap: 12px; max-width: 640px; text-align: left; }
-.u-nova-face { flex: none; width: 56px; height: 56px; }
-.u-nova-face svg { width: 100%; height: 100%; }
-.u-say { position: relative; margin: 0; padding: 12px 16px; border-radius: 16px; background: rgba(255, 255, 255, .1);
-  border: 1px solid rgba(255, 255, 255, .16); color: #f1f3ff; line-height: 1.5; }
-.u-say::before { content: ''; position: absolute; left: -8px; top: 50%; width: 14px; height: 14px; transform: translateY(-50%) rotate(45deg);
-  background: inherit; border-left: inherit; border-bottom: inherit; }
-.u-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.u-land { min-width: 220px; box-shadow: 0 5px 0 rgba(0, 0, 0, .3); }
+/* ================================================================ bottom bar */
+.u-barnav { justify-self: center; z-index: 5; display: flex; align-items: flex-end; gap: clamp(4px, .7vw, 10px); margin-top: 8px; padding: 6px 10px;
+  border-radius: 18px; background: linear-gradient(180deg, #5b2bb8, #3b1a86); border: 2px solid rgba(255, 255, 255, .22);
+  box-shadow: 0 5px 0 #23105a, 0 12px 26px rgba(0, 0, 0, .4); max-width: calc(100% - 2 * clamp(150px, 12.5vw, 220px)); overflow-x: auto; scrollbar-width: none; }
+.u-bar-btn { display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 4px; border-radius: 12px; white-space: nowrap; text-decoration: none; cursor: pointer;
+  border: 2px solid rgba(255, 255, 255, .18); color: #fff; font: inherit; font-size: clamp(.6rem, .66vw, .76rem); font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+  background: linear-gradient(180deg, #ff6f91, #d43c6b); box-shadow: 0 3px 0 #8a1c3f; }
+.u-bar-btn:nth-child(n+5) { background: linear-gradient(180deg, #7b8cff, #4b5fe0); box-shadow: 0 3px 0 #27359a; }
+.u-bar-btn .u-pic { width: 32px; height: 32px; }
+.u-bar-btn:hover { filter: brightness(1.08); }
+.u-bar-nova { display: grid; justify-items: center; padding: 0 6px; border: 0; background: none; cursor: pointer; color: #ffd166; font: inherit; font-weight: 900; letter-spacing: .12em; font-size: .72rem; }
+.u-bar-nova .u-pic { width: 52px; height: 52px; margin-top: -26px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .4)); }
 
-/* All planets in one scrollable strip. */
-.u-strip { position: relative; display: flex; gap: 6px; margin-top: 22px; padding: 8px 6px; overflow-x: auto; scrollbar-width: thin;
-  border-radius: 18px; background: rgba(10, 6, 34, .55); border: 1px solid rgba(255, 255, 255, .1); }
-.u-dot { flex: none; width: 52px; height: 52px; padding: 2px; border-radius: 50%; border: 2px solid transparent; background: none; cursor: pointer; opacity: .7; }
-.u-dot svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.u-dot:hover, .u-dot.is-on { opacity: 1; }
-.u-dot.is-on { border-color: #ffd166; background: rgba(255, 209, 102, .12); }
-.u-dot[data-state="shining"] { box-shadow: 0 0 10px rgba(255, 214, 102, .6); }
-.u-dot:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+/* ================================================================ picker sheet */
+.u-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.u-pick-item { display: grid; justify-items: center; gap: 2px; padding: 10px 8px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface);
+  color: inherit; font: inherit; cursor: pointer; text-align: center; }
+.u-pick-item.is-on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.u-pick-item img, .u-pick-item svg { width: 64px; height: 64px; object-fit: contain; }
+.u-pick-item small { color: var(--text-3); font-size: .76rem; }
+.u-pick-prog { font-size: .72rem; font-weight: 700; color: var(--accent-text); }
 
 /* The universe story sheet. */
 .u-story-art { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .u-story-art .nova { width: 72px; height: 72px; }
 .u-story-art .ship { width: 110px; height: auto; }
 
-/* Learn page: the current planet beside the course map heading. */
+/* ================================================================ warp landing */
+.u-warp { position: absolute; inset: 0; opacity: 0;
+  background: repeating-conic-gradient(from 0deg at 50% 45%, rgba(255, 255, 255, 0) 0deg 3deg, rgba(255, 255, 255, .55) 3deg 3.4deg, rgba(255, 255, 255, 0) 3.4deg 9deg);
+  -webkit-mask: radial-gradient(circle at 50% 45%, transparent 0 12%, #000 40%); mask: radial-gradient(circle at 50% 45%, transparent 0 12%, #000 40%); }
+.universe.is-warping .u-warp { animation: u-warp .65s ease-in forwards; }
+.universe.is-warping .u-planet[data-near="0"] { transition: transform .6s ease-in, opacity .6s ease-in; --s: 2.4; opacity: 0; }
+.universe.is-warping .u-planet:not([data-near="0"]), .universe.is-warping .u-cta, .universe.is-warping .u-barnav, .universe.is-warping .u-card,
+.universe.is-warping .u-fx, .universe.is-warping .u-arrow, .universe.is-warping .u-ship, .universe.is-warping .u-hud { opacity: 0; transition: opacity .3s; }
+@keyframes u-warp { 0% { opacity: 0; transform: scale(1); } 100% { opacity: 1; transform: scale(1.8); } }
+
+/* ================================================================ small screens */
+@media (max-width: 1100px) {
+  .u-hud { grid-template-columns: 1fr; justify-items: center; gap: 8px; }
+  .u-hud-group { display: none; }
+  .u-card { display: none; }
+  .u-barnav { max-width: 100%; }
+}
+@media (max-width: 640px) {
+  .u-stage { --gap: 40vw; --size: 74vw; }
+  .u-planet[data-near="2"] { opacity: 0; visibility: hidden; }
+  .u-stat { min-width: 0; padding-right: 10px; }
+  .u-stat small { display: none; }
+  .u-barnav { justify-self: stretch; }
+  .u-cta { flex-direction: column; gap: 8px; }
+}
+/* On a phone the app's own tab bar stays (it is the way back to the other pages). */
+@media (max-width: 899px) { .shell.shell--full { grid-template-rows: minmax(0, 1fr) auto; } .shell.shell--full > .rail { display: flex; } }
+/* Between phone and desktop, the top bar's picture buttons stay hidden, so offer the plain menu as well. */
+@media (min-width: 900px) and (max-width: 1100px) { .shell.shell--full { grid-template-columns: var(--rail-w) minmax(0, 1fr); } .shell.shell--full > .rail { display: flex; } }
+
+/* ================================================================ no motion */
+[data-motion="off"] .universe *, [data-motion="off"] .universe *::before, [data-motion="off"] .universe *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .universe *, .universe *::before, .universe *::after { animation: none !important; transition: none !important; } }
+
+/* ================================================================ Learn page: planet touches */
 .map-planet { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
-.map-planet svg { width: 48px; height: 48px; flex: none; overflow: visible; }
+.map-planet > span:first-child { display: inline-flex; width: 56px; height: 56px; flex: none; }
 .map-planet small { display: block; color: var(--text-3); font-size: .78rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .course-btn .course-planet { display: inline-flex; width: 30px; height: 30px; }
-.course-btn .course-planet svg { width: 100%; height: 100%; overflow: visible; }
-
-@media (max-width: 640px) {
-  .u-stage { --gap: 38vw; }
-  .u-planet[data-near="2"] { opacity: 0; visibility: hidden; }
-  .u-arrow { width: 42px; height: 52px; }
-  .u-ship { left: calc(50% + 70px); }
-  .u-head { flex-direction: column; }
-}
-
-/* No motion when asked. */
-[data-motion="off"] .universe *, [data-motion="off"] .universe *::before { animation: none !important; transition: none !important; }
-@media (prefers-reduced-motion: reduce) {
-  .universe *, .universe *::before { animation: none !important; transition: none !important; }
-}
-
-/* Learn hero: the planet the learner is on. */
+.course-btn .course-planet img, .course-btn .course-planet svg, .hero-planet-art img, .hero-planet-art svg, .map-planet img, .map-planet svg { width: 100%; height: 100%; object-fit: contain; display: block; overflow: visible; }
 .hero-planet { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 4px 12px 4px 4px; border-radius: 99px;
-  text-decoration: none; color: var(--text-2); font-size: .85rem; font-weight: 600;
+  align-self: flex-start; width: fit-content; max-width: 100%; text-decoration: none; color: var(--text-2); font-size: .85rem; font-weight: 600;
   background: color-mix(in srgb, var(--accent, #7b5cff) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent, #7b5cff) 35%, transparent); }
 .hero-planet b { color: var(--text-1, inherit); }
 .hero-planet-art { display: inline-flex; width: 32px; height: 32px; }
-.hero-planet-art svg { width: 100%; height: 100%; overflow: visible; }
 .hero-planet:hover { background: color-mix(in srgb, var(--accent, #7b5cff) 24%, transparent); }
-.hero-planet { align-self: flex-start; width: fit-content; max-width: 100%; }
-
-/* Course map on a planet: a soft sky in the planet's colour behind the path, with a few stars. */
 .map--space { position: relative; isolation: isolate; padding: 6px 0 18px; border-radius: 24px; }
 .map--space::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
   background:
@@ -157,148 +267,8 @@
     radial-gradient(90% 40% at 50% 0%, color-mix(in srgb, var(--accent, #7b5cff) 16%, transparent), transparent 70%),
     linear-gradient(180deg, color-mix(in srgb, var(--accent, #7b5cff) 6%, transparent), transparent 60%); }
 
-/* ---- v2 look: language medallion, orbit platform, level tag, sparkles ---- */
-.u-planet > svg { position: relative; z-index: 1; }
-/* The language logo on a white medallion with a gold rim, on the front of the planet. */
-.u-emblem { position: absolute; z-index: 2; left: 50%; top: 61%; width: 31%; aspect-ratio: 1; transform: translate(-50%, -50%);
-  border-radius: 50%; padding: 5%; background: radial-gradient(circle at 35% 30%, #fff, #e9ecf7);
-  border: 4px solid #ffd166; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #7b5cff) 70%, #000 30%), 0 10px 24px rgba(0, 0, 0, .45), 0 0 26px rgba(255, 209, 102, .45); }
-.u-emblem .glyph { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: none; background-size: 74%; background-color: transparent; }
-.u-planet[data-near="0"] .u-emblem { animation: u-float 6s ease-in-out infinite; }
-.u-planet[data-near="0"]:hover .u-emblem { box-shadow: 0 0 0 3px var(--accent, #7b5cff), 0 10px 24px rgba(0, 0, 0, .45), 0 0 40px rgba(255, 209, 102, .8); }
-/* A glowing orbit platform under the chosen planet. */
-.u-orbit { position: absolute; z-index: 0; left: 50%; bottom: 2%; width: 92%; height: 18%; transform: translateX(-50%); border-radius: 50%; opacity: 0;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent, #7b5cff) 55%, transparent), transparent);
-  border: 2px solid color-mix(in srgb, var(--accent, #7b5cff) 60%, #fff 10%); transition: opacity .4s ease; }
-.u-planet[data-near="0"] .u-orbit { opacity: .8; }
-/* Level tag under the ribbon, like a badge pinned to it. */
-.u-ribbon { padding-bottom: 22px; }
-.u-level { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); padding: 4px 14px; border-radius: 9px;
-  background: linear-gradient(180deg, #ffd166, #f5a524); color: #3a2200; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
-  box-shadow: 0 3px 0 #b97d00, 0 6px 14px rgba(0, 0, 0, .35); white-space: nowrap; }
-.u-prog { margin-top: 10px; }
-/* Mini planets in the strip wear a small logo badge. */
-.u-dot { position: relative; }
-.u-dot-logo { position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; padding: 2px; border-radius: 50%; background: #fff;
-  box-shadow: 0 0 0 2px #1d1150; }
-.u-dot-logo .glyph { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: none; background-size: 80%; }
-/* A shooting star now and then. */
-.u-sky::after { content: ''; position: absolute; top: 12%; left: -10%; width: 140px; height: 2px; border-radius: 2px;
-  background: linear-gradient(90deg, transparent, #fff); opacity: 0; transform: rotate(-18deg); animation: u-shoot 9s ease-in 3s infinite; }
-@keyframes u-shoot { 0% { opacity: 0; transform: translate(0, 0) rotate(-18deg); } 3% { opacity: 1; } 10% { opacity: 0; transform: translate(70vw, 24vh) rotate(-18deg); } 100% { opacity: 0; transform: translate(70vw, 24vh) rotate(-18deg); } }
-[data-motion="off"] .u-sky::after { display: none; }
-@media (prefers-reduced-motion: reduce) { .u-sky::after { display: none; } }
-@media (max-width: 640px) { .u-emblem { border-width: 3px; } }
-/* The badge glyphs fill their round frame (the app's .glyph is a 40px tile by default). */
-.u-emblem .glyph, .u-dot-logo .glyph { min-width: 0 !important; height: 100% !important; width: 100% !important; padding: 0 !important; border-radius: 50% !important; }
-.u-emblem { top: 58%; width: 29%; }
-.u-orbit { bottom: -3%; height: 16%; border-width: 0; box-shadow: 0 0 30px 6px color-mix(in srgb, var(--accent, #7b5cff) 45%, transparent); }
-
-/* ---- v3: illustrated planets (assets/img/planets) ---- */
-.u-planet > img, .u-planet > svg { position: relative; z-index: 1; width: 100%; height: 100%; display: block; object-fit: contain;
-  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .45)); }
-.u-planet[data-near="0"] > img { animation: u-float 6s ease-in-out infinite; filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .45)) drop-shadow(0 0 26px color-mix(in srgb, var(--accent, #7b5cff) 55%, transparent)); }
-.u-planet[data-state="shining"] > img { filter: drop-shadow(0 0 22px rgba(255, 214, 102, .75)); }
-/* The language badge sits at the lower right of the picture, like a game level badge, so the artwork stays visible. */
-.u-emblem { top: auto; left: auto; right: 4%; bottom: 8%; width: 25%; transform: none; }
-.u-planet[data-near="0"] .u-emblem { animation: none; }
-.u-dot > img { width: 100%; height: 100%; display: block; object-fit: contain; }
-.course-btn .course-planet img, .hero-planet-art img, .map-planet img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.map-planet > span:first-child { display: inline-flex; width: 56px; height: 56px; flex: none; }
-
-/* ---- v4: full screen, like a game world map ---- */
-.page.universe { max-width: none; width: 100%; min-height: 100%; margin: 0; padding: 20px clamp(16px, 3vw, 40px) 20px;
-  display: flex; flex-direction: column; }
-.universe .u-sky { inset: 0; border-radius: 0; position: absolute; }
-.universe .u-head { padding: 0; }
-/* The stage takes the free height; planets size from both the width and the height of the screen. */
-.u-stage { --gap: clamp(170px, 24vw, 460px); flex: 1 1 auto; height: auto; min-height: clamp(280px, 50vh, 620px); margin-top: 0; }
-.u-planet { width: min(34vw, 50vh, 560px); min-width: 230px; }
-.u-planet[data-near="1"] { --s: .56; opacity: .85; }
-.u-planet[data-near="2"] { --s: .38; --m: .84; opacity: .5; visibility: visible; }
-.u-planet[data-near="3"] { --s: .26; --m: .74; opacity: .25; visibility: visible; pointer-events: auto; }
-.u-planet[data-near="1"]:hover, .u-planet[data-near="2"]:hover { opacity: 1; }
-.u-arrow { width: 60px; height: 72px; }
-.u-arrow--prev { left: clamp(4px, 1.5vw, 24px); }
-.u-arrow--next { right: clamp(4px, 1.5vw, 24px); }
-.u-ship { left: calc(50% + min(17vw, 25vh, 280px) - 40px); top: 6%; width: clamp(80px, 8vw, 130px); }
-.u-info { margin-top: clamp(-60px, -5vh, -20px); }
-.u-ribbon { min-width: min(520px, 92%); }
-.u-strip { margin-top: 16px; justify-content: safe center; }
-@media (max-width: 640px) {
-  .u-stage { --gap: 40vw; min-height: 300px; }
-  .u-planet { width: 72vw; min-width: 0; }
-  .u-planet[data-near="2"], .u-planet[data-near="3"] { opacity: 0; visibility: hidden; }
-}
-@media (min-width: 1700px) { .u-planet[data-near="3"] { opacity: .4; } }
-.u-emblem { width: 22%; }
-.u-stage { min-height: clamp(280px, 46vh, 600px); }
-
-/* ---- v5: effects. Only transforms and opacity move, so the GPU does the work; all off with reduced motion. ---- */
-.universe { --px: 0; --py: 0; }
-/* Depth: far stars drift less than near stars when the mouse moves. */
-.u-stars { transform: translate3d(calc(var(--px) * -14px), calc(var(--py) * -10px), 0); transition: transform .6s ease-out; }
-.u-stars--far { transform: translate3d(calc(var(--px) * -6px), calc(var(--py) * -4px), 0); }
-.u-nebula { transform: translate3d(calc(var(--px) * 10px), calc(var(--py) * 8px), 0) scale(1.05); transition: transform .8s ease-out; }
-/* The chosen planet tilts towards the mouse (3D). */
-.u-track { perspective: 1200px; }
-.u-planet[data-near="0"] > img { transform: rotateY(calc(var(--px) * 10deg)) rotateX(calc(var(--py) * -8deg)); transition: transform .5s ease-out; }
-.u-planet[data-near="0"] { transform-style: preserve-3d; }
-
-/* Effects layer, centred on the chosen planet. */
-.u-fx { position: absolute; left: 50%; top: 50%; width: min(34vw, 50vh, 560px); min-width: 230px; aspect-ratio: 1; transform: translate(-50%, -50%);
-  pointer-events: none; z-index: 2; }
-.u-ring { position: absolute; inset: -6%; border-radius: 50%; border: 2px dashed rgba(255, 214, 102, .35);
-  transform: rotateX(72deg); animation: u-ring 24s linear infinite; }
-@keyframes u-ring { to { transform: rotateX(72deg) rotate(360deg); } }
-.u-spark { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px;
-  transform: rotate(var(--a)) translate(calc(var(--r) * 3.6)) scale(var(--z));
-  background: radial-gradient(circle, #fff 0 20%, rgba(255, 230, 150, .9) 30%, transparent 70%);
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-  opacity: 0; animation: u-sparkle 2.4s ease-in-out var(--t) infinite; }
-@keyframes u-sparkle { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
-/* A ring of light that bursts out when a planet arrives. */
-.u-burst { position: absolute; inset: 15%; border-radius: 50%; border: 3px solid rgba(255, 230, 160, .9); opacity: 0; }
-.u-fx.is-burst .u-burst { animation: u-burst .8s ease-out; }
-@keyframes u-burst { 0% { opacity: .9; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.5); } }
-.u-planet.is-arriving > img { animation: u-pop .6s cubic-bezier(.3, 1.6, .5, 1); }
-@keyframes u-pop { 0% { transform: scale(.82); } 100% { transform: scale(1); } }
-
-/* More shooting stars, at different times and angles. */
-.u-shoot { position: absolute; top: 10%; left: -10%; width: 160px; height: 2px; border-radius: 2px; opacity: 0;
-  background: linear-gradient(90deg, transparent, #fff); transform: rotate(-16deg); animation: u-shoot 11s ease-in 2s infinite; }
-.u-shoot--2 { top: 35%; width: 110px; animation-duration: 14s; animation-delay: 6s; }
-.u-shoot--3 { top: 4%; left: 30%; width: 90px; animation-duration: 17s; animation-delay: 9.5s; }
-
-/* The main button catches the light now and then. */
-.u-land { position: relative; overflow: hidden; }
-.u-land::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; transform: skewX(-20deg);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); animation: u-shine 3.5s ease-in-out 1s infinite; }
-@keyframes u-shine { 0% { left: -60%; } 40%, 100% { left: 130%; } }
-
-/* Warp speed when landing: the stars stretch and the planet rushes towards you. */
-.u-warp { position: absolute; inset: 0; opacity: 0;
-  background: repeating-conic-gradient(from 0deg at 50% 45%, rgba(255, 255, 255, .0) 0deg 3deg, rgba(255, 255, 255, .55) 3deg 3.4deg, rgba(255, 255, 255, 0) 3.4deg 9deg);
-  -webkit-mask: radial-gradient(circle at 50% 45%, transparent 0 12%, #000 40%); mask: radial-gradient(circle at 50% 45%, transparent 0 12%, #000 40%); }
-.universe.is-warping .u-warp { animation: u-warp .65s ease-in forwards; }
-.universe.is-warping .u-planet[data-near="0"] { transition: transform .6s ease-in, opacity .6s ease-in; --s: 2.4; opacity: 0; }
-.universe.is-warping .u-planet:not([data-near="0"]), .universe.is-warping .u-info, .universe.is-warping .u-strip, .universe.is-warping .u-fx { opacity: 0; transition: opacity .3s; }
-@keyframes u-warp { 0% { opacity: 0; transform: scale(1); } 100% { opacity: 1; transform: scale(1.8); } }
-
-@media (pointer: coarse) { .u-planet[data-near="0"] > img { transform: none; } }
-[data-motion="off"] .u-spark, [data-motion="off"] .u-shoot, [data-motion="off"] .u-land::after, [data-motion="off"] .u-ring { display: none; }
-@media (prefers-reduced-motion: reduce) { .u-spark, .u-shoot, .u-land::after, .u-ring { display: none; } }
-@media (max-width: 640px) { .u-fx { width: 72vw; min-width: 0; } }
-/* Float and pop use the separate translate/scale properties, so the tilt (transform) is never overwritten. */
-@keyframes u-float2 { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
-@keyframes u-pop2 { 0% { scale: .82; } 100% { scale: 1; } }
-.u-planet[data-near="0"] > img { animation: u-float2 6s ease-in-out infinite; }
-.u-planet.is-arriving > img { animation: u-pop2 .6s cubic-bezier(.3, 1.6, .5, 1), u-float2 6s ease-in-out .6s infinite; }
-/* Sparkles sit on a circle round the planet. */
-.u-spark { left: calc(50% + cos(var(--a)) * var(--r)); top: calc(50% + sin(var(--a)) * var(--r)); transform: scale(var(--z)); }
-/* Tilt without a 3D context on the parent (a 3D context made the picture clip and cover its badge). */
-.u-track { perspective: none; }
-.u-planet[data-near="0"] { transform-style: flat; }
-.u-planet[data-near="0"] > img { transform: perspective(1000px) rotateY(calc(var(--px) * 10deg)) rotateX(calc(var(--py) * -8deg)); }
-.u-planet .u-emblem { z-index: 3; }
-.universe.is-warping .u-arrow, .universe.is-warping .u-ship { opacity: 0; transition: opacity .3s; }
+/* Fixes after the first look. */
+.u-lv { position: relative; z-index: 1; margin-top: 2px; }
+.u-card--daily { bottom: 86px; }
+.u-card-title { white-space: normal; font-size: clamp(.72rem, .82vw, .95rem); }
+@media (max-width: 640px) { .u-planet[data-near="1"] .u-tag { opacity: 0; } }

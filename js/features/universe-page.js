@@ -1,24 +1,35 @@
 /**
- * The Universe page (#/universe): the courses as planets in a carousel. The chosen planet sits large in the middle,
- * its neighbours small and faded at the sides, like a star map in a game. Below it: the planet's name, the course,
- * progress, Nova's line about the planet and two buttons (land here, read the story). A strip of small planets at
- * the bottom jumps straight to any course.
+ * The Universe page (#/universe), laid out like a game world map:
+ *   - a full-screen night sky (the app's side menu is hidden on this page);
+ *   - a top bar of picture buttons (Learn, Memory, Practice, Code, Quick fire | XP, Nova and the learner, streak |
+ *     League, Interview, Portfolio, Me, Settings);
+ *   - the courses as planets in a carousel: the chosen planet large in the middle, its neighbours small and faded,
+ *     each with its name ribbon and level tag; big rounded arrows at the sides;
+ *   - a bottom bar (all planets, check your level, mistake notebook, Nova, paths, Pro, story) and two corner cards
+ *     (Nova's story, daily challenge).
  *
- * Light on the device: one SVG per planet, drawn once; moving between planets only changes CSS transforms and
- * opacity (compositor work, no layout). Motion stops with reduced motion or the app's own motion setting.
+ * Light on the device: each planet picture is loaded once; moving between planets only changes CSS transforms and
+ * opacity. The motion (a gentle float, twinkling stars) stops with reduced motion or the app's own motion setting.
  */
 import { h, plural } from '../lib/dom.js';
 import { iconSvg } from '../lib/icons.js';
 import { svgEl, nova } from '../lib/art.js';
 import { planetOf, planetEl, shipSvg, UNIVERSE } from '../lib/planets.js';
 import { store, save } from '../store.js';
-import { emitChange, log } from '../app.js';
+import { emitChange, log, now } from '../app.js';
 import * as catalog from '../catalog.js';
 import { courseProgress } from '../engine/tutor.js';
+import { levelInfo, streak } from '../engine/rewards.js';
 import { openSheet } from '../ui/common.js';
-import { courseIntro } from '../ui/learn.js';
+import { courseIntro, dueCount, launchDaily, launchNotebook, launchPlacement, notebookEntries, coursePicker } from '../ui/learn.js';
+import { openQuickFire } from '../ui/quickfire.js';
+import { access } from '../billing.js';
+import { leagueAvailable } from '../leagues.js';
 import { loadStory } from './story.js';
 import { LEVELS, levelsOf } from '../fields.js';
+
+/** A game icon from assets/img/ui (drawn for the app, background removed, 128 px WebP). */
+const pic = (name) => h('img.u-pic', { src: `assets/img/ui/${name}.webp`, alt: '', width: 64, height: 64, decoding: 'async', draggable: 'false' });
 
 /** The course's first level on any field ladder (Beginner, Foundations or Professional), for the level tag. */
 function levelLabel(id) {
@@ -27,7 +38,7 @@ function levelLabel(id) {
   return found ? found.label : '';
 }
 
-/** The language logo on a round medallion, worn on the front of the planet. */
+/** The language logo on a round medallion, worn at the lower right of the planet. */
 const emblem = (m, cls = 'u-emblem') => h(`span.${cls}`, { 'aria-hidden': 'true' }, h('span.glyph', { 'data-logo': m.id }, m.glyph));
 
 /** How far a planet is from the chosen one, wrapping round the ring of planets (-n/2 .. n/2). */
@@ -68,62 +79,121 @@ export function universePage(root) {
   const metas = catalog.courseMetas();
   const n = metas.length;
   let at = Math.max(0, metas.findIndex((m) => m.id === state.course));
-
   const reduce = document.documentElement.dataset.motion === 'off' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // One button per planet, drawn once. Only their position (a CSS variable) changes.
+  // Full screen: the side menu is hidden while this page is shown (the next render sets the class back).
+  const shell = document.getElementById('app');
+  if (shell) shell.classList.add('shell--full');
+
+  // ---------------------------------------------------------------- top bar
+  const hudBtn = ({ icon, label, href, onclick, badge }) => {
+    const inner = [h('span.u-hud-ic', pic(icon), badge ? h('span.u-badge', String(badge)) : null), h('span.u-hud-label', label)];
+    return href
+      ? h('a.u-hud-btn', { href, 'aria-label': badge ? `${label}, ${badge} ready` : label }, inner)
+      : h('button.u-hud-btn', { type: 'button', onclick, 'aria-label': badge ? `${label}, ${badge} ready` : label }, inner);
+  };
+  const due = dueCount();
+  const currentCourse = () => catalog.getCourse(metas[at].id) || catalog.getCourse(state.course);
+  const left = h('div.u-hud-group',
+    hudBtn({ icon: 'rocket', label: 'Learn', href: '#/learn' }),
+    hudBtn({ icon: 'brain', label: 'Memory', href: '#/review', badge: due || null }),
+    hudBtn({ icon: 'target', label: 'Practice', href: '#/practice' }),
+    hudBtn({ icon: 'laptop', label: 'Code', href: '#/code' }),
+    hudBtn({ icon: 'bolt', label: 'Quick fire', onclick: () => { const c = currentCourse(); if (c) openQuickFire(c); } }));
+  const right = h('div.u-hud-group',
+    leagueAvailable(state) ? hudBtn({ icon: 'trophy', label: 'League', href: '#/league' }) : null,
+    hudBtn({ icon: 'medal', label: 'Interview', href: '#/interview' }),
+    hudBtn({ icon: 'chest', label: 'Portfolio', href: '#/portfolio' }),
+    hudBtn({ icon: 'flag', label: 'Me', href: '#/me' }),
+    hudBtn({ icon: 'gear', label: 'Settings', href: '#/settings' }));
+  const st = streak(state, now());
+  const lv = levelInfo(state.xp || 0);
+  const countEl = h('span.u-me-count');
+  const me = h('div.u-me',
+    h('div.u-stat', pic('coin'), h('span', h('small', 'XP'), h('b', String(state.xp || 0)))),
+    h('a.u-avatar', { href: '#/me', 'aria-label': 'Your profile' },
+      h('span.u-avatar-ring', nova('happy', state.profile && state.profile.color)),
+      h('span.u-avatar-lv', `Lv ${lv.level}`)),
+    h('div.u-stat.u-stat--streak', pic('flame'), h('span', h('small', 'Streak'), h('b', `${st.count} ${st.count === 1 ? 'day' : 'days'}`))),
+    h('div.u-me-name', h('b', (state.profile && state.profile.name) || 'Explorer'), countEl));
+  const hud = h('header.u-hud', left, me, right);
+
+  // ---------------------------------------------------------------- planets
+  const ribbons = [];
   const planets = metas.map((m, i) => {
+    const planet = planetOf(m.id);
+    const lvl = levelLabel(m.id);
+    const ribbon = h('span.u-rib', h('b', planet.name), h('small', m.title));
+    ribbons.push(ribbon);
     const btn = h('button.u-planet', {
       type: 'button',
       'data-accent': m.accent,
-      'aria-label': `${planetOf(m.id).name}: ${m.title}`,
+      'aria-label': `${planet.name}: ${m.title}${lvl ? `, ${lvl}` : ''}`,
       onclick: () => { if (i === at) land(); else go(i); },
-    });
-    btn.append(h('span.u-orbit', { 'aria-hidden': 'true' }), planetEl(m.id, { size: 380, eager: Math.abs(offset(i, at, n)) <= 2, label: `${planetOf(m.id).name}, the ${m.title} planet` }), emblem(m));
+    },
+    h('span.u-orbit', { 'aria-hidden': 'true' }),
+    planetEl(m.id, { size: 420, eager: Math.abs(offset(i, at, n)) <= 2, label: `${planet.name}, the ${m.title} planet` }),
+    emblem(m),
+    h('span.u-tag', { 'aria-hidden': 'true' }, ribbon, lvl ? h('span.u-lv', lvl) : null));
     return btn;
   });
   const track = h('div.u-track', planets);
   const ship = h('div.u-ship', { 'aria-hidden': 'true' }, svgEl(shipSvg('ship')));
-
-  const nameEl = h('h2.u-name');
-  const courseEl = h('p.u-course');
-  const levelEl = h('span.u-level');
-  const barFill = h('i');
-  const progEl = h('div.u-prog', h('span.u-bar', { 'aria-hidden': 'true' }, barFill), h('span.u-prog-text'));
-  const sayEl = h('p.u-say');
-  const landBtn = h('button.btn.btn--primary.btn--lg.u-land', { type: 'button', onclick: () => land() });
-  const storyBtn = h('button.btn.btn--ghost.u-read', { type: 'button', html: iconSvg('book') }, 'Read the story');
-  const info = h('section.u-info', { 'aria-live': 'polite' },
-    h('div.u-ribbon', nameEl, courseEl, levelEl),
-    progEl,
-    h('div.u-nova', h('span.u-nova-face', { 'aria-hidden': 'true' }, nova('happy', state.profile && state.profile.color)), sayEl),
-    h('div.u-actions', landBtn, storyBtn));
-
-  const dots = metas.map((m, i) => {
-    const b = h('button.u-dot', { type: 'button', 'aria-label': `${planetOf(m.id).name}: ${m.title}`, title: `${planetOf(m.id).name} · ${m.title}`, onclick: () => go(i) });
-    b.append(planetEl(m.id, { size: 48, label: '' }), emblem(m, 'u-dot-logo'));
-    return b;
-  });
-  const strip = h('nav.u-strip', { 'aria-label': 'All planets' }, dots);
-
-  const countEl = h('p.u-count');
-
-  const prev = h('button.u-arrow.u-arrow--prev', { type: 'button', 'aria-label': 'Previous planet', html: iconSvg('left'), onclick: () => go(at - 1) });
-  const next = h('button.u-arrow.u-arrow--next', { type: 'button', 'aria-label': 'Next planet', html: iconSvg('right'), onclick: () => go(at + 1) });
-  // Decoration around the chosen planet: a dotted orbit ring, twinkling sparkles and a burst of light on arrival.
   const fx = h('div.u-fx', { 'aria-hidden': 'true' },
-    h('i.u-ring'), h('i.u-burst'),
-    Array.from({ length: 12 }, (_, k) => h('i.u-spark', { style: { '--a': `${k * 30 + (k % 3) * 9}deg`, '--r': `${44 + (k % 4) * 5}%`, '--t': `${(k * 0.37) % 2.4}s`, '--z': String(0.6 + (k % 3) * 0.3) } })));
-  const stage = h('div.u-stage', { role: 'region', 'aria-roledescription': 'carousel', 'aria-label': 'Planets of the Coding Universe' }, fx, prev, track, ship, next);
+    h('i.u-burst'),
+    Array.from({ length: 10 }, (_, k) => h('i.u-spark', { style: { '--a': `${k * 36 + (k % 3) * 9}deg`, '--r': `${46 + (k % 4) * 4}%`, '--t': `${(k * 0.41) % 2.4}s`, '--z': String(0.6 + (k % 3) * 0.3) } })));
+  const prev = h('button.u-arrow.u-arrow--prev', { type: 'button', 'aria-label': 'Previous planet', onclick: () => go(at - 1) }, h('span', { html: iconSvg('left') }));
+  const next = h('button.u-arrow.u-arrow--next', { type: 'button', 'aria-label': 'Next planet', onclick: () => go(at + 1) }, h('span', { html: iconSvg('right') }));
+  const stage = h('div.u-stage', { role: 'region', 'aria-roledescription': 'carousel', 'aria-label': 'Planets of the Coding Universe' }, fx, track, ship, prev, next);
 
-  const page = h('div.page.page--wide.universe',
+  // Under the chosen planet: progress and the main button.
+  const barFill = h('i');
+  const progText = h('span.u-prog-text');
+  const landBtn = h('button.u-land', { type: 'button', onclick: () => land() });
+  const cta = h('div.u-cta', { 'aria-live': 'polite' }, h('div.u-prog', h('span.u-bar', { 'aria-hidden': 'true' }, barFill), progText), landBtn);
+
+  // ---------------------------------------------------------------- corner cards and bottom bar
+  const sayEl = h('p.u-card-say');
+  const storyCard = h('button.u-card.u-card--story', { type: 'button', onclick: () => openStory(metas[at].id) },
+    h('span.u-card-art', pic('storybook'), h('span.u-card-nova', nova('happy', state.profile && state.profile.color))),
+    h('span.u-card-title', 'Nova\'s story'), sayEl);
+  const dailyCard = h('button.u-card.u-card--daily', { type: 'button', onclick: () => { const c = currentCourse(); if (c) launchDaily(c); } },
+    h('span.u-card-art', pic('calendar'), pic('gift')),
+    h('span.u-card-title', 'Daily challenge'), h('p.u-card-say', 'One question from your lessons, new every day.'));
+
+  const barBtn = ({ icon, label, onclick, href, cls = '' }) => (href
+    ? h(`a.u-bar-btn${cls}`, { href }, pic(icon), h('span', label))
+    : h(`button.u-bar-btn${cls}`, { type: 'button', onclick }, pic(icon), h('span', label)));
+  const nb = notebookEntries(state).length;
+  const bar = h('nav.u-barnav', { 'aria-label': 'More' },
+    barBtn({ icon: 'planet', label: 'All planets', onclick: () => pickerSheet() }),
+    barBtn({ icon: 'magnifier', label: 'Check your level', onclick: () => { const c = currentCourse(); if (c) launchPlacement(c); } }),
+    barBtn({ icon: 'notebook', label: nb ? `Notebook (${nb})` : 'Notebook', onclick: () => launchNotebook() }),
+    h('button.u-bar-nova', { type: 'button', 'aria-label': 'The story of the Coding Universe', onclick: storySheet }, pic('robot'), h('span', 'NOVA')),
+    barBtn({ icon: 'signpost', label: 'Learning paths', onclick: () => coursePicker() }),
+    access(state) === 'free' ? barBtn({ icon: 'crown', label: 'Try Pro', href: '#/pro' }) : barBtn({ icon: 'toolbox', label: 'Help', href: '#/help' }),
+    barBtn({ icon: 'storybook', label: 'The story', onclick: storySheet }));
+
+  const page = h('div.page.universe.universe--game',
     h('div.u-sky', { 'aria-hidden': 'true' }, h('i.u-nebula'), h('i.u-stars.u-stars--far'), h('i.u-stars'), h('i.u-warp'),
-      h('i.u-shoot'), h('i.u-shoot.u-shoot--2'), h('i.u-shoot.u-shoot--3')),
-    h('header.u-head',
-      h('div', h('p.u-kicker', 'Nova\'s voyage'), h('h1', 'The Coding Universe'), countEl),
-      h('button.btn.btn--ghost.btn--sm.u-story-btn', { type: 'button', onclick: storySheet, html: iconSvg('book') }, 'The story')),
-    stage, info, strip);
+      h('i.u-shoot'), h('i.u-shoot.u-shoot--2')),
+    h('h1.sr', 'The Coding Universe'),
+    hud, stage, cta, storyCard, dailyCard, bar);
 
+  // ---------------------------------------------------------------- all planets (picker)
+  function pickerSheet() {
+    let sheet = null;
+    const grid = h('div.u-pick', metas.map((m, i) => {
+      const p = progressOf(state, m.id);
+      return h(`button.u-pick-item${i === at ? '.is-on' : ''}`, { type: 'button', 'data-accent': m.accent, onclick: () => { sheet.close(); go(i); } },
+        planetEl(m.id, { size: 64, label: '' }),
+        h('b', planetOf(m.id).name), h('small', m.title),
+        p ? h('span.u-pick-prog', `${p.done}/${p.total}`) : null);
+    }));
+    sheet = openSheet({ title: 'All planets', wide: true, body: grid });
+  }
+
+  // ---------------------------------------------------------------- state
   function paint() {
     const meta = metas[at];
     const planet = planetOf(meta.id);
@@ -137,49 +207,29 @@ export function universePage(root) {
       el.setAttribute('aria-current', d === 0 ? 'true' : 'false');
       el.dataset.state = planetState(progressOf(state, metas[i].id));
     });
-    dots.forEach((el, i) => { el.classList.toggle('is-on', i === at); el.dataset.state = planetState(progressOf(state, metas[i].id)); });
     page.dataset.accent = meta.accent;
-    nameEl.textContent = planet.name;
-    courseEl.textContent = meta.title;
-    const lvl = levelLabel(meta.id);
-    levelEl.textContent = lvl;
-    levelEl.hidden = !lvl;
     sayEl.textContent = kind === 'shining'
-      ? `${planet.name} is shining again, thanks to you. Fly back any time to keep your ideas fresh.`
+      ? `${planet.name} is shining again, thanks to you.`
       : kind === 'visited' ? `Welcome back to ${planet.name}! ${planet.arrive}` : `Next stop: ${planet.name}. ${planet.arrive || meta.tagline}`;
     if (p) {
       barFill.style.width = `${Math.round((p.total ? p.done / p.total : 0) * 100)}%`;
-      progEl.lastChild.textContent = p.done ? `${p.done} of ${plural(p.total, 'lesson')} done` : `${plural(p.total, 'lesson')} waiting`;
+      progText.textContent = p.done ? `${p.done}/${p.total} lessons` : `${p.total} lessons`;
     } else {
       barFill.style.width = '0%';
-      progEl.lastChild.textContent = 'Loading lessons…';
+      progText.textContent = 'Loading…';
     }
-    landBtn.textContent = meta.id === state.course ? `Continue on ${planet.name}` : kind === 'new' ? `Land on ${planet.name}` : `Fly back to ${planet.name}`;
+    landBtn.textContent = meta.id === state.course ? 'Continue' : kind === 'new' ? 'Land here' : 'Fly back';
     landBtn.disabled = !catalog.getCourse(meta.id);
-    storyBtn.onclick = () => openStory(meta.id);
     const all = metas.map((m) => planetState(progressOf(state, m.id)));
     const visited = all.filter((k) => k !== 'new').length;
-    const shining = all.filter((k) => k === 'shining').length;
-    countEl.textContent = `${visited} of ${plural(n, 'planet')} visited${shining ? `, ${shining} shining` : ''}`;
-  }
-
-  // Keep the chosen planet's mini button in view, scrolling only the strip (never the page).
-  function centerDot() {
-    requestAnimationFrame(() => {
-      const d = dots[at];
-      if (!d || !strip.isConnected) return;
-      const left = d.offsetLeft - (strip.clientWidth - d.offsetWidth) / 2;
-      strip.scrollTo({ left: Math.max(0, left), behavior: reduce ? 'auto' : 'smooth' });
-    });
+    countEl.textContent = `${visited}/${n} planets`;
   }
 
   function go(i) {
     at = ((i % n) + n) % n;
     paint();
-    centerDot();
     if (!reduce) {
       ship.classList.remove('is-flying'); void ship.offsetWidth; ship.classList.add('is-flying');
-      // The new planet pops in with a burst of light.
       const el = planets[at];
       el.classList.remove('is-arriving'); fx.classList.remove('is-burst'); void el.offsetWidth;
       el.classList.add('is-arriving'); fx.classList.add('is-burst');
@@ -195,16 +245,16 @@ export function universePage(root) {
     state.course = course.id;
     save();
     log('fx_universe_land', { course: course.id });
-    const go = () => {
+    const leave = () => {
       location.hash = '#/learn';
       emitChange();
       if (first) setTimeout(() => courseIntro(course), 300);
     };
     // A short jump to warp speed before landing (skipped when motion is off).
-    if (reduce) { go(); return; }
+    if (reduce) { leave(); return; }
     page.classList.add('is-warping');
     landBtn.disabled = true;
-    setTimeout(go, 650);
+    setTimeout(leave, 650);
   }
 
   function openStory(id) {
@@ -216,7 +266,7 @@ export function universePage(root) {
     });
   }
 
-  // Keyboard: left and right arrows move between planets while this page is open.
+  // Keyboard: left and right arrows move between planets, Enter lands, while this page is open.
   const onKey = (e) => {
     if (!page.isConnected) { document.removeEventListener('keydown', onKey); return; }
     if (document.querySelector('.sheet')) return;
@@ -227,15 +277,14 @@ export function universePage(root) {
   };
   document.addEventListener('keydown', onKey);
 
-  // Depth: the star layers and the chosen planet follow the mouse a little (one style update per frame at most).
+  // Depth: the star layers drift a little with the mouse (one style update per frame at most).
   if (!reduce && window.matchMedia('(pointer: fine)').matches) {
     let raf = 0;
     let px = 0;
     let py = 0;
     page.addEventListener('pointermove', (e) => {
-      const r = page.getBoundingClientRect();
-      px = ((e.clientX - r.left) / r.width) * 2 - 1;
-      py = ((e.clientY - r.top) / r.height) * 2 - 1;
+      px = (e.clientX / window.innerWidth) * 2 - 1;
+      py = (e.clientY / window.innerHeight) * 2 - 1;
       if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
@@ -243,7 +292,6 @@ export function universePage(root) {
         page.style.setProperty('--py', py.toFixed(3));
       });
     });
-    page.addEventListener('pointerleave', () => { page.style.setProperty('--px', '0'); page.style.setProperty('--py', '0'); });
   }
 
   // Swipe on touch screens.
@@ -261,5 +309,4 @@ export function universePage(root) {
 
   paint();
   root.append(page);
-  centerDot();
 }

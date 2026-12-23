@@ -210,7 +210,9 @@ export function lessonSheet(course, lesson) {
     const actions = collect('lessonActions', { state, course, lesson, status, close: () => sheet.close() });
     if (actions.length) body.append(h('div.row-wrap.feature-actions', actions));
   }
-  const sheet = openSheet({ title: lesson.title, body, foot });
+  // Outside a study the sheet wears the planet, like a level's "choose a mode" card in a game.
+  const art = featuresOn(state) ? planetEl(course.id, { size: 96, label: '' }) : null;
+  const sheet = openSheet({ title: lesson.title, body, foot, art });
 }
 
 /**
@@ -384,6 +386,129 @@ function unitBlock(course, unit, unitIndex, openId) {
     testBtn ? h('div.unit-test', testBtn) : null,
     ...collect('unitExtras', { state, course, unit, index: unitIndex }),
     h('ol.path', rows));
+}
+
+// ---------------------------------------------------------------- game map (outside a study)
+
+/** Where a stop sits across the road, in % of the map's width: a gentle S-curve down the planet. */
+const roadX = (i) => Math.round(50 + 27 * Math.sin(i * 1.05 - 0.4));
+
+/**
+ * One unit as a stretch of a winding road (like a game level map): numbered stops, finished ones in the planet's
+ * colour, the next one glowing with a START flag, later ones grey with a padlock. Each stop opens the lesson's
+ * sheet, exactly like the classic map. The road between two stops is one small SVG whose stroke keeps its width
+ * at any size (vector-effect), so the map stays light and sharp from a phone to a wide screen.
+ */
+function roadUnit(course, unit, unitIndex, openId, startAt) {
+  const state = store.state;
+  const n = unit.lessons.length;
+  const doneCount = unit.lessons.filter((l) => isDone(state, l.id)).length;
+  let testBtn = null;
+  if (testsOn(state)) {
+    const ts = testStatus(state, unit, now());
+    if (ts.next === 'post') testBtn = h('button.btn.btn--accent.btn--sm', { type: 'button', html: iconSvg('award'), onclick: () => launchTest(course, unit, 'post') }, 'Take the unit test');
+    else if (ts.next === 'delayed' && ts.due) testBtn = h('button.btn.btn--accent.btn--sm', { type: 'button', html: iconSvg('award'), onclick: () => launchTest(course, unit, 'delayed') }, 'Take the one-week test');
+    else if (ts.next === 'delayed') testBtn = h('span.tag', { title: 'The unit test comes back one week after you took it' }, `One-week test ${relDay(daysBetween(now(), ts.dueAt))}`);
+  }
+  const stops = unit.lessons.map((lesson, i) => {
+    const k = startAt + i;
+    const status = lessonStatus(state, course, lesson);
+    const concept = state.concepts[lesson.id];
+    const due = status === 'done' && isDue(concept, now());
+    const here = lesson.id === openId;
+    const build = /^Build:/i.test(lesson.title);
+    const x = roadX(k);
+    const px = roadX(k - 1);
+    const label = status === 'locked' ? `Lesson ${k + 1}: ${lesson.title}. Locked.` : status === 'done' ? `Lesson ${k + 1}: ${lesson.title}. Done.${due ? ' Memory check ready.' : ''}` : `Lesson ${k + 1}: ${lesson.title}. Start.`;
+    // The road from the previous stop to this one (none before the very first stop of the course).
+    const road = k === 0 ? null : svgEl(`<svg class="rm-road" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="rm-road-edge" d="M${px} 0 C${px} 50 ${x} 50 ${x} 100" vector-effect="non-scaling-stroke"/><path class="rm-road-top" d="M${px} 0 C${px} 50 ${x} 50 ${x} 100" vector-effect="non-scaling-stroke"/><path class="rm-road-dash" d="M${px} 0 C${px} 50 ${x} 50 ${x} 100" vector-effect="non-scaling-stroke"/></svg>`);
+    const corner = status === 'locked' ? h('span.rm-lock', { html: iconSvg('lock') }) : status === 'done' ? h('span.rm-check', { html: iconSvg('check') }) : build ? h('span.rm-build', { html: iconSvg('wrench') }) : null;
+    return h(`li.rm-stop.rm-stop--${status}${here ? '.is-here' : ''}${due ? '.is-due' : ''}`, { style: { '--x': `${x}%` } },
+      road,
+      h('div.rm-spot',
+        here ? h('span.rm-flag', { 'aria-hidden': 'true' }, 'START') : null,
+        h('button.rm-btn', { type: 'button', 'aria-label': label, onclick: () => lessonSheet(course, lesson) },
+          h('span.rm-num', { 'aria-hidden': 'true' }, String(k + 1)), corner),
+        h('span.rm-plate', { 'aria-hidden': 'true' },
+          h('small', `Unit ${unitIndex + 1} \u00b7 Lesson ${i + 1}`), h('b', lesson.title)),
+        status === 'done' ? h('span.rm-meta', due ? h('span.pnode-due', 'Check ready') : keptEl(flames(concept))) : null));
+  });
+  const stateCls = doneCount === n ? 'is-done' : doneCount > 0 || unit.lessons.some((l) => l.id === openId) ? 'is-active' : 'is-later';
+  return h(`section.rm-unit.${stateCls}`, { 'aria-label': `Unit ${unitIndex + 1}: ${unit.title}` },
+    h('header.rm-sign',
+      h('span.rm-sign-n', { 'aria-hidden': 'true' }, String(unitIndex + 1)),
+      h('div.rm-sign-text', h('h2', unit.title, unitNeedsPro(unitIndex, state) ? h('span.pro-badge.pro-badge--sm', { title: 'Part of Pro' }, 'PRO') : null), h('p', unit.blurb)),
+      h('span.rm-sign-count', { title: `${doneCount} of ${n} lessons done` }, `${doneCount}/${n}`)),
+    testBtn ? h('div.rm-test', testBtn) : null,
+    ...collect('unitExtras', { state, course, unit, index: unitIndex }),
+    h('ol.rm-road-list', stops));
+}
+
+/** The next lesson as a compact card for the quest board, with the one main button. */
+function nextCard(course) {
+  const state = store.state;
+  const next = nextLesson(state, course);
+  const m = heroModel({ state, course, next, now: now() });
+  if (!next) {
+    return h('section.qb-next.next', { 'aria-label': 'Your course' },
+      h('p.qb-greet', m.greeting), h('h2', 'You finished the course'),
+      h('button.btn.btn--primary.btn--lg', { type: 'button', onclick: () => certificate(course), html: iconSvg('award') }, m.button));
+  }
+  const unit = course.units.find((u) => u.id === next.unitId);
+  return h('section.qb-next.next', { 'aria-label': 'Your next lesson' },
+    h('p.qb-greet.hero-greet', m.greeting),
+    m.line ? h('p.hero-line', m.line) : null,
+    h('small', `Unit ${course.units.indexOf(unit) + 1}, lesson ${unit.lessons.indexOf(next) + 1} of ${unit.lessons.length}`),
+    h('h2.next-title', next.title),
+    h('div.qb-next-row',
+      h('button.btn.btn--primary.btn--lg', { type: 'button', onclick: () => launchLesson(course, next) }, m.button),
+      h('span.next-time', `About ${Math.max(3, Math.round(next.steps.length * 0.55))} min`),
+      streak(state, now()).count >= 1 ? shareButton({ kind: 'streak', label: '', cls: 'btn.btn--quiet.btn--sm.share-btn--icon' }) : null),
+    h('div.qb-rings',
+      h('div.hero-stat', ringEl(m.course.ratio, { size: 56, stroke: 7, center: `${m.course.pct}%`, label: `${course.title}: ${m.course.done} of ${m.course.total} lessons done`, cls: 'pring--course' }), h('div', h('b', 'Course'), h('span', `${m.course.done} of ${m.course.total}`))),
+      h('div.hero-stat', ringEl(m.goal.ratio, { size: 56, stroke: 7, center: `${m.goal.pct}%`, label: `Today's goal: ${m.goal.today} of ${m.goal.goal} XP`, cls: 'pring--goal' }), h('div', h('b', 'Today'), h('span', `${Math.min(m.goal.today, m.goal.goal)}/${m.goal.goal} XP`)))));
+}
+
+/** Learn as a planet's level map: the road of lessons in the middle, the quest board (next lesson, today, goals) beside it. */
+function gameLearn(root, course, notices) {
+  const state = store.state;
+  const next = nextLesson(state, course);
+  let at = 0;
+  const units = course.units.map((u, i) => { const el = roadUnit(course, u, i, next ? next.id : null, at); at += u.lessons.length; return el; });
+  const planet = planetOf(course.id);
+  const map = h('div.rm', { 'data-accent': course.accent },
+    h('div.rm-head',
+      h('a.rm-planet', { href: '#/universe', title: 'Fly to another planet' }, planetEl(course.id, { size: 120, eager: true, label: planet.name })),
+      h('div.rm-head-text', h('small', `Planet ${planet.name}`), h('h1', course.title), h('p', `${plural(course.units.length, 'unit')}, ${plural(course.lessons.length, 'lesson')}`)),
+      h('div.rm-head-actions',
+        h('a.rm-pill', { href: '#/universe' }, h('img', { src: 'assets/img/ui/planet.webp', alt: '', width: 28, height: 28 }), 'Change planet'),
+        h('a.rm-pill', { href: '#/sheet' }, h('img', { src: 'assets/img/ui/notebook.webp', alt: '', width: 28, height: 28 }), 'Cheat sheet'))),
+    h('div.rm-units', units),
+    h('div.rm-end', { 'aria-hidden': 'true' }, h('img', { src: 'assets/img/ui/flag.webp', alt: '', width: 56, height: 56 }), h('span', next ? 'The end of the road: your certificate' : 'You reached the end of the road!')));
+  const board = h('aside.qb', { 'aria-label': 'Your quests' },
+    nextCard(course),
+    notices.length ? h('div.qb-notices.notices', notices) : null,
+    ...sideCards(course),
+    h('div.side-card.side-how', h('h3', 'How Nova teaches'),
+      h('ol',
+        h('li', h('b', 'Try first. '), 'Help opens after your first attempt: a hint or a similar example, never the answer.'),
+        h('li', h('b', 'Prove it alone. '), 'After help, one question on your own.'),
+        h('li', h('b', 'Keep it. '), 'Nova checks again the next day and one week later.')),
+      h('a.side-link', { href: '#/method' }, 'Why it works: the research')));
+  // The map is always drawn at night (like the Universe), so its cards keep the night colours in the day theme too.
+  const page = h('div.page.page--map', { 'data-accent': course.accent, 'data-theme': 'night' },
+    h('div.rm-sky', { 'aria-hidden': 'true' }, h('i.rm-glow'), h('i.u-stars')),
+    h('div.rm-grid', map, board));
+  root.append(page);
+  // Bring the next stop into view (inside the scrolling main area only, never the whole window).
+  setTimeout(() => {
+    const here = page.querySelector('.rm-stop.is-here');
+    const main = page.closest('.main');
+    if (!here || !main || main.scrollTop > 0) return;
+    const top = here.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - main.clientHeight * 0.35;
+    if (top > 200) main.scrollTo({ top, behavior: 'auto' });
+  }, 30);
+  return page;
 }
 
 let typedOnce = false;
@@ -634,6 +759,17 @@ export function learnPage(root) {
       || (n.classList.contains('notice--coach') && n.dataset.card === 'rescue')
       || n.classList.contains('notice--fxp'));
     for (let i = notices.length - 1; i >= 0; i--) if (same(notices[i])) notices.splice(i, 1);
+  }
+  if (featuresOn(state)) {
+    const page = gameLearn(root, course, notices.filter(Boolean));
+    setTimeout(() => { if (page.isConnected) warmUp(course.lang); }, 1500);
+    const tryTourG = () => {
+      if (!page.isConnected) return;
+      if (document.querySelector('.splash')) { setTimeout(tryTourG, 400); return; }
+      if (!document.querySelector('.sheet, .player, .welcome')) startTour();
+    };
+    if (!state.tour) setTimeout(tryTourG, 900);
+    return { scrollTo: null };
   }
   const main = h('div.learn-main',
     h('div.topbar',

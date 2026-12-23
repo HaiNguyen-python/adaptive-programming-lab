@@ -13,7 +13,7 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), textar
  * Open a sheet: a dialog that slides up on phones and sits in the middle on wide screens.
  * Returns { close, el }.
  */
-export function openSheet({ title = '', body, foot, wide = false, onClose, dismissable = true }) {
+export function openSheet({ title = '', body, foot, wide = false, onClose, dismissable = true, art = null }) {
   const previous = document.activeElement;
   let closed = false;
   const sheet = h(`div.sheet${wide ? '.sheet--wide' : ''}`, { role: 'dialog', 'aria-modal': 'true', 'aria-label': title || 'Dialog' });
@@ -37,7 +37,7 @@ export function openSheet({ title = '', body, foot, wide = false, onClose, dismi
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
   sheet.append(
-    h('div.sheet-head', h('h2', title), dismissable ? h('button.icon-btn', { type: 'button', 'aria-label': 'Close', onclick: () => close(), html: iconSvg('x') }) : null),
+    h(`div.sheet-head${art ? '.has-art' : ''}`, art ? h('span.sheet-art', { 'aria-hidden': 'true' }, art) : null, h('h2', title), dismissable ? h('button.icon-btn', { type: 'button', 'aria-label': 'Close', onclick: () => close(), html: iconSvg('x') }) : null),
     h('div.sheet-body', body),
   );
   if (foot) sheet.append(h('div.sheet-foot', foot));

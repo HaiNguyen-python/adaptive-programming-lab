@@ -27,6 +27,7 @@ import { proPage } from './ui/pro.js';
 import { confirmSheet, openSheet, toast } from './ui/common.js';
 import { syncLeague, leagueAvailable } from './leagues.js';
 import { registry, featuresOn } from './features/registry.js';
+import { gameBar, gameDock } from './ui/gamebar.js';
 import './features/index.js';
 
 const ROUTES = [
@@ -55,8 +56,13 @@ function routeId() {
   const id = location.hash.replace(/^#\/?/, '').split('/')[0];
   if (EXTRA_PAGES.includes(id)) return id;
   if (registry.pages[id] && (featuresOn(store.state) || registry.openPages.has(id))) return id;
-  return ROUTES.some((r) => r.id === id) ? id : 'learn';
+  if (ROUTES.some((r) => r.id === id)) return id;
+  // Outside a study the app opens on the Coding Universe, the game world map; in a study, on Learn.
+  return gameOn(store.state) && registry.pages.universe ? 'universe' : 'learn';
 }
+
+/** The game frame (no side menu): outside a study only, so a study's screens stay as they are. */
+const gameOn = (state) => featuresOn(state);
 
 /** Pages outside the main navigation. Legal pages and help can be read before signing up (no app frame then). */
 const EXTRA_PAGES = ['selftest', 'researcher', 'method', 'pro', 'terms', 'privacy', 'contact', 'help', 'sheet', 'class', 'verify'];
@@ -92,6 +98,7 @@ function render() {
 
   if ((!state || !state.onboarded) && (OPEN_PAGES.includes(routeId()) || registry.openPages.has(routeId()))) {
     // Terms, privacy, contact and help: readable before an account or a learner exists.
+    delete document.documentElement.dataset.game;
     app.className = 'standalone';
     mainEl = h('main.main.main--standalone', { id: 'main' });
     app.replaceChildren(mainEl);
@@ -100,6 +107,7 @@ function render() {
     return;
   }
   if (!state || !state.onboarded) {
+    delete document.documentElement.dataset.game;
     app.className = '';
     app.replaceChildren();
     mainEl = null;
@@ -132,26 +140,55 @@ function render() {
   shown = id;
   const due = dueCount();
   mainEl = h('main.main', { id: 'main' });
-  const rail = h('nav.rail', { 'aria-label': 'Main' },
-    h('a.brand', { href: '#/learn', 'aria-label': `${APP.name} home` },
-      h('img', { src: 'assets/img/haiedutech-logo.png', alt: '', width: 38, height: 38 }), h('b', APP.short, h('span', APP.rest))),
-    // Feature nav entries (Practice) sit right after Memory: both are about keeping ideas. On a phone the Settings tab
-    // is hidden (css/app.css) so the tab bar keeps room; Me has a Settings button there instead.
-    railRoutes(state).map((r) => h(`a.rail-link${r.id === id ? '.is-on' : ''}`, { href: `#/${r.id}`, 'aria-current': r.id === id ? 'page' : null, html: iconSvg(r.icon) },
-      h('span', r.label),
-      r.id === 'review' && due ? h('span.dot', { 'aria-label': `${due} memory checks ready` }, String(due)) : null)),
-    access(state) === 'free' ? h(`a.rail-pro${id === 'pro' ? '.is-on' : ''}`, { href: '#/pro' }, h('span.pro-badge', 'PRO'), h('span', 'Try Pro free')) : null,
-    h(`a.rail-link.rail-link--small${id === 'help' ? '.is-on' : ''}`, { href: '#/help', html: iconSvg('info') }, h('span', 'Help')),
-    h('div.rail-foot', `${APP.name} ${APP.version}`));
-  app.className = 'shell';
-  app.replaceChildren(rail, mainEl);
+  if (gameOn(state)) {
+    // Like a game world map: every place is reached from the Universe, a top bar (Back, title, numbers, Menu) and,
+    // on phones, a dock of picture buttons at the bottom. The Universe page draws its own top bar.
+    document.documentElement.dataset.game = 'on';
+    app.className = `shell shell--game${id === 'universe' ? ' shell--full' : ''}`;
+    const bar = id === 'universe' ? null : gameBar({ state, id, due, course: id === 'learn' ? currentCourse() : null });
+    app.replaceChildren(...[bar, mainEl, gameDock({ state, id, due })].filter(Boolean));
+  } else {
+    delete document.documentElement.dataset.game;
+    const rail = h('nav.rail', { 'aria-label': 'Main' },
+      h('a.brand', { href: '#/learn', 'aria-label': `${APP.name} home` },
+        h('img', { src: 'assets/img/haiedutech-logo.png', alt: '', width: 38, height: 38 }), h('b', APP.short, h('span', APP.rest))),
+      // Feature nav entries (Practice) sit right after Memory: both are about keeping ideas. On a phone the Settings tab
+      // is hidden (css/app.css) so the tab bar keeps room; Me has a Settings button there instead.
+      railRoutes(state).map((r) => h(`a.rail-link${r.id === id ? '.is-on' : ''}`, { href: `#/${r.id}`, 'aria-current': r.id === id ? 'page' : null, html: iconSvg(r.icon) },
+        h('span', r.label),
+        r.id === 'review' && due ? h('span.dot', { 'aria-label': `${due} memory checks ready` }, String(due)) : null)),
+      access(state) === 'free' ? h(`a.rail-pro${id === 'pro' ? '.is-on' : ''}`, { href: '#/pro' }, h('span.pro-badge', 'PRO'), h('span', 'Try Pro free')) : null,
+      h(`a.rail-link.rail-link--small${id === 'help' ? '.is-on' : ''}`, { href: '#/help', html: iconSvg('info') }, h('span', 'Help')),
+      h('div.rail-foot', `${APP.name} ${APP.version}`));
+    app.className = 'shell';
+    app.replaceChildren(rail, mainEl);
+  }
   setScreenContext({ screen: id });
   syncTutor();
   if (EXTRA_PAGES.includes(id) || registry.pages[id]) extraPage(id, mainEl);
   else ROUTES.find((r) => r.id === id).page(mainEl);
   mainEl.scrollTop = scroll;
+  if (gameOn(state)) hidePlateTwin(mainEl);
   // Weekly league: send this week's XP in the background (at most once a minute; only when joined).
   syncLeague(state, now()).catch(() => {});
+}
+
+/**
+ * In the game frame the page's name is already on the top bar's plate. A page heading that only repeats it is kept
+ * for screen readers but hidden on screen (pages that load later are checked again shortly after).
+ */
+function hidePlateTwin(el) {
+  const plate = document.querySelector('.gb-plate b');
+  if (!plate) return;
+  const same = (t) => t.replace(/\s+/g, ' ').trim().toLowerCase();
+  const check = () => {
+    if (!el.isConnected) return;
+    const first = el.querySelector('.page h1');
+    if (first && same(first.textContent) === same(plate.textContent)) first.classList.add('is-plate');
+  };
+  check();
+  setTimeout(check, 300);
+  setTimeout(check, 1200);
 }
 
 async function boot() {
@@ -227,7 +264,7 @@ async function boot() {
   render();
   // A returning learner gets a short "welcome back" before the main page: once per visit, only on the Learn page, and
   // never on top of a sign-in result or a study invitation. It logs nothing and changes no progress.
-  if (store.state && store.state.onboarded && !providerSignIn && !lateStudy && routeId() === 'learn' && !splashSeen()) {
+  if (store.state && store.state.onboarded && !providerSignIn && !lateStudy && ['learn', 'universe'].includes(routeId()) && !splashSeen()) {
     showSplash({ state: store.state, now: now(), due: dueCount() });
   }
   if (providerSignIn && providerSignIn.error) toast(providerSignIn.error, 'x');

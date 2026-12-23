@@ -80,19 +80,29 @@ test('the Learn hero shows the lesson, two rings and one primary button', () => 
   const root = document.createElement('div');
   document.body.append(root);
   learnPage(root);
-  const hero = root.querySelector('section.hero');
-  assert.ok(hero);
-  assert.equal(hero.querySelector('.next-title').textContent, py.lessons[1].title);
-  assert.equal(hero.querySelectorAll('.pring').length, 2);
-  assert.equal(hero.querySelectorAll('.btn--primary').length, 1);
-  assert.match(hero.querySelector('.hero-greet').textContent, /Mia/);
-  assert.match(hero.textContent, /20 XP to go/);
-  assert.ok(root.querySelector('.map'), 'course map stays');
+  // Outside a study, Learn is the planet's level map: the next lesson sits on the quest board beside the road.
+  const card = root.querySelector('section.qb-next');
+  assert.ok(card);
+  assert.equal(card.querySelector('.next-title').textContent, py.lessons[1].title);
+  assert.equal(card.querySelectorAll('.pring').length, 2);
+  assert.equal(card.querySelectorAll('.btn--primary').length, 1);
+  assert.match(card.querySelector('.hero-greet').textContent, /Mia/);
+  assert.match(card.textContent, /20 XP to go/);
+  assert.equal(root.querySelectorAll('.rm-stop').length, py.lessons.length, 'one stop on the road for every lesson');
+  assert.equal(root.querySelectorAll('.rm-stop--done').length, 1);
+  assert.equal(root.querySelectorAll('.rm-stop.is-here').length, 1);
   assert.ok(root.querySelector('.share-btn'), 'streak share button');
-  assert.ok(!/NaN|undefined/.test(hero.innerHTML));
+  assert.ok(!/NaN|undefined/.test(root.innerHTML));
+  // In a study the classic screen stays: the hero, the course map and no sharing.
   s.study = { id: 'S', pid: 'P' };
   const r2 = document.createElement('div');
   learnPage(r2);
+  const hero = r2.querySelector('section.hero');
+  assert.ok(hero);
+  assert.equal(hero.querySelector('.next-title').textContent, py.lessons[1].title);
+  assert.equal(hero.querySelectorAll('.pring').length, 2);
+  assert.ok(r2.querySelector('.map'), 'course map stays');
+  assert.equal(r2.querySelector('.rm'), null, 'no game map in studies');
   assert.equal(r2.querySelector('.share-btn'), null, 'no share in studies');
   root.remove();
 });

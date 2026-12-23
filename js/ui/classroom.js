@@ -44,6 +44,24 @@ function download(name, text) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+/** A number card of the teacher workspace, with its picture. */
+function kpi(icon, label, value) {
+  return h('div.tw-kpi', h('img', { src: `assets/img/ui/${icon}.webp`, alt: '', width: 40, height: 40 }), h('div', h('small', label), h('b', value)));
+}
+
+/** Tabs over panels (only the chosen panel shows; the others stay in the page, hidden). */
+function tabs(list) {
+  const panels = list.map((t, i) => h('div.tw-panel', { role: 'tabpanel', hidden: i !== 0 }, t.body));
+  const bar = h('div.picker-tabs.tw-tabs', { role: 'tablist', 'aria-label': 'Class views' }, list.map((t, i) => h('button.picker-tab', {
+    type: 'button', role: 'tab', 'aria-selected': String(i === 0),
+    onclick: (e) => {
+      panels.forEach((p, j) => { p.hidden = j !== i; });
+      for (const b of e.currentTarget.parentNode.children) b.setAttribute('aria-selected', String(b === e.currentTarget));
+    },
+  }, t.label)));
+  return [bar, ...panels];
+}
+
 export async function classPage(root) {
   const wrap = h('div.page.page--wide.stack-l.class-page');
   root.replaceChildren(wrap);
@@ -71,7 +89,15 @@ export async function classPage(root) {
   }
   wrap.replaceChildren(h('h1', 'Classroom'));
 
-  // ---- teacher: my classes
+  // ---- teacher: my classes, as a small workspace (numbers on top, then a table of classes)
+  let counts = new Map();
+  if (mine.length) {
+    try {
+      const rows = await api(`codelab_class_members?class_id=in.(${mine.map((k) => k.id).join(',')})&select=class_id`);
+      for (const r of rows || []) if (r && r.class_id !== undefined) counts.set(String(r.class_id), (counts.get(String(r.class_id)) || 0) + 1);
+    } catch { counts = null; }
+  }
+  const studentsTotal = counts ? [...counts.values()].reduce((x, y) => x + y, 0) : null;
   const nameInput = h('input.input', { type: 'text', maxlength: '60', placeholder: 'Class name, for example 7B Programming', 'aria-label': 'Class name' });
   const createBtn = h('button.btn.btn--primary', { type: 'button', onclick: async () => {
     const name = nameInput.value.trim();
@@ -84,10 +110,21 @@ export async function classPage(root) {
       classPage(root);
     } catch (e) { toast(e.message, 'x'); createBtn.disabled = false; }
   } }, 'Create class');
-  wrap.append(h('section.stack', h('h2', 'Classes you teach'),
-    mine.length ? h('div.class-list', mine.map((k) => h('button.class-card', { type: 'button', onclick: () => classDetail(root, k) },
-      h('b', k.name), h('span.class-code', { title: 'Students join with this code' }, k.code), h('span.small.muted', 'Open the class')))) : md('No classes yet. Create one and give your students its code.', 'small.muted'),
-    h('div.row-wrap', nameInput, createBtn)));
+  wrap.append(h('section.stack.tw', { 'aria-label': 'Classes you teach' },
+    h('div.tw-head', h('h2', 'Classes you teach'), h('span.small.muted', 'Make a class, share its code, follow each student.')),
+    h('div.tw-kpis',
+      kpi('school', 'Classes', String(mine.length)),
+      kpi('flag', 'Students', studentsTotal === null ? '–' : String(studentsTotal)),
+      kpi('notebook', 'Classes you are in', String(joined.length))),
+    mine.length ? h('div.table-wrap', h('table.tw-table',
+      h('thead', h('tr', h('th', 'Class'), h('th', 'Code'), h('th', 'Students'), h('th', 'Created'), h('th', h('span.sr', 'Open')))),
+      h('tbody', mine.map((k) => h('tr',
+        h('td', h('button.class-card.tw-link', { type: 'button', onclick: () => classDetail(root, k) }, h('b', k.name))),
+        h('td', h('span.class-code', { title: 'Students join with this code' }, k.code)),
+        h('td', counts ? String(counts.get(String(k.id)) || 0) : '–'),
+        h('td.small.muted', k.created_at ? String(k.created_at).slice(0, 10) : ''),
+        h('td', h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => classDetail(root, k) }, 'Open'))))))) : md('No classes yet. Create one and give your students its code.', 'small.muted'),
+    h('div.row-wrap.tw-create', nameInput, createBtn)));
 
   // ---- student: join a class
   const codeInput = h('input.input.class-code-input', { type: 'text', maxlength: '6', placeholder: 'ABC234', 'aria-label': 'Class code', autocapitalize: 'characters' });
@@ -151,33 +188,49 @@ async function classDetail(root, k) {
   const withData = rows.filter((r) => r.summary);
   const avg = (f) => (withData.length ? withData.reduce((s, r) => s + f(r.summary), 0) / withData.length : 0);
 
-  wrap.append(
+  // Who needs support: due memory checks, few right first tries, or not active this week (most reasons first).
+  const support = rows.filter((r) => r.summary).map((r) => {
+    const m = r.summary;
+    const why = [];
+    if (m.due) why.push(`${m.due} memory ${m.due === 1 ? 'check' : 'checks'} waiting`);
+    if (m.firstTry !== null && m.firstTry < 0.6) why.push(`${pct(m.firstTry)} right on the first try`);
+    if (!m.activeDays7) why.push(`last active ${dayText(m.lastActive)}`);
+    if (m.weak.length) why.push(`fading: ${m.weak[0].title}`);
+    return { name: r.member.display_name, why };
+  }).filter((x) => x.why.length).sort((a, b) => b.why.length - a.why.length).slice(0, 8);
+  const overview = h('div.stack',
     md(`Students join at **${location.origin}${location.pathname}#/class** with the code **${k.code}**.`, 'small'),
-    h('div.stat-row',
-      h('div.tile', h('b', String(members.length)), h('span', 'students')),
-      h('div.tile', h('b', String(withData.filter((r) => r.summary.activeDays7 > 0).length)), h('span', 'active this week')),
-      h('div.tile', h('b', withData.length ? avg((m) => m.lessons).toFixed(1) : '–'), h('span', 'lessons each (average)')),
-      h('div.tile', h('b', withData.length ? String(Math.round(avg((m) => m.keptWeek))) : '–'), h('span', 'ideas kept a week (average)'))),
-    featuresOn(store.state) ? teacherGoalCard(k, members.length) : null,
-    members.length ? h('div.table-wrap', h('table.class-table',
-      h('thead', h('tr', ...['Student', 'Last active', 'Lessons', 'Kept a week', 'Right first try', 'Checks waiting', 'Unit tests', 'Ideas to revisit'].map((t) => h('th', t)))),
-      h('tbody', rows.map(({ member, summary: m }) => h('tr',
-        h('td', h('b', member.display_name), m && m.courses.length ? h('div.tiny.muted', m.courses.map((c) => `${c.title} ${c.done}/${c.total}`).join(' · ')) : null),
-        h('td', m ? dayText(m.lastActive) : h('span.muted', 'no progress yet')),
-        h('td', m ? String(m.lessons) : '–'),
-        h('td', m ? String(m.keptWeek) : '–'),
-        h('td', m ? pct(m.firstTry) : '–'),
-        h('td', m ? (m.due ? h('span.pill-warn', String(m.due)) : '0') : '–'),
-        h('td', m && m.tests ? `${pct(m.tests.pre)} → ${pct(m.tests.post)}` : '–'),
-        h('td.small', m && m.weak.length ? m.weak.map((w) => w.title).join(', ') : '–')))))) : md('No students yet. Give them the code above.', 'muted'),
-    h('div.row-wrap',
-      h('button.btn.btn--ghost', { type: 'button', html: iconSvg('download'), onclick: () => download(`${k.name.replace(/[^\w-]+/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`, classCsv(rows)) }, 'Download CSV'),
+    h('div.tw-kpis.stat-row',
+      kpi('flag', 'Students', String(members.length)),
+      kpi('flame', 'Active this week', String(withData.filter((r) => r.summary.activeDays7 > 0).length)),
+      kpi('rocket', 'Lessons each (average)', withData.length ? avg((m) => m.lessons).toFixed(1) : '–'),
+      kpi('brain', 'Ideas kept a week (average)', withData.length ? String(Math.round(avg((m) => m.keptWeek))) : '–')),
+    h('section.card.stack.tw-support', h('h3', 'Students needing support'),
+      support.length ? h('ul.tw-support-list', support.map((x) => h('li', h('b', x.name), h('span.small.muted', x.why.join(' · ')))))
+        : md(members.length ? 'Nobody needs extra help right now.' : 'No students yet. Give them the code above.', 'small.muted')));
+  const table = members.length ? h('div.table-wrap', h('table.class-table',
+    h('thead', h('tr', ...['Student', 'Last active', 'Lessons', 'Kept a week', 'Right first try', 'Checks waiting', 'Unit tests', 'Ideas to revisit'].map((t) => h('th', t)))),
+    h('tbody', rows.map(({ member, summary: m }) => h('tr',
+      h('td', h('b', member.display_name), m && m.courses.length ? h('div.tiny.muted', m.courses.map((c) => `${c.title} ${c.done}/${c.total}`).join(' · ')) : null),
+      h('td', m ? dayText(m.lastActive) : h('span.muted', 'no progress yet')),
+      h('td', m ? String(m.lessons) : '–'),
+      h('td', m ? String(m.keptWeek) : '–'),
+      h('td', m ? pct(m.firstTry) : '–'),
+      h('td', m ? (m.due ? h('span.pill-warn', String(m.due)) : '0') : '–'),
+      h('td', m && m.tests ? `${pct(m.tests.pre)} → ${pct(m.tests.post)}` : '–'),
+      h('td.small', m && m.weak.length ? m.weak.map((w) => w.title).join(', ') : '–')))))) : md('No students yet. Give them the code above.', 'muted');
+  const studentsPanel = h('div.stack', table,
+    h('div.row-wrap', h('button.btn.btn--ghost', { type: 'button', html: iconSvg('download'), onclick: () => download(`${k.name.replace(/[^\w-]+/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`, classCsv(rows)) }, 'Download CSV')),
+    md('**Kept a week:** ideas the student still knew in the one-week memory check. **Checks waiting:** memory checks that are due. **Unit tests:** average score in the starting check and in the test after the unit. **Ideas to revisit:** finished lessons the student is forgetting fastest.', 'tiny.muted'));
+  const views = [{ label: 'Overview', body: overview }, { label: `Students (${members.length})`, body: studentsPanel }];
+  if (featuresOn(store.state)) views.push({ label: 'Class goal', body: teacherGoalCard(k, members.length) });
+  wrap.append(...tabs(views),
+    h('div.row-wrap.tw-danger',
       h('span.grow'),
       h('button.btn.btn--quiet.btn--sm', { type: 'button', html: iconSvg('trash'), onclick: async () => {
         if (!(await confirmSheet({ title: `Delete ${k.name}?`, text: 'The class and its member list are deleted. Students keep all their own progress.', yes: 'Delete class', danger: true }))) return;
         try { await api(`codelab_classes?id=eq.${k.id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); toast('Class deleted.', 'check'); classPage(root); } catch (e) { toast(e.message, 'x'); }
-      } }, 'Delete class')),
-    md('**Kept a week:** ideas the student still knew in the one-week memory check. **Checks waiting:** memory checks that are due. **Unit tests:** average score in the starting check and in the test after the unit. **Ideas to revisit:** finished lessons the student is forgetting fastest.', 'tiny.muted'));
+      } }, 'Delete class')));
 }
 
 // ---------------------------------------------------------------- class goal (growth feature; never in a study)

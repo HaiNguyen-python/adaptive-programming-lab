@@ -20,6 +20,12 @@ export async function portfolioPage(root) {
   const data = decodePortfolio(code, COURSES.map((c) => c.id));
   const wrap = h('div.page.stack-l.fx-port-page');
   root.replaceChildren(wrap);
+  // Without a link code, a learner (outside a study) sees their own portfolio, with the box to share it.
+  if (!code && featuresOn(store.state)) {
+    const { portfolioCard } = await import('./portfolio.js');
+    wrap.append(h('h1', 'Portfolio'), portfolioCard(store.state));
+    return;
+  }
   if (!data) {
     wrap.append(h('h1', 'A coding portfolio'),
       h('div.callout.callout--warn', h('b', 'This link does not work. '), 'Check that the whole link was copied.'),

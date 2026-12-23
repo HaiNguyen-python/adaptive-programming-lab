@@ -75,18 +75,19 @@ function shareBox(state) {
   return box;
 }
 
-function portfolioCard(state) {
+export function portfolioCard(state) {
   const card = h('div.card.stack.span-2.fx-port-card');
   const paint = () => {
     const certs = finishedCourses(state);
     const list = projectsList(state);
-    card.replaceChildren(
+    // replaceChildren() would print a null as the text "null", so empty parts are dropped first.
+    card.replaceChildren(...[
       h('div.row', h('h2.h3.grow', 'Your portfolio'), h('span', { 'aria-hidden': 'true', html: iconSvg('award') })),
       list || certs.length ? null : md('Finish a project step in a course, or a whole course, and it shows here. Projects are on the course map, under each unit.', 'small.muted'),
       list ? h('div.stack', h('h3.small', 'Your projects'), list) : null,
       certs.length ? h('div.stack', h('h3.small', 'Courses you completed'),
         h('ul.fx-port-list', certs.map((c) => h('li.fx-port-cert', { html: iconSvg('award') }, h('span', `${c.title} foundations: certificate`))))) : null,
-      list || certs.length ? shareBox(state) : null);
+      list || certs.length ? shareBox(state) : null].filter(Boolean));
   };
   paint();
   // Project titles come from the project files, loaded on demand: paint again once they are here.

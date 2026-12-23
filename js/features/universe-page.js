@@ -26,6 +26,7 @@ import { openQuickFire } from '../ui/quickfire.js';
 import { access } from '../billing.js';
 import { leagueAvailable } from '../leagues.js';
 import { loadStory } from './story.js';
+import { placesSheet } from '../ui/gamebar.js';
 import { LEVELS, levelsOf } from '../fields.js';
 
 /** A game icon from assets/img/ui (drawn for the app, background removed, 128 px WebP). */
@@ -105,7 +106,8 @@ export function universePage(root) {
     hudBtn({ icon: 'medal', label: 'Interview', href: '#/interview' }),
     hudBtn({ icon: 'chest', label: 'Portfolio', href: '#/portfolio' }),
     hudBtn({ icon: 'flag', label: 'Me', href: '#/me' }),
-    hudBtn({ icon: 'gear', label: 'Settings', href: '#/settings' }));
+    hudBtn({ icon: 'gear', label: 'Settings', href: '#/settings' }),
+    hudBtn({ icon: 'signpost', label: 'More', onclick: () => placesSheet(state, 'universe') }));
   const st = streak(state, now());
   const lv = levelInfo(state.xp || 0);
   const countEl = h('span.u-me-count');

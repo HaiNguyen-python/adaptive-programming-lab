@@ -234,10 +234,7 @@
   .u-barnav { justify-self: stretch; }
   .u-cta { flex-direction: column; gap: 8px; }
 }
-/* On a phone the app's own tab bar stays (it is the way back to the other pages). */
-@media (max-width: 899px) { .shell.shell--full { grid-template-rows: minmax(0, 1fr) auto; } .shell.shell--full > .rail { display: flex; } }
-/* Between phone and desktop, the top bar's picture buttons stay hidden, so offer the plain menu as well. */
-@media (min-width: 900px) and (max-width: 1100px) { .shell.shell--full { grid-template-columns: var(--rail-w) minmax(0, 1fr); } .shell.shell--full > .rail { display: flex; } }
+/* Up to 1100 px the top bar's picture buttons are hidden; the game dock at the bottom (css/game.css) takes their place. */
 
 /* ================================================================ no motion */
 [data-motion="off"] .universe *, [data-motion="off"] .universe *::before, [data-motion="off"] .universe *::after { animation: none !important; transition: none !important; }

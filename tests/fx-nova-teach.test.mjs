@@ -19,6 +19,8 @@ dom.window.matchMedia = dom.window.matchMedia || (() => ({ matches: false, addEv
 dom.window.HTMLElement.prototype.scrollIntoView = () => {};
 
 localStorage.setItem('hcl.account', JSON.stringify({ access: 'tok', refresh: 'r', expires: Date.now() + 1e8, email: 'kid@example.test', userId: 'u1' }));
+// A Pro subscriber: Pro is switched on, and Nova is part of Pro.
+localStorage.setItem('hcl.sub', JSON.stringify({ userId: 'u1', status: 'active', environment: 'live', current_period_end: new Date(Date.now() + 30 * 864e5).toISOString(), fetchedAt: Date.now() }));
 
 // The fake tutor server. `script.done` is the done event (a new server says mode "teach"; an old one does not).
 const calls = [];

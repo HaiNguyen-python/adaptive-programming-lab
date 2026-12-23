@@ -3,7 +3,7 @@ export const APP = {
   name: 'Adaptive Programming Lab',
   short: 'Adaptive',
   rest: 'Programming Lab',
-  version: '3.12.1',
+  version: '3.13.0',
   tagline: 'Learn to code. Make it stick.',
   mascot: 'Nova',
   /** The public address of the app (one place to change it). The old GitHub Pages address keeps working through a redirect. */
@@ -66,7 +66,7 @@ export const RESEARCH = {
  * in the payment test mode (open the app once with ?stripe=sandbox). Turn the server side off too when you switch
  * Pro on: update codelab_private.settings set value = 'off' where key = 'free_mode'. true: the free first unit and Pro.
  */
-export const PRO_ENABLED = false;
+export const PRO_ENABLED = true;
 
 /**
  * Pro is sold with HaiEduTech's Stripe account, in Stripe's embedded checkout inside this app (the learner stays on

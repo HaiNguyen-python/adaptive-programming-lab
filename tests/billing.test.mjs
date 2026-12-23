@@ -24,7 +24,10 @@ test('subscription states that give Pro', () => {
   assert.equal(subIsLive({ status: 'past_due', current_period_end: iso(now - 4 * DAY) }, now), false);
   assert.equal(subIsLive({ status: 'canceled', current_period_end: iso(now + 10 * DAY) }, now), false);
   assert.equal(subIsLive({ status: 'paused', current_period_end: iso(now + 10 * DAY) }, now), false);
-  // cancelled at period end: Paddle keeps the status active until then
+  // a Stripe test-mode subscription never gives Pro outside the payment test mode (the server agrees)
+  assert.equal(subIsLive({ status: 'trialing', environment: 'sandbox', current_period_end: iso(now + 5 * DAY) }, now), false);
+  assert.equal(subIsLive({ status: 'active', environment: 'live', current_period_end: iso(now + 5 * DAY) }, now), true);
+  // cancelled at period end: the status stays active until then
   assert.equal(subIsLive({ status: 'active', cancel_at: iso(now + 3 * DAY), current_period_end: iso(now + 3 * DAY) }, now), true);
 });
 

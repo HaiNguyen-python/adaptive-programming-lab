@@ -51,6 +51,8 @@ export function subscription() {
 /** True when a subscription row gives Pro right now (3 days of grace after a missed renewal, like the server). */
 export function subIsLive(sub, now = Date.now()) {
   if (!sub || !LIVE.includes(sub.status)) return false;
+  // A Stripe test-mode subscription (staff only) counts only inside the test mode, like on the server.
+  if (sub.environment === 'sandbox' && !testMode()) return false;
   if (!sub.current_period_end) return true;
   return Date.parse(sub.current_period_end) > now - 3 * 86400000;
 }
@@ -69,7 +71,7 @@ export async function refreshSubscription() {
   const a = account();
   if (!a) { if (readCache()) { writeCache(null); changed(); } return null; }
   try {
-    const rows = await api(`codelab_subscriptions?user_id=eq.${a.userId}&select=status,plan,current_period_end,trial_end,cancel_at`);
+    const rows = await api(`codelab_subscriptions?user_id=eq.${a.userId}&select=status,plan,environment,current_period_end,trial_end,cancel_at`);
     const row = rows && rows[0] ? { ...rows[0], userId: a.userId, fetchedAt: Date.now() } : { userId: a.userId, status: 'none', fetchedAt: Date.now() };
     const before = JSON.stringify(readCache());
     writeCache(row);
@@ -116,6 +118,7 @@ async function billingCall(body) {
       price_mismatch: 'The prices are being updated. Try again in a few minutes.',
       portal: 'The billing page could not open just now. Try again in a minute.',
       environment: 'This subscription belongs to the other payment mode (test or real).',
+      test_only_staff: 'The payment test mode is for HaiEduTech staff only.',
     }[j.error];
     throw new Error(msg || 'Something went wrong with the payment service. Try again in a minute.');
   }

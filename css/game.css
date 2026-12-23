@@ -323,3 +323,12 @@ html[data-game="on"] .player-count { color: #e6e3ff; }
 
 /* On phones Nova's button is a little smaller, so it covers less of the page. */
 @media (max-width: 640px) { html[data-game="on"] body:not(:has(.player)) .tutor-fab { width: 46px; height: 46px; right: 10px; } }
+
+/* ================================================================ Pro checkout (Stripe's embedded form in a sheet) */
+.pay-summary { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+.pay-summary b { font-size: 1.05rem; }
+.pay-host { min-height: 420px; border-radius: 14px; overflow: hidden; background: #fff; }
+.pay-host:empty { display: none; }
+.stripe-checkout { width: 100%; }
+.pay-status:empty { display: none; }
+.plan-card { display: flex; flex-direction: column; } .plan-card > .btn { margin-top: auto; }

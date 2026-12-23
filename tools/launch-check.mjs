@@ -5,7 +5,7 @@
  * here (settings in the code, the live database, the live site) and lists what only the owner can confirm.
  */
 import { readFileSync } from 'node:fs';
-import { SELLER, PADDLE, PLANS, RESEARCH_DB, APP, STUDY_INFO } from '../js/config.js';
+import { SELLER, STRIPE, PLANS, PRO_ENABLED, RESEARCH_DB, APP, STUDY_INFO } from '../js/config.js';
 
 const SITE = APP.url;
 const OLD_SITE = 'https://hainguyen-python.github.io/adaptive-programming-lab/';
@@ -21,13 +21,10 @@ for (const [k, label] of [['name', 'legal name'], ['businessId', 'business ID (Y
 }
 
 // ---- payments
-if (PADDLE.clientToken) ok('Paddle client-side token is set'); else fail('Paddle client-side token is missing', 'PADDLE.clientToken in js/config.js (Paddle > Developer tools > Authentication)');
-if (PADDLE.prices.month && PADDLE.prices.year) ok('Paddle price ids are set'); else fail('Paddle price ids are missing', 'PADDLE.prices.month and .year in js/config.js (Paddle > Catalog > Products)');
-if (PADDLE.env === 'production') ok('Paddle is in production mode');
-else fail(`Paddle is in "${PADDLE.env}" mode`, "Set PADDLE.env to 'production' (and a live_ token) when you are ready to take real payments");
-if (PADDLE.clientToken && PADDLE.env === 'production' && !PADDLE.clientToken.startsWith('live_')) fail('The Paddle token is not a live token', 'Production needs a token that starts with live_');
-if (PADDLE.clientToken && PADDLE.env === 'sandbox' && !PADDLE.clientToken.startsWith('test_')) fail('The Paddle token is not a test token', 'Sandbox needs a token that starts with test_');
-if (PLANS.month.price === '€5' && PLANS.year.price === '€29.99' && PLANS.trialDays === 7) ok('Prices shown in the app: €5 / month, €29.99 / year, 7-day trial');
+if (/^pk_live_/.test(STRIPE.keys.live)) ok('Stripe live publishable key is set'); else fail('Stripe live publishable key is missing', 'STRIPE.keys.live in js/config.js (the same pk_live_ key as haiedutech.com)');
+if (STRIPE.env === 'live') ok('Stripe is in live mode'); else fail(`Stripe is in "${STRIPE.env}" mode`, "Set STRIPE.env to 'live' when you are ready to take real payments");
+if (PLANS.half.price === '€19.99' && PLANS.year.price === '€29.99' && PLANS.trialDays === 7) ok('Prices shown in the app: €19.99 / 6 months, €29.99 / year, 7-day trial');
+if (PRO_ENABLED) ok('Pro is switched on'); else manual('Pro is switched off (PRO_ENABLED in js/config.js): everything is free until you switch it on');
 
 // ---- research study information (only matters if studies run on the live site)
 if (!STUDY_INFO.contact || !STUDY_INFO.ethics) manual('Before running a research study: fill in STUDY_INFO.contact and STUDY_INFO.ethics in js/config.js');
@@ -52,9 +49,7 @@ if (!live.includes(`version: '${APP.version}'`)) fail(`The live site is not on v
 await probe('Tutor function is deployed and refuses strangers', `${RESEARCH_DB.url}/functions/v1/codelab-tutor`, { method: 'POST' }, (r) => r.status === 401);
 await probe('Tutor function accepts requests from the new domain (it was redeployed)', `${RESEARCH_DB.url}/functions/v1/codelab-tutor`, { method: 'POST', headers: { Origin: APP.url.replace(/\/$/, '') } }, (r) => r.status === 401);
 await probe('Account function is deployed and refuses strangers', `${RESEARCH_DB.url}/functions/v1/codelab-account`, { method: 'POST' }, (r) => r.status === 401);
-await probe('Paddle webhook is deployed and checks signatures', `${RESEARCH_DB.url}/functions/v1/codelab-paddle-webhook`, { method: 'POST', body: '{}' }, (r) => r.status === 401 || r.status === 503);
-const wh = await fetch(`${RESEARCH_DB.url}/functions/v1/codelab-paddle-webhook`, { method: 'POST', body: '{}' }).then((r) => r.status).catch(() => 0);
-if (wh === 503) fail('The Paddle webhook secret is not set', 'Supabase > Edge Functions > Secrets: PADDLE_WEBHOOK_SECRET');
+await probe('Billing function is deployed and refuses strangers', `${RESEARCH_DB.url}/functions/v1/codelab-billing`, { method: 'POST' }, (r) => r.status === 401);
 try {
   const s = await fetch(`${RESEARCH_DB.url}/auth/v1/settings`, { headers: { apikey: RESEARCH_DB.key } }).then((r) => r.json());
   const providers = ['google', 'apple', 'facebook'].filter((p) => s.external && s.external[p]);
@@ -66,13 +61,11 @@ try {
 [
   'Supabase > Authentication > URL Configuration: Site URL and Redirect URLs point to the live site (docs/SETUP.md section 1)',
   'Supabase > Authentication > Emails: your own SMTP server is set up (the built-in one sends only a few emails per hour)',
-  'Supabase > Edge Functions > Secrets: ANTHROPIC_API_KEY, PADDLE_API_KEY, PADDLE_WEBHOOK_SECRET, PADDLE_ENV=production',
-  'Paddle: account verified, payout details added, website approved (Paddle reviews your site, terms, privacy and refund policy)',
-  'Paddle: monthly (€5) and yearly (€29.99) prices with a 7-day trial, tax-inclusive, on one product',
-  'Paddle: notification destination https://ldbrjxtqcnrbdimexrif.supabase.co/functions/v1/codelab-paddle-webhook with subscription.* events',
-  'Paddle: one full test purchase, cancel and refund in sandbox before switching to production',
+  'Stripe: one full test purchase in test mode (open the app with ?stripe=sandbox, card 4242 4242 4242 4242), then cancel it in Settings',
+  'Stripe: the Customer portal is switched on (Stripe Dashboard > Settings > Billing > Customer portal) for "Card and receipts"',
+  'Database: free mode off when Pro is switched on (update codelab_private.settings set value = \'off\' where key = \'free_mode\')',
   'Legal: a lawyer or your local enterprise advisory service has read the terms and privacy policy (#/terms, #/privacy)',
-  'Business: you are registered as a trader (for example toiminimi) and know how Paddle payouts are taxed as your income',
+  'Business: you know how Stripe payouts are taxed as your toiminimi income (Ukko.fi)',
   'Anthropic: billing limits set in the Anthropic console so Nova cannot cost more than you plan',
   'Supabase: consider the Pro plan before many users (the free plan pauses inactive projects and has no daily backups)',
 ].forEach(manual);

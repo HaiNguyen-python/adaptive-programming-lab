@@ -2,7 +2,7 @@
 import { h, md } from '../lib/dom.js';
 import { account, signIn, signUp, signOut, reconcile, pushProgress, deleteCloudCopy, onAccountChange, PROVIDERS, enabledProviders, signInWithProvider, signInWithHaiEduTech, resendConfirmation, requestPasswordReset, updatePassword } from '../account.js';
 import { openSheet, confirmSheet, toast } from './common.js';
-import { access, subscription, subIsLive, openPortal, deleteAccountOnServer, onAccessChange } from '../billing.js';
+import { access, subscription, subIsLive, openPortal, setCancelled, deleteAccountOnServer, onAccessChange } from '../billing.js';
 import { PLANS, PRO_ENABLED } from '../config.js';
 import { emitChange, log } from '../app.js';
 
@@ -230,23 +230,35 @@ export function newPasswordSheet({ recovery = false } = {}) {
   return sheet;
 }
 
-/** Pro status, with a way to manage the subscription (Paddle's portal) or to get Pro. */
+/** Pro status, with ways to stop or restart the renewal, open Stripe's billing page, or get Pro. */
 function subscriptionRow() {
   const lvl = access();
   if (lvl === 'study' || lvl === 'open') return null;
   const sub = subscription();
   const date = (d) => new Date(d).toLocaleDateString([], { dateStyle: 'medium' });
   if (lvl === 'pro' && sub) {
-    const text = sub.status === 'trialing' && sub.trial_end ? `Free trial until ${date(sub.trial_end)}.`
-      : sub.cancel_at ? `Cancelled. Pro stays open until ${date(sub.cancel_at)}.`
+    const kind = sub.plan === 'year' ? '1-year plan' : sub.plan === 'half' ? '6-month plan' : 'Pro plan';
+    const text = sub.status === 'trialing' && sub.trial_end && !sub.cancel_at ? `Free trial until ${date(sub.trial_end)}, then the ${kind} starts.`
+      : sub.cancel_at ? `Cancelled. Pro stays open until ${date(sub.cancel_at)}, and you are not charged again.`
         : sub.status === 'past_due' ? 'The last payment did not go through. Update your card to keep Pro.'
-          : sub.current_period_end ? `${sub.plan === 'year' ? 'Yearly' : 'Monthly'} plan. Renews on ${date(sub.current_period_end)}.` : 'Pro is active.';
+          : sub.current_period_end ? `${kind[0].toUpperCase()}${kind.slice(1)}. Renews on ${date(sub.current_period_end)}.` : 'Pro is active.';
+    const busy = async (e, fn) => {
+      const b = e.currentTarget;
+      b.disabled = true;
+      try { await fn(); } catch (err) { toast(err.message, 'x'); }
+      b.disabled = false;
+    };
+    const stop = sub.cancel_at
+      ? h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: (e) => busy(e, async () => { await setCancelled(false); toast('Your subscription continues.', 'check'); }) }, 'Keep my subscription')
+      : h('button.btn.btn--quiet.btn--sm', { type: 'button', onclick: (e) => busy(e, async () => {
+        if (!(await confirmSheet({ title: 'Cancel your subscription?', text: `Pro stays open until the end of the period you paid for${sub.status === 'trialing' ? ' (the end of your free trial, so you pay nothing)' : ''}, and you are not charged again. You can restart it before then.`, yes: 'Cancel subscription', no: 'Keep Pro' }))) return;
+        await setCancelled(true);
+        toast('Cancelled. Pro stays open until the end of the period.', 'check');
+      }) }, 'Cancel subscription');
     return h('div.set-row', h('div.grow', h('b', h('span.pro-badge.pro-badge--sm', 'PRO'), ' Your subscription'), h('span', text)),
-      h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: async (e) => {
-        e.currentTarget.disabled = true;
-        try { await openPortal(); } catch (err) { toast(err.message, 'x'); }
-        e.currentTarget.disabled = false;
-      } }, 'Manage subscription'));
+      h('div.row-wrap',
+        sub.status === 'past_due' || !sub.cancel_at ? h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: (e) => busy(e, () => openPortal()) }, sub.status === 'past_due' ? 'Update card' : 'Card and receipts') : null,
+        stop));
   }
   return h('div.set-row', h('div.grow', h('b', 'Pro'), h('span', `Every unit of every course and Nova, your tutor. ${PLANS.trialDays}-day free trial.`)),
     h('a.btn.btn--primary.btn--sm', { href: '#/pro' }, 'See Pro'));

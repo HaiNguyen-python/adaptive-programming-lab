@@ -36,10 +36,24 @@ test('study participants always get everything; signed-out learners are free', (
   assert.equal(access({ study: { id: 'pilot' } }, false), 'study');
 });
 
-test('the prices shown match the plan the owner chose', () => {
-  assert.equal(PLANS.month.price, '€5');
+test('the prices shown match the plans the owner chose', () => {
+  assert.equal(PLANS.half.price, '€19.99');
   assert.equal(PLANS.year.price, '€29.99');
   assert.equal(PLANS.trialDays, 7);
-  // "save 50%" on the yearly plan must stay true: 12 x 5 = 60, and 29.99 is half of that
-  assert.ok(29.99 / 60 <= 0.5);
+  assert.equal(PLANS.month, undefined, 'no monthly plan any more');
+  // "about €3.33 / €2.50 a month" must stay true
+  assert.match(PLANS.half.note, /3\.33/);
+  assert.match(PLANS.year.note, /2\.50/);
+  assert.ok(Math.abs(19.99 / 6 - 3.33) < 0.01 && Math.abs(29.99 / 12 - 2.5) < 0.01);
+});
+
+test('Stripe keys are publishable keys only, and the live key is used outside the test mode', async () => {
+  const { STRIPE } = await import('../js/config.js');
+  const { payEnv } = await import('../js/billing.js');
+  assert.match(STRIPE.keys.live, /^pk_live_/);
+  assert.match(STRIPE.keys.sandbox, /^pk_test_/);
+  assert.equal(STRIPE.env, 'live');
+  assert.equal(payEnv(), 'live');
+  const src = (await import('node:fs')).readFileSync(new URL('../js/config.js', import.meta.url), 'utf8');
+  assert.ok(!/sk_(live|test)_|rk_(live|test)_/.test(src), 'no secret Stripe key in the app');
 });

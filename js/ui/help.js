@@ -21,9 +21,9 @@ const TOPICS = [
     ['Can I make the text easier to read?', 'Yes: Settings > Reading comfort has an easier font, a dyslexia-friendly font, more line spacing, narrower lines, high contrast and larger code text.'],
   ]],
   ['Pro and payment', [
-    ['What is free and what is Pro?', `The first unit of every course, the playground, memory checks and your progress are free. **Pro** opens every unit of every course, Nova the AI tutor and course certificates, for ${PLANS.month.price} a month or ${PLANS.year.price} a year after a ${PLANS.trialDays}-day free trial.`],
-    ['How do I cancel?', 'Settings > Manage subscription opens a secure page from Paddle, our payment partner, where you can cancel, change plan, update your card or download receipts. You keep Pro until the end of the period you paid for.'],
-    ['Can I get a refund?', 'Yes: write to us or to Paddle within 14 days of a payment for a full refund. See the terms for details.'],
+    ['What is free and what is Pro?', `The first unit of every course, the playground, memory checks and your progress are free. **Pro** opens every unit of every course, Nova the AI tutor and course certificates, for ${PLANS.half.price} for 6 months or ${PLANS.year.price} a year after a ${PLANS.trialDays}-day free trial. You pay inside the app, with Stripe.`],
+    ['How do I cancel?', 'Settings > Cancel subscription. You keep Pro until the end of the period you paid for and are not charged again. "Card and receipts" opens Stripe\'s secure page to change your card or download receipts.'],
+    ['Can I get a refund?', 'Yes: write to us within 14 days of a payment for a full refund. See the terms for details.'],
     ['I paid but Pro has not opened.', 'Pro usually opens within a minute. Make sure you are signed in with the same account you used to pay, then reload the app. If it still has not opened after 10 minutes, write to us.'],
   ]],
   ['Account and data', [

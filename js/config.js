@@ -3,7 +3,7 @@ export const APP = {
   name: 'Adaptive Programming Lab',
   short: 'Adaptive',
   rest: 'Programming Lab',
-  version: '3.11.1',
+  version: '3.12.0',
   tagline: 'Learn to code. Make it stick.',
   mascot: 'Nova',
   /** The public address of the app (one place to change it). The old GitHub Pages address keeps working through a redirect. */
@@ -62,30 +62,30 @@ export const RESEARCH = {
 };
 
 /**
- * Subscriptions are sold through Paddle (the merchant of record: Paddle is the seller, handles EU VAT, invoices
- * and refunds). Fill these in from the Paddle dashboard (docs/SETUP.md, "Subscriptions with Paddle"). While
- * `clientToken` is empty the app shows the prices but says subscriptions open soon, and nobody can be charged.
- *   env:         'sandbox' for testing with Paddle's test cards, 'production' for real payments
- *   clientToken: Developer tools > Authentication > client-side token (starts with test_ or live_; public)
- *   prices:      the price ids (pri_...) of the monthly and yearly prices, each with a 7-day free trial
- */
-/**
- * Pro switch. false: Pro is hidden and everything is open to everyone (no prices, no PRO badges, no locks).
- * Turn the server side off too when you switch Pro back on: update private.settings set value = 'off'
- * where key = 'free_mode'; (see docs/SETUP.md). true: the free first unit and Pro, as sold through Paddle.
+ * Pro switch. false: Pro is hidden and everything is open to everyone (no prices, no PRO badges, no locks), except
+ * in the payment test mode (open the app once with ?stripe=sandbox). Turn the server side off too when you switch
+ * Pro on: update codelab_private.settings set value = 'off' where key = 'free_mode'. true: the free first unit and Pro.
  */
 export const PRO_ENABLED = false;
 
-export const PADDLE = {
-  env: 'sandbox',
-  clientToken: '',
-  prices: { month: '', year: '' },
+/**
+ * Pro is sold with HaiEduTech's Stripe account, in Stripe's embedded checkout inside this app (the learner stays on
+ * coding.haiedutech.com). The server side is the HaiEduTech Edge Function "codelab-billing". The keys below are
+ * Stripe's publishable keys (public by design, the same as on haiedutech.com); the secret keys stay on the server.
+ *   env: 'live' for real payments. ?stripe=sandbox (once, in this tab) switches to Stripe's test mode for testing.
+ */
+export const STRIPE = {
+  env: 'live',
+  keys: {
+    live: 'pk_live_51UJbPXRROLBw1k6aCN5akzddYfymuvrGwbOnLEslSQJrCpakwzVhAmJAepKifrxcngwrTPAfIs4S3Wg8bMcJOO1i004yvdtdiI',
+    sandbox: 'pk_test_51UE5NjIrYGbkk9X7Y8cjb6c7bT3nLg3jTvy1IVR1p3uFYaJE2Yb1QLkryMUnkWY9yTdO3J2gpzPDWgU3IpDTpLki006pBsgHXU',
+  },
 };
 
-/** What Pro costs, as shown in the app. Keep it the same as the prices in Paddle. Prices include VAT. */
+/** What Pro costs, as shown in the app. The server (codelab-billing) checks the same amounts in Stripe. VAT included. */
 export const PLANS = {
-  month: { price: '€5', per: 'month', note: 'Billed every month' },
-  year: { price: '€29.99', per: 'year', note: 'Billed once a year, about €2.50 a month' },
+  half: { price: '€19.99', per: '6 months', title: '6 months', note: 'Billed every 6 months, about €3.33 a month' },
+  year: { price: '€29.99', per: 'year', title: '1 year', note: 'Billed once a year, about €2.50 a month' },
   trialDays: 7,
 };
 

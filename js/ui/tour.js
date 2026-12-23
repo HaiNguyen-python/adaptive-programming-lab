@@ -27,11 +27,16 @@ function steps() {
 
 let active = null;
 
+/** The first element for a selector that is on screen (a page can have the same link in a hidden bar). */
+function shown(sel) {
+  return [...document.querySelectorAll(sel)].find((el) => el.getClientRects().length) || null;
+}
+
 export function startTour({ force = false } = {}) {
   const state = store.state;
   if (!state || active) return;
   if (!force && state.tour) return;
-  const list = steps().filter((s) => { const el = document.querySelector(s.sel); return el && el.getClientRects().length; });
+  const list = steps().filter((s) => shown(s.sel));
   if (!list.length) return;
   let i = 0;
   const hole = h('div.tour-hole', { 'aria-hidden': 'true' });
@@ -50,9 +55,10 @@ export function startTour({ force = false } = {}) {
 
   function place() {
     const s = list[i];
-    const el = document.querySelector(s.sel);
+    const el = shown(s.sel);
     if (!el) { finish(false); return; }
-    el.scrollIntoView({ block: el.offsetHeight > window.innerHeight * 0.6 ? 'start' : 'nearest', inline: 'nearest' });
+    // Instant, not smooth: the hole and the bubble are placed from where the element is right after scrolling.
+    el.scrollIntoView({ block: el.offsetHeight > window.innerHeight * 0.6 ? 'start' : 'center', inline: 'nearest', behavior: 'instant' });
     const r = el.getBoundingClientRect();
     const pad = 6;
     Object.assign(hole.style, { left: `${r.left - pad}px`, top: `${r.top - pad}px`, width: `${r.width + pad * 2}px`, height: `${r.height + pad * 2}px` });

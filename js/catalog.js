@@ -38,7 +38,11 @@ export async function loadCatalog(first = null) {
   if (!wanted.length) return loadAll();
   await Promise.all(COURSES.filter((m) => wanted.includes(m.id)).map(loadCourse));
   if (!rest) {
-    rest = new Promise((resolve) => setTimeout(resolve, 800))
+    // The other courses load once the first screen is drawn and the browser is idle (at most about 2 s later),
+    // so the start stays light on slower devices.
+    rest = new Promise((resolve) => setTimeout(() => {
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(() => resolve(), { timeout: 1500 }); else resolve();
+    }, 800))
       .then(() => loadAll())
       .then(() => { for (const fn of listeners) { try { fn(); } catch { /* ignore */ } } });
   }

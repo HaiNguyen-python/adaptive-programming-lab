@@ -143,7 +143,7 @@
 .u-arrow--next { right: clamp(2px, 2vw, 40px); }
 
 /* Nova's ship beside the chosen planet. */
-.u-ship { position: absolute; z-index: 4; left: calc(50% + var(--size) * .36); top: calc(50% - var(--size) * .52); width: clamp(70px, 7vw, 120px);
+.u-ship { position: absolute; z-index: 4; left: calc(50% + var(--size) * .36); top: calc(50% - var(--size) * .52); width: clamp(92px, 8.6vw, 150px);
   animation: u-hover 3.2s ease-in-out infinite; pointer-events: none; }
 .u-ship .ship { width: 100%; height: auto; display: block; transform: rotate(-12deg); filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .4)); }
 .u-ship .ship-flame { animation: u-flame .18s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: right center; }

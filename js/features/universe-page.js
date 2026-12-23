@@ -134,7 +134,7 @@ export function universePage(root) {
       onclick: () => { if (i === at) land(); else go(i); },
     },
     h('span.u-orbit', { 'aria-hidden': 'true' }),
-    planetEl(m.id, { size: 420, eager: Math.abs(offset(i, at, n)) <= 2, label: `${planet.name}, the ${m.title} planet` }),
+    planetEl(m.id, { size: 420, eager: true, defer: Math.abs(offset(i, at, n)) > 2, label: `${planet.name}, the ${m.title} planet` }),
     emblem(m),
     h('span.u-tag', { 'aria-hidden': 'true' }, ribbon, lvl ? h('span.u-lv', lvl) : null));
     return btn;
@@ -208,6 +208,8 @@ export function universePage(root) {
       el.tabIndex = d === 0 ? 0 : -1;
       el.setAttribute('aria-current', d === 0 ? 'true' : 'false');
       el.dataset.state = planetState(progressOf(state, metas[i].id));
+      // Load a planet's picture only when it comes close to the middle (the far ones are hidden anyway).
+      if (Math.abs(d) <= 2) { const img = el.querySelector('img[data-src]'); if (img) { img.src = img.dataset.src; delete img.dataset.src; } }
     });
     page.dataset.accent = meta.accent;
     sayEl.textContent = kind === 'shining'

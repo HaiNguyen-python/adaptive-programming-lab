@@ -253,14 +253,52 @@ export function planetSvg(courseId, { size = 200, dim = false, spin = false, lab
 }
 
 /** Nova's little ship (a rounded rocket with a porthole and a flame), as SVG text. */
+let shipN = 0;
+/**
+ * Nova's ship: a round cartoon rocket with Nova at the porthole, swept fins, a gold band, a blinking antenna and a
+ * three-layer engine flame. Pure SVG (about 3 KB), so it costs nothing to load; the flame and the light flicker with
+ * CSS (transform and opacity only). Gradient ids get a number so several ships can share a page.
+ */
 export function shipSvg(cls = 'ship') {
-  return `<svg class="${cls}" viewBox="0 0 120 60" aria-hidden="true">`
-    + '<path class="ship-flame" d="M18 30Q4 24 0 30Q4 36 18 30Z" fill="#ffb454"/><path class="ship-flame" d="M18 30Q9 27 6 30Q9 33 18 30Z" fill="#fff3c4"/>'
-    + '<path d="M18 18H72Q104 18 116 30Q104 42 72 42H18Q12 30 18 18Z" fill="#eaf0f9"/>'
-    + '<path d="M18 36H72Q98 36 110 33Q100 42 72 42H18Q15 39 18 36Z" fill="#b3c0d8"/>'
-    + '<path d="M30 18L22 6H36L46 18ZM30 42L22 54H36L46 42Z" fill="#ff5f7e"/>'
-    + '<circle cx="78" cy="30" r="8" fill="#0b1424" stroke="#19dcff" stroke-width="2.5"/><circle cx="76" cy="28" r="2" fill="#19dcff"/><circle cx="81" cy="28" r="2" fill="#19dcff"/>'
-    + '<path d="M54 24V36" stroke="#b3c0d8" stroke-width="2"/></svg>';
+  const n = ++shipN;
+  const g = (id) => `${id}${n}`;
+  return `<svg class="${cls}" viewBox="0 0 170 96" aria-hidden="true">`
+    + '<defs>'
+    + `<linearGradient id="${g('sb')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e3eaf7"/><stop offset="1" stop-color="#9fb0cf"/></linearGradient>`
+    + `<linearGradient id="${g('sn')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8fb1"/><stop offset="1" stop-color="#e2366c"/></linearGradient>`
+    + `<linearGradient id="${g('sf')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7aa2"/><stop offset="1" stop-color="#b8174f"/></linearGradient>`
+    + `<linearGradient id="${g('sg')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f0a21a"/></linearGradient>`
+    + `<radialGradient id="${g('sw')}" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#2a3d7a"/><stop offset="1" stop-color="#0b1430"/></radialGradient>`
+    + `<radialGradient id="${g('sx')}" cx="1" cy=".5" r="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".35" stop-color="#ffd44d"/><stop offset=".75" stop-color="#ff7a1f"/><stop offset="1" stop-color="#ff4d2e" stop-opacity="0"/></radialGradient>`
+    + '</defs>'
+    // engine flame (three layers) and two sparks
+    + `<g class="ship-flame"><path d="M34 48Q8 34 0 48Q8 62 34 48Z" fill="url(#${g('sx')})"/><path d="M34 48Q16 40 10 48Q16 56 34 48Z" fill="#ffd44d"/><path d="M34 48Q24 44 20 48Q24 52 34 48Z" fill="#fffbe6"/></g>`
+    + '<circle class="ship-spark" cx="8" cy="38" r="2" fill="#ffe27a"/><circle class="ship-spark ship-spark--2" cx="5" cy="60" r="1.6" fill="#ffb454"/>'
+    // nozzle
+    + '<path d="M30 36H40V60H30Q25 48 30 36Z" fill="#6b7896"/><path d="M30 36H40V40H29Z" fill="#8f9bb8"/>'
+    // back fins (top and bottom), behind the body
+    + `<path d="M46 28L28 2Q44 -1 74 24Z" fill="url(#${g('sf')})"/><path d="M46 68L28 94Q44 97 74 72Z" fill="url(#${g('sf')})"/>`
+    // body and nose
+    + `<path d="M40 24H108Q150 24 166 48Q150 72 108 72H40Q32 48 40 24Z" fill="url(#${g('sb')})" stroke="#5d6b8c" stroke-width="2"/>`
+    + `<path d="M122 25Q150 28 166 48Q150 68 122 71Q133 48 122 25Z" fill="url(#${g('sn')})" stroke="#9e1d4a" stroke-width="2"/>`
+    + '<path d="M127 32Q146 36 157 45" stroke="#ffd0de" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/>'
+    // gold band with rivets
+    + `<path d="M56 24.6H66V71.4H56Z" fill="url(#${g('sg')})" stroke="#b9740d" stroke-width="1.5"/>`
+    + '<circle cx="61" cy="34" r="1.4" fill="#8a5608"/><circle cx="61" cy="48" r="1.4" fill="#8a5608"/><circle cx="61" cy="62" r="1.4" fill="#8a5608"/>'
+    // shine along the top of the body
+    + '<path d="M46 31H116" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75"/>'
+    // middle fin
+    + `<path d="M74 64L60 88Q78 90 96 68Z" fill="url(#${g('sf')})" stroke="#9e1d4a" stroke-width="1.5"/>`
+    // porthole with Nova
+    + '<circle cx="96" cy="47" r="18" fill="#c7d2e8" stroke="#5d6b8c" stroke-width="2"/>'
+    + `<circle cx="96" cy="47" r="14" fill="url(#${g('sw')})"/>`
+    + '<rect x="86" y="40" width="20" height="14" rx="5" fill="#0e1b3f" stroke="#19dcff" stroke-width="1.4"/>'
+    + '<circle class="ship-eye" cx="91.5" cy="46" r="2.3" fill="#19dcff"/><circle class="ship-eye" cx="100.5" cy="46" r="2.3" fill="#19dcff"/>'
+    + '<path d="M91.5 50Q96 53.5 100.5 50" stroke="#19dcff" stroke-width="1.4" fill="none" stroke-linecap="round"/>'
+    + '<path d="M85 37Q91 31 100 32" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>'
+    // antenna with a blinking light
+    + '<path d="M82 24L78 10" stroke="#5d6b8c" stroke-width="2" stroke-linecap="round"/><circle class="ship-light" cx="78" cy="8" r="3.6" fill="#3fe3d4"/>'
+    + '</svg>';
 }
 
 /** Where a planet's illustrated picture lives (made in Google Flow, background removed): 512 px WebP, 96 px in small/. */
@@ -270,12 +308,14 @@ export const planetImageUrl = (courseId, small = false) => `assets/img/planets/$
  * A planet as an element: the illustrated picture, or the drawn SVG if the picture cannot load (offline before the
  * picture was cached, or a course added later without a picture). `size` is the drawn width in px.
  */
-export function planetEl(courseId, { size = 200, label = '', eager = false, cls = 'planet-art' } = {}) {
+export function planetEl(courseId, { size = 200, label = '', eager = false, cls = 'planet-art', defer = false } = {}) {
   const p = planetOf(courseId);
   const img = document.createElement('img');
   img.className = cls;
   // Small slots (course button, chips, the planet strip) load the 96 px copy; big ones the 512 px picture.
-  img.src = planetImageUrl(courseId, size <= 64);
+  // defer: keep the address aside (data-src) until the caller shows the planet, so far planets cost nothing yet.
+  if (defer) img.dataset.src = planetImageUrl(courseId, size <= 64);
+  else img.src = planetImageUrl(courseId, size <= 64);
   img.alt = label || p.name;
   img.width = size;
   img.height = size;

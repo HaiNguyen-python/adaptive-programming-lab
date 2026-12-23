@@ -28,7 +28,7 @@ import { warmUp } from '../run/runners.js';
 import { setLessonFocus } from '../tutor-profile.js';
 import { testStatus, startUnitTest, skipPreTest, dueDelayedTests } from '../engine/unit-tests.js';
 import { collect, featuresOn } from '../features/registry.js';
-import { planetOf, planetEl } from '../lib/planets.js';
+import { planetOf, planetEl, shipSvg } from '../lib/planets.js';
 
 export function currentCourse() {
   const state = store.state;
@@ -390,6 +390,9 @@ function unitBlock(course, unit, unitIndex, openId) {
 
 // ---------------------------------------------------------------- game map (outside a study)
 
+/** Props beside the road, one per unit, in turn. */
+const PROPS = ['gem', 'puzzle', 'toolbox', 'crown', 'map', 'chest', 'medal', 'gift', 'rocket', 'bolt'];
+
 /** Where a stop sits across the road, in % of the map's width: a gentle S-curve down the planet. */
 const roadX = (i) => Math.round(50 + 27 * Math.sin(i * 1.05 - 0.4));
 
@@ -427,6 +430,8 @@ function roadUnit(course, unit, unitIndex, openId, startAt) {
       road,
       h('div.rm-spot',
         here ? h('span.rm-flag', { 'aria-hidden': 'true' }, 'START') : null,
+        // Nova's ship waits beside the next stop, on the side away from the edge of the map.
+        here ? h(`span.rm-ship${x > 55 ? '.rm-ship--left' : ''}`, { 'aria-hidden': 'true' }, svgEl(shipSvg('ship'))) : null,
         h('button.rm-btn', { type: 'button', 'aria-label': label, onclick: () => lessonSheet(course, lesson) },
           h('span.rm-num', { 'aria-hidden': 'true' }, String(k + 1)), corner),
         h('span.rm-plate', { 'aria-hidden': 'true' },
@@ -436,12 +441,14 @@ function roadUnit(course, unit, unitIndex, openId, startAt) {
   const stateCls = doneCount === n ? 'is-done' : doneCount > 0 || unit.lessons.some((l) => l.id === openId) ? 'is-active' : 'is-later';
   return h(`section.rm-unit.${stateCls}`, { 'aria-label': `Unit ${unitIndex + 1}: ${unit.title}` },
     h('header.rm-sign',
-      h('span.rm-sign-n', { 'aria-hidden': 'true' }, String(unitIndex + 1)),
+      h('span.rm-sign-n', { 'aria-hidden': 'true' }, doneCount === n ? h('img', { src: 'assets/img/ui/trophy.webp', alt: '', width: 30, height: 30 }) : String(unitIndex + 1)),
       h('div.rm-sign-text', h('h2', unit.title, unitNeedsPro(unitIndex, state) ? h('span.pro-badge.pro-badge--sm', { title: 'Part of Pro' }, 'PRO') : null), h('p', unit.blurb)),
       h('span.rm-sign-count', { title: `${doneCount} of ${n} lessons done` }, `${doneCount}/${n}`)),
     testBtn ? h('div.rm-test', testBtn) : null,
     ...collect('unitExtras', { state, course, unit, index: unitIndex }),
-    h('ol.rm-road-list', stops));
+    h('ol.rm-road-list', stops),
+    // One small prop beside each stretch of road (a picture already used by the app, so it is usually cached).
+    h(`img.rm-prop${unitIndex % 2 ? '.rm-prop--left' : ''}`, { src: `assets/img/ui/${PROPS[unitIndex % PROPS.length]}.webp`, alt: '', width: 72, height: 72, loading: 'lazy', decoding: 'async', 'aria-hidden': 'true' }));
 }
 
 /** The next lesson as a compact card for the quest board, with the one main button. */
@@ -485,9 +492,14 @@ function gameLearn(root, course, notices) {
         h('a.rm-pill', { href: '#/sheet' }, h('img', { src: 'assets/img/ui/notebook.webp', alt: '', width: 28, height: 28 }), 'Cheat sheet'))),
     h('div.rm-units', units),
     h('div.rm-end', { 'aria-hidden': 'true' }, h('img', { src: 'assets/img/ui/flag.webp', alt: '', width: 56, height: 56 }), h('span', next ? 'The end of the road: your certificate' : 'You reached the end of the road!')));
+  // What is due now (memory checks, one-week tests) stays at the top on phones; the other rows go after the road.
+  const isUrgent = (n) => n.classList && ['notice--due', 'notice--week-test', 'notice--memory'].some((c) => n.classList.contains(c));
+  const urgent = notices.filter(isUrgent);
+  const rest = notices.filter((n) => !isUrgent(n));
   const board = h('aside.qb', { 'aria-label': 'Your quests' },
     nextCard(course),
-    notices.length ? h('div.qb-notices.notices', notices) : null,
+    urgent.length ? h('div.qb-urgent.notices', urgent) : null,
+    rest.length ? h('div.qb-notices.notices', rest) : null,
     ...sideCards(course),
     h('div.side-card.side-how', h('h3', 'How Nova teaches'),
       h('ol',

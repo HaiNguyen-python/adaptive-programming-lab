@@ -23,9 +23,14 @@ export function openSheet({ title = '', body, foot, wide = false, onClose, dismi
     closed = true;
     backdrop.remove();
     document.removeEventListener('keydown', onKey, true);
+    window.removeEventListener('hashchange', onRoute);
     if (previous && previous.isConnected && previous.focus) previous.focus();
     if (onClose) onClose(result);
   }
+  // Moving to another page (a link, the dock, the browser's Back button) closes the sheet, so it never stays on
+  // top of a page it does not belong to. A sheet opened just after a route change keeps that route's hash.
+  const openedAt = location.hash;
+  function onRoute() { if (dismissable && location.hash !== openedAt) close(); }
   function onKey(e) {
     if (e.key === 'Escape' && dismissable) { e.stopPropagation(); close(); return; }
     if (e.key !== 'Tab') return;
@@ -43,6 +48,7 @@ export function openSheet({ title = '', body, foot, wide = false, onClose, dismi
   if (foot) sheet.append(h('div.sheet-foot', foot));
   backdrop.addEventListener('mousedown', (e) => { if (e.target === backdrop && dismissable) close(); });
   document.addEventListener('keydown', onKey, true);
+  window.addEventListener('hashchange', onRoute);
   layer().append(backdrop);
   const target = sheet.querySelector('[data-autofocus]') || sheet.querySelector('.sheet-foot .btn--primary') || sheet.querySelector(FOCUSABLE);
   if (target) target.focus({ preventScroll: true });

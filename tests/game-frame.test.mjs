@@ -160,3 +160,13 @@ test('"Random" on the map opens a finished lesson to practise, or the next lesso
   }
   root.remove();
 });
+
+test('a sheet closes when the learner moves to another page', async () => {
+  const { openSheet } = await import('../js/ui/common.js');
+  location.hash = '#/learn';
+  openSheet({ title: 'Test sheet', body: 'x' });
+  assert.ok(document.querySelector('.sheet'));
+  location.hash = '#/universe';
+  window.dispatchEvent(new window.Event('hashchange'));
+  assert.equal(document.querySelector('.sheet'), null);
+});

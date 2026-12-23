@@ -244,7 +244,7 @@ html[data-game="on"] .sheet-head .icon-btn svg { color: #fff; }
 @media (max-width: 640px) {
   .rm-head { flex-wrap: wrap; gap: 10px; padding: 10px 14px; }
   .rm-planet { width: 84px; height: 84px; margin: -14px 0 -10px -4px; }
-  .rm-head-actions { flex-direction: row; width: 100%; }
+  .rm-head-actions { flex-direction: row; flex-wrap: wrap; width: 100%; }
   .rm-stop { height: 140px; }
   .rm-spot { width: 150px; }
   .rm-btn { width: 64px; height: 64px; font-size: 1.4rem; }
@@ -373,3 +373,24 @@ button.u-avatar { background: none; border: 0; padding: 0; color: inherit; }
 .gb-player--add .gb-player-ring { background: #2a1670; box-shadow: 0 0 0 5px rgba(139, 99, 255, .45); }
 .gb-player b { font-size: 1rem; text-align: center; }
 .gb-player small { color: var(--text-3); font-size: .78rem; }
+
+/* Universe bottom bar: Nova's picture rises above the bar, so the bar must not clip it (overflow-x: auto clips
+   both ways). Where the full labels do not fit on one row, the buttons become compact tiles (picture over label);
+   phones keep one scrolling row with Nova inside it. */
+.u-barnav { overflow: visible; flex-wrap: nowrap; }
+@media (max-width: 1360px) {
+  .u-bar-btn { flex-direction: column; gap: 2px; padding: 4px 8px 5px; font-size: .58rem; letter-spacing: .02em; min-width: 66px; }
+  .u-bar-btn .u-pic { width: 28px; height: 28px; }
+  .u-bar-nova .u-pic { width: 46px; height: 46px; margin-top: -22px; }
+}
+@media (max-width: 640px) {
+  .u-barnav { overflow-x: auto; justify-content: flex-start; padding-top: 6px; }
+  .u-bar-btn, .u-bar-nova { flex: none; }
+  .u-bar-nova .u-pic { width: 32px; height: 32px; margin-top: 0; }
+}
+/* button.rm-pill ("Random") looks like the link pills. */
+button.rm-pill { font: inherit; font-weight: 800; font-size: .82rem; cursor: pointer; }
+/* Phones: a soft fade at the right edge shows that these rows scroll sideways. */
+@media (max-width: 640px) {
+  .lab-tabs, .u-barnav { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+}

@@ -19,7 +19,7 @@ const PUSH_DELAY = 6000;
 
 const listeners = new Set();
 export function onAccountChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
-function changed() { for (const fn of listeners) { try { fn(); } catch { /* ignore */ } } }
+function changed() { for (const fn of [...listeners]) { try { fn(); } catch { /* ignore */ } } }
 
 function load() { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; } }
 function keep(s) {

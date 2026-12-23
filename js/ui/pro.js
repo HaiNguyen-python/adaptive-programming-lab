@@ -113,7 +113,7 @@ export function proPage(root) {
       ].map(([q, a]) => h('details.faq', h('summary', q), md(a, 'small')))),
     h('p.small.muted', h('a', { href: '#/terms' }, 'Terms'), ' · ', h('a', { href: '#/privacy' }, 'Privacy'), ' · ', h('a', { href: '#/contact' }, 'Contact')));
   root.replaceChildren(wrap);
-  const off = onAccessChange(() => { if (!wrap.isConnected) { off(); return; } proPage(root); });
+  const off = onAccessChange(() => { off(); if (wrap.isConnected) proPage(root); });
 }
 
 /** Shown when a free learner opens something that needs Pro. */

@@ -32,7 +32,7 @@ let learners = [];          // [{ key, first, subject, me }]
 let client = null, channel = null, joined = false, myKey = '', first = '', userId = null, refreshTimer = null;
 
 export function onStudyingChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
-const changed = () => { for (const fn of listeners) { try { fn(); } catch { /* ignore */ } } };
+const changed = () => { for (const fn of [...listeners]) { try { fn(); } catch { /* ignore */ } } };
 export const studyingLearners = () => learners;
 /** True while this signed-in learner is connected to the channel (the pill shows even when nobody else is). */
 export const studyingActive = () => !!channel;

@@ -35,7 +35,8 @@ export const payEnv = () => (testMode() ? 'sandbox' : STRIPE.env);
 const LIVE = ['active', 'trialing', 'past_due'];
 const listeners = new Set();
 export function onAccessChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
-function changed() { for (const fn of listeners) { try { fn(); } catch { /* ignore */ } } }
+// A copy: a listener may add a new listener (a page that draws itself again), which must not run in this same round.
+function changed() { for (const fn of [...listeners]) { try { fn(); } catch { /* ignore */ } } }
 
 function readCache() { try { return JSON.parse(localStorage.getItem(SUB_KEY) || 'null'); } catch { return null; } }
 function writeCache(v) { try { if (v) localStorage.setItem(SUB_KEY, JSON.stringify(v)); else localStorage.removeItem(SUB_KEY); } catch { /* blocked */ } }

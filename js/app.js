@@ -31,7 +31,7 @@ export function tutorCtx(session, course) {
 const listeners = new Set();
 /** Run fn whenever progress or settings change (used to refresh the screen behind a dialog). */
 export function onAppChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
-export function emitChange() { for (const fn of listeners) fn(); }
+export function emitChange() { for (const fn of [...listeners]) fn(); }
 
 /** Apply theme, text size and motion settings to the page. */
 export function applyLook() {

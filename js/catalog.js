@@ -44,7 +44,7 @@ export async function loadCatalog(first = null) {
       if (typeof requestIdleCallback === 'function') requestIdleCallback(() => resolve(), { timeout: 1500 }); else resolve();
     }, 800))
       .then(() => loadAll())
-      .then(() => { for (const fn of listeners) { try { fn(); } catch { /* ignore */ } } });
+      .then(() => { for (const fn of [...listeners]) { try { fn(); } catch { /* ignore */ } } });
   }
   return courses();
 }

@@ -29,7 +29,7 @@ export const syncStatus = () => ({ ...status });
 export function onSyncChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 function setStatus(p) {
   Object.assign(status, p);
-  for (const fn of listeners) { try { fn(); } catch { /* ignore */ } }
+  for (const fn of [...listeners]) { try { fn(); } catch { /* ignore */ } }
 }
 
 /** True when this learner's data should be sent: in a study, with a participant code and consent to sending. */

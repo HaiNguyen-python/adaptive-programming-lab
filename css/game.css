@@ -332,3 +332,44 @@ html[data-game="on"] .player-count { color: #e6e3ff; }
 .stripe-checkout { width: 100%; }
 .pay-status:empty { display: none; }
 .plan-card { display: flex; flex-direction: column; } .plan-card > .btn { margin-top: auto; }
+
+/* ================================================================ welcome and "welcome back": the same space sky */
+[data-theme="night"] .welcome, [data-theme="night"] .splash { background: radial-gradient(130% 90% at 50% 0%, #3d2a8f 0%, #2a1670 40%, #1a0d4f 75%, #120a3a 100%); }
+[data-theme="day"] .welcome, [data-theme="day"] .splash { background: radial-gradient(130% 90% at 50% 0%, #ffffff 0%, #f1ecff 45%, #ddd3ff 100%); }
+.wl-sky i:nth-child(1) { background: radial-gradient(circle, #ff6fb1 0, transparent 66%); }
+.wl-sky i:nth-child(2) { background: radial-gradient(circle, #7b5cff 0, transparent 66%); }
+.wl-sky::after { background-image:
+    radial-gradient(1.5px 1.5px at 20px 30px, #fff 60%, transparent 61%), radial-gradient(1px 1px at 120px 80px, #dfe6ff 60%, transparent 61%),
+    radial-gradient(1.8px 1.8px at 170px 160px, #fff 60%, transparent 61%), radial-gradient(1px 1px at 60px 140px, #cdd6ff 60%, transparent 61%);
+  background-size: 200px 200px; -webkit-mask-image: none; mask-image: none; opacity: .6; }
+[data-theme="day"] .wl-sky::after { opacity: 0; }
+/* A few planets drift at the edges (the small 96 px pictures, a few KB each). */
+.wl-sky::before { content: ''; position: absolute; inset: 0; opacity: .9;
+  background:
+    url("../assets/img/planets/small/python.webp") left 6% top 12% / clamp(56px, 8vw, 96px) no-repeat,
+    url("../assets/img/planets/small/javascript.webp") right 7% top 22% / clamp(48px, 6vw, 80px) no-repeat,
+    url("../assets/img/planets/small/sql.webp") left 10% bottom 18% / clamp(44px, 5vw, 72px) no-repeat,
+    url("../assets/img/planets/small/web.webp") right 9% bottom 10% / clamp(56px, 7vw, 92px) no-repeat; }
+@media (max-width: 640px) { .wl-sky::before { opacity: .55; } }
+
+/* "Studying now" pill: out of the way of the corner cards, the dock and the Universe's bottom bar. */
+html[data-game="on"] .sn-pill { left: auto; right: 92px; bottom: 24px; max-width: 260px; }
+@media (max-width: 1100px) {
+  html[data-game="on"] .sn-pill { right: auto; left: 10px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 90px); }
+  html[data-game="on"] body:has(.universe) .sn-pill { bottom: calc(160px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ================================================================ "Choose a player" */
+button.gb-link, button.u-avatar { font: inherit; cursor: pointer; }
+button.u-avatar { background: none; border: 0; padding: 0; color: inherit; }
+.gb-players { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; padding: 6px 0 8px; }
+.gb-player { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px; border-radius: 20px; background: none; border: 2px solid transparent;
+  color: var(--text); text-decoration: none; cursor: pointer; font: inherit; }
+.gb-player:hover { background: var(--surface); }
+.gb-player.is-on { border-color: #8b63ff; background: color-mix(in srgb, #8b63ff 14%, var(--surface)); }
+.gb-player-ring { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; overflow: hidden; font-size: 2.6rem; font-weight: 800; color: #fff;
+  background: #1d1258; box-shadow: 0 0 0 5px #8b63ff, 0 10px 24px rgba(10, 4, 40, .35); }
+.gb-player-ring svg { width: 78px; height: 78px; }
+.gb-player--add .gb-player-ring { background: #2a1670; box-shadow: 0 0 0 5px rgba(139, 99, 255, .45); }
+.gb-player b { font-size: 1rem; text-align: center; }
+.gb-player small { color: var(--text-3); font-size: .78rem; }

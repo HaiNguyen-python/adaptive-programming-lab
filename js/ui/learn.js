@@ -451,6 +451,17 @@ function roadUnit(course, unit, unitIndex, openId, startAt) {
     h(`img.rm-prop${unitIndex % 2 ? '.rm-prop--left' : ''}`, { src: `assets/img/ui/${PROPS[unitIndex % PROPS.length]}.webp`, alt: '', width: 72, height: 72, loading: 'lazy', decoding: 'async', 'aria-hidden': 'true' }));
 }
 
+/**
+ * "Random" on the map (like a game's random level): a finished lesson to practise, picked at random, or the next
+ * lesson while nothing is finished yet. It opens the stop's sheet, so the usual rules (memory checks first) apply.
+ */
+function randomStop(course) {
+  const state = store.state;
+  const done = course.lessons.filter((l) => isDone(state, l.id) && !lockedFor(state, l));
+  const pick = done.length ? done[Math.floor(rng() * done.length)] : nextLesson(state, course);
+  if (pick) lessonSheet(course, pick);
+}
+
 /** The next lesson as a compact card for the quest board, with the one main button. */
 function nextCard(course) {
   const state = store.state;
@@ -489,7 +500,8 @@ function gameLearn(root, course, notices) {
       h('div.rm-head-text', h('small', `Planet ${planet.name}`), h('h1', course.title), h('p', `${plural(course.units.length, 'unit')}, ${plural(course.lessons.length, 'lesson')}`)),
       h('div.rm-head-actions',
         h('a.rm-pill', { href: '#/universe' }, h('img', { src: 'assets/img/ui/planet.webp', alt: '', width: 28, height: 28 }), 'Change planet'),
-        h('a.rm-pill', { href: '#/sheet' }, h('img', { src: 'assets/img/ui/notebook.webp', alt: '', width: 28, height: 28 }), 'Cheat sheet'))),
+        h('a.rm-pill', { href: '#/sheet' }, h('img', { src: 'assets/img/ui/notebook.webp', alt: '', width: 28, height: 28 }), 'Cheat sheet'),
+        h('button.rm-pill', { type: 'button', onclick: () => randomStop(course) }, h('img', { src: 'assets/img/ui/gem.webp', alt: '', width: 28, height: 28 }), 'Random'))),
     h('div.rm-units', units),
     h('div.rm-end', { 'aria-hidden': 'true' }, h('img', { src: 'assets/img/ui/flag.webp', alt: '', width: 56, height: 56 }), h('span', next ? 'The end of the road: your certificate' : 'You reached the end of the road!')));
   // What is due now (memory checks, one-week tests) stays at the top on phones; the other rows go after the road.

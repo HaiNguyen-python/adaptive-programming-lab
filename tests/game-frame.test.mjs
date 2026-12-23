@@ -122,3 +122,41 @@ test('the game stylesheet is loaded after the Universe one and only animates tra
   }
   assert.match(css, /prefers-reduced-motion/);
 });
+
+test('with two learners on the device, the avatar opens "Choose a player" and a tap switches learner', async () => {
+  const { store } = await import('../js/store.js');
+  const { avatarButton, playersSheet } = await import('../js/ui/gamebar.js');
+  const s = learner();
+  store.profiles = { active: 'g1', list: [{ id: 'g1', name: 'Mia', color: 'sky' }] };
+  assert.equal(avatarButton(s, 'Lv 1').tagName, 'A', 'one learner: the avatar is the link to Me');
+  store.profiles = { active: 'g1', list: [{ id: 'g1', name: 'Mia', color: 'sky' }, { id: 'g2', name: 'Leo', color: 'ember' }] };
+  assert.equal(avatarButton(s, 'Lv 1').tagName, 'BUTTON');
+  const sheet = playersSheet(s);
+  const tiles = [...document.querySelectorAll('.gb-player')];
+  assert.equal(tiles.length, 3, 'two learners and "Add a learner"');
+  assert.equal(tiles[0].getAttribute('aria-pressed'), 'true');
+  assert.match(tiles[2].textContent, /Add a learner/);
+  sheet.close();
+});
+
+test('"Random" on the map opens a finished lesson to practise, or the next lesson when none is finished', () => {
+  const s = learner();
+  const py = catalog.getCourse('python');
+  const root = document.createElement('div');
+  document.body.append(root);
+  learnPage(root);
+  const btn = [...root.querySelectorAll('.rm-pill')].find((b) => /Random/.test(b.textContent));
+  assert.ok(btn);
+  btn.click();
+  assert.equal(document.querySelector('.sheet h2').textContent, py.lessons[0].title, 'nothing finished: the next lesson');
+  document.querySelector('.sheet .icon-btn').click();
+  s.lessons[py.lessons[0].id] = { done: Date.now() - 864e5 };
+  s.lessons[py.lessons[1].id] = { done: Date.now() - 864e5 };
+  for (let i = 0; i < 5; i++) {
+    btn.click();
+    const t = document.querySelector('.sheet h2').textContent;
+    assert.ok([py.lessons[0].title, py.lessons[1].title].includes(t), t);
+    document.querySelector('.sheet .icon-btn').click();
+  }
+  root.remove();
+});

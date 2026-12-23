@@ -14,6 +14,8 @@ import { now } from '../app.js';
 import { access } from '../billing.js';
 import { leagueAvailable } from '../leagues.js';
 import { openSheet } from './common.js';
+import { store, switchProfile } from '../store.js';
+import { emitChange } from '../app.js';
 
 /** A picture from assets/img/ui (128 px WebP sticker icons). */
 export const pic = (name, cls = 'gb-pic') => h(`img.${cls}`, { src: `assets/img/ui/${name}.webp`, alt: '', width: 48, height: 48, decoding: 'async', draggable: 'false' });
@@ -75,7 +77,7 @@ export function gameBar({ state, id, due, course }) {
       chip('coin', 'XP', String(state.xp || 0)),
       chip('flame', st.doneToday ? 'day streak' : 'day streak. Learn today to keep it', String(st.count), !st.doneToday),
       h(`a.gb-link.gb-memory${id === 'review' ? '.is-on' : ''}`, { href: '#/review', 'aria-label': due ? `Memory, ${due} checks ready` : 'Memory' }, pic('brain'), due ? h('span.gb-badge', String(due)) : null),
-      h('a.gb-link.gb-avatar', { href: '#/me', 'aria-label': `Me: level ${lv.level}` }, h('span.gb-avatar-ring', nova('happy', state.profile && state.profile.color)), h('span.gb-lv', `Lv ${lv.level}`)),
+      avatarButton(state, `Lv ${lv.level}`),
       h('button.gb-menu', { type: 'button', 'aria-label': 'Menu: all places', onclick: () => placesSheet(state, id) }, pic('signpost'), h('span.gb-menu-text', 'Menu'))));
 }
 
@@ -90,4 +92,36 @@ export function gameDock({ state, id, due }) {
     item('practice', 'target', 'Practice'),
     item('code', 'laptop', 'Code'),
     h('button.gb-dock-btn', { type: 'button', 'aria-label': 'Menu: all places', onclick: () => placesSheet(state, id) }, h('span.gb-dock-ic', pic('signpost')), h('span', 'Menu')));
+}
+
+/** The learner's avatar: opens "Choose a player" when several learners share this device, otherwise the Me page. */
+export function avatarButton(state, lvText, cls = 'gb-link.gb-avatar') {
+  const inner = [h('span.gb-avatar-ring', nova('happy', state.profile && state.profile.color)), h('span.gb-lv', lvText)];
+  if ((store.profiles.list || []).length > 1) {
+    return h(`button.${cls}`, { type: 'button', 'aria-label': `${(state.profile && state.profile.name) || 'You'}: choose a player`, onclick: () => playersSheet(state) }, inner);
+  }
+  return h(`a.${cls}`, { href: '#/me', 'aria-label': `Me: ${lvText}` }, inner);
+}
+
+/** "Choose a player": every learner on this device as a round avatar; one tap switches. */
+export function playersSheet(state) {
+  let sheet = null;
+  const list = store.profiles.list || [];
+  const tile = (p) => {
+    const on = state.profile && p.id === state.profile.id;
+    return h(`button.gb-player${on ? '.is-on' : ''}`, { type: 'button', 'aria-pressed': String(on), onclick: () => {
+      sheet.close();
+      if (on) { location.hash = '#/me'; return; }
+      switchProfile(p.id);
+      location.hash = '#/universe';
+      emitChange();
+    } }, h('span.gb-player-ring', nova('happy', p.color)), h('b', p.name || 'Learner'), h('small', on ? 'Playing now' : 'Switch'));
+  };
+  sheet = openSheet({
+    title: 'Choose a player',
+    wide: true,
+    body: h('div.gb-players', list.map(tile),
+      h('a.gb-player.gb-player--add', { href: '#/settings', onclick: () => sheet.close() }, h('span.gb-player-ring', '+'), h('b', 'Add a learner'), h('small', 'In Settings'))),
+  });
+  return sheet;
 }

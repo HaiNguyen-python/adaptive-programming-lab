@@ -26,7 +26,7 @@ import { openQuickFire } from '../ui/quickfire.js';
 import { access } from '../billing.js';
 import { leagueAvailable } from '../leagues.js';
 import { loadStory } from './story.js';
-import { placesSheet } from '../ui/gamebar.js';
+import { placesSheet, playersSheet } from '../ui/gamebar.js';
 import { LEVELS, levelsOf } from '../fields.js';
 
 /** A game icon from assets/img/ui (drawn for the app, background removed, 128 px WebP). */
@@ -113,9 +113,13 @@ export function universePage(root) {
   const countEl = h('span.u-me-count');
   const me = h('div.u-me',
     h('div.u-stat', pic('coin'), h('span', h('small', 'XP'), h('b', String(state.xp || 0)))),
-    h('a.u-avatar', { href: '#/me', 'aria-label': 'Your profile' },
-      h('span.u-avatar-ring', nova('happy', state.profile && state.profile.color)),
-      h('span.u-avatar-lv', `Lv ${lv.level}`)),
+    (store.profiles.list || []).length > 1
+      ? h('button.u-avatar', { type: 'button', 'aria-label': 'Choose a player', onclick: () => playersSheet(state) },
+        h('span.u-avatar-ring', nova('happy', state.profile && state.profile.color)),
+        h('span.u-avatar-lv', `Lv ${lv.level}`))
+      : h('a.u-avatar', { href: '#/me', 'aria-label': 'Your profile' },
+        h('span.u-avatar-ring', nova('happy', state.profile && state.profile.color)),
+        h('span.u-avatar-lv', `Lv ${lv.level}`)),
     h('div.u-stat.u-stat--streak', pic('flame'), h('span', h('small', 'Streak'), h('b', `${st.count} ${st.count === 1 ? 'day' : 'days'}`))),
     h('div.u-me-name', h('b', (state.profile && state.profile.name) || 'Explorer'), countEl));
   const hud = h('header.u-hud', left, me, right);

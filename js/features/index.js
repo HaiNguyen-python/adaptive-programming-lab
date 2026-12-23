@@ -11,3 +11,4 @@ import './story.js';
 import './missions.js';
 import './class-goals.js';
 import './universe.js';
+import './install-app.js';

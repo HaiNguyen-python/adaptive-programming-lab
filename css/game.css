@@ -394,3 +394,10 @@ button.rm-pill { font: inherit; font-weight: 800; font-size: .82rem; cursor: poi
 @media (max-width: 640px) {
   .lab-tabs, .u-barnav { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
 }
+
+/* ================================================================ "Get the app" */
+button.gb-place { font: inherit; cursor: pointer; text-align: inherit; }
+.notice--install .notice-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.install-sheet p { margin: 0 0 12px; }
+.install-steps { margin: 0 0 12px; padding-left: 22px; display: grid; gap: 8px; }
+.install-steps li { line-height: 1.45; }

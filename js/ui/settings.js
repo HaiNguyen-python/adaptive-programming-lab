@@ -3,6 +3,7 @@ import { h, md } from '../lib/dom.js';
 import { iconSvg } from '../lib/icons.js';
 import { novaSvg, NOVA_COLORS } from '../lib/art.js';
 import { store, save, saveNow, updateProfile, switchProfile, deleteProfile, resetProgress, importProfile } from '../store.js';
+import { isInstalled, installApp } from '../features/install-app.js';
 import { parseBackup } from '../backup.js';
 import { account, allowCloudOverwrite } from '../account.js';
 import { applyLook, emitChange, clockShift, setClockShift, log } from '../app.js';
@@ -53,6 +54,13 @@ export function settingsPage(root) {
     row('Text size', '', segmented([{ value: 's', label: 'Small' }, { value: 'm', label: 'Medium' }, { value: 'l', label: 'Large' }], s.textSize, (v) => set(() => { s.textSize = v; }), 'Text size')),
     row('Sounds', 'Short sounds for right and wrong answers.', switchEl(s.sound, (v) => { set(() => { s.sound = v; }); if (v) play('right'); }, 'Sounds')),
     row('Less motion', 'Turn off animations and confetti.', switchEl(s.reduceMotion, (v) => set(() => { s.reduceMotion = v; }), 'Less motion'))));
+
+  // ---- the installable app
+  if (!study && !isInstalled()) {
+    page.append(group('App',
+      row('Get the app', 'Install Coding Lab on your phone, tablet or computer: it opens full screen from the home screen and works offline for the lessons you have opened.',
+        h('button.btn.btn--sm', { type: 'button', onclick: () => installApp() }, 'Install'))));
+  }
 
   // ---- reading comfort and read aloud
   page.append(comfortGroup(s, set));

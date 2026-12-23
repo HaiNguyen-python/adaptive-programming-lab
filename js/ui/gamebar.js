@@ -14,6 +14,7 @@ import { now } from '../app.js';
 import { access } from '../billing.js';
 import { leagueAvailable } from '../leagues.js';
 import { openSheet } from './common.js';
+import { isInstalled, installApp } from '../features/install-app.js';
 import { store, switchProfile } from '../store.js';
 import { emitChange } from '../app.js';
 
@@ -58,7 +59,10 @@ export function placesSheet(state, current) {
   let sheet = null;
   const grid = h('nav.gb-places', { 'aria-label': 'All places' }, places(state).map((p) => h(`a.gb-place${p.id === current ? '.is-on' : ''}`, {
     href: `#/${p.id}`, 'aria-current': p.id === current ? 'page' : null, onclick: () => sheet && sheet.close(),
-  }, pic(p.icon, 'gb-place-pic'), h('b', p.label), h('small', p.sub))));
+  }, pic(p.icon, 'gb-place-pic'), h('b', p.label), h('small', p.sub))),
+  // Not a page: installs the web app (or shows how to).
+  isInstalled() ? null : h('button.gb-place', { type: 'button', onclick: () => { sheet && sheet.close(); installApp(); } },
+    pic('rocket', 'gb-place-pic'), h('b', 'Get the app'), h('small', 'Home screen, offline')));
   sheet = openSheet({ title: 'Where to?', wide: true, body: grid });
   return sheet;
 }

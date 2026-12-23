@@ -61,7 +61,7 @@ test('the dock marks the current place and the menu lists every place as a link'
   const dock = gameDock({ state: s, id: 'code', due: 0 });
   assert.equal(dock.querySelector('[aria-current="page"]').getAttribute('href'), '#/code');
   const sheet = placesSheet(s, 'me');
-  const links = [...document.querySelectorAll('.gb-place')];
+  const links = [...document.querySelectorAll('a.gb-place')];
   assert.equal(links.length, places(s).length);
   assert.ok(links.every((a) => /^#\/[a-z-]+$/.test(a.getAttribute('href'))));
   assert.equal(document.querySelector('.gb-place[aria-current="page"]').getAttribute('href'), '#/me');
@@ -169,4 +169,24 @@ test('a sheet closes when the learner moves to another page', async () => {
   location.hash = '#/universe';
   window.dispatchEvent(new window.Event('hashchange'));
   assert.equal(document.querySelector('.sheet'), null);
+});
+
+test('"Get the app": a Learn notice after 2 finished lessons, gone after "Not now"; a tile in the Menu', async () => {
+  const { registry } = await import('../js/features/registry.js');
+  await import('../js/features/install-app.js');
+  const s = learner();
+  const py = catalog.getCourse('python');
+  const nudgeOf = () => registry.notices.map((f) => f({ state: s, course: py })).flat().find((n) => n && n.classList && n.classList.contains('notice--install'));
+  localStorage.removeItem('hcl.installNudge');
+  assert.equal(nudgeOf(), undefined, 'not before 2 lessons');
+  s.lessons[py.lessons[0].id] = { done: Date.now() };
+  s.lessons[py.lessons[1].id] = { done: Date.now() };
+  const n = nudgeOf();
+  assert.ok(n);
+  [...n.querySelectorAll('button')].find((b) => /Not now/.test(b.textContent)).click();
+  assert.equal(nudgeOf(), undefined, 'dismissed');
+  const { placesSheet } = await import('../js/ui/gamebar.js');
+  const sheet = placesSheet(s, 'learn');
+  assert.ok([...document.querySelectorAll('.gb-place')].some((x) => /Get the app/.test(x.textContent)));
+  sheet.close();
 });

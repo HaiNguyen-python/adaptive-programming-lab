@@ -353,10 +353,12 @@ html[data-game="on"] .player-count { color: #e6e3ff; }
 @media (max-width: 640px) { .wl-sky::before { opacity: .55; } }
 
 /* "Studying now" pill: out of the way of the corner cards, the dock and the Universe's bottom bar. */
-html[data-game="on"] .sn-pill { left: auto; right: 92px; bottom: 24px; max-width: 260px; }
+/* Pages: bottom left, under the road (the cards column on the right stays clear). Universe: next to Nova's button. */
+html[data-game="on"] .sn-pill { left: 16px; right: auto; bottom: 20px; max-width: 260px; }
+html[data-game="on"] body:has(.universe) .sn-pill { left: auto; right: 92px; bottom: 24px; }
 @media (max-width: 1100px) {
   html[data-game="on"] .sn-pill { right: auto; left: 10px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 90px); }
-  html[data-game="on"] body:has(.universe) .sn-pill { bottom: calc(160px + env(safe-area-inset-bottom, 0px)); }
+  html[data-game="on"] body:has(.universe) .sn-pill { right: auto; left: 10px; bottom: calc(160px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* ================================================================ "Choose a player" */

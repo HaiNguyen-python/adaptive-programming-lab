@@ -127,7 +127,7 @@ ${faqHtml(faq, `${c.title} course: questions and answers`, esc)}
 function indexPage(all) {
   const url = `${SITE}/courses/`;
   const total = all.reduce((n, c) => n + c.lessons, 0);
-  const title = `${all.length} coding courses: ${all.slice(0, 6).map((c) => c.title).join(', ')} and more | ${NAME}`;
+  const title = `${all.length} coding courses: ${all.slice(0, 3).map((c) => c.title).join(', ')} and more | ${NAME}`;
   const description = `Learn to code in short lessons that adapt to you: ${all.map((c) => c.title).join(', ')}. ${total} lessons. The first unit of every course is free.`;
   const body = `<nav class="crumbs"><a href="/">${NAME}</a> / Courses</nav>
 <h1>All ${all.length} courses</h1>

@@ -3,7 +3,7 @@ import { h } from '../lib/dom.js';
 import { onStudyingChange, studyingLearners, studyingActive, showMe, setShowMe } from '../presence.js';
 
 const SUBJECTS = {
-  codelab: ['🧑‍💻', 'Code Lab'], space: ['🚀', 'Space trip'], english: ['🇬🇧', 'English'], chinese: ['🇨🇳', 'Chinese'],
+  codelab: ['🧑‍💻', 'Adaptive Programming Lab'], space: ['🚀', 'Space trip'], english: ['🇬🇧', 'English'], chinese: ['🇨🇳', 'Chinese'],
   vietnamese: ['🇻🇳', 'Vietnamese'], finnish: ['🇫🇮', 'Finnish'], swedish: ['🇸🇪', 'Swedish'], technology: ['💻', 'Coding'],
   scholarship: ['🎓', 'Study abroad'], softskills: ['🌱', 'Soft skills'], bookstore: ['📚', 'Books'], dashboard: ['🏠', 'Dashboard'],
 };
@@ -44,7 +44,7 @@ function openPanel() {
       h('span.sn-name', l.first || 'A learner', l.me ? h('span.muted', ' (you)') : null),
       h('span.small.muted', `${subject(l.subject)[0]} ${subject(l.subject)[1]}`)))),
     all.length > listed.length ? h('p.small.muted.sn-more', `and ${all.length - listed.length} more`) : null,
-    h('label.sn-switch', h('span', h('b', 'Show me as online'), h('span.small.muted', 'Only your first name and that you are in Code Lab are shown.')), toggle));
+    h('label.sn-switch', h('span', h('b', 'Show me as online'), h('span.small.muted', 'Only your first name and that you are in Adaptive Programming Lab are shown.')), toggle));
   document.body.append(panel);
 }
 

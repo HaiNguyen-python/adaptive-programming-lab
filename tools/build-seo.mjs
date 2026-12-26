@@ -1,5 +1,5 @@
 /**
- * Writes the files that let search engines and AI answer engines find Code Lab, from the course
+ * Writes the files that let search engines and AI answer engines find Adaptive Programming Lab, from the course
  * content itself (so they never go out of date):
  *   courses/index.html          every course, with its units and lesson count
  *   courses/<id>/index.html     one page per course: what you learn, every unit and lesson
@@ -10,12 +10,12 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { PLANS } from '../js/config.js';
+import { APP, PLANS } from '../js/config.js';
 import { alternates, courseLd, faqFor, faqHtml, faqLd, goalsHtml, notFoundPage, viCoursePage, viIndexPage } from './seo-extra.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const SITE = 'https://coding.haiedutech.com';
-const NAME = 'Code Lab';
+const NAME = APP.name;
 const OG = `${SITE}/assets/img/og-image.png`;
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -145,7 +145,7 @@ function indexPage(all) {
 
 function llms(all) {
   const total = all.reduce((n, c) => n + c.lessons, 0);
-  return `# ${NAME} (Adaptive Programming Lab)
+  return `# ${NAME}
 
 > Learn to code in short lessons that adapt to the learner, at ${SITE}/. ${all.length} courses and ${total} lessons. Made by HaiEduTech (https://haiedutech.com), Hai Nguyen's online school; one HaiEduTech account works on both sites.
 
@@ -211,7 +211,6 @@ function homeHtml(html, all) {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: NAME,
-    alternateName: 'Adaptive Programming Lab',
     url: `${SITE}/`,
     description: `Learn to code in short lessons that adapt to you: ${all.length} courses, ${total} lessons. The first unit of every course is free.`,
     applicationCategory: 'EducationalApplication',

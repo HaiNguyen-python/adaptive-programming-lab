@@ -1,5 +1,5 @@
 /**
- * "Get the app": Coding Lab is a web app (PWA). Installed from the browser it opens full screen from the home
+ * "Get the app": Adaptive Programming Lab is a web app (PWA). Installed from the browser it opens full screen from the home
  * screen or desktop like any app, works offline for lessons already opened, and keeps the same progress.
  *  - Android and desktop Chrome / Edge: the browser's own install prompt (beforeinstallprompt).
  *  - iPhone / iPad (no install prompt in Safari): short steps for "Add to Home Screen".
@@ -54,7 +54,7 @@ export async function installApp() {
       await ev.prompt();
       const choice = await ev.userChoice;
       changed();
-      if (choice && choice.outcome === 'accepted') { toast('Coding Lab is on your home screen.'); return true; }
+      if (choice && choice.outcome === 'accepted') { toast('Adaptive Programming Lab is on your home screen.'); return true; }
       return false;
     } catch { /* fall back to the steps */ }
   }
@@ -73,7 +73,7 @@ export function installSheet() {
   return openSheet({
     title: 'Get the app',
     body: h('div.install-sheet',
-      h('p', 'Install Coding Lab on your phone, tablet or computer. It opens full screen like any app, works offline for the lessons you have opened, and keeps all your progress.'),
+      h('p', 'Install Adaptive Programming Lab on your phone, tablet or computer. It opens full screen like any app, works offline for the lessons you have opened, and keeps all your progress.'),
       h('ol.install-steps', STEPS[p].map((s) => h('li', s))),
       p === 'ios' ? h('p.muted', 'On iPhone and iPad this works in Safari. In other browsers, open the page in Safari first.') : null),
   });

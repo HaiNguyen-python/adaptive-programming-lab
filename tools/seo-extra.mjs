@@ -185,7 +185,7 @@ export function viIndexPage(all, ctx) {
   const title = `Học lập trình online: ${all.length} khóa học từ Python đến AI | ${NAME}`;
   const description = `Học lập trình qua các bài ngắn khoảng ${LESSON_MINUTES} phút, tự điều chỉnh theo bạn: Python, JavaScript, SQL, HTML & CSS, Java, AI và nhiều khóa khác. ${total} bài học. Chương đầu của mọi khóa miễn phí.`;
   const faq = [
-    ['Code Lab là gì?', `Code Lab là ứng dụng học lập trình của HaiEduTech với ${all.length} khóa học và ${total} bài học ngắn. Bạn tự thử trước, nhận gợi ý khi cần, và làm lại bài kiểm tra ngắn sau một ngày, một tuần để nhớ lâu.`],
+    [`${NAME} là gì?`, `${NAME} là ứng dụng học lập trình của HaiEduTech với ${all.length} khóa học và ${total} bài học ngắn. Bạn tự thử trước, nhận gợi ý khi cần, và làm lại bài kiểm tra ngắn sau một ngày, một tuần để nhớ lâu.`],
     ['Học lập trình ở đây có mất phí không?', `Chương đầu của mọi khóa học, phần Playground và các bài kiểm tra trí nhớ đều miễn phí, không cần tài khoản. Gói Pro mở toàn bộ nội dung, gia sư AI Nova và chứng chỉ, giá ${plans.half.price} cho 6 tháng hoặc ${plans.year.price} một năm, sau ${plans.trialDays} ngày dùng thử miễn phí.`],
     ['Người mới nên bắt đầu từ khóa nào?', 'Nếu bạn chưa từng lập trình, hãy bắt đầu với Python. Muốn làm web thì học HTML & CSS rồi đến JavaScript. Khóa Nền tảng AI cần biết Python cơ bản trước.'],
     ['Bài học bằng tiếng gì?', 'Bài học viết bằng tiếng Anh đơn giản, câu ngắn. Bạn vừa học lập trình vừa quen với tiếng Anh chuyên ngành.'],
@@ -213,5 +213,5 @@ export function notFoundPage(all, ctx) {
 <h2>Courses</h2>
 <ul>${all.map((c) => `<li><a href="/courses/${c.id}/">${esc(c.title)}</a></li>`).join('')}</ul>
 <p><a href="/vi/">Tiếng Việt: tất cả khóa học</a></p>`;
-  return page({ url: `${SITE}/`, title: `Page not found | ${NAME}`, description: 'This address does not exist on Code Lab.', body, jsonLd: [], head: '<meta name="robots" content="noindex">' });
+  return page({ url: `${SITE}/`, title: `Page not found | ${NAME}`, description: `This address does not exist on ${NAME}.`, body, jsonLd: [], head: '<meta name="robots" content="noindex">' });
 }

@@ -58,7 +58,7 @@ export function settingsPage(root) {
   // ---- the installable app
   if (!study && !isInstalled()) {
     page.append(group('App',
-      row('Get the app', 'Install Coding Lab on your phone, tablet or computer: it opens full screen from the home screen and works offline for the lessons you have opened.',
+      row('Get the app', 'Install Adaptive Programming Lab on your phone, tablet or computer: it opens full screen from the home screen and works offline for the lessons you have opened.',
         h('button.btn.btn--sm', { type: 'button', onclick: () => installApp() }, 'Install'))));
   }
 

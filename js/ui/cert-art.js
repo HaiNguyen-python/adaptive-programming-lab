@@ -60,7 +60,7 @@ export function certificateArt({ name, course, lessons, units = 0, issued, code 
     h('div.hcert-title', 'Certificate of Completion'),
     h('div.hcert-intro', 'This is to certify that'),
     h('div.hcert-name', name),
-    h('div.hcert-body', `has successfully completed all ${lessons} lessons of the course `, h('strong', course), ' at the HaiEduTech Code Lab.'),
+    h('div.hcert-body', `has successfully completed all ${lessons} lessons of the course `, h('strong', course), ' at the HaiEduTech Adaptive Programming Lab.'),
     h('div.hcert-detail', [units ? `${units} units` : '', `${lessons} lessons`, 'every exercise checked by running the code'].filter(Boolean).join(' · ')),
     h('div.hcert-signatures',
       h('div.hcert-signed',

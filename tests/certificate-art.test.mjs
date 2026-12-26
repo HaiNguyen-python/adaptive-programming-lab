@@ -24,7 +24,7 @@ test('the artwork carries the HaiEduTech design and the learner, course, date an
   assert.match(text, /Language & Technology Learning Center/);
   assert.match(text, /Certificate of Completion/);
   assert.equal(el.querySelector('.hcert-name').textContent, 'Mia Tran');
-  assert.match(text, /all 43 lessons of the course Python foundations at the HaiEduTech Code Lab/);
+  assert.match(text, /all 43 lessons of the course Python foundations at the HaiEduTech Adaptive Programming Lab/);
   assert.match(text, /11 units · 43 lessons/);
   assert.match(text, /Mr\. Hai Nguyen/);
   assert.match(text, /Instructor · HaiEduTech Founder/);

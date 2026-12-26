@@ -28,7 +28,7 @@ test('every course has its own page with title, canonical, structured data and e
   for (const c of courses) {
     const html = files.get(`courses/${c.id}/index.html`);
     assert.match(html, new RegExp(`<link rel="canonical" href="https://coding\\.haiedutech\\.com/courses/${c.id}/">`));
-    assert.match(html, /<title>Learn .+ \| Code Lab<\/title>/);
+    assert.match(html, /<title>Learn .+ \| Adaptive Programming Lab<\/title>/);
     assert.equal((html.match(/<h1>/g) || []).length, 1);
     assert.ok(html.includes('"@type":"Course"'));
     assert.equal((html.match(/<ol>/g) || []).length, c.units.length);

@@ -49,16 +49,21 @@ export function zones(n, lg) {
 
 let last = 0;
 let cached = null;
+let inFlight = null;
 
 /** Report this week's XP and get the learner's group. Returns null when not joined. */
 export async function syncLeague(state, now, { force = false } = {}) {
   if (!account() || !state.league || !state.league.on || !leagueAvailable(state)) return null;
   if (!force && cached && Date.now() - last < 60000) return cached;
+  // The screen is drawn several times while the app starts; they all share one request
+  // (before, each of them sent its own: about ten calls on every start).
+  if (inFlight) return inFlight;
   const daily = dailyState(state).last;
   const body = { p_xp: weeklyXp(state, now), p_daily: daily === dayKey(now) ? daily : null };
-  cached = await api('rpc/codelab_league_sync', { method: 'POST', body });
-  last = Date.now();
-  return cached;
+  inFlight = api('rpc/codelab_league_sync', { method: 'POST', body })
+    .then((res) => { cached = res; last = Date.now(); return res; })
+    .finally(() => { inFlight = null; });
+  return inFlight;
 }
 
 export async function joinLeague(state, nickname, color) {

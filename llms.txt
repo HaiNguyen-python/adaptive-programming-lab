@@ -1,4 +1,4 @@
-# Code Lab (Adaptive Programming Lab)
+# Adaptive Programming Lab
 
 > Learn to code in short lessons that adapt to the learner, at https://coding.haiedutech.com/. 22 courses and 658 lessons. Made by HaiEduTech (https://haiedutech.com), Hai Nguyen's online school; one HaiEduTech account works on both sites.
 

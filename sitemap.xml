@@ -1,27 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://coding.haiedutech.com/</loc></url>
-  <url><loc>https://coding.haiedutech.com/courses/</loc></url>
-  <url><loc>https://coding.haiedutech.com/courses/python/</loc></url>
-  <url><loc>https://coding.haiedutech.com/courses/javascript/</loc></url>
-  <url><loc>https://coding.haiedutech.com/courses/sql/</loc></url>
-  <url><loc>https://coding.haiedutech.com/courses/web/</loc></url>
-  <url><loc>https://coding.haiedutech.com/courses/java/</loc></url>
-  <url><loc>https://coding.haiedutech.com/courses/c/</loc></url>
-  <url><loc>https://coding.haiedutech.com/courses/ai/</loc></url>
-  <url><loc>https://coding.haiedutech.com/courses/typescript/</loc></url>
-  <url><loc>https://coding.haiedutech.com/courses/react/</loc></url>
-  <url><loc>https://coding.haiedutech.com/courses/swift/</loc></url>
-  <url><loc>https://coding.haiedutech.com/courses/go/</loc></url>
-  <url><loc>https://coding.haiedutech.com/courses/rust/</loc></url>
-  <url><loc>https://coding.haiedutech.com/courses/kotlin/</loc></url>
-  <url><loc>https://coding.haiedutech.com/courses/csharp/</loc></url>
-  <url><loc>https://coding.haiedutech.com/courses/fullstack/</loc></url>
-  <url><loc>https://coding.haiedutech.com/courses/git/</loc></url>
-  <url><loc>https://coding.haiedutech.com/courses/linux/</loc></url>
-  <url><loc>https://coding.haiedutech.com/courses/dsa/</loc></url>
-  <url><loc>https://coding.haiedutech.com/courses/dataeng/</loc></url>
-  <url><loc>https://coding.haiedutech.com/courses/security/</loc></url>
-  <url><loc>https://coding.haiedutech.com/courses/swe/</loc></url>
-  <url><loc>https://coding.haiedutech.com/courses/gamedev/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://coding.haiedutech.com/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/"/></url>
+  <url><loc>https://coding.haiedutech.com/courses/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/"/></url>
+  <url><loc>https://coding.haiedutech.com/courses/python/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/python/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/python/"/></url>
+  <url><loc>https://coding.haiedutech.com/courses/javascript/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/javascript/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/javascript/"/></url>
+  <url><loc>https://coding.haiedutech.com/courses/sql/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/sql/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/sql/"/></url>
+  <url><loc>https://coding.haiedutech.com/courses/web/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/web/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/web/"/></url>
+  <url><loc>https://coding.haiedutech.com/courses/java/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/java/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/java/"/></url>
+  <url><loc>https://coding.haiedutech.com/courses/c/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/c/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/c/"/></url>
+  <url><loc>https://coding.haiedutech.com/courses/ai/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/ai/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/ai/"/></url>
+  <url><loc>https://coding.haiedutech.com/courses/typescript/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/typescript/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/typescript/"/></url>
+  <url><loc>https://coding.haiedutech.com/courses/react/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/react/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/react/"/></url>
+  <url><loc>https://coding.haiedutech.com/courses/swift/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/swift/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/swift/"/></url>
+  <url><loc>https://coding.haiedutech.com/courses/go/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/go/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/go/"/></url>
+  <url><loc>https://coding.haiedutech.com/courses/rust/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/rust/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/rust/"/></url>
+  <url><loc>https://coding.haiedutech.com/courses/kotlin/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/kotlin/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/kotlin/"/></url>
+  <url><loc>https://coding.haiedutech.com/courses/csharp/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/csharp/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/csharp/"/></url>
+  <url><loc>https://coding.haiedutech.com/courses/fullstack/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/fullstack/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/fullstack/"/></url>
+  <url><loc>https://coding.haiedutech.com/courses/git/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/git/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/git/"/></url>
+  <url><loc>https://coding.haiedutech.com/courses/linux/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/linux/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/linux/"/></url>
+  <url><loc>https://coding.haiedutech.com/courses/dsa/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/dsa/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/dsa/"/></url>
+  <url><loc>https://coding.haiedutech.com/courses/dataeng/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/dataeng/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/dataeng/"/></url>
+  <url><loc>https://coding.haiedutech.com/courses/security/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/security/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/security/"/></url>
+  <url><loc>https://coding.haiedutech.com/courses/swe/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/swe/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/swe/"/></url>
+  <url><loc>https://coding.haiedutech.com/courses/gamedev/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/gamedev/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/gamedev/"/></url>
+  <url><loc>https://coding.haiedutech.com/vi/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/"/></url>
+  <url><loc>https://coding.haiedutech.com/vi/python/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/python/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/python/"/></url>
+  <url><loc>https://coding.haiedutech.com/vi/javascript/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/javascript/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/javascript/"/></url>
+  <url><loc>https://coding.haiedutech.com/vi/sql/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/sql/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/sql/"/></url>
+  <url><loc>https://coding.haiedutech.com/vi/web/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/web/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/web/"/></url>
+  <url><loc>https://coding.haiedutech.com/vi/java/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/java/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/java/"/></url>
+  <url><loc>https://coding.haiedutech.com/vi/c/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/c/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/c/"/></url>
+  <url><loc>https://coding.haiedutech.com/vi/ai/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/ai/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/ai/"/></url>
+  <url><loc>https://coding.haiedutech.com/vi/typescript/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/typescript/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/typescript/"/></url>
+  <url><loc>https://coding.haiedutech.com/vi/react/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/react/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/react/"/></url>
+  <url><loc>https://coding.haiedutech.com/vi/swift/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/swift/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/swift/"/></url>
+  <url><loc>https://coding.haiedutech.com/vi/go/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/go/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/go/"/></url>
+  <url><loc>https://coding.haiedutech.com/vi/rust/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/rust/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/rust/"/></url>
+  <url><loc>https://coding.haiedutech.com/vi/kotlin/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/kotlin/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/kotlin/"/></url>
+  <url><loc>https://coding.haiedutech.com/vi/csharp/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/csharp/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/csharp/"/></url>
+  <url><loc>https://coding.haiedutech.com/vi/fullstack/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/fullstack/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/fullstack/"/></url>
+  <url><loc>https://coding.haiedutech.com/vi/git/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/git/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/git/"/></url>
+  <url><loc>https://coding.haiedutech.com/vi/linux/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/linux/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/linux/"/></url>
+  <url><loc>https://coding.haiedutech.com/vi/dsa/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/dsa/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/dsa/"/></url>
+  <url><loc>https://coding.haiedutech.com/vi/dataeng/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/dataeng/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/dataeng/"/></url>
+  <url><loc>https://coding.haiedutech.com/vi/security/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/security/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/security/"/></url>
+  <url><loc>https://coding.haiedutech.com/vi/swe/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/swe/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/swe/"/></url>
+  <url><loc>https://coding.haiedutech.com/vi/gamedev/</loc><xhtml:link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/gamedev/"/><xhtml:link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/gamedev/"/></url>
 </urlset>

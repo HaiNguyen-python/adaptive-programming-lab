@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Học An ninh mạng online cho người mới bắt đầu | Code Lab</title>
+<meta name="description" content="An ninh mạng là bảo vệ con người, dữ liệu và hệ thống. Trong khóa này bạn luôn đứng ở phía phòng thủ: lưu mật khẩu an toàn, kiểm tra dữ liệu đầu vào và phát hiện dấu hiệu bất thường. 8 chương, 31 bài học ngắn khoảng 5 phút. Chương đầu miễn phí.">
+<link rel="canonical" href="https://coding.haiedutech.com/vi/security/">
+<link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/security/">
+<link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/security/">
+<link rel="alternate" hreflang="x-default" href="https://coding.haiedutech.com/courses/security/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:site_name" content="Code Lab by HaiEduTech">
+<meta property="og:title" content="Học An ninh mạng online cho người mới bắt đầu | Code Lab">
+<meta property="og:description" content="An ninh mạng là bảo vệ con người, dữ liệu và hệ thống. Trong khóa này bạn luôn đứng ở phía phòng thủ: lưu mật khẩu an toàn, kiểm tra dữ liệu đầu vào và phát hiện dấu hiệu bất thường. 8 chương, 31 bài học ngắn khoảng 5 phút. Chương đầu miễn phí.">
+<meta property="og:url" content="https://coding.haiedutech.com/vi/security/">
+<meta property="og:image" content="https://coding.haiedutech.com/assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/icon-32.png" type="image/png" sizes="32x32">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#e6e9f2;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 18px 60px}a{color:#7cc4ff}
+nav.crumbs{font-size:14px;color:#9aa3b8;margin-bottom:12px}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .4em}
+h2{margin-top:1.8em;font-size:1.3rem}h3{margin:1.2em 0 .2em;font-size:1.05rem}
+.lead{font-size:1.1rem;color:#c9d0e0}.muted{color:#9aa3b8}
+.cta{display:inline-block;margin:14px 0;padding:10px 18px;border-radius:10px;background:#3b82f6;color:#fff;text-decoration:none;font-weight:600}
+ol,ul{padding-left:1.3em}li{margin:.15em 0}code{background:#1b2338;padding:0 .3em;border-radius:4px;font-size:.92em}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));padding:0;list-style:none}
+.grid li{background:#141b2f;border:1px solid #232c45;border-radius:12px;padding:14px}
+footer{margin-top:48px;font-size:14px;color:#9aa3b8}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"An ninh mạng (Code Lab)","description":"An ninh mạng là bảo vệ con người, dữ liệu và hệ thống. Trong khóa này bạn luôn đứng ở phía phòng thủ: lưu mật khẩu an toàn, kiểm tra dữ liệu đầu vào và phát hiện dấu hiệu bất thường.","url":"https://coding.haiedutech.com/vi/security/","image":"https://coding.haiedutech.com/assets/img/og-image.png","inLanguage":"en","educationalLevel":"Intermediate","provider":{"@type":"EducationalOrganization","name":"HaiEduTech","url":"https://haiedutech.com","sameAs":"https://haiedutech.com"},"teaches":["Thinking like a defender","Passwords and logging in","Codes and keys","Safe input and output","Who may do what","Spotting trouble","Safer systems","Capstone: a defender's toolkit"],"offers":{"@type":"Offer","category":"Partially Free"},"hasCourseInstance":{"@type":"CourseInstance","courseMode":"Online","courseWorkload":"PT3H"},"syllabusSections":[{"@type":"Syllabus","name":"Unit 1: Thinking like a defender","description":"Learn the three goals of security, weigh risks, give only the access that is needed and build layers of checks."},{"@type":"Syllabus","name":"Unit 2: Passwords and logging in","description":"Judge password strength, store salted hashes instead of passwords and protect the login with lockouts, MFA and sessions."},{"@type":"Syllabus","name":"Unit 3: Codes and keys","description":"See why encoding hides nothing, why a cipher needs a huge number of keys, and how to check that a message was not changed."},{"@type":"Syllabus","name":"Unit 4: Safe input and output","description":"Check what users send, keep data apart from commands, show user text safely and keep file names inside their folder."},{"@type":"Syllabus","name":"Unit 5: Who may do what","description":"Check who someone is, then decide what they may do with roles, owners and deny by default."},{"@type":"Syllabus","name":"Unit 6: Spotting trouble","description":"Read logs, raise alerts, slow down repeated requests and respond calmly when something goes wrong."},{"@type":"Syllabus","name":"Unit 7: Safer systems","description":"Keep secrets out of code, keep packages up to date, filter network traffic and spot phishing links."},{"@type":"Syllabus","name":"Unit 8: Capstone: a defender's toolkit","description":"Build a safe sign-up, a login watcher and a small security review from ideas you already know."}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Khóa An ninh mạng có miễn phí không?","acceptedAnswer":{"@type":"Answer","text":"Chương đầu tiên miễn phí, cùng với phần Playground và các bài kiểm tra trí nhớ. Bạn không cần tài khoản để bắt đầu. Gói Pro mở toàn bộ các chương của mọi khóa học, gia sư AI Nova và chứng chỉ, giá €19.99 cho 6 tháng hoặc €29.99 một năm, sau 7 ngày dùng thử miễn phí."}},{"@type":"Question","name":"Bài học bằng tiếng Việt hay tiếng Anh?","acceptedAnswer":{"@type":"Answer","text":"Bài học viết bằng tiếng Anh đơn giản, câu ngắn. Bạn vừa học lập trình vừa quen với tiếng Anh chuyên ngành, thứ mà người lập trình dùng hằng ngày."}},{"@type":"Question","name":"Học An ninh mạng có cần cài đặt gì không?","acceptedAnswer":{"@type":"Answer","text":"Không. Mọi bài học chạy trong trình duyệt, trên máy tính, máy tính bảng hoặc điện thoại. Bạn đọc, dự đoán, hoàn thành và sửa các chương trình thật, từng bước một."}},{"@type":"Question","name":"Học hết khóa An ninh mạng mất bao lâu?","acceptedAnswer":{"@type":"Answer","text":"31 bài học, mỗi bài khoảng 5 phút, chia thành 8 chương: khoảng 3 giờ học, cộng thêm các bài kiểm tra ngắn sau một ngày và một tuần. Bạn học theo tốc độ của mình."}},{"@type":"Question","name":"Người mới bắt đầu có học được An ninh mạng không?","acceptedAnswer":{"@type":"Answer","text":"Ví dụ trong khóa viết bằng Python, nên bạn nên biết Python cơ bản trước. Bản thân các bài học thì ngắn và bắt đầu từ ý đơn giản nhất."}},{"@type":"Question","name":"Khi bí thì sao?","acceptedAnswer":{"@type":"Answer","text":"Nova, gia sư AI, sẽ gợi ý hoặc đặt câu hỏi chứ không đưa đáp án, nên bạn vẫn là người tự suy nghĩ. Sau một ngày và một tuần, bạn làm một bài kiểm tra ngắn từ trí nhớ để nhớ lâu hơn."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Lab","item":"https://coding.haiedutech.com/"},{"@type":"ListItem","position":2,"name":"Khóa học","item":"https://coding.haiedutech.com/vi/"},{"@type":"ListItem","position":3,"name":"An ninh mạng","item":"https://coding.haiedutech.com/vi/security/"}]}</script>
+</head>
+<body>
+<main>
+<nav class="crumbs"><a href="/">Code Lab</a> / <a href="/vi/">Khóa học</a> / An ninh mạng</nav>
+<h1>Học An ninh mạng online</h1>
+<p class="lead">Bảo vệ con người và hệ thống: mật khẩu, mã hóa, code an toàn và phát hiện tấn công.</p>
+<p>An ninh mạng là bảo vệ con người, dữ liệu và hệ thống. Trong khóa này bạn luôn đứng ở phía phòng thủ: lưu mật khẩu an toàn, kiểm tra dữ liệu đầu vào và phát hiện dấu hiệu bất thường.</p>
+<p><strong>8 chương · 31 bài học.</strong> Mỗi bài khoảng 5 phút: bạn tự thử trước, khi bí thì Nova (gia sư AI) gợi ý chứ không đưa đáp án, và sau một ngày, một tuần có bài kiểm tra ngắn để nhớ lâu. Chương đầu tiên miễn phí.</p>
+<p class="muted">Bài học viết bằng tiếng Anh đơn giản, nên bạn vừa học lập trình vừa quen tiếng Anh chuyên ngành.</p>
+<a class="cta" href="/">Bắt đầu học An ninh mạng</a>
+<h2>Bạn sẽ học gì</h2>
+<h3>Chương 1: Thinking like a defender</h3>
+<p class="muted">Learn the three goals of security, weigh risks, give only the access that is needed and build layers of checks.</p>
+<ol><li>Confidentiality, integrity, availability</li><li>Threats, weaknesses and risk</li><li>Least privilege</li><li>Layers of defence</li></ol>
+<h3>Chương 2: Passwords and logging in</h3>
+<p class="muted">Judge password strength, store salted hashes instead of passwords and protect the login with lockouts, MFA and sessions.</p>
+<ol><li>Strong passwords</li><li>Hashing: a one-way fingerprint</li><li>Salts and slow hashes</li><li>Protecting the login</li></ol>
+<h3>Chương 3: Codes and keys</h3>
+<p class="muted">See why encoding hides nothing, why a cipher needs a huge number of keys, and how to check that a message was not changed.</p>
+<ol><li>Encoding is not encryption</li><li>Old ciphers and why they fail</li><li>Shared keys and public keys</li><li>Has the message changed?</li></ol>
+<h3>Chương 4: Safe input and output</h3>
+<p class="muted">Check what users send, keep data apart from commands, show user text safely and keep file names inside their folder.</p>
+<ol><li>Checking input</li><li>Injection: when data becomes a command</li><li>Escaping output</li><li>Safe file paths</li></ol>
+<h3>Chương 5: Who may do what</h3>
+<p class="muted">Check who someone is, then decide what they may do with roles, owners and deny by default.</p>
+<ol><li>Who are you, what may you do?</li><li>Roles and permissions</li><li>Only your own things</li><li>Build: a club access checker</li></ol>
+<h3>Chương 6: Spotting trouble</h3>
+<p class="muted">Read logs, raise alerts, slow down repeated requests and respond calmly when something goes wrong.</p>
+<ol><li>Reading logs</li><li>Detection rules</li><li>Rate limiting</li><li>When something goes wrong</li></ol>
+<h3>Chương 7: Safer systems</h3>
+<p class="muted">Keep secrets out of code, keep packages up to date, filter network traffic and spot phishing links.</p>
+<ol><li>Keeping secrets out of code</li><li>Updates and dependencies</li><li>Networks and firewalls</li><li>Spotting phishing links</li></ol>
+<h3>Chương 8: Capstone: a defender's toolkit</h3>
+<p class="muted">Build a safe sign-up, a login watcher and a small security review from ideas you already know.</p>
+<ol><li>Capstone 1: a safe sign-up</li><li>Capstone 2: a login watcher</li><li>Capstone 3: a security review</li></ol>
+<h2>Câu hỏi thường gặp</h2>
+<h3>Khóa An ninh mạng có miễn phí không?</h3>
+<p>Chương đầu tiên miễn phí, cùng với phần Playground và các bài kiểm tra trí nhớ. Bạn không cần tài khoản để bắt đầu. Gói Pro mở toàn bộ các chương của mọi khóa học, gia sư AI Nova và chứng chỉ, giá €19.99 cho 6 tháng hoặc €29.99 một năm, sau 7 ngày dùng thử miễn phí.</p>
+<h3>Bài học bằng tiếng Việt hay tiếng Anh?</h3>
+<p>Bài học viết bằng tiếng Anh đơn giản, câu ngắn. Bạn vừa học lập trình vừa quen với tiếng Anh chuyên ngành, thứ mà người lập trình dùng hằng ngày.</p>
+<h3>Học An ninh mạng có cần cài đặt gì không?</h3>
+<p>Không. Mọi bài học chạy trong trình duyệt, trên máy tính, máy tính bảng hoặc điện thoại. Bạn đọc, dự đoán, hoàn thành và sửa các chương trình thật, từng bước một.</p>
+<h3>Học hết khóa An ninh mạng mất bao lâu?</h3>
+<p>31 bài học, mỗi bài khoảng 5 phút, chia thành 8 chương: khoảng 3 giờ học, cộng thêm các bài kiểm tra ngắn sau một ngày và một tuần. Bạn học theo tốc độ của mình.</p>
+<h3>Người mới bắt đầu có học được An ninh mạng không?</h3>
+<p>Ví dụ trong khóa viết bằng Python, nên bạn nên biết Python cơ bản trước. Bản thân các bài học thì ngắn và bắt đầu từ ý đơn giản nhất.</p>
+<h3>Khi bí thì sao?</h3>
+<p>Nova, gia sư AI, sẽ gợi ý hoặc đặt câu hỏi chứ không đưa đáp án, nên bạn vẫn là người tự suy nghĩ. Sau một ngày và một tuần, bạn làm một bài kiểm tra ngắn từ trí nhớ để nhớ lâu hơn.</p>
+<h2>Khóa học khác</h2>
+<ul><li><a href="/vi/python/">Python</a>: Rõ ràng, dễ đọc. Ngôn ngữ đầu tiên lý tưởng cho người mới.</li><li><a href="/vi/javascript/">JavaScript</a>: Ngôn ngữ của web. Làm cho trang web sống động.</li><li><a href="/vi/sql/">SQL</a>: Đặt câu hỏi cho dữ liệu và nhận câu trả lời.</li><li><a href="/vi/web/">HTML &amp; CSS</a>: Tự dựng và trang trí trang web của bạn.</li><li><a href="/vi/java/">Java</a>: Chặt chẽ, có cấu trúc. Dùng cho ứng dụng, game và hệ thống lớn.</li><li><a href="/vi/c/">C</a>: Gần với máy tính. Hiểu máy tính thật sự hoạt động thế nào.</li><li><a href="/vi/ai/">Nền tảng AI</a>: Máy học từ dữ liệu như thế nào, tự xây từng bước bằng Python.</li><li><a href="/vi/typescript/">TypeScript</a>: JavaScript có kiểu dữ liệu. Bắt lỗi trước khi chạy.</li><li><a href="/vi/react/">React</a>: Xây giao diện tương tác từ các component nhỏ.</li><li><a href="/vi/swift/">Swift</a>: Ngôn ngữ của Apple cho ứng dụng iPhone, iPad và Mac.</li><li><a href="/vi/go/">Go</a>: Đơn giản và nhanh. Dùng cho máy chủ và công cụ đám mây.</li><li><a href="/vi/rust/">Rust</a>: Nhanh và an toàn. Trình biên dịch kiểm tra quy tắc bộ nhớ.</li><li><a href="/vi/kotlin/">Kotlin</a>: Hiện đại, ngắn gọn. Ngôn ngữ chính cho Android.</li><li><a href="/vi/csharp/">C#</a>: Dùng cho ứng dụng Windows, web và game.</li><li><a href="/vi/fullstack/">Full-Stack Web</a>: Xây cả hai phía của ứng dụng web: giao diện, API, dữ liệu và bảo mật.</li><li><a href="/vi/git/">Git</a>: Lưu công việc, sửa sai và làm việc nhóm mà không mất gì.</li><li><a href="/vi/linux/">Dòng lệnh Linux</a>: Làm việc trong terminal: tệp, pipe, quyền, sudo và script.</li><li><a href="/vi/dsa/">Cấu trúc dữ liệu và giải thuật</a>: Nghĩ về tốc độ, rồi tự xây list, map, cây và đồ thị bằng Python.</li><li><a href="/vi/dataeng/">Data Engineering &amp; AI</a>: Làm sạch, chuyển và chuẩn bị dữ liệu cho báo cáo và AI, bằng Python.</li><li><a href="/vi/swe/">Kỹ nghệ phần mềm</a>: Thiết kế, kiểm thử và thay đổi code một cách tự tin, bằng TypeScript.</li><li><a href="/vi/gamedev/">Lập trình game</a>: Vòng lặp game, chuyển động, va chạm, kẻ địch và hiệu ứng, bằng JavaScript.</li></ul>
+<footer>Code Lab do <a href="https://haiedutech.com">HaiEduTech</a> phát triển, trường học trực tuyến của thầy Hải Nguyễn. <a href="/vi/">Tất cả khóa học</a> · <a href="/courses/">English</a> · <a href="/#/help">Trợ giúp</a> · <a href="/#/privacy">Quyền riêng tư</a></footer>
+</main>
+</body>
+</html>

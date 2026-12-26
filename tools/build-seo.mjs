@@ -10,6 +10,8 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { PLANS } from '../js/config.js';
+import { alternates, courseLd, faqFor, faqHtml, faqLd, goalsHtml, notFoundPage, viCoursePage, viIndexPage } from './seo-extra.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const SITE = 'https://coding.haiedutech.com';
@@ -30,7 +32,7 @@ export async function loadCourses() {
   return Promise.all(COURSES.map(async (c) => {
     const mod = (await c.load()).default;
     const units = mod.units.map((u) => ({ title: u.title, blurb: u.blurb, lessons: u.lessons.map((l) => ({ title: l.title, goals: l.goals ?? [] })) }));
-    return { id: c.id, title: c.title, tagline: c.tagline, about: mod.about, units, lessons: units.reduce((n, u) => n + u.lessons.length, 0) };
+    return { id: c.id, title: c.title, lang: c.lang, tagline: c.tagline, about: mod.about, units, lessons: units.reduce((n, u) => n + u.lessons.length, 0) };
   }));
 }
 
@@ -48,16 +50,17 @@ ol,ul{padding-left:1.3em}li{margin:.15em 0}code{background:#1b2338;padding:0 .3e
 footer{margin-top:48px;font-size:14px;color:#9aa3b8}
 </style>`;
 
-function page({ url, title, description, body, jsonLd }) {
+function page({ url, title, description, body, jsonLd, lang = 'en', head = '', footer = '' }) {
   return `<!doctype html>
-<html lang="en">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${url}">
+<link rel="canonical" href="${url}">${head ? `\n${head}` : ''}
 <meta property="og:type" content="website">
+<meta property="og:locale" content="${lang === 'vi' ? 'vi_VN' : 'en_US'}">
 <meta property="og:site_name" content="${NAME} by HaiEduTech">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
@@ -71,7 +74,7 @@ ${jsonLd.map(ld).join('\n')}
 <body>
 <main>
 ${body}
-<footer>${NAME} is made by <a href="https://haiedutech.com">HaiEduTech</a>, Hai Nguyen's online school. <a href="/courses/">All courses</a> · <a href="/#/help">Help</a> · <a href="/#/privacy">Privacy</a></footer>
+<footer>${footer || `${NAME} is made by <a href="https://haiedutech.com">HaiEduTech</a>, Hai Nguyen's online school. <a href="/courses/">All courses</a> · <a href="/#/help">Help</a> · <a href="/#/privacy">Privacy</a>`}</footer>
 </main>
 </body>
 </html>
@@ -91,6 +94,7 @@ function coursePage(c, all) {
   const title = `Learn ${c.title} online: ${c.lessons} short lessons | ${NAME}`;
   const description = clipSentences(`${plain(c.about)} ${c.units.length} units, ${c.lessons} lessons that adapt to you. The first unit is free.`, 300);
   const others = all.filter((o) => o.id !== c.id);
+  const faq = faqFor(c, PLANS);
   const body = `<nav class="crumbs"><a href="/">${NAME}</a> / <a href="/courses/">Courses</a> / ${esc(c.title)}</nav>
 <h1>Learn ${esc(c.title)}</h1>
 <p class="lead">${md(c.tagline)}</p>
@@ -100,22 +104,13 @@ function coursePage(c, all) {
 <h2>What you will learn</h2>
 ${c.units.map((u, i) => `<h3>Unit ${i + 1}: ${esc(u.title)}</h3>
 <p class="muted">${md(u.blurb)}</p>
-<ol>${u.lessons.map((l) => `<li>${md(l.title)}</li>`).join('')}</ol>`).join('\n')}
+<ol>${u.lessons.map((l) => `<li>${md(l.title)}</li>`).join('')}</ol>${goalsHtml(u, md, 'After this unit you can')}`).join('\n')}
+${faqHtml(faq, `${c.title} course: questions and answers`, esc)}
 <h2>Other courses</h2>
 <ul>${others.map((o) => `<li><a href="/courses/${o.id}/">${esc(o.title)}</a>: ${md(o.tagline)}</li>`).join('')}</ul>`;
   const jsonLd = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'Course',
-      name: `${c.title} (${NAME})`,
-      description: plain(c.about),
-      url,
-      inLanguage: 'en',
-      provider: PUBLISHER,
-      teaches: c.units.map((u) => u.title),
-      hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', courseWorkload: `${c.lessons} lessons` },
-      syllabusSections: c.units.map((u, i) => ({ '@type': 'Syllabus', name: `Unit ${i + 1}: ${u.title}`, description: plain(u.blurb) })),
-    },
+    courseLd(c, { url, name: `${c.title} (${NAME})`, description: plain(c.about), inLanguage: 'en', plain, PUBLISHER, OG }),
+    faqLd(faq),
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
@@ -126,7 +121,7 @@ ${c.units.map((u, i) => `<h3>Unit ${i + 1}: ${esc(u.title)}</h3>
       ],
     },
   ];
-  return page({ url, title, description, body, jsonLd });
+  return page({ url, title, description, body, jsonLd, head: alternates(SITE, `/courses/${c.id}/`, `/vi/${c.id}/`) });
 }
 
 function indexPage(all) {
@@ -137,7 +132,7 @@ function indexPage(all) {
   const body = `<nav class="crumbs"><a href="/">${NAME}</a> / Courses</nav>
 <h1>All ${all.length} courses</h1>
 <p class="lead">${total} short lessons. Try first, get a nudge when you need it, and prove a day and a week later that it stuck. Python, JavaScript and SQL run right in your browser. The first unit of every course is free.</p>
-<a class="cta" href="/">Open ${NAME}</a>
+<a class="cta" href="/">Open ${NAME}</a> <a href="/vi/">Tiếng Việt</a>
 <ul class="grid">${all.map((c) => `<li><a href="/courses/${c.id}/"><strong>${esc(c.title)}</strong></a><br>${md(c.tagline)}<br><span class="muted">${c.units.length} units · ${c.lessons} lessons</span></li>`).join('')}</ul>`;
   const jsonLd = [{
     '@context': 'https://schema.org',
@@ -145,7 +140,7 @@ function indexPage(all) {
     name: `${NAME} courses`,
     itemListElement: all.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/courses/${c.id}/`, name: c.title })),
   }];
-  return page({ url, title, description, body, jsonLd });
+  return page({ url, title, description, body, jsonLd, head: alternates(SITE, '/courses/', '/vi/') });
 }
 
 function llms(all) {
@@ -160,10 +155,15 @@ How it works: try first, get a nudge when you need it, and prove a day and a wee
 
 ${all.map((c) => `- [${c.title}](${SITE}/courses/${c.id}/): ${plain(c.tagline)} ${c.units.length} units, ${c.lessons} lessons: ${c.units.map((u) => u.title).join('; ')}.`).join('\n')}
 
+## Price
+
+The first unit of every course, the playground and the memory checks are free, with no account needed. Pro opens every unit, Nova the AI tutor and course certificates: ${PLANS.half.price} for 6 months or ${PLANS.year.price} a year, after a ${PLANS.trialDays}-day free trial.
+
 ## Pages
 
 - [Start learning](${SITE}/)
 - [All courses](${SITE}/courses/)
+- [Tất cả khóa học (Vietnamese)](${SITE}/vi/)
 - [Help](${SITE}/#/help)
 - [HaiEduTech: English, Chinese, Finnish and programming with Teacher Hai](https://haiedutech.com/)
 `;
@@ -175,10 +175,17 @@ export async function build() {
   const files = new Map();
   files.set('courses/index.html', indexPage(all));
   for (const c of all) files.set(`courses/${c.id}/index.html`, coursePage(c, all));
-  const urls = ['/', '/courses/', ...all.map((c) => `/courses/${c.id}/`)];
+  const ctx = { page, esc, md, plain, SITE, NAME, PUBLISHER, OG, plans: PLANS };
+  files.set('vi/index.html', viIndexPage(all, ctx));
+  for (const c of all) files.set(`vi/${c.id}/index.html`, viCoursePage(c, all, ctx));
+  files.set('404.html', notFoundPage(all, ctx));
+  // Each address with its English and Vietnamese version, so search engines show the right one.
+  const pairs = [['/', '/vi/'], ['/courses/', '/vi/'], ...all.map((c) => [`/courses/${c.id}/`, `/vi/${c.id}/`])];
+  const alt = ([en, vi]) => `<xhtml:link rel="alternate" hreflang="en" href="${SITE}${en}"/><xhtml:link rel="alternate" hreflang="vi" href="${SITE}${vi}"/>`;
+  const entries = [...pairs.map((p) => [p[0], p]), ['/vi/', ['/courses/', '/vi/']], ...all.map((c) => [`/vi/${c.id}/`, [`/courses/${c.id}/`, `/vi/${c.id}/`]])];
   files.set('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE}${u}</loc></url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${entries.map(([u, p]) => `  <url><loc>${SITE}${u}</loc>${alt(p)}</url>`).join('\n')}
 </urlset>
 `);
   files.set('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
@@ -215,7 +222,14 @@ function homeHtml(html, all) {
     hasPart: all.map((c) => ({ '@type': 'Course', name: c.title, url: `${SITE}/courses/${c.id}/`, description: plain(c.tagline), provider: PUBLISHER })),
   };
   const links = `    <p class="boot-links" style="max-width:640px;margin:0 16px;text-align:center;font-size:13px;line-height:1.9;opacity:.7"><a href="courses/">All ${all.length} courses</a>: ${all.map((c) => `<a href="courses/${c.id}/">${esc(c.title)}</a>`).join(' · ')}</p>`;
-  return fill(fill(html, 'SEO:LD', `  ${ld(data)}`), 'SEO:COURSES', links);
+  const intro = `    <h1 class="boot-h1" style="max-width:640px;margin:0 16px 6px;text-align:center;font-size:15px;font-weight:600;opacity:.8">Learn to code in short lessons that adapt to you: ${all.length} courses, ${total} lessons</h1>`;
+  const alts = alternates(SITE, '/', '/vi/').split('\n').map((l) => `  ${l}`).join('\n');
+  // The description lists what the app has today (it used to name 14 languages by hand and went out of date).
+  const desc = esc(`Learn to code in 5-minute lessons that adapt to you: ${all.length} courses and ${total} lessons, from Python, JavaScript and SQL to AI, data engineering and cybersecurity. Code runs in your browser. The first unit of every course is free.`);
+  const described = html
+    .replace(/(<meta name="description" content=")[^"]*(">)/, (_, a, b) => `${a}${desc}${b}`)
+    .replace(/(<meta property="og:description" content=")[^"]*(">)/, (_, a, b) => `${a}${desc}${b}`);
+  return fill(fill(fill(described, 'SEO:LD', `  ${ld(data)}`), 'SEO:COURSES', `${intro}\n${links}`), 'SEO:ALT', alts);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

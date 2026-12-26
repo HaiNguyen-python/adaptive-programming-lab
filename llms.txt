@@ -29,9 +29,14 @@ How it works: try first, get a nudge when you need it, and prove a day and a wee
 - [Software Engineering](https://coding.haiedutech.com/courses/swe/): Design, test and change code with confidence, in TypeScript. 8 units, 31 lessons: From idea to code; Testing; Designing with types; Structuring code; Design patterns; Changing code safely; Shipping and teamwork; Capstone: a library service.
 - [Game Development](https://coding.haiedutech.com/courses/gamedev/): Game loops, movement, collisions, enemies and polish, in JavaScript. 8 units, 31 lessons: How games work; Movement and math; Collisions; Input and scenes; Entities and game structure; Randomness and game AI; Feel and polish; Capstone: three small games.
 
+## Price
+
+The first unit of every course, the playground and the memory checks are free, with no account needed. Pro opens every unit, Nova the AI tutor and course certificates: €19.99 for 6 months or €29.99 a year, after a 7-day free trial.
+
 ## Pages
 
 - [Start learning](https://coding.haiedutech.com/)
 - [All courses](https://coding.haiedutech.com/courses/)
+- [Tất cả khóa học (Vietnamese)](https://coding.haiedutech.com/vi/)
 - [Help](https://coding.haiedutech.com/#/help)
 - [HaiEduTech: English, Chinese, Finnish and programming with Teacher Hai](https://haiedutech.com/)

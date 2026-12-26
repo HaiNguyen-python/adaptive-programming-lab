@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Học Git online cho người mới bắt đầu | Code Lab</title>
+<meta name="description" content="Git giữ lịch sử của một dự án, để bạn quay lại, thử ý tưởng an toàn và làm việc cùng người khác. Bạn học ý tưởng đằng sau Git và các lệnh thật. 7 chương, 27 bài học ngắn khoảng 5 phút. Chương đầu miễn phí.">
+<link rel="canonical" href="https://coding.haiedutech.com/vi/git/">
+<link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/git/">
+<link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/git/">
+<link rel="alternate" hreflang="x-default" href="https://coding.haiedutech.com/courses/git/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:site_name" content="Code Lab by HaiEduTech">
+<meta property="og:title" content="Học Git online cho người mới bắt đầu | Code Lab">
+<meta property="og:description" content="Git giữ lịch sử của một dự án, để bạn quay lại, thử ý tưởng an toàn và làm việc cùng người khác. Bạn học ý tưởng đằng sau Git và các lệnh thật. 7 chương, 27 bài học ngắn khoảng 5 phút. Chương đầu miễn phí.">
+<meta property="og:url" content="https://coding.haiedutech.com/vi/git/">
+<meta property="og:image" content="https://coding.haiedutech.com/assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/icon-32.png" type="image/png" sizes="32x32">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#e6e9f2;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 18px 60px}a{color:#7cc4ff}
+nav.crumbs{font-size:14px;color:#9aa3b8;margin-bottom:12px}h1{font-size:2rem;line-height:1.2;margin:.2em 0 .4em}
+h2{margin-top:1.8em;font-size:1.3rem}h3{margin:1.2em 0 .2em;font-size:1.05rem}
+.lead{font-size:1.1rem;color:#c9d0e0}.muted{color:#9aa3b8}
+.cta{display:inline-block;margin:14px 0;padding:10px 18px;border-radius:10px;background:#3b82f6;color:#fff;text-decoration:none;font-weight:600}
+ol,ul{padding-left:1.3em}li{margin:.15em 0}code{background:#1b2338;padding:0 .3em;border-radius:4px;font-size:.92em}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));padding:0;list-style:none}
+.grid li{background:#141b2f;border:1px solid #232c45;border-radius:12px;padding:14px}
+footer{margin-top:48px;font-size:14px;color:#9aa3b8}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"Git (Code Lab)","description":"Git giữ lịch sử của một dự án, để bạn quay lại, thử ý tưởng an toàn và làm việc cùng người khác. Bạn học ý tưởng đằng sau Git và các lệnh thật.","url":"https://coding.haiedutech.com/vi/git/","image":"https://coding.haiedutech.com/assets/img/og-image.png","inLanguage":"en","educationalLevel":"Intermediate","provider":{"@type":"EducationalOrganization","name":"HaiEduTech","url":"https://haiedutech.com","sameAs":"https://haiedutech.com"},"teaches":["Saving your work","Working with changes","Branches","Conflicts and history","Remotes and teamwork","Good habits","Capstone: a team project"],"offers":{"@type":"Offer","category":"Partially Free"},"hasCourseInstance":{"@type":"CourseInstance","courseMode":"Online","courseWorkload":"PT2H"},"syllabusSections":[{"@type":"Syllabus","name":"Unit 1: Saving your work","description":"Save snapshots of your project and read its history."},{"@type":"Syllabus","name":"Unit 2: Working with changes","description":"See, undo and fix your changes before you share them."},{"@type":"Syllabus","name":"Unit 3: Branches","description":"Work on several ideas at once and bring them together."},{"@type":"Syllabus","name":"Unit 4: Conflicts and history","description":"Solve collisions, tidy history and go back safely."},{"@type":"Syllabus","name":"Unit 5: Remotes and teamwork","description":"Share work with other people without losing anything."},{"@type":"Syllabus","name":"Unit 6: Good habits","description":"Write clear commits, mark releases, find things and keep secrets out."},{"@type":"Syllabus","name":"Unit 7: Capstone: a team project","description":"Run a small project from first commit to release."}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Khóa Git có miễn phí không?","acceptedAnswer":{"@type":"Answer","text":"Chương đầu tiên miễn phí, cùng với phần Playground và các bài kiểm tra trí nhớ. Bạn không cần tài khoản để bắt đầu. Gói Pro mở toàn bộ các chương của mọi khóa học, gia sư AI Nova và chứng chỉ, giá €19.99 cho 6 tháng hoặc €29.99 một năm, sau 7 ngày dùng thử miễn phí."}},{"@type":"Question","name":"Bài học bằng tiếng Việt hay tiếng Anh?","acceptedAnswer":{"@type":"Answer","text":"Bài học viết bằng tiếng Anh đơn giản, câu ngắn. Bạn vừa học lập trình vừa quen với tiếng Anh chuyên ngành, thứ mà người lập trình dùng hằng ngày."}},{"@type":"Question","name":"Học Git có cần cài đặt gì không?","acceptedAnswer":{"@type":"Answer","text":"Không. Mọi bài học chạy trong trình duyệt, trên máy tính, máy tính bảng hoặc điện thoại. Bạn đọc, dự đoán, hoàn thành và sửa các chương trình thật, từng bước một."}},{"@type":"Question","name":"Học hết khóa Git mất bao lâu?","acceptedAnswer":{"@type":"Answer","text":"27 bài học, mỗi bài khoảng 5 phút, chia thành 7 chương: khoảng 2 giờ học, cộng thêm các bài kiểm tra ngắn sau một ngày và một tuần. Bạn học theo tốc độ của mình."}},{"@type":"Question","name":"Người mới bắt đầu có học được Git không?","acceptedAnswer":{"@type":"Answer","text":"Ví dụ trong khóa viết bằng JavaScript, nên bạn nên biết JavaScript cơ bản trước. Bản thân các bài học thì ngắn và bắt đầu từ ý đơn giản nhất."}},{"@type":"Question","name":"Khi bí thì sao?","acceptedAnswer":{"@type":"Answer","text":"Nova, gia sư AI, sẽ gợi ý hoặc đặt câu hỏi chứ không đưa đáp án, nên bạn vẫn là người tự suy nghĩ. Sau một ngày và một tuần, bạn làm một bài kiểm tra ngắn từ trí nhớ để nhớ lâu hơn."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Lab","item":"https://coding.haiedutech.com/"},{"@type":"ListItem","position":2,"name":"Khóa học","item":"https://coding.haiedutech.com/vi/"},{"@type":"ListItem","position":3,"name":"Git","item":"https://coding.haiedutech.com/vi/git/"}]}</script>
+</head>
+<body>
+<main>
+<nav class="crumbs"><a href="/">Code Lab</a> / <a href="/vi/">Khóa học</a> / Git</nav>
+<h1>Học Git online</h1>
+<p class="lead">Lưu công việc, sửa sai và làm việc nhóm mà không mất gì.</p>
+<p>Git giữ lịch sử của một dự án, để bạn quay lại, thử ý tưởng an toàn và làm việc cùng người khác. Bạn học ý tưởng đằng sau Git và các lệnh thật.</p>
+<p><strong>7 chương · 27 bài học.</strong> Mỗi bài khoảng 5 phút: bạn tự thử trước, khi bí thì Nova (gia sư AI) gợi ý chứ không đưa đáp án, và sau một ngày, một tuần có bài kiểm tra ngắn để nhớ lâu. Chương đầu tiên miễn phí.</p>
+<p class="muted">Bài học viết bằng tiếng Anh đơn giản, nên bạn vừa học lập trình vừa quen tiếng Anh chuyên ngành.</p>
+<a class="cta" href="/">Bắt đầu học Git</a>
+<h2>Bạn sẽ học gì</h2>
+<h3>Chương 1: Saving your work</h3>
+<p class="muted">Save snapshots of your project and read its history.</p>
+<ol><li>Why we save versions</li><li>Your first repository</li><li>Stage and commit</li><li>Reading the history</li></ol>
+<h3>Chương 2: Working with changes</h3>
+<p class="muted">See, undo and fix your changes before you share them.</p>
+<ol><li>Seeing what changed</li><li>Undoing before you commit</li><li>Fixing the last commit</li><li>Files Git should ignore</li></ol>
+<h3>Chương 3: Branches</h3>
+<p class="muted">Work on several ideas at once and bring them together.</p>
+<ol><li>A branch is a sticky note</li><li>Create and switch</li><li>Merging: fast-forward</li><li>Merging: two lines of work</li></ol>
+<h3>Chương 4: Conflicts and history</h3>
+<p class="muted">Solve collisions, tidy history and go back safely.</p>
+<ol><li>When two changes collide</li><li>Rebase: moving your work</li><li>Putting work aside</li><li>Going back safely</li></ol>
+<h3>Chương 5: Remotes and teamwork</h3>
+<p class="muted">Share work with other people without losing anything.</p>
+<ol><li>Remotes and clones</li><li>Push, fetch and pull</li><li>When a push is rejected</li><li>A branch for every task</li></ol>
+<h3>Chương 6: Good habits</h3>
+<p class="muted">Write clear commits, mark releases, find things and keep secrets out.</p>
+<ol><li>Writing good commits</li><li>Tags for releases</li><li>Finding things in the history</li><li>Keeping secrets out</li></ol>
+<h3>Chương 7: Capstone: a team project</h3>
+<p class="muted">Run a small project from first commit to release.</p>
+<ol><li>Capstone 1: start the project</li><li>Capstone 2: a feature and a conflict</li><li>Capstone 3: share and release</li></ol>
+<h2>Câu hỏi thường gặp</h2>
+<h3>Khóa Git có miễn phí không?</h3>
+<p>Chương đầu tiên miễn phí, cùng với phần Playground và các bài kiểm tra trí nhớ. Bạn không cần tài khoản để bắt đầu. Gói Pro mở toàn bộ các chương của mọi khóa học, gia sư AI Nova và chứng chỉ, giá €19.99 cho 6 tháng hoặc €29.99 một năm, sau 7 ngày dùng thử miễn phí.</p>
+<h3>Bài học bằng tiếng Việt hay tiếng Anh?</h3>
+<p>Bài học viết bằng tiếng Anh đơn giản, câu ngắn. Bạn vừa học lập trình vừa quen với tiếng Anh chuyên ngành, thứ mà người lập trình dùng hằng ngày.</p>
+<h3>Học Git có cần cài đặt gì không?</h3>
+<p>Không. Mọi bài học chạy trong trình duyệt, trên máy tính, máy tính bảng hoặc điện thoại. Bạn đọc, dự đoán, hoàn thành và sửa các chương trình thật, từng bước một.</p>
+<h3>Học hết khóa Git mất bao lâu?</h3>
+<p>27 bài học, mỗi bài khoảng 5 phút, chia thành 7 chương: khoảng 2 giờ học, cộng thêm các bài kiểm tra ngắn sau một ngày và một tuần. Bạn học theo tốc độ của mình.</p>
+<h3>Người mới bắt đầu có học được Git không?</h3>
+<p>Ví dụ trong khóa viết bằng JavaScript, nên bạn nên biết JavaScript cơ bản trước. Bản thân các bài học thì ngắn và bắt đầu từ ý đơn giản nhất.</p>
+<h3>Khi bí thì sao?</h3>
+<p>Nova, gia sư AI, sẽ gợi ý hoặc đặt câu hỏi chứ không đưa đáp án, nên bạn vẫn là người tự suy nghĩ. Sau một ngày và một tuần, bạn làm một bài kiểm tra ngắn từ trí nhớ để nhớ lâu hơn.</p>
+<h2>Khóa học khác</h2>
+<ul><li><a href="/vi/python/">Python</a>: Rõ ràng, dễ đọc. Ngôn ngữ đầu tiên lý tưởng cho người mới.</li><li><a href="/vi/javascript/">JavaScript</a>: Ngôn ngữ của web. Làm cho trang web sống động.</li><li><a href="/vi/sql/">SQL</a>: Đặt câu hỏi cho dữ liệu và nhận câu trả lời.</li><li><a href="/vi/web/">HTML &amp; CSS</a>: Tự dựng và trang trí trang web của bạn.</li><li><a href="/vi/java/">Java</a>: Chặt chẽ, có cấu trúc. Dùng cho ứng dụng, game và hệ thống lớn.</li><li><a href="/vi/c/">C</a>: Gần với máy tính. Hiểu máy tính thật sự hoạt động thế nào.</li><li><a href="/vi/ai/">Nền tảng AI</a>: Máy học từ dữ liệu như thế nào, tự xây từng bước bằng Python.</li><li><a href="/vi/typescript/">TypeScript</a>: JavaScript có kiểu dữ liệu. Bắt lỗi trước khi chạy.</li><li><a href="/vi/react/">React</a>: Xây giao diện tương tác từ các component nhỏ.</li><li><a href="/vi/swift/">Swift</a>: Ngôn ngữ của Apple cho ứng dụng iPhone, iPad và Mac.</li><li><a href="/vi/go/">Go</a>: Đơn giản và nhanh. Dùng cho máy chủ và công cụ đám mây.</li><li><a href="/vi/rust/">Rust</a>: Nhanh và an toàn. Trình biên dịch kiểm tra quy tắc bộ nhớ.</li><li><a href="/vi/kotlin/">Kotlin</a>: Hiện đại, ngắn gọn. Ngôn ngữ chính cho Android.</li><li><a href="/vi/csharp/">C#</a>: Dùng cho ứng dụng Windows, web và game.</li><li><a href="/vi/fullstack/">Full-Stack Web</a>: Xây cả hai phía của ứng dụng web: giao diện, API, dữ liệu và bảo mật.</li><li><a href="/vi/linux/">Dòng lệnh Linux</a>: Làm việc trong terminal: tệp, pipe, quyền, sudo và script.</li><li><a href="/vi/dsa/">Cấu trúc dữ liệu và giải thuật</a>: Nghĩ về tốc độ, rồi tự xây list, map, cây và đồ thị bằng Python.</li><li><a href="/vi/dataeng/">Data Engineering &amp; AI</a>: Làm sạch, chuyển và chuẩn bị dữ liệu cho báo cáo và AI, bằng Python.</li><li><a href="/vi/security/">An ninh mạng</a>: Bảo vệ con người và hệ thống: mật khẩu, mã hóa, code an toàn và phát hiện tấn công.</li><li><a href="/vi/swe/">Kỹ nghệ phần mềm</a>: Thiết kế, kiểm thử và thay đổi code một cách tự tin, bằng TypeScript.</li><li><a href="/vi/gamedev/">Lập trình game</a>: Vòng lặp game, chuyển động, va chạm, kẻ địch và hiệu ứng, bằng JavaScript.</li></ul>
+<footer>Code Lab do <a href="https://haiedutech.com">HaiEduTech</a> phát triển, trường học trực tuyến của thầy Hải Nguyễn. <a href="/vi/">Tất cả khóa học</a> · <a href="/courses/">English</a> · <a href="/#/help">Trợ giúp</a> · <a href="/#/privacy">Quyền riêng tư</a></footer>
+</main>
+</body>
+</html>

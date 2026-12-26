@@ -49,3 +49,44 @@ test('course pages run no scripts, and robots.txt points to the sitemap', () => 
   const home = files.get('index.html').match(/<script type="application\/ld\+json">(.*?)<\/script>/);
   assert.equal(JSON.parse(home[1])['@type'], 'WebApplication');
 });
+
+test('course pages carry a FAQ, a valid Course offer and workload, and point to their Vietnamese version', async () => {
+  const courses = await loadCourses();
+  for (const c of courses) {
+    const html = files.get(`courses/${c.id}/index.html`);
+    const data = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    const course = data.find((d) => d['@type'] === 'Course');
+    assert.equal(course.offers.category, 'Partially Free');
+    assert.match(course.hasCourseInstance.courseWorkload, /^PT\d+H$/, 'Google needs an ISO 8601 duration');
+    assert.equal(course.hasCourseInstance.courseMode, 'Online');
+    const faq = data.find((d) => d['@type'] === 'FAQPage');
+    assert.ok(faq.mainEntity.length >= 5);
+    for (const q of faq.mainEntity) assert.ok(html.includes(`<h3>${q.name.replace(/&/g, '&amp;')}</h3>`), `${c.id}: the question is on the page: ${q.name}`);
+    assert.ok(html.includes(`<link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/${c.id}/">`));
+  }
+});
+
+test('every course has a Vietnamese page that is listed in the sitemap and links back to English', async () => {
+  const courses = await loadCourses();
+  const sitemap = files.get('sitemap.xml');
+  assert.ok(files.get('vi/index.html').includes('<html lang="vi">'));
+  for (const c of courses) {
+    const html = files.get(`vi/${c.id}/index.html`);
+    assert.ok(html, `vi/${c.id}/index.html`);
+    assert.match(html, /<html lang="vi">/);
+    assert.match(html, new RegExp(`<link rel="canonical" href="https://coding\\.haiedutech\\.com/vi/${c.id}/">`));
+    assert.ok(html.includes(`<link rel="alternate" hreflang="en" href="https://coding.haiedutech.com/courses/${c.id}/">`));
+    assert.equal((html.match(/<h1>/g) || []).length, 1);
+    assert.equal((html.match(/<script/g) || []).length, (html.match(/<script type="application\/ld\+json">/g) || []).length, 'no scripts except structured data');
+    for (const m of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)) JSON.parse(m[1]);
+    for (const u of c.units) for (const l of u.lessons) assert.ok(html.includes(`<li>${shown(l.title)}</li>`), `${c.id}: ${l.title}`);
+    assert.ok(sitemap.includes(`<loc>https://coding.haiedutech.com/vi/${c.id}/</loc>`));
+    assert.ok(files.get('vi/index.html').includes(`href="/vi/${c.id}/"`));
+  }
+});
+
+test('the 404 page is not indexed, and the home page names its Vietnamese version', () => {
+  assert.ok(files.get('404.html').includes('<meta name="robots" content="noindex">'));
+  assert.ok(files.get('index.html').includes('<link rel="alternate" hreflang="vi" href="https://coding.haiedutech.com/vi/">'));
+  assert.ok(!files.get('sitemap.xml').includes('404'));
+});

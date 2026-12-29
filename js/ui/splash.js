@@ -27,7 +27,7 @@ const TIPS = [
 export function splashSeen() {
   try { return sessionStorage.getItem(SEEN_KEY) === '1'; } catch { return false; }
 }
-function markSeen() {
+export function markSplashSeen() {
   try { sessionStorage.setItem(SEEN_KEY, '1'); } catch { /* private mode: show it again next time, that is fine */ }
 }
 
@@ -49,7 +49,7 @@ export function splashModel(state, now, due = 0) {
  * Returns a function that closes it early (for example when the page changes).
  */
 export function showSplash({ state, now, due = 0, onClose }) {
-  markSeen();
+  markSplashSeen();
   const m = splashModel(state, now, due);
   const appEl = document.getElementById('app');
   const before = document.activeElement;

@@ -83,7 +83,8 @@ export function portfolioCard(state) {
     // replaceChildren() would print a null as the text "null", so empty parts are dropped first.
     card.replaceChildren(...[
       h('div.row', h('h2.h3.grow', 'Your portfolio'), h('span', { 'aria-hidden': 'true', html: iconSvg('award') })),
-      list || certs.length ? null : md('Finish a project step in a course, or a whole course, and it shows here. Projects are on the course map, under each unit.', 'small.muted'),
+      list || certs.length ? null : h('div.empty-pic', h('img', { src: 'assets/img/ui/chest.webp', alt: '', width: 120, height: 120 }),
+        h('div.stack', md('Finish a project step in a course, or a whole course, and it shows here. Projects are on the course map, under each unit.'), h('div', h('a.btn.btn--primary', { href: '#/learn' }, 'Go to the course map')))),
       list ? h('div.stack', h('h3.small', 'Your projects'), list) : null,
       certs.length ? h('div.stack', h('h3.small', 'Courses you completed'),
         h('ul.fx-port-list', certs.map((c) => h('li.fx-port-cert', { html: iconSvg('award') }, h('span', `${c.title} foundations: certificate`))))) : null,

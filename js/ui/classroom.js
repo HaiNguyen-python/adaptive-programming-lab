@@ -5,6 +5,7 @@
  *    that are fading. Download as CSV.
  *  - Students join a class with the code. Joining shares their cloud progress with that teacher only (database
  *    rules enforce this); they can leave at any time.
+ *  - Homework, feedback, a diary of lessons taught and one page per student: js/ui/class-homework.js.
  * Both need an account. Progress reaches the teacher through the cloud copy, which the app saves automatically.
  *  - Class goal (growth feature, never in a study): the teacher sets one weekly goal the class works on together;
  *    members see the shared progress and their own part, never anyone else's (js/features/class-goals-core.js).
@@ -21,6 +22,8 @@ import { confirmSheet, toast, segmented } from './common.js';
 import { featuresOn } from '../features/registry.js';
 import { METRICS, METRIC_IDS, backend, goalStatus, setGoal, suggestedTarget, teacherView, goalView, cleanTarget } from '../features/class-goals-core.js';
 import { refreshGoals, goalBar, goalBlock } from '../features/class-goals-ui.js';
+import { diaryPanel, editClassSheet, gradePanel, homeworkPanel, studentHomework, studentSheet } from './class-homework.js';
+import { startHomeworkItem } from './briefing.js';
 
 let offAccount = null;
 
@@ -68,8 +71,11 @@ export async function classPage(root) {
   const a = account();
   if (!a) {
     wrap.append(h('h1', 'Classroom'),
-      md('Teachers: make a class, share its code, and follow each student\'s progress. Students: join your teacher\'s class with the code. Both need a free account.'),
-      h('button.btn.btn--primary', { type: 'button', onclick: () => signInSheet({ mode: 'in', reason: 'Sign in to use Classroom.' }) }, 'Sign in'));
+      h('div.empty-pic', h('img', { src: 'assets/img/ui/school.webp', alt: '', width: 120, height: 120 }), h('div.stack',
+        md('**Students:** join your teacher\'s class with its code. Your homework shows up in your plan for today.'),
+        md('**Teachers:** make a class, share its code, set homework, and see who has done it and who needs help.'),
+        h('div', h('button.btn.btn--primary', { type: 'button', onclick: () => signInSheet({ mode: 'in', reason: 'Sign in to use Classroom.' }) }, 'Sign in')),
+        h('p.small.muted', { style: { margin: 0 } }, 'Both need a free account.'))));
     if (offAccount) offAccount();
     offAccount = onAccountChange(() => { offAccount(); offAccount = null; if (wrap.isConnected) classPage(root); });
     return;
@@ -80,7 +86,7 @@ export async function classPage(root) {
   let joined = [];
   try {
     [mine, joined] = await Promise.all([
-      api(`codelab_classes?teacher_id=eq.${a.userId}&select=id,name,code,created_at&order=created_at`),
+      api(`codelab_classes?teacher_id=eq.${a.userId}&select=*&order=created_at`),
       api(`codelab_class_members?user_id=eq.${a.userId}&select=class_id,display_name,joined_at,classes:codelab_classes(name,teacher_id)`),
     ]);
   } catch (e) {
@@ -88,6 +94,8 @@ export async function classPage(root) {
     return;
   }
   wrap.replaceChildren(h('h1', 'Classroom'));
+
+  if (joined.length && !(store.state && store.state.study)) wrap.append(studentHomework(startHomeworkItem));
 
   // ---- teacher: my classes, as a small workspace (numbers on top, then a table of classes)
   let counts = new Map();
@@ -111,7 +119,7 @@ export async function classPage(root) {
     } catch (e) { toast(e.message, 'x'); createBtn.disabled = false; }
   } }, 'Create class');
   wrap.append(h('section.stack.tw', { 'aria-label': 'Classes you teach' },
-    h('div.tw-head', h('h2', 'Classes you teach'), h('span.small.muted', 'Make a class, share its code, follow each student.')),
+    h('div.tw-head', h('h2', 'Classes you teach'), h('span.small.muted', 'Make a class, share its code, set homework and follow each student.')),
     h('div.tw-kpis',
       kpi('school', 'Classes', String(mine.length)),
       kpi('flag', 'Students', studentsTotal === null ? '–' : String(studentsTotal)),
@@ -119,11 +127,11 @@ export async function classPage(root) {
     mine.length ? h('div.table-wrap', h('table.tw-table',
       h('thead', h('tr', h('th', 'Class'), h('th', 'Code'), h('th', 'Students'), h('th', 'Created'), h('th', h('span.sr', 'Open')))),
       h('tbody', mine.map((k) => h('tr',
-        h('td', h('button.class-card.tw-link', { type: 'button', onclick: () => classDetail(root, k) }, h('b', k.name))),
+        h('td', h('button.class-card.tw-link', { type: 'button', onclick: () => classDetail(root, k, mine) }, h('b', k.name)), k.schedule ? h('div.tiny.muted', k.schedule) : null),
         h('td', h('span.class-code', { title: 'Students join with this code' }, k.code)),
         h('td', counts ? String(counts.get(String(k.id)) || 0) : '–'),
         h('td.small.muted', k.created_at ? String(k.created_at).slice(0, 10) : ''),
-        h('td', h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => classDetail(root, k) }, 'Open'))))))) : md('No classes yet. Create one and give your students its code.', 'small.muted'),
+        h('td', h('button.btn.btn--ghost.btn--sm', { type: 'button', onclick: () => classDetail(root, k, mine) }, 'Open'))))))) : md('No classes yet. Create one and give your students its code.', 'small.muted'),
     h('div.row-wrap.tw-create', nameInput, createBtn)));
 
   // ---- student: join a class
@@ -155,17 +163,18 @@ export async function classPage(root) {
     h('div.card.stack',
       h('h3', 'Join a class'),
       h('div.row-wrap', h('label.stack', h('span.small', 'Class code'), codeInput), h('label.stack.grow', h('span.small', 'Your name for the teacher'), shownName)),
-      h('label.row.class-agree', agree, h('span.small', 'I agree that the teacher of this class can see my progress: lessons, scores, memory checks and the name above. I can leave the class at any time.')),
+      h('label.row.class-agree', agree, h('span.small', 'I agree that the teacher of this class can see my progress: lessons, scores, memory checks and the name above. The teacher can also set me homework and keep notes for the class. I can leave the class at any time.')),
       h('div', joinBtn))));
   if (joined.length) memberGoals(wrap);
   wrap.append(md('Classroom uses the progress saved in each student\'s account. Students who learn without an account do not appear. See the privacy policy for details.', 'tiny.muted'));
 }
 
-async function classDetail(root, k) {
+async function classDetail(root, k, mine = []) {
   const wrap = h('div.page.page--wide.stack-l.class-page');
   root.replaceChildren(wrap);
   wrap.append(h('button.btn.btn--quiet.btn--sm', { type: 'button', onclick: () => classPage(root), html: iconSvg('left') }, 'All classes'),
-    h('div.row-wrap', h('h1.grow', k.name), h('span.class-code.class-code--lg', { title: 'Students join with this code' }, k.code)),
+    h('div.row-wrap', h('div.grow', h('h1', k.name), k.schedule ? h('p.muted', { style: { margin: 0 } }, k.schedule) : null),
+      h('button.btn.btn--quiet.btn--sm', { type: 'button', onclick: () => editClassSheet(k, () => classDetail(root, k, mine)) }, 'Edit'), h('span.class-code.class-code--lg', { title: 'Students join with this code' }, k.code)),
     h('p.muted', 'Loading students…'));
   let members = [];
   let progress = [];
@@ -198,6 +207,7 @@ async function classDetail(root, k) {
     if (m.weak.length) why.push(`fading: ${m.weak[0].title}`);
     return { name: r.member.display_name, why };
   }).filter((x) => x.why.length).sort((a, b) => b.why.length - a.why.length).slice(0, 8);
+  const cls = { k, members, states: new Map(progress.map((p) => [p.user_id, p.state])), otherClasses: mine.filter((c) => c.id !== k.id) };
   const overview = h('div.stack',
     md(`Students join at **${location.origin}${location.pathname}#/class** with the code **${k.code}**.`, 'small'),
     h('div.tw-kpis.stat-row',
@@ -211,7 +221,7 @@ async function classDetail(root, k) {
   const table = members.length ? h('div.table-wrap', h('table.class-table',
     h('thead', h('tr', ...['Student', 'Last active', 'Lessons', 'Kept a week', 'Right first try', 'Checks waiting', 'Unit tests', 'Ideas to revisit'].map((t) => h('th', t)))),
     h('tbody', rows.map(({ member, summary: m }) => h('tr',
-      h('td', h('b', member.display_name), m && m.courses.length ? h('div.tiny.muted', m.courses.map((c) => `${c.title} ${c.done}/${c.total}`).join(' · ')) : null),
+      h('td', h('button.tw-link', { type: 'button', onclick: () => studentSheet(cls, member, () => classDetail(root, k, mine)) }, h('b', member.display_name)), m && m.courses.length ? h('div.tiny.muted', m.courses.map((c) => `${c.title} ${c.done}/${c.total}`).join(' · ')) : null),
       h('td', m ? dayText(m.lastActive) : h('span.muted', 'no progress yet')),
       h('td', m ? String(m.lessons) : '–'),
       h('td', m ? String(m.keptWeek) : '–'),
@@ -222,7 +232,9 @@ async function classDetail(root, k) {
   const studentsPanel = h('div.stack', table,
     h('div.row-wrap', h('button.btn.btn--ghost', { type: 'button', html: iconSvg('download'), onclick: () => download(`${k.name.replace(/[^\w-]+/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`, classCsv(rows)) }, 'Download CSV')),
     md('**Kept a week:** ideas the student still knew in the one-week memory check. **Checks waiting:** memory checks that are due. **Unit tests:** average score in the starting check and in the test after the unit. **Ideas to revisit:** finished lessons the student is forgetting fastest.', 'tiny.muted'));
-  const views = [{ label: 'Overview', body: overview }, { label: `Students (${members.length})`, body: studentsPanel }];
+  const grades = gradePanel(cls, download);   // filled when the homework has loaded
+  const views = [{ label: 'Overview', body: overview }, { label: 'Homework', body: homeworkPanel(cls) }, { label: 'Grades', body: grades }, { label: `Students (${members.length})`, body: studentsPanel }];
+  views.push({ label: 'Lessons taught', body: diaryPanel(cls) });
   if (featuresOn(store.state)) views.push({ label: 'Class goal', body: teacherGoalCard(k, members.length) });
   wrap.append(...tabs(views),
     h('div.row-wrap.tw-danger',

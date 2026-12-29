@@ -51,7 +51,7 @@ function titleOf(id, course) {
     contact: 'Contact', verify: 'Certificate', project: 'Project',
   };
   const p = places({}).find((x) => x.id === id);
-  return { title: (p && p.label) || extra[id] || 'Coding Universe', sub: p ? p.sub : '' };
+  return { title: (p && p.label) || extra[id] || 'Coding Universe', sub: p ? p.sub : '', icon: p ? p.icon : '' };
 }
 
 /** All places as picture tiles. */
@@ -76,7 +76,7 @@ export function gameBar({ state, id, due, course }) {
   return h('header.gb', { 'aria-label': 'Top bar' },
     h('a.gb-back', { href: '#/universe', 'aria-label': 'Back to the Universe' },
       h('span.gb-back-arrow', { 'aria-hidden': 'true' }, '\u2190'), h('span.gb-back-text', 'Universe')),
-    h('div.gb-plate', { 'aria-hidden': 'true' }, h('b', t.title), t.sub ? h('small', t.sub) : null),
+    h('div.gb-plate', { 'aria-hidden': 'true' }, t.icon ? pic(t.icon, 'gb-plate-pic') : null, h('b', t.title), t.sub ? h('small', t.sub) : null),
     h('div.gb-right',
       chip('coin', 'XP', String(state.xp || 0)),
       chip('flame', st.doneToday ? 'day streak' : 'day streak. Learn today to keep it', String(st.count), !st.doneToday),

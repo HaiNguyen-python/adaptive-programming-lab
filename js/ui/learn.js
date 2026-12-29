@@ -789,8 +789,8 @@ export function learnPage(root) {
     setTimeout(() => { if (page.isConnected) warmUp(course.lang); }, 1500);
     const tryTourG = () => {
       if (!page.isConnected) return;
-      if (document.querySelector('.splash')) { setTimeout(tryTourG, 400); return; }
-      if (!document.querySelector('.sheet, .player, .welcome')) startTour();
+      if (document.querySelector('.splash, .briefing')) { setTimeout(tryTourG, 400); return; }
+      if (!document.querySelector('.sheet, .player, .welcome, .briefing')) startTour();
     };
     if (!state.tour) setTimeout(tryTourG, 900);
     return { scrollTo: null };
@@ -829,8 +829,8 @@ export function learnPage(root) {
   // It waits while the "welcome back" splash is showing, so the two never cover each other.
   const tryTour = () => {
     if (!page.isConnected) return;
-    if (document.querySelector('.splash')) { setTimeout(tryTour, 400); return; }
-    if (!document.querySelector('.sheet, .player, .welcome')) startTour();
+    if (document.querySelector('.splash, .briefing')) { setTimeout(tryTour, 400); return; }
+    if (!document.querySelector('.sheet, .player, .welcome, .briefing')) startTour();
   };
   if (!state.tour) setTimeout(tryTour, 900);
   return { scrollTo: null };

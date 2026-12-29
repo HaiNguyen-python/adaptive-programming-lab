@@ -28,6 +28,8 @@ import { leagueAvailable } from '../leagues.js';
 import { loadStory } from './story.js';
 import { placesSheet, playersSheet } from '../ui/gamebar.js';
 import { LEVELS, levelsOf } from '../fields.js';
+import { openBriefing, stepsLeft } from '../ui/briefing.js';
+import { homeworkBadge } from './homework.js';
 
 /** A game icon from assets/img/ui (drawn for the app, background removed, 128 px WebP). */
 const pic = (name) => h('img.u-pic', { src: `assets/img/ui/${name}.webp`, alt: '', width: 64, height: 64, decoding: 'async', draggable: 'false' });
@@ -96,6 +98,7 @@ export function universePage(root) {
   const due = dueCount();
   const currentCourse = () => catalog.getCourse(metas[at].id) || catalog.getCourse(state.course);
   const left = h('div.u-hud-group',
+    state.study ? null : hudBtn({ icon: 'calendar', label: 'Today', onclick: () => openBriefing({ onClose: () => { if (page.isConnected) emitChange(); } }), badge: stepsLeft(state) || null }),
     hudBtn({ icon: 'rocket', label: 'Learn', href: '#/learn' }),
     hudBtn({ icon: 'brain', label: 'Memory', href: '#/review', badge: due || null }),
     hudBtn({ icon: 'target', label: 'Practice', href: '#/practice' }),
@@ -103,6 +106,7 @@ export function universePage(root) {
     hudBtn({ icon: 'bolt', label: 'Quick fire', onclick: () => { const c = currentCourse(); if (c) openQuickFire(c); } }));
   const right = h('div.u-hud-group',
     leagueAvailable(state) ? hudBtn({ icon: 'trophy', label: 'League', href: '#/league' }) : null,
+    homeworkBadge(state) ? hudBtn({ icon: 'school', label: 'Homework', href: '#/class', badge: homeworkBadge(state) }) : null,
     hudBtn({ icon: 'medal', label: 'Interview', href: '#/interview' }),
     hudBtn({ icon: 'chest', label: 'Portfolio', href: '#/portfolio' }),
     hudBtn({ icon: 'flag', label: 'Me', href: '#/me' }),
@@ -172,6 +176,7 @@ export function universePage(root) {
     : h(`button.u-bar-btn${cls}`, { type: 'button', onclick }, pic(icon), h('span', label)));
   const nb = notebookEntries(state).length;
   const bar = h('nav.u-barnav', { 'aria-label': 'More' },
+    state.study ? null : barBtn({ icon: 'calendar', label: 'Today', cls: '.u-bar-today', onclick: () => openBriefing({ onClose: () => { if (page.isConnected) emitChange(); } }) }),
     barBtn({ icon: 'planet', label: 'All planets', onclick: () => pickerSheet() }),
     barBtn({ icon: 'magnifier', label: 'Check your level', onclick: () => { const c = currentCourse(); if (c) launchPlacement(c); } }),
     barBtn({ icon: 'notebook', label: nb ? `Notebook (${nb})` : 'Notebook', onclick: () => launchNotebook() }),

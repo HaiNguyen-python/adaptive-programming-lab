@@ -12,3 +12,4 @@ import './missions.js';
 import './class-goals.js';
 import './universe.js';
 import './install-app.js';
+import './homework.js';

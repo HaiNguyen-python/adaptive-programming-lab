@@ -82,7 +82,7 @@ function privacy() {
     section('Shared certificates',
       'If you create a share link for a certificate (Pro), we store the name you type for it, the course, the number of lessons and the date. Anyone with the link can see exactly these four things. Deleting your coding data (or your account) deletes your certificates.'),
     section('Classroom',
-      'If you join a class with a code from a teacher, and agree to it, that teacher can see the progress saved in your account (lessons, scores, memory checks and the name you chose for the class). Nobody else can. You can leave the class at any time in Classroom, and the teacher then no longer sees your progress. Teachers see only the classes they made.'),
+      'If you join a class with a code from a teacher, and agree to it, that teacher can see the progress saved in your account (lessons, scores, memory checks and the name you chose for the class). Nobody else can. The teacher can set you homework, write feedback on it, note which lessons you came to and keep a private note to help them teach you. Attendance, feedback and private notes about you are deleted when you leave the class. You can leave at any time in Classroom, and the teacher then no longer sees your progress. Teachers see only the classes they made.'),
     section('Research studies',
       'If you join a research study through a study link, you get separate information and give your consent first. Study data (your answers, timings and help used) is sent to the research database under a participant code, without your name or email, and is used only for that research.'),
     section('Why we use your data (legal bases)',

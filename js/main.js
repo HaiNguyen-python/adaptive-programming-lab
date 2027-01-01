@@ -67,8 +67,8 @@ function routeId() {
 const gameOn = (state) => featuresOn(state);
 
 /** Pages outside the main navigation. Legal pages and help can be read before signing up (no app frame then). */
-const EXTRA_PAGES = ['selftest', 'researcher', 'method', 'pro', 'terms', 'privacy', 'contact', 'help', 'sheet', 'class', 'verify'];
-const OPEN_PAGES = ['terms', 'privacy', 'contact', 'help', 'verify'];
+const EXTRA_PAGES = ['selftest', 'researcher', 'method', 'pro', 'terms', 'privacy', 'contact', 'withdraw', 'help', 'sheet', 'class', 'verify'];
+const OPEN_PAGES = ['terms', 'privacy', 'contact', 'withdraw', 'help', 'verify'];
 
 /** A page that could not be loaded (offline before it was cached): say so and offer a way out, never a blank screen. */
 function pageFailed(el) {

@@ -3,7 +3,7 @@ export const APP = {
   name: 'Adaptive Programming Lab',
   short: 'Adaptive',
   rest: 'Programming Lab',
-  version: '3.15.1',
+  version: '3.15.2',
   tagline: 'Learn to code. Make it stick.',
   mascot: 'Nova',
   /** The public address of the app (one place to change it). The old GitHub Pages address keeps working through a redirect. */
@@ -100,5 +100,6 @@ export const SELLER = {
   businessId: '3203572-6',                      // Finnish Y-tunnus
   address: 'Konalantie 14B, 00370 Helsinki, Finland',
   email: 'contact@haiedutech.com',              // support and privacy contact address
+  phone: '+358 40 817 5366',
   country: 'Finland',
 };

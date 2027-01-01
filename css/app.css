@@ -1551,6 +1551,12 @@ body { background: var(--bg); }
 .legal h2 { font-size: 1.1rem; margin-top: 6px; }
 .legal-sec { display: grid; gap: 8px; }
 .legal-sec p, .legal > p { color: var(--text-2); line-height: 1.65; }
+.withdraw-field { gap: 6px; }
+.withdraw-msg:empty { display: none; }
+.withdraw-msg { color: var(--lingon); }
+.withdraw-list { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+.withdraw-list dt { color: var(--text-2); }
+.withdraw-list dd { margin: 0; overflow-wrap: anywhere; }
 .legal-links { padding-top: 12px; border-top: 1px solid var(--line); }
 
 /* guided tour */

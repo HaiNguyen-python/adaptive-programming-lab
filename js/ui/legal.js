@@ -1,13 +1,13 @@
 /**
- * Terms of service, privacy policy and contact page (#/terms, #/privacy, #/contact).
+ * Terms of service, privacy policy, contact page and withdrawal form (#/terms, #/privacy, #/contact, #/withdraw).
  * Seller details come from SELLER in js/config.js. Until they are filled in, they show as highlighted gaps and
  * tools/launch-check.mjs refuses to pass. Have a lawyer read these pages before launch: they are a careful
  * starting point for a small EU (Finnish) app, not legal advice.
  */
 import { h, md } from '../lib/dom.js';
-import { APP, SELLER, PLANS, PRO_ENABLED } from '../config.js';
+import { APP, SELLER, PLANS, PRO_ENABLED, RESEARCH_DB } from '../config.js';
 
-export const LEGAL_UPDATED = '29 November 2026';
+export const LEGAL_UPDATED = '1 January 2027';
 
 const field = (v, what) => (v ? v : `[${what}: to be filled in]`);
 const seller = () => ({
@@ -27,7 +27,7 @@ function terms() {
   return [
     md(`These terms apply when you use **${APP.name}** (the "app"), the website and app for learning to code at ${APP.host}. Please read them. By creating an account or buying Pro you agree to them.`),
     section('1. Who we are',
-      `The app is run by **${s.name}**, business ID ${s.id}, ${s.address}, ${s.country}. Email: ${s.email}.`,
+      `The app is run by **${s.name}**, business ID ${s.id}, ${s.address}, ${s.country}. Email: ${s.email}. Phone: ${SELLER.phone}.`,
       'Payments for Pro are processed by **Stripe**, the same payment service as haiedutech.com. Questions about an order, receipts and refunds: write to us at the email above.'),
     section('2. What the app offers',
       'The app teaches programming with short lessons, practice, memory checks and a code playground. Without an account, your progress stays in your browser. With a free account, a copy of your progress is kept on our server so you can continue on other devices.',
@@ -41,7 +41,9 @@ function terms() {
       'You pay inside the app, in a secure payment form from Stripe, which sends you a receipt. You can cancel at any time in Settings > Cancel subscription. After cancelling you keep Pro until the end of the period you have paid for, and you are not charged again.',
       'If we change the price, we tell you by email at least 30 days before it applies to you, and you can cancel before then.'),
     section('5. Cancelling and refunds',
-      'If you are a consumer in the EU, you have the right to withdraw from a purchase within 14 days without giving a reason. To make this simple, we go further: **write to us within 14 days of any payment and you get a full refund**, even if you have used Pro. Refunds go back through Stripe to the card or account you paid with.'),
+      'If you are a consumer in the EU, you have the right to withdraw from a purchase within 14 days without giving a reason. To make this simple, we go further: **tell us within 14 days of any payment and you get a full refund**, even if you have used Pro. Refunds go back through Stripe to the card or account you paid with.',
+      'The quickest way is the online form: the link **Withdraw from a contract here** is at the bottom of this page. You get a confirmation by email at once. You can also write to us by email or post.',
+      'If something is wrong with Pro, the Finnish Consumer Protection Act covers you: write to us first. If we cannot agree, the Consumer Advisory Services (kkv.fi) can help you and the Consumer Disputes Board (kuluttajariita.fi) can give a decision.'),
     section('6. Using the app fairly',
       'Do not misuse the app: no attempts to break or overload it, to read other people\'s data, to get around the Pro limits, or to use Nova for anything unrelated to learning. Do not share your account. We may suspend an account that breaks these rules, after telling you why when we can.'),
     section('7. Lessons, your code and Nova',
@@ -107,9 +109,92 @@ function contact() {
       h('p', h('b', s.name)),
       h('p', `Business ID: ${s.id}`),
       h('p', s.address),
-      h('p', 'Email: ', SELLER.email ? h('a', { href: `mailto:${SELLER.email}` }, SELLER.email) : s.email)),
+      h('p', 'Email: ', SELLER.email ? h('a', { href: `mailto:${SELLER.email}` }, SELLER.email) : s.email),
+      h('p', 'Phone: ', h('a', { href: `tel:${SELLER.phone.replace(/ /g, '')}` }, SELLER.phone))),
     md('**Payments and refunds:** write to the email above with the date of the payment; your Stripe receipt has all the details we need.'),
     md('**Delete your coding data:** Settings > Delete my coding data. **Delete your account:** account settings on haiedutech.com. **Cancel Pro:** Settings > Manage subscription.'),
+  ];
+}
+
+const PRODUCT = 'Adaptive Programming Lab Pro';
+
+/** Sends the notice to the same function as haiedutech.com/withdraw: it is stored, and both sides get an email. */
+async function sendWithdrawal(body) {
+  const res = await fetch(`${RESEARCH_DB.url}/functions/v1/withdraw-contract`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: RESEARCH_DB.key, Authorization: `Bearer ${RESEARCH_DB.key}` },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`withdraw-contract ${res.status}`);
+  const data = await res.json();
+  if (!data.reference) throw new Error('withdraw-contract: no reference');
+  return data;
+}
+
+/** The online withdrawal function (EU Directive 2023/2673): fill in, check, confirm. No sign-in needed. */
+function withdraw() {
+  const box = h('div.card.stack');
+  const form = { name: '', email: '', orderRef: '' };
+  const rows = (list) => h('dl.withdraw-list', list.map(([k, v]) => [h('dt', k), h('dd', v)]));
+  const details = () => [['Name', form.name], ['Email', form.email], ['Contract', PRODUCT], ['Date or order number', form.orderRef || '-']];
+  const focusTitle = () => { const t = box.querySelector('h2'); if (t) { t.tabIndex = -1; t.focus(); } };
+
+  const fill = () => {
+    const msg = h('p.small.withdraw-msg', { role: 'alert' });
+    const input = (key, label, attrs) => h('label.stack.withdraw-field', h('span', label),
+      h('input.input', { ...attrs, value: form[key], oninput: (e) => { form[key] = e.target.value; } }));
+    box.replaceChildren(h('form.stack', {
+      novalidate: true,
+      onsubmit: (e) => {
+        e.preventDefault();
+        for (const k of Object.keys(form)) form[k] = form[k].trim();
+        if (form.name.length < 2) { msg.textContent = 'Please enter your name.'; return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email)) { msg.textContent = 'Please enter a valid email.'; return; }
+        check();
+      },
+    },
+    input('name', 'Name', { type: 'text', autocomplete: 'name', maxlength: '120' }),
+    input('email', 'Email used for the purchase (the confirmation goes there)', { type: 'email', autocomplete: 'email', maxlength: '200' }),
+    input('orderRef', 'Date of payment or order number (if you have it)', { type: 'text', maxlength: '200' }),
+    msg,
+    h('div.row', h('button.btn.btn--primary', { type: 'submit' }, 'Continue'))));
+  };
+
+  const check = () => {
+    const msg = h('p.small.withdraw-msg', { role: 'alert' });
+    const go = h('button.btn.btn--primary', {
+      type: 'button',
+      onclick: async () => {
+        go.disabled = true;
+        msg.textContent = '';
+        try {
+          done(await sendWithdrawal({ ...form, product: PRODUCT, site: APP.host, confirm: true }));
+        } catch (e) {
+          console.error(e);
+          go.disabled = false;
+          msg.textContent = `It was not sent. Please try again, or email ${SELLER.email}: a notice by email counts too.`;
+        }
+      },
+    }, 'Confirm withdrawal');
+    box.replaceChildren(h('h2', 'Check and confirm'), rows(details()), msg,
+      h('div.row', go, h('button.btn.btn--ghost', { type: 'button', onclick: fill }, 'Back')));
+    focusTitle();
+  };
+
+  const done = (data) => {
+    box.replaceChildren(h('h2', 'We received your withdrawal'),
+      rows([['Reference', data.reference], ['Received', data.receivedAt], ...details()]),
+      h('p.small', data.emailed === false
+        ? 'The confirmation email could not be sent, so please save or print this page. We refund you within 14 days, to the same payment method.'
+        : 'We have sent you a confirmation by email. We refund you within 14 days, to the same payment method.'));
+    focusTitle();
+  };
+
+  fill();
+  return [
+    md('Use this form to withdraw from your purchase of Pro (in Finnish: **Peruuta sopimus**). You have 14 days from the payment and do not need to give a reason. You do not need to sign in.'),
+    box,
+    md(`You can also send the notice by email to ${SELLER.email} or by post to ${SELLER.name}, ${SELLER.address}. Write your name, the date of the payment and that you withdraw from the contract.`),
   ];
 }
 
@@ -117,6 +202,7 @@ const PAGES = {
   terms: { title: 'Terms of service', body: terms },
   privacy: { title: 'Privacy policy', body: privacy },
   contact: { title: 'Contact', body: contact },
+  withdraw: { title: 'Withdraw from a contract', body: withdraw },
 };
 
 export function legalPage(root, id) {
@@ -125,10 +211,10 @@ export function legalPage(root, id) {
   root.replaceChildren(h('article.page.legal.stack-l',
     h('a.small', { href: '#/learn' }, `← ${APP.name}`),
     h('h1', page.title),
-    id !== 'contact' ? h('p.small.muted', `Last updated ${LEGAL_UPDATED}`) : null,
+    id === 'terms' || id === 'privacy' ? h('p.small.muted', `Last updated ${LEGAL_UPDATED}`) : null,
     missing ? h('div.callout.callout--warn', md('**Draft:** the seller details on this page are not filled in yet.')) : null,
     ...page.body(),
-    h('nav.legal-links.small', h('a', { href: '#/terms' }, 'Terms'), ' · ', h('a', { href: '#/privacy' }, 'Privacy'), ' · ', h('a', { href: '#/contact' }, 'Contact'), ' · ', h('a', { href: '#/help' }, 'Help'))));
+    h('nav.legal-links.small', h('a', { href: '#/terms' }, 'Terms'), ' · ', h('a', { href: '#/privacy' }, 'Privacy'), ' · ', h('a', { href: '#/contact' }, 'Contact'), ' · ', h('a', { href: '#/withdraw' }, 'Withdraw from a contract here'), ' · ', h('a', { href: '#/help' }, 'Help'))));
   document.title = `${page.title} · ${APP.name}`;
   root.scrollTop = 0;
 }

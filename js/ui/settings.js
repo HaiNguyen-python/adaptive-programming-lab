@@ -208,7 +208,7 @@ export function settingsPage(root) {
         h('li', 'Klasnja, P., et al. (2015). Microrandomized trials: An experimental design for developing just-in-time adaptive interventions. Health Psychology, 34.'),
         h('li', 'Corbett, A. T., & Anderson, J. R. (1994). Knowledge tracing: Modeling the acquisition of procedural knowledge. User Modeling and User-Adapted Interaction, 4(4).')),
       md('Python runs on Pyodide and SQL on sql.js (SQLite). Both are open-source and are fetched from public content networks the first time you run code, as are the Instrument Sans and JetBrains Mono fonts. No learning data is sent with those requests.', 'small.muted'),
-      h('p.small', h('a', { href: '#/terms' }, 'Terms'), ' · ', h('a', { href: '#/privacy' }, 'Privacy'), ' · ', h('a', { href: '#/contact' }, 'Contact'), ' · ', h('a', { href: '#/help' }, 'Help')))));
+      h('p.small', h('a', { href: '#/terms' }, 'Terms'), ' · ', h('a', { href: '#/privacy' }, 'Privacy'), ' · ', h('a', { href: '#/contact' }, 'Contact'), ' · ', h('a', { href: '#/withdraw' }, 'Withdraw from a contract here'), ' · ', h('a', { href: '#/help' }, 'Help')))));
 
   root.append(page);
 }

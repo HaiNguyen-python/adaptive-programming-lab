@@ -55,5 +55,5 @@ export function helpPage(root) {
       h('a.btn.btn--ghost', { href: '#/method' }, 'How the app teaches, and why')) : null,
     ...TOPICS.filter(([title]) => PRO_ENABLED || title !== 'Pro and payment').map(([title, items]) => h('section.stack', h('h2', title), ...items.map(([q, a]) => h('details.faq', h('summary', q), md(a, 'small'))))),
     h('div.card.stack', h('h2.h3', 'Still need help?'), md('Write to us through the contact page. We usually answer within two working days.'), h('a.btn.btn--ghost', { href: '#/contact' }, 'Contact us')),
-    h('p.small.muted', h('a', { href: '#/terms' }, 'Terms'), ' · ', h('a', { href: '#/privacy' }, 'Privacy'), ' · ', h('a', { href: '#/contact' }, 'Contact'))));
+    h('p.small.muted', h('a', { href: '#/terms' }, 'Terms'), ' · ', h('a', { href: '#/privacy' }, 'Privacy'), ' · ', h('a', { href: '#/contact' }, 'Contact'), ' · ', h('a', { href: '#/withdraw' }, 'Withdraw from a contract here'))));
 }

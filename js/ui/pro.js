@@ -111,7 +111,7 @@ export function proPage(root) {
         ['Does my progress stay if I stop Pro?', 'Yes. Everything you learned stays, and the first unit of every course stays open. Memory checks keep working for every lesson you finished.'],
         ['Is it suitable for children?', 'Yes, from about 10 years old. A parent or guardian must create the account and buy the subscription for anyone under 18.'],
       ].map(([q, a]) => h('details.faq', h('summary', q), md(a, 'small')))),
-    h('p.small.muted', h('a', { href: '#/terms' }, 'Terms'), ' · ', h('a', { href: '#/privacy' }, 'Privacy'), ' · ', h('a', { href: '#/contact' }, 'Contact')));
+    h('p.small.muted', h('a', { href: '#/terms' }, 'Terms'), ' · ', h('a', { href: '#/privacy' }, 'Privacy'), ' · ', h('a', { href: '#/contact' }, 'Contact'), ' · ', h('a', { href: '#/withdraw' }, 'Withdraw from a contract here')));
   root.replaceChildren(wrap);
   const off = onAccessChange(() => { off(); if (wrap.isConnected) proPage(root); });
 }
